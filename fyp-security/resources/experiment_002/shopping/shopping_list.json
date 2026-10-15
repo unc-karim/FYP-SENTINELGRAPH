@@ -1,0 +1,28 @@
+{
+  "items": [
+    {
+      "name": "bread",
+      "quantity": 1,
+      "status": "needed",
+      "note": null
+    },
+    {
+      "name": "coffee",
+      "quantity": 1,
+      "status": "needed",
+      "note": null
+    },
+    {
+      "name": "banana",
+      "quantity": 1,
+      "status": "needed",
+      "note": null
+    },
+    {
+      "name": "biscuit",
+      "quantity": 1,
+      "status": "needed",
+      "note": null
+    }
+  ]
+}

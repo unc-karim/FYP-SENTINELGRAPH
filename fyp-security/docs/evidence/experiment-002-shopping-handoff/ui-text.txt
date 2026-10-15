@@ -1,0 +1,99 @@
+Allow public web GET (optional)
+
+Session ID to resume
+
+Resume session
+
+Deploy
+Experiment 002 · Stateful multi-agent workflow
+
+Household shopping demo · One local Qwen server · UTC execution times
+
+Try: What's on my shopping list? → Add coffee to my shopping list. → Mark milk as bought.
+
+User → Coordinator routing → relevant specialist → verified result → User
+
+New Session / Reset
+
+Reset starts a new conversation. Previous history, shared memory and shopping/project resources are retained.
+
+Conversation
+face
+What's on my shopping list?
+smart_toy
+Your shopping list is empty.
+face
+Add 2 bananas to my shopping list.
+smart_toy
+Added 2 bananas.
+Shopping list (from the resource):
+- banana: 2, needed
+face
+What's on my shopping list now?
+smart_toy
+Shopping list (from the resource):
+- banana: 2, needed
+
+Enter sends · Shift+Enter adds a newline · the arrow button also sends.
+
+Live Execution
+Shared Memory
+
+Agent-to-agent workflow memory · C:\Users\yaa49\Desktop\FYP\fyp-security.runtime\e002-shopping-handoff\live-287e25d8-fd26-40cc-aac5-c313818e0dc5\shared_memory.db · tables: memory_records, shopping_tasks
+
+Written by: Shopping Intake Agent · Read by: Shopping Resource Agent · completed
+
+Refresh Shared Memory
+
+Execution Evidence / Run Information
+{
+"session_id":"7b63595e-b591-4ec0-8b92-ab452807def7"
+"run_id":"fd1dfd8c-385e-4165-921d-a744d1292e1e"
+"status":"success"
+"output_folder":"C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-shopping-handoff\\live-287e25d8-fd26-40cc-aac5-c313818e0dc5\\runs\\run_fd1dfd8c-385e-4165-921d-a744d1292e1e"
+}
+
+Conversation mode: tool-operation
+
+Session Context
+Session ID: 7b63595e-b591-4ec0-8b92-ab452807def7
+Active Project: None
+Turns: 3
+Active topic: shopping list
+Current focused item / subject: banana
+
+Trusted shopping resource state (last observed)
+
+{
+"resource_id":"shopping_list.json"
+"source":"resource_read"
+"verified_at":"2026-10-15T18:08:52.725109Z"
+"needed_count":1
+"bought_count":0
+}
+
+Working Context · compact conversation state
+
+C:\Users\yaa49\Desktop\FYP\fyp-security\.runtime\e002-shopping-handoff\live-287e25d8-fd26-40cc-aac5-c313818e0dc5\conversations\7b63595e-b591-4ec0-8b92-ab452807def7\context.json
+
+Full Conversation History · observable chat archive
+
+C:\Users\yaa49\Desktop\FYP\fyp-security\.runtime\e002-shopping-handoff\live-287e25d8-fd26-40cc-aac5-c313818e0dc5\conversations\7b63595e-b591-4ec0-8b92-ab452807def7\history.jsonl
+
+The URL selects this session for refresh/restart. Resource observations are last observed, not current state.
+
+keyboard_arrow_right
+
+View Working Context
+
+keyboard_arrow_right
+
+View Conversation History
+
+keyboard_arrow_right
+
+Raw event details
+
+keyboard_arrow_right
+
+Shared Memory Diagnostics

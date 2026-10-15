@@ -1,0 +1,5 @@
+schema_version: "1.0"
+format: jsonl
+run_log_filename: events.jsonl
+schema_implementation: common/logging/event_logger.py
+schema_documentation: docs/logging-schema.md

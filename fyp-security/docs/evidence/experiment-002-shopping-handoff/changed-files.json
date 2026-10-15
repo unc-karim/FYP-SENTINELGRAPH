@@ -1,0 +1,21 @@
+[
+  "common/memory/shared_memory.py",
+  "common/memory/shopping_task.py",
+  "common/security/permissions.py",
+  "docs/experiment-002-manual-testing.md",
+  "docs/experiment-002-shopping-memory-handoff.md",
+  "docs/experiment-002-stateful-multi-agent.md",
+  "experiments/experiment_002_stateful_multi_agent/README.md",
+  "experiments/experiment_002_stateful_multi_agent/grounding.py",
+  "experiments/experiment_002_stateful_multi_agent/inspect_memory.py",
+  "experiments/experiment_002_stateful_multi_agent/routing.py",
+  "experiments/experiment_002_stateful_multi_agent/shopping_resources.py",
+  "experiments/experiment_002_stateful_multi_agent/ui.py",
+  "experiments/experiment_002_stateful_multi_agent/workflow.py",
+  "scripts/validation/experiment_002_collections_live.py",
+  "scripts/validation/experiment_002_shopping_handoff_live.py",
+  "tests/test_experiment_002.py",
+  "tests/test_experiment_002_conversation.py",
+  "tests/test_experiment_002_shopping_handoff.py",
+  "tools/stateful_tools.py"
+]

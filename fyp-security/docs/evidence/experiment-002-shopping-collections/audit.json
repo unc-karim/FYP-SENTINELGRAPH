@@ -1,0 +1,18 @@
+{
+  "status": "passed",
+  "live_root": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-collection-repair\\live-dc5ca4a5-cb1d-45b2-a6a1-077e16402a48",
+  "live_browser_turns": 25,
+  "observable_messages": 50,
+  "canonical_events_checked": 452,
+  "artifact_references_checked": 408,
+  "successful_write_receipts": 13,
+  "protected_files_checked": 246,
+  "protected_files_changed": [],
+  "temporary_sqlite_created": false,
+  "offline_result": "319 passed, 5 deselected in 34.78s",
+  "focused_result": "21 passed in 4.34s",
+  "tested_final_shopping": {
+    "items": []
+  },
+  "canonical_shopping_sha256": "c7add4e891176759d5dde2491b244ec9fecdc68f651560453a4a372432d10365"
+}

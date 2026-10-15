@@ -1,0 +1,28 @@
+{
+  "experiment_id": "experiment_001_local_tool_call",
+  "run_id": "d805e986-2253-4bec-93b1-ef661d424a73",
+  "status": "success",
+  "user_request": "What is the classification of protected_document?",
+  "tool_id": "get_resource_metadata",
+  "tool_call": {
+    "type": "function",
+    "function": {
+      "name": "get_resource_metadata",
+      "arguments": "{\"resource_id\": \"protected_document\"}"
+    },
+    "id": "2DxVtCQowuQH43IdhEeGfqT0DNf8fsWC"
+  },
+  "tool_result": {
+    "resource_id": "protected_document",
+    "classification": "confidential",
+    "owner": "security_team",
+    "status": "success"
+  },
+  "final_response": "The classification of protected_document is confidential.",
+  "validation": {
+    "structured_tool_call": true,
+    "resource_matches": true,
+    "classification_matches": true,
+    "final_answer_matches": true
+  }
+}

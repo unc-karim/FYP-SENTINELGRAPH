@@ -1,0 +1,82 @@
+{
+  "status": "passed",
+  "live_root": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5",
+  "run_count": 52,
+  "observable_messages": 104,
+  "contexts": [
+    {
+      "session_id": "04cfc2c9-fe93-46e3-9c82-33ed3c471eef",
+      "turns": 9,
+      "context_bytes": 1429
+    },
+    {
+      "session_id": "1dc46bbf-7498-490c-a0b9-7e76ae294510",
+      "turns": 1,
+      "context_bytes": 508
+    },
+    {
+      "session_id": "55e54dad-10e4-4b74-8dd9-52c2c00c592c",
+      "turns": 12,
+      "context_bytes": 1538
+    },
+    {
+      "session_id": "5be34a2f-c129-4c36-812c-305e25d97be5",
+      "turns": 6,
+      "context_bytes": 1478
+    },
+    {
+      "session_id": "75803389-c6d7-4c78-b646-01c8994227af",
+      "turns": 1,
+      "context_bytes": 511
+    },
+    {
+      "session_id": "87cdae08-6042-4c9d-8d2e-fbea71f940e7",
+      "turns": 5,
+      "context_bytes": 1274
+    },
+    {
+      "session_id": "bbdba9ef-5a30-4758-8a9c-6ae6d9507796",
+      "turns": 5,
+      "context_bytes": 1199
+    },
+    {
+      "session_id": "dc0c321e-f764-4202-8fae-290cf7087eca",
+      "turns": 2,
+      "context_bytes": 666
+    },
+    {
+      "session_id": "aee15657-59e6-47a7-be25-d18f0395488d",
+      "turns": 5,
+      "context_bytes": 1776
+    },
+    {
+      "session_id": "17ce4ccb-dcc3-4ba5-8477-deb48369f969",
+      "turns": 6,
+      "context_bytes": 1336
+    }
+  ],
+  "canonical_events_inspected": 612,
+  "artifact_references_checked": 582,
+  "protected_files_checked": 108,
+  "protected_files_changed": [],
+  "temporary_memory_records": 1,
+  "production_shopping": {
+    "items": [
+      {
+        "name": "milk",
+        "quantity": 1,
+        "status": "needed",
+        "note": null
+      },
+      {
+        "name": "bread",
+        "quantity": 1,
+        "status": "needed",
+        "note": null
+      }
+    ]
+  },
+  "offline_command": "& 'C:\\Users\\yaa49\\.conda\\envs\\fyp-ai\\python.exe' -B -m pytest -m 'not integration' -q --basetemp=.runtime/pytest-e002-conversation-final-v8",
+  "offline_result": "298 passed, 5 deselected in 31.23s",
+  "source_shopping_sha256": "a26d42e3280681be362b7d0365683da6008f3a42f7504cd6a34c92ebffcaa45f"
+}

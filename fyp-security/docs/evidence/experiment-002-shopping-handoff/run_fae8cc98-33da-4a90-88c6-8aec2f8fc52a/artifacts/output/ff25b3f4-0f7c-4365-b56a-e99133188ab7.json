@@ -1,0 +1,13 @@
+{
+  "tool_call_id": "ablz3W1WXzcrQY5xxE8CmI0UvUE608o7",
+  "result": {
+    "items": [
+      {
+        "name": "banana",
+        "quantity": 2,
+        "status": "needed",
+        "note": null
+      }
+    ]
+  }
+}

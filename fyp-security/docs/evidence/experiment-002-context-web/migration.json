@@ -1,0 +1,16 @@
+[
+  {
+    "session_id": "3f4e707b-58f0-413e-866c-d84e814c2066",
+    "before_bytes": 1481,
+    "after_bytes": 513,
+    "history_records": 2,
+    "backup_sha256": "f7f1748ebb626329c7326e816985f7eda6478ca2d979f93dcf5f326d9932c2a4"
+  },
+  {
+    "session_id": "7c8a0285-4e60-430a-998d-6188a2a6fcc5",
+    "before_bytes": 5791,
+    "after_bytes": 1484,
+    "history_records": 12,
+    "backup_sha256": "4a9e17d699b31c80c6fcfaac6e3d9e9e6e90bbf9ef0711559c20d73cee4c5394"
+  }
+]

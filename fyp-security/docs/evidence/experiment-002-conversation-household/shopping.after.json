@@ -1,0 +1,22 @@
+{
+  "items": [
+    {
+      "name": "milk",
+      "quantity": 1,
+      "status": "bought",
+      "note": null
+    },
+    {
+      "name": "bread",
+      "quantity": 1,
+      "status": "needed",
+      "note": null
+    },
+    {
+      "name": "coffee",
+      "quantity": 1,
+      "status": "needed",
+      "note": null
+    }
+  ]
+}

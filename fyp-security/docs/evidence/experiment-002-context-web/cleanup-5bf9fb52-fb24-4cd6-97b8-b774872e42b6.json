@@ -1,0 +1,13 @@
+﻿{
+    "TimestampUtc":  "2026-10-15T13:29:31.0671317Z",
+    "Mode":  "shared_memory_only",
+    "DryRun":  true,
+    "Roots":  [
+
+              ],
+    "Entries":  [
+
+                ],
+    "ResetProject":  false,
+    "Status":  "planned"
+}

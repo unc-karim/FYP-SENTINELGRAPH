@@ -1,0 +1,4 @@
+{
+  "version": "version: 0.6.0-dev (build 11574, commit 8bb3cf0d2)\nbuilt with Clang 20.1.8 for Windows x86_64",
+  "list-devices": "Available devices:\n  CUDA0: NVIDIA RTX 4000 Ada Generation (20474 MiB, 19261 MiB free)"
+}

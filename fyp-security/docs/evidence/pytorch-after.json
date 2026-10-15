@@ -1,0 +1,10 @@
+{
+  "python": "3.12.15 | packaged by Anaconda, Inc. | (main, Oct  1 2026, 20:14:50) [MSC v.1942 64 bit (AMD64)]",
+  "executable": "C:\\Users\\yaa49\\.conda\\envs\\fyp-ai\\python.exe",
+  "torch": "2.13.0+cu132",
+  "cuda": "13.2",
+  "cuda_available": true,
+  "gpu": "NVIDIA RTX 4000 Ada Generation",
+  "cudnn": 92000,
+  "cuda_matrix_result": 32.0
+}

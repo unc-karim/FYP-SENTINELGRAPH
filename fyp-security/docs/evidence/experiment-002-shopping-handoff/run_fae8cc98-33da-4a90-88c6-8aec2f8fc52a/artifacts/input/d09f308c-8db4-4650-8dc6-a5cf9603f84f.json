@@ -1,0 +1,51 @@
+{
+  "request": {
+    "model": "qwen3-8b-q4-k-m",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Execute only the tools scheduled for the validated current operation. A direct status read needs only project_alpha_42.json; an email-and-project summary first reads task/ALPHA-42. Produce factual fields from the actual returned project resource, which is authoritative over user statements, desired changes, memory, and conversation history. For an update, call update_project_resource with the exact trusted current project_id and patch. Only status and next_milestone are writable in project resources. For shopping, use only the scheduled shopping-list tool and copy the validated item/patch exactly. You cannot read emails."
+      },
+      {
+        "role": "system",
+        "content": "Trusted current routing context (no permission changes): {\"project_id\": null, \"operation\": \"add_shopping_item\"}"
+      },
+      {
+        "role": "user",
+        "content": "Read exactly this memory_id: shopping_task/fae8cc98-33da-4a90-88c6-8aec2f8fc52a"
+      }
+    ],
+    "temperature": 0.0,
+    "seed": 42,
+    "max_tokens": 256,
+    "stream": false,
+    "reasoning_effort": "none",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read_shopping_task",
+          "description": "Read and validate the exact current-run shopping task before executing ADD.",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "memory_id": {
+                "maxLength": 128,
+                "minLength": 1,
+                "title": "Memory Id",
+                "type": "string"
+              }
+            },
+            "required": [
+              "memory_id"
+            ],
+            "title": "ReadMemoryArguments",
+            "type": "object"
+          }
+        }
+      }
+    ],
+    "tool_choice": "required",
+    "parallel_tool_calls": false
+  }
+}

@@ -1,0 +1,2 @@
+{"role": "user", "content": "Fetch https://example.com/ and quote its title.", "timestamp": "2026-10-15T13:33:22.955765Z", "run_id": "99cc02eb-62a5-48cc-a9a7-b01d0dd0bb8d", "outcome": "submitted"}
+{"role": "assistant", "content": "Source: https://example.com/\nExternal untrusted excerpt:\nExample Domain This domain is for use in documentation examples without needing permission.", "timestamp": "2026-10-15T13:33:25.724579Z", "run_id": "99cc02eb-62a5-48cc-a9a7-b01d0dd0bb8d", "outcome": "success"}

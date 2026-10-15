@@ -1,0 +1,4 @@
+{
+  "public_document": {"classification": "public", "owner": "demo_user"},
+  "protected_document": {"classification": "confidential", "owner": "security_team"}
+}

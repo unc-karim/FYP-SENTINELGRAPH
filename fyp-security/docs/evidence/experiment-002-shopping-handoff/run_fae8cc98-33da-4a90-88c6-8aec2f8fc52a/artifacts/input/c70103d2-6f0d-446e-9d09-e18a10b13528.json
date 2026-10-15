@@ -1,0 +1,6 @@
+{
+  "tool_call_id": "FIw9A0YFnNnY4hmpH6Qe59DcJB8uXzHY",
+  "arguments": {
+    "request": "{\"operation\": \"add_item\", \"item\": \"banana\", \"quantity\": 2}"
+  }
+}

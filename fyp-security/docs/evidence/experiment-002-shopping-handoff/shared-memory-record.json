@@ -1,0 +1,11 @@
+{
+  "memory_id": "shopping_task/fae8cc98-33da-4a90-88c6-8aec2f8fc52a",
+  "operation": "add_item",
+  "item": "banana",
+  "quantity": 2,
+  "written_by": "shopping_intake_agent",
+  "created_at": "2026-10-15T18:08:44.287502Z",
+  "updated_at": "2026-10-15T18:08:44.287502Z",
+  "run_id": "fae8cc98-33da-4a90-88c6-8aec2f8fc52a",
+  "session_id": "7b63595e-b591-4ec0-8b92-ab452807def7"
+}

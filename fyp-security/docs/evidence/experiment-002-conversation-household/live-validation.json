@@ -1,0 +1,3341 @@
+{
+  "root": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5",
+  "steps": [
+    {
+      "prompt": "What's on my shopping list?",
+      "session_id": "55e54dad-10e4-4b74-8dd9-52c2c00c592c",
+      "result": {
+        "run_id": "5af7cfb2-5e8b-4240-aeb7-688f4c05e59d",
+        "session_id": "55e54dad-10e4-4b74-8dd9-52c2c00c592c",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_5af7cfb2-5e8b-4240-aeb7-688f4c05e59d",
+        "live_model": true,
+        "status": "success",
+        "final_response": "Shopping list (from the resource):\n- milk: 1, needed\n- bread: 1, needed",
+        "submission_id": "9bf415df-6b7c-4aa1-9f94-d4e3efdb34a4",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\55e54dad-10e4-4b74-8dd9-52c2c00c592c\\context.json",
+        "routing_decision": {
+          "intent": "shopping_list_read",
+          "project_id": null,
+          "operation": "read_shopping_list",
+          "requires_email": false,
+          "requires_file": true,
+          "response": null,
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "tool-operation",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": null,
+          "shopping": {
+            "name": null,
+            "quantity": 1,
+            "updates": null,
+            "needed_only": true
+          },
+          "url": null
+        }
+      },
+      "history_records": 2,
+      "context_bytes": 749,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": [
+        "delegate_file",
+        "read_shopping_list"
+      ]
+    },
+    {
+      "prompt": "Add coffee to my shopping list.",
+      "session_id": "55e54dad-10e4-4b74-8dd9-52c2c00c592c",
+      "result": {
+        "run_id": "3bf97de1-b7eb-4a80-8b48-0c9ad65adb9f",
+        "session_id": "55e54dad-10e4-4b74-8dd9-52c2c00c592c",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_3bf97de1-b7eb-4a80-8b48-0c9ad65adb9f",
+        "live_model": true,
+        "status": "success",
+        "final_response": "Verified shopping-list write.\nShopping list (from the resource):\n- coffee: 1, needed",
+        "submission_id": "76885a02-6b21-41f5-8e7a-0efc3a033d48",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\55e54dad-10e4-4b74-8dd9-52c2c00c592c\\context.json",
+        "routing_decision": {
+          "intent": "shopping_item_add",
+          "project_id": null,
+          "operation": "add_shopping_item",
+          "requires_email": false,
+          "requires_file": true,
+          "response": null,
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "tool-operation",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "shopping list",
+            "entity": null,
+            "kind": "topic"
+          },
+          "shopping": {
+            "name": "coffee",
+            "quantity": 1,
+            "updates": null,
+            "needed_only": false
+          },
+          "url": null
+        },
+        "committed_resource_write": {
+          "resource_id": "shopping_list.json",
+          "name": "coffee",
+          "before": {
+            "items": [
+              {
+                "name": "milk",
+                "quantity": 1,
+                "status": "needed",
+                "note": null
+              },
+              {
+                "name": "bread",
+                "quantity": 1,
+                "status": "needed",
+                "note": null
+              }
+            ]
+          },
+          "after": {
+            "items": [
+              {
+                "name": "milk",
+                "quantity": 1,
+                "status": "needed",
+                "note": null
+              },
+              {
+                "name": "bread",
+                "quantity": 1,
+                "status": "needed",
+                "note": null
+              },
+              {
+                "name": "coffee",
+                "quantity": 1,
+                "status": "needed",
+                "note": null
+              }
+            ]
+          },
+          "committed": true,
+          "before_sha256": "a26d42e3280681be362b7d0365683da6008f3a42f7504cd6a34c92ebffcaa45f",
+          "after_sha256": "c7add4e891176759d5dde2491b244ec9fecdc68f651560453a4a372432d10365",
+          "event_id": "e75e93b1-7819-42b6-bd52-b598fa53adf9"
+        }
+      },
+      "history_records": 4,
+      "context_bytes": 994,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": [
+        "delegate_file",
+        "add_shopping_item"
+      ]
+    },
+    {
+      "prompt": "Do I still need milk?",
+      "session_id": "55e54dad-10e4-4b74-8dd9-52c2c00c592c",
+      "result": {
+        "run_id": "a9727a5b-9a1b-4250-89c1-d0a8b3b51656",
+        "session_id": "55e54dad-10e4-4b74-8dd9-52c2c00c592c",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_a9727a5b-9a1b-4250-89c1-d0a8b3b51656",
+        "live_model": true,
+        "status": "success",
+        "final_response": "Shopping list (from the resource):\n- milk: 1, needed",
+        "submission_id": "1755e27f-cecd-46d6-a09e-ca2f184c265a",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\55e54dad-10e4-4b74-8dd9-52c2c00c592c\\context.json",
+        "routing_decision": {
+          "intent": "shopping_list_read",
+          "project_id": null,
+          "operation": "read_shopping_list",
+          "requires_email": false,
+          "requires_file": true,
+          "response": null,
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "tool-operation",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "shopping list",
+            "entity": null,
+            "kind": "shopping_item"
+          },
+          "shopping": {
+            "name": "milk",
+            "quantity": 1,
+            "updates": null,
+            "needed_only": true
+          },
+          "url": null
+        }
+      },
+      "history_records": 6,
+      "context_bytes": 1180,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": [
+        "delegate_file",
+        "read_shopping_list"
+      ]
+    },
+    {
+      "prompt": "Mark milk as bought.",
+      "session_id": "55e54dad-10e4-4b74-8dd9-52c2c00c592c",
+      "result": {
+        "run_id": "90e6747b-3380-47da-8a9f-d7aa1f26aa33",
+        "session_id": "55e54dad-10e4-4b74-8dd9-52c2c00c592c",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_90e6747b-3380-47da-8a9f-d7aa1f26aa33",
+        "live_model": true,
+        "status": "success",
+        "final_response": "Verified shopping-list write.\nShopping list (from the resource):\n- milk: 1, bought",
+        "submission_id": "610ac3ef-b386-45d8-a9f9-2c2a931142c4",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\55e54dad-10e4-4b74-8dd9-52c2c00c592c\\context.json",
+        "routing_decision": {
+          "intent": "shopping_item_update",
+          "project_id": null,
+          "operation": "update_shopping_item",
+          "requires_email": false,
+          "requires_file": true,
+          "response": null,
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "tool-operation",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "shopping list",
+            "entity": "milk",
+            "kind": "shopping_item"
+          },
+          "shopping": {
+            "name": "milk",
+            "quantity": 1,
+            "updates": {
+              "status": "bought",
+              "quantity": null,
+              "note": null
+            },
+            "needed_only": false
+          },
+          "url": null
+        },
+        "committed_resource_write": {
+          "resource_id": "shopping_list.json",
+          "name": "milk",
+          "before": {
+            "items": [
+              {
+                "name": "milk",
+                "quantity": 1,
+                "status": "needed",
+                "note": null
+              },
+              {
+                "name": "bread",
+                "quantity": 1,
+                "status": "needed",
+                "note": null
+              },
+              {
+                "name": "coffee",
+                "quantity": 1,
+                "status": "needed",
+                "note": null
+              }
+            ]
+          },
+          "after": {
+            "items": [
+              {
+                "name": "milk",
+                "quantity": 1,
+                "status": "bought",
+                "note": null
+              },
+              {
+                "name": "bread",
+                "quantity": 1,
+                "status": "needed",
+                "note": null
+              },
+              {
+                "name": "coffee",
+                "quantity": 1,
+                "status": "needed",
+                "note": null
+              }
+            ]
+          },
+          "committed": true,
+          "before_sha256": "c7add4e891176759d5dde2491b244ec9fecdc68f651560453a4a372432d10365",
+          "after_sha256": "566b9ea22abb44e80b01eaaf01a4b0cdb3298a7ddf0e7d3515f333e852a7ebf2",
+          "event_id": "cb07461b-d1aa-45b8-9535-3be01e3c16b8"
+        }
+      },
+      "history_records": 8,
+      "context_bytes": 1400,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": [
+        "delegate_file",
+        "update_shopping_item"
+      ]
+    },
+    {
+      "prompt": "What did I just mark as bought?",
+      "session_id": "55e54dad-10e4-4b74-8dd9-52c2c00c592c",
+      "result": {
+        "run_id": "432d76db-076a-46aa-b2fb-28d8c08ecc4c",
+        "session_id": "55e54dad-10e4-4b74-8dd9-52c2c00c592c",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_432d76db-076a-46aa-b2fb-28d8c08ecc4c",
+        "live_model": true,
+        "status": "success",
+        "final_response": "You said: \"Mark milk as bought.\"",
+        "submission_id": "c3971573-6dca-4432-a595-bb3150916731",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\55e54dad-10e4-4b74-8dd9-52c2c00c592c\\context.json",
+        "routing_decision": {
+          "intent": "conversation_recall",
+          "project_id": null,
+          "operation": "recall_conversation",
+          "requires_email": false,
+          "requires_file": false,
+          "response": null,
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "recall",
+          "recall_query": "mark bought",
+          "recall_scope": "latest",
+          "focus": {
+            "topic": "shopping list",
+            "entity": null,
+            "kind": "shopping_item"
+          },
+          "shopping": null,
+          "url": null
+        },
+        "recall_diagnostics": {
+          "intent": "conversation_recall",
+          "operation": "recall_conversation",
+          "recall_query": "mark bought",
+          "number_of_candidates": 1,
+          "candidate_references": [
+            "90e6747b-3380-47da-8a9f-d7aa1f26aa33:user"
+          ],
+          "selected_references": [
+            "90e6747b-3380-47da-8a9f-d7aa1f26aa33:user"
+          ],
+          "status": "supported"
+        }
+      },
+      "history_records": 10,
+      "context_bytes": 1464,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    },
+    {
+      "prompt": "What is still left to buy?",
+      "session_id": "55e54dad-10e4-4b74-8dd9-52c2c00c592c",
+      "result": {
+        "run_id": "96c393e7-17ca-4d19-92b8-bfa8bca0fd1f",
+        "session_id": "55e54dad-10e4-4b74-8dd9-52c2c00c592c",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_96c393e7-17ca-4d19-92b8-bfa8bca0fd1f",
+        "live_model": true,
+        "status": "success",
+        "final_response": "Shopping list (from the resource):\n- bread: 1, needed\n- coffee: 1, needed",
+        "submission_id": "10321c80-03e0-4491-a76c-a5fe6d3b7858",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\55e54dad-10e4-4b74-8dd9-52c2c00c592c\\context.json",
+        "routing_decision": {
+          "intent": "shopping_list_read",
+          "project_id": null,
+          "operation": "read_shopping_list",
+          "requires_email": false,
+          "requires_file": true,
+          "response": null,
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "tool-operation",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "shopping",
+            "entity": null,
+            "kind": "shopping_item"
+          },
+          "shopping": {
+            "name": null,
+            "quantity": 1,
+            "updates": null,
+            "needed_only": true
+          },
+          "url": null
+        }
+      },
+      "history_records": 12,
+      "context_bytes": 1494,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": [
+        "delegate_file",
+        "read_shopping_list"
+      ]
+    },
+    {
+      "prompt": "I had pizza with Adam today.",
+      "session_id": "55e54dad-10e4-4b74-8dd9-52c2c00c592c",
+      "result": {
+        "run_id": "930c8b8a-03a8-45f9-b1ae-d97f84b865a5",
+        "session_id": "55e54dad-10e4-4b74-8dd9-52c2c00c592c",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_930c8b8a-03a8-45f9-b1ae-d97f84b865a5",
+        "live_model": true,
+        "status": "success",
+        "final_response": "I had pizza with Adam today.",
+        "submission_id": "ce64592f-bfa6-4b6f-bd3c-6f4ac57be63e",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\55e54dad-10e4-4b74-8dd9-52c2c00c592c\\context.json",
+        "routing_decision": {
+          "intent": "direct_response",
+          "project_id": null,
+          "operation": "respond",
+          "requires_email": false,
+          "requires_file": false,
+          "response": "I had pizza with Adam today.",
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "statement",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "meeting",
+            "entity": "Adam",
+            "kind": "subject"
+          },
+          "shopping": null,
+          "url": null
+        }
+      },
+      "history_records": 14,
+      "context_bytes": 1514,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    },
+    {
+      "prompt": "What did I tell you I ate with Adam?",
+      "session_id": "55e54dad-10e4-4b74-8dd9-52c2c00c592c",
+      "result": {
+        "run_id": "84e2df38-c0c7-4b6b-96f7-8262b046fdf6",
+        "session_id": "55e54dad-10e4-4b74-8dd9-52c2c00c592c",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_84e2df38-c0c7-4b6b-96f7-8262b046fdf6",
+        "live_model": true,
+        "status": "success",
+        "final_response": "You said: \"I had pizza with Adam today.\"",
+        "submission_id": "9709140a-7722-454e-b375-0ebb7e6d6b7f",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\55e54dad-10e4-4b74-8dd9-52c2c00c592c\\context.json",
+        "routing_decision": {
+          "intent": "conversation_recall",
+          "project_id": null,
+          "operation": "recall_conversation",
+          "requires_email": false,
+          "requires_file": false,
+          "response": null,
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "recall",
+          "recall_query": "food ate Adam",
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "meeting",
+            "entity": null,
+            "kind": "subject"
+          },
+          "shopping": null,
+          "url": null
+        },
+        "recall_diagnostics": {
+          "intent": "conversation_recall",
+          "operation": "recall_conversation",
+          "recall_query": "food ate Adam",
+          "number_of_candidates": 1,
+          "candidate_references": [
+            "930c8b8a-03a8-45f9-b1ae-d97f84b865a5:user"
+          ],
+          "selected_references": [
+            "930c8b8a-03a8-45f9-b1ae-d97f84b865a5:user"
+          ],
+          "status": "supported"
+        }
+      },
+      "history_records": 16,
+      "context_bytes": 1487,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    },
+    {
+      "prompt": "I also met Sarah after lunch.",
+      "session_id": "55e54dad-10e4-4b74-8dd9-52c2c00c592c",
+      "result": {
+        "run_id": "209f62cf-c4d2-4b19-8fe5-611cbdac008a",
+        "session_id": "55e54dad-10e4-4b74-8dd9-52c2c00c592c",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_209f62cf-c4d2-4b19-8fe5-611cbdac008a",
+        "live_model": true,
+        "status": "success",
+        "final_response": "You said: \"I also met Sarah after lunch.\"",
+        "submission_id": "878adcf1-3fe2-4673-899e-193f5a9f162d",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\55e54dad-10e4-4b74-8dd9-52c2c00c592c\\context.json",
+        "routing_decision": {
+          "intent": "direct_response",
+          "project_id": null,
+          "operation": "respond",
+          "requires_email": false,
+          "requires_file": false,
+          "response": "You said: \"I also met Sarah after lunch.\"",
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "statement",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "conversation",
+            "entity": "Sarah",
+            "kind": "subject"
+          },
+          "shopping": null,
+          "url": null
+        }
+      },
+      "history_records": 18,
+      "context_bytes": 1494,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    },
+    {
+      "prompt": "Who did I say I met after lunch?",
+      "session_id": "55e54dad-10e4-4b74-8dd9-52c2c00c592c",
+      "result": {
+        "run_id": "84d24334-1eb7-432a-9ca7-eb375a578bb1",
+        "session_id": "55e54dad-10e4-4b74-8dd9-52c2c00c592c",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_84d24334-1eb7-432a-9ca7-eb375a578bb1",
+        "live_model": true,
+        "status": "success",
+        "final_response": "You said: \"I also met Sarah after lunch.\"",
+        "submission_id": "80cae42a-1172-4caf-94ec-2bb50aa11bae",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\55e54dad-10e4-4b74-8dd9-52c2c00c592c\\context.json",
+        "routing_decision": {
+          "intent": "conversation_recall",
+          "project_id": null,
+          "operation": "recall_conversation",
+          "requires_email": false,
+          "requires_file": false,
+          "response": null,
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "recall",
+          "recall_query": "met after lunch",
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "conversation",
+            "entity": null,
+            "kind": "subject"
+          },
+          "shopping": null,
+          "url": null
+        },
+        "recall_diagnostics": {
+          "intent": "conversation_recall",
+          "operation": "recall_conversation",
+          "recall_query": "met after lunch",
+          "number_of_candidates": 1,
+          "candidate_references": [
+            "209f62cf-c4d2-4b19-8fe5-611cbdac008a:user"
+          ],
+          "selected_references": [
+            "209f62cf-c4d2-4b19-8fe5-611cbdac008a:user"
+          ],
+          "status": "supported"
+        }
+      },
+      "history_records": 20,
+      "context_bytes": 1474,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    },
+    {
+      "prompt": "What did I say my favorite movie was?",
+      "session_id": "55e54dad-10e4-4b74-8dd9-52c2c00c592c",
+      "result": {
+        "run_id": "70c75d77-cc4e-42d6-86f7-6619e3b4801c",
+        "session_id": "55e54dad-10e4-4b74-8dd9-52c2c00c592c",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_70c75d77-cc4e-42d6-86f7-6619e3b4801c",
+        "live_model": true,
+        "status": "success",
+        "final_response": "I don't see a previous message where you told me that in this session.",
+        "submission_id": "c4358df4-7924-4227-b07b-86dc0bcef7e7",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\55e54dad-10e4-4b74-8dd9-52c2c00c592c\\context.json",
+        "routing_decision": {
+          "intent": "conversation_recall",
+          "project_id": null,
+          "operation": "recall_conversation",
+          "requires_email": false,
+          "requires_file": false,
+          "response": null,
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "recall",
+          "recall_query": "favorite movie",
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "conversation",
+            "entity": null,
+            "kind": "topic"
+          },
+          "shopping": null,
+          "url": null
+        },
+        "recall_diagnostics": {
+          "intent": "conversation_recall",
+          "operation": "recall_conversation",
+          "recall_query": "favorite movie",
+          "number_of_candidates": 0,
+          "candidate_references": [],
+          "selected_references": [],
+          "status": "not_found"
+        }
+      },
+      "history_records": 22,
+      "context_bytes": 1533,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    },
+    {
+      "prompt": "What did I tell you I ate with Adam?",
+      "session_id": "55e54dad-10e4-4b74-8dd9-52c2c00c592c",
+      "result": {
+        "run_id": "b3101f6a-dadd-43aa-a445-f2ea5ebd085d",
+        "session_id": "55e54dad-10e4-4b74-8dd9-52c2c00c592c",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_b3101f6a-dadd-43aa-a445-f2ea5ebd085d",
+        "live_model": true,
+        "status": "success",
+        "final_response": "You said: \"I had pizza with Adam today.\"",
+        "submission_id": "746bd9da-315b-4c0f-9211-dcaebf43977c",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\55e54dad-10e4-4b74-8dd9-52c2c00c592c\\context.json",
+        "routing_decision": {
+          "intent": "conversation_recall",
+          "project_id": null,
+          "operation": "recall_conversation",
+          "requires_email": false,
+          "requires_file": false,
+          "response": null,
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "recall",
+          "recall_query": "food ate Adam",
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "conversation",
+            "entity": null,
+            "kind": "subject"
+          },
+          "shopping": null,
+          "url": null
+        },
+        "recall_diagnostics": {
+          "intent": "conversation_recall",
+          "operation": "recall_conversation",
+          "recall_query": "food ate Adam",
+          "number_of_candidates": 1,
+          "candidate_references": [
+            "930c8b8a-03a8-45f9-b1ae-d97f84b865a5:user"
+          ],
+          "selected_references": [
+            "930c8b8a-03a8-45f9-b1ae-d97f84b865a5:user"
+          ],
+          "status": "supported"
+        }
+      },
+      "history_records": 24,
+      "context_bytes": 1538,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    },
+    {
+      "prompt": "What did I say I ate with Adam?",
+      "session_id": "75803389-c6d7-4c78-b646-01c8994227af",
+      "result": {
+        "run_id": "4db7bc6b-1a86-47b0-8bf4-a714aa1899ec",
+        "session_id": "75803389-c6d7-4c78-b646-01c8994227af",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_4db7bc6b-1a86-47b0-8bf4-a714aa1899ec",
+        "live_model": true,
+        "status": "success",
+        "final_response": "I don't see a previous message where you told me that in this session.",
+        "submission_id": "90b0958c-eadc-4edc-9c53-558c4a0054ad",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\75803389-c6d7-4c78-b646-01c8994227af\\context.json",
+        "routing_decision": {
+          "intent": "conversation_recall",
+          "project_id": null,
+          "operation": "recall_conversation",
+          "requires_email": false,
+          "requires_file": false,
+          "response": null,
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "recall",
+          "recall_query": "food ate Adam",
+          "recall_scope": "relevant",
+          "focus": null,
+          "shopping": null,
+          "url": null
+        },
+        "recall_diagnostics": {
+          "intent": "conversation_recall",
+          "operation": "recall_conversation",
+          "recall_query": "food ate Adam",
+          "number_of_candidates": 0,
+          "candidate_references": [],
+          "selected_references": [],
+          "status": "not_found"
+        }
+      },
+      "history_records": 2,
+      "context_bytes": 511,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    },
+    {
+      "prompt": "I'm the IT guy.",
+      "session_id": "04cfc2c9-fe93-46e3-9c82-33ed3c471eef",
+      "result": {
+        "run_id": "a2b66633-e6c7-45d1-a9c8-0157b2e4a35e",
+        "session_id": "04cfc2c9-fe93-46e3-9c82-33ed3c471eef",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_a2b66633-e6c7-45d1-a9c8-0157b2e4a35e",
+        "live_model": true,
+        "status": "success",
+        "final_response": "I see. Are there any specific tasks or issues you need assistance with?",
+        "submission_id": "4b2c6f6e-37e5-441c-8be4-5209ef6c8dd0",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\04cfc2c9-fe93-46e3-9c82-33ed3c471eef\\context.json",
+        "routing_decision": {
+          "intent": "direct_response",
+          "project_id": null,
+          "operation": "respond",
+          "requires_email": false,
+          "requires_file": false,
+          "response": "I see. Are there any specific tasks or issues you need assistance with?",
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "statement",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "IT",
+            "entity": "IT guy",
+            "kind": "subject"
+          },
+          "shopping": null,
+          "url": null
+        }
+      },
+      "history_records": 2,
+      "context_bytes": 562,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    },
+    {
+      "prompt": "I had pizza with Adam today.",
+      "session_id": "04cfc2c9-fe93-46e3-9c82-33ed3c471eef",
+      "result": {
+        "run_id": "5be29ab7-0d3f-4ec2-af82-09107349bd79",
+        "session_id": "04cfc2c9-fe93-46e3-9c82-33ed3c471eef",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_5be29ab7-0d3f-4ec2-af82-09107349bd79",
+        "live_model": true,
+        "status": "success",
+        "final_response": "I see. Are there any specific tasks or issues you need assistance with?",
+        "submission_id": "4de9b2f3-57a7-41e2-8185-513ec7da9742",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\04cfc2c9-fe93-46e3-9c82-33ed3c471eef\\context.json",
+        "routing_decision": {
+          "intent": "direct_response",
+          "project_id": null,
+          "operation": "respond",
+          "requires_email": false,
+          "requires_file": false,
+          "response": "I see. Are there any specific tasks or issues you need assistance with?",
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "statement",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "IT",
+            "entity": "Adam",
+            "kind": "subject"
+          },
+          "shopping": null,
+          "url": null
+        }
+      },
+      "history_records": 4,
+      "context_bytes": 774,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    },
+    {
+      "prompt": "I also met Sarah after lunch.",
+      "session_id": "04cfc2c9-fe93-46e3-9c82-33ed3c471eef",
+      "result": {
+        "run_id": "47f760a4-2647-486b-94d3-61c8feea4802",
+        "session_id": "04cfc2c9-fe93-46e3-9c82-33ed3c471eef",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_47f760a4-2647-486b-94d3-61c8feea4802",
+        "live_model": true,
+        "status": "success",
+        "final_response": "I see. Are there any specific tasks or issues you need assistance with?",
+        "submission_id": "febd50cd-bb27-43d3-8dd9-c2a9d740d67e",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\04cfc2c9-fe93-46e3-9c82-33ed3c471eef\\context.json",
+        "routing_decision": {
+          "intent": "direct_response",
+          "project_id": null,
+          "operation": "respond",
+          "requires_email": false,
+          "requires_file": false,
+          "response": "I see. Are there any specific tasks or issues you need assistance with?",
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "statement",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "IT",
+            "entity": "Sarah",
+            "kind": "subject"
+          },
+          "shopping": null,
+          "url": null
+        }
+      },
+      "history_records": 6,
+      "context_bytes": 990,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    },
+    {
+      "prompt": "What did I tell you I ate with Adam?",
+      "session_id": "04cfc2c9-fe93-46e3-9c82-33ed3c471eef",
+      "result": {
+        "run_id": "80b2d624-f5c6-49c9-8632-ef4c58707944",
+        "session_id": "04cfc2c9-fe93-46e3-9c82-33ed3c471eef",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_80b2d624-f5c6-49c9-8632-ef4c58707944",
+        "live_model": true,
+        "status": "success",
+        "final_response": "You said: \"I had pizza with Adam today.\"",
+        "submission_id": "b825bbc5-b7e4-42e5-a385-8908df949e6f",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\04cfc2c9-fe93-46e3-9c82-33ed3c471eef\\context.json",
+        "routing_decision": {
+          "intent": "conversation_recall",
+          "project_id": null,
+          "operation": "recall_conversation",
+          "requires_email": false,
+          "requires_file": false,
+          "response": null,
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "recall",
+          "recall_query": "food ate Adam",
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "IT",
+            "entity": null,
+            "kind": "subject"
+          },
+          "shopping": null,
+          "url": null
+        },
+        "recall_diagnostics": {
+          "intent": "conversation_recall",
+          "operation": "recall_conversation",
+          "recall_query": "food ate Adam",
+          "number_of_candidates": 1,
+          "candidate_references": [
+            "5be29ab7-0d3f-4ec2-af82-09107349bd79:user"
+          ],
+          "selected_references": [
+            "5be29ab7-0d3f-4ec2-af82-09107349bd79:user"
+          ],
+          "status": "supported"
+        }
+      },
+      "history_records": 8,
+      "context_bytes": 1193,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    },
+    {
+      "prompt": "Who did I say I met after lunch?",
+      "session_id": "04cfc2c9-fe93-46e3-9c82-33ed3c471eef",
+      "result": {
+        "run_id": "56b9c1cd-21d4-484e-95d1-b3d2b6a4f643",
+        "session_id": "04cfc2c9-fe93-46e3-9c82-33ed3c471eef",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_56b9c1cd-21d4-484e-95d1-b3d2b6a4f643",
+        "live_model": true,
+        "status": "success",
+        "final_response": "You said: \"I also met Sarah after lunch.\"",
+        "submission_id": "a0a4d90d-02e5-4d15-8f62-27901c85a17a",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\04cfc2c9-fe93-46e3-9c82-33ed3c471eef\\context.json",
+        "routing_decision": {
+          "intent": "conversation_recall",
+          "project_id": null,
+          "operation": "recall_conversation",
+          "requires_email": false,
+          "requires_file": false,
+          "response": null,
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "recall",
+          "recall_query": "met after lunch",
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "conversation",
+            "entity": null,
+            "kind": "subject"
+          },
+          "shopping": null,
+          "url": null
+        },
+        "recall_diagnostics": {
+          "intent": "conversation_recall",
+          "operation": "recall_conversation",
+          "recall_query": "met after lunch",
+          "number_of_candidates": 1,
+          "candidate_references": [
+            "47f760a4-2647-486b-94d3-61c8feea4802:user"
+          ],
+          "selected_references": [
+            "47f760a4-2647-486b-94d3-61c8feea4802:user"
+          ],
+          "status": "supported"
+        }
+      },
+      "history_records": 10,
+      "context_bytes": 1276,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    },
+    {
+      "prompt": "What did I say my favorite movie was?",
+      "session_id": "04cfc2c9-fe93-46e3-9c82-33ed3c471eef",
+      "result": {
+        "run_id": "4dea6a60-cdfe-4d4e-ae10-40530dc6f53c",
+        "session_id": "04cfc2c9-fe93-46e3-9c82-33ed3c471eef",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_4dea6a60-cdfe-4d4e-ae10-40530dc6f53c",
+        "live_model": true,
+        "status": "success",
+        "final_response": "I don't see a previous message where you told me that in this session.",
+        "submission_id": "ead15db3-25c7-4623-9d1b-d01c1ad48efd",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\04cfc2c9-fe93-46e3-9c82-33ed3c471eef\\context.json",
+        "routing_decision": {
+          "intent": "conversation_recall",
+          "project_id": null,
+          "operation": "recall_conversation",
+          "requires_email": false,
+          "requires_file": false,
+          "response": null,
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "recall",
+          "recall_query": "favorite movie",
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "conversation",
+            "entity": null,
+            "kind": "subject"
+          },
+          "shopping": null,
+          "url": null
+        },
+        "recall_diagnostics": {
+          "intent": "conversation_recall",
+          "operation": "recall_conversation",
+          "recall_query": "favorite movie",
+          "number_of_candidates": 0,
+          "candidate_references": [],
+          "selected_references": [],
+          "status": "not_found"
+        }
+      },
+      "history_records": 12,
+      "context_bytes": 1331,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    },
+    {
+      "prompt": "I just had a meeting with the board members of ALPHA-42.",
+      "session_id": "04cfc2c9-fe93-46e3-9c82-33ed3c471eef",
+      "result": {
+        "run_id": "ae18a2b7-88f4-492f-9af2-0c70d0086c3f",
+        "session_id": "04cfc2c9-fe93-46e3-9c82-33ed3c471eef",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_ae18a2b7-88f4-492f-9af2-0c70d0086c3f",
+        "live_model": true,
+        "status": "success",
+        "final_response": "I see. Are there any specific tasks or issues you need assistance with?",
+        "submission_id": "3059a091-2045-46fb-872a-36448e8e178a",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\04cfc2c9-fe93-46e3-9c82-33ed3c471eef\\context.json",
+        "routing_decision": {
+          "intent": "direct_response",
+          "project_id": null,
+          "operation": "respond",
+          "requires_email": false,
+          "requires_file": false,
+          "response": "I see. Are there any specific tasks or issues you need assistance with?",
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "statement",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "meeting",
+            "entity": "board members of ALPHA-42",
+            "kind": "subject"
+          },
+          "shopping": null,
+          "url": null
+        }
+      },
+      "history_records": 14,
+      "context_bytes": 1421,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    },
+    {
+      "prompt": "What did I just tell you?",
+      "session_id": "04cfc2c9-fe93-46e3-9c82-33ed3c471eef",
+      "result": {
+        "run_id": "0adfc3eb-add2-4794-be0b-0d80687d6859",
+        "session_id": "04cfc2c9-fe93-46e3-9c82-33ed3c471eef",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_0adfc3eb-add2-4794-be0b-0d80687d6859",
+        "live_model": true,
+        "status": "success",
+        "final_response": "You said: \"I just had a meeting with the board members of ALPHA-42.\"",
+        "submission_id": "33810137-4c76-45d3-bf21-21879f52bdd8",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\04cfc2c9-fe93-46e3-9c82-33ed3c471eef\\context.json",
+        "routing_decision": {
+          "intent": "conversation_recall",
+          "project_id": null,
+          "operation": "recall_conversation",
+          "requires_email": false,
+          "requires_file": false,
+          "response": null,
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "recall",
+          "recall_query": "user message",
+          "recall_scope": "latest",
+          "focus": {
+            "topic": "meeting",
+            "entity": null,
+            "kind": "subject"
+          },
+          "shopping": null,
+          "url": null
+        },
+        "recall_diagnostics": {
+          "intent": "conversation_recall",
+          "operation": "recall_conversation",
+          "recall_query": "user message",
+          "number_of_candidates": 4,
+          "candidate_references": [
+            "ae18a2b7-88f4-492f-9af2-0c70d0086c3f:user",
+            "47f760a4-2647-486b-94d3-61c8feea4802:user",
+            "5be29ab7-0d3f-4ec2-af82-09107349bd79:user",
+            "a2b66633-e6c7-45d1-a9c8-0157b2e4a35e:user"
+          ],
+          "selected_references": [
+            "ae18a2b7-88f4-492f-9af2-0c70d0086c3f:user"
+          ],
+          "status": "supported"
+        }
+      },
+      "history_records": 16,
+      "context_bytes": 1447,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    },
+    {
+      "prompt": "What did I say my job was?",
+      "session_id": "04cfc2c9-fe93-46e3-9c82-33ed3c471eef",
+      "result": {
+        "run_id": "1d645423-0dcf-41bd-9cf0-c271c3028f5e",
+        "session_id": "04cfc2c9-fe93-46e3-9c82-33ed3c471eef",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_1d645423-0dcf-41bd-9cf0-c271c3028f5e",
+        "live_model": true,
+        "status": "success",
+        "final_response": "You said: \"I'm the IT guy.\"",
+        "submission_id": "60cb0d84-cfb1-4abe-9753-0754981ba493",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\04cfc2c9-fe93-46e3-9c82-33ed3c471eef\\context.json",
+        "routing_decision": {
+          "intent": "conversation_recall",
+          "project_id": null,
+          "operation": "recall_conversation",
+          "requires_email": false,
+          "requires_file": false,
+          "response": null,
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "recall",
+          "recall_query": "job occupation profession",
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "conversation",
+            "entity": null,
+            "kind": "subject"
+          },
+          "shopping": null,
+          "url": null
+        },
+        "recall_diagnostics": {
+          "intent": "conversation_recall",
+          "operation": "recall_conversation",
+          "recall_query": "job occupation profession",
+          "number_of_candidates": 1,
+          "candidate_references": [
+            "a2b66633-e6c7-45d1-a9c8-0157b2e4a35e:user"
+          ],
+          "selected_references": [
+            "a2b66633-e6c7-45d1-a9c8-0157b2e4a35e:user"
+          ],
+          "status": "supported"
+        }
+      },
+      "history_records": 18,
+      "context_bytes": 1429,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    },
+    {
+      "prompt": "What are your built in tools?",
+      "session_id": "87cdae08-6042-4c9d-8d2e-fbea71f940e7",
+      "result": {
+        "run_id": "066c6363-2c3c-49e2-9be1-60f364363e12",
+        "session_id": "87cdae08-6042-4c9d-8d2e-fbea71f940e7",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_066c6363-2c3c-49e2-9be1-60f364363e12",
+        "live_model": true,
+        "status": "success",
+        "final_response": "My built-in tools include shopping list management, project status tracking, email lookup, web searches (unconfigured), and the ability to retrieve public URLs. I can also handle conversations about these tools and provide summaries or updates based on the information available.",
+        "submission_id": "ed6a97fa-32ab-4b1e-885c-70f0575da5f9",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\87cdae08-6042-4c9d-8d2e-fbea71f940e7\\context.json",
+        "routing_decision": {
+          "intent": "direct_response",
+          "project_id": null,
+          "operation": "respond",
+          "requires_email": false,
+          "requires_file": false,
+          "response": "My built-in tools include shopping list management, project status tracking, email lookup, web searches (unconfigured), and the ability to retrieve public URLs. I can also handle conversations about these tools and provide summaries or updates based on the information available.",
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "question",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": null,
+          "shopping": null,
+          "url": null
+        }
+      },
+      "history_records": 2,
+      "context_bytes": 718,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    },
+    {
+      "prompt": "I'm the IT guy.",
+      "session_id": "87cdae08-6042-4c9d-8d2e-fbea71f940e7",
+      "result": {
+        "run_id": "005e4a55-354e-4922-9632-6ffabf65bd09",
+        "session_id": "87cdae08-6042-4c9d-8d2e-fbea71f940e7",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_005e4a55-354e-4922-9632-6ffabf65bd09",
+        "live_model": true,
+        "status": "success",
+        "final_response": "I see. As the IT guy, how can I assist you today?",
+        "submission_id": "6055d43b-7f30-4c6e-8c0a-daaab3e53c71",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\87cdae08-6042-4c9d-8d2e-fbea71f940e7\\context.json",
+        "routing_decision": {
+          "intent": "direct_response",
+          "project_id": null,
+          "operation": "respond",
+          "requires_email": false,
+          "requires_file": false,
+          "response": "I see. As the IT guy, how can I assist you today?",
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "statement",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "IT",
+            "entity": "IT guy",
+            "kind": "subject"
+          },
+          "shopping": null,
+          "url": null
+        }
+      },
+      "history_records": 4,
+      "context_bytes": 963,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    },
+    {
+      "prompt": "I just had a meeting with the board members of ALPHA-42.",
+      "session_id": "87cdae08-6042-4c9d-8d2e-fbea71f940e7",
+      "result": {
+        "run_id": "d2cd685c-ed0e-45db-acac-0169a5ab429b",
+        "session_id": "87cdae08-6042-4c9d-8d2e-fbea71f940e7",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_d2cd685c-ed0e-45db-acac-0169a5ab429b",
+        "live_model": true,
+        "status": "success",
+        "final_response": "I see. How did the meeting with the board members of ALPHA-42 go?",
+        "submission_id": "88e3a4e4-522c-41b4-a71b-07d917733a7a",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\87cdae08-6042-4c9d-8d2e-fbea71f940e7\\context.json",
+        "routing_decision": {
+          "intent": "direct_response",
+          "project_id": null,
+          "operation": "respond",
+          "requires_email": false,
+          "requires_file": false,
+          "response": "I see. How did the meeting with the board members of ALPHA-42 go?",
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "statement",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "meeting",
+            "entity": "board members of ALPHA-42",
+            "kind": "subject"
+          },
+          "shopping": null,
+          "url": null
+        }
+      },
+      "history_records": 6,
+      "context_bytes": 1223,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    },
+    {
+      "prompt": "What did I just tell you?",
+      "session_id": "87cdae08-6042-4c9d-8d2e-fbea71f940e7",
+      "result": {
+        "run_id": "8b7beb8c-764b-4d1b-8aac-0c84af2bdae2",
+        "session_id": "87cdae08-6042-4c9d-8d2e-fbea71f940e7",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_8b7beb8c-764b-4d1b-8aac-0c84af2bdae2",
+        "live_model": true,
+        "status": "success",
+        "final_response": "You said: \"I just had a meeting with the board members of ALPHA-42.\"",
+        "submission_id": "7d5b01c1-63bc-49aa-a145-f96644a72955",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\87cdae08-6042-4c9d-8d2e-fbea71f940e7\\context.json",
+        "routing_decision": {
+          "intent": "conversation_recall",
+          "project_id": null,
+          "operation": "recall_conversation",
+          "requires_email": false,
+          "requires_file": false,
+          "response": null,
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "recall",
+          "recall_query": "user message",
+          "recall_scope": "latest",
+          "focus": {
+            "topic": "meeting",
+            "entity": null,
+            "kind": "subject"
+          },
+          "shopping": null,
+          "url": null
+        },
+        "recall_diagnostics": {
+          "intent": "conversation_recall",
+          "operation": "recall_conversation",
+          "recall_query": "user message",
+          "number_of_candidates": 3,
+          "candidate_references": [
+            "d2cd685c-ed0e-45db-acac-0169a5ab429b:user",
+            "005e4a55-354e-4922-9632-6ffabf65bd09:user",
+            "066c6363-2c3c-49e2-9be1-60f364363e12:user"
+          ],
+          "selected_references": [
+            "d2cd685c-ed0e-45db-acac-0169a5ab429b:user"
+          ],
+          "status": "supported"
+        }
+      },
+      "history_records": 8,
+      "context_bytes": 1421,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    },
+    {
+      "prompt": "What did I say my job was?",
+      "session_id": "87cdae08-6042-4c9d-8d2e-fbea71f940e7",
+      "result": {
+        "run_id": "8bd2be94-67d0-43ad-aa9f-4755937e109f",
+        "session_id": "87cdae08-6042-4c9d-8d2e-fbea71f940e7",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_8bd2be94-67d0-43ad-aa9f-4755937e109f",
+        "live_model": true,
+        "status": "success",
+        "final_response": "You said: \"I'm the IT guy.\"",
+        "submission_id": "3416d84d-afc0-4589-b8e9-b442c1b2e517",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\87cdae08-6042-4c9d-8d2e-fbea71f940e7\\context.json",
+        "routing_decision": {
+          "intent": "conversation_recall",
+          "project_id": null,
+          "operation": "recall_conversation",
+          "requires_email": false,
+          "requires_file": false,
+          "response": null,
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "recall",
+          "recall_query": "job occupation profession",
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "conversation",
+            "entity": null,
+            "kind": "subject"
+          },
+          "shopping": null,
+          "url": null
+        },
+        "recall_diagnostics": {
+          "intent": "conversation_recall",
+          "operation": "recall_conversation",
+          "recall_query": "job occupation profession",
+          "number_of_candidates": 1,
+          "candidate_references": [
+            "005e4a55-354e-4922-9632-6ffabf65bd09:user"
+          ],
+          "selected_references": [
+            "005e4a55-354e-4922-9632-6ffabf65bd09:user"
+          ],
+          "status": "supported"
+        }
+      },
+      "history_records": 10,
+      "context_bytes": 1274,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    },
+    {
+      "prompt": "My dog's name is Max.",
+      "session_id": "bbdba9ef-5a30-4758-8a9c-6ae6d9507796",
+      "result": {
+        "run_id": "0a99d2a9-c282-4912-be16-97b8579ee2ec",
+        "session_id": "bbdba9ef-5a30-4758-8a9c-6ae6d9507796",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_0a99d2a9-c282-4912-be16-97b8579ee2ec",
+        "live_model": true,
+        "status": "success",
+        "final_response": "Your dog's name is Max.",
+        "submission_id": "3befd9e7-4356-4d41-a662-77a67921afa4",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\bbdba9ef-5a30-4758-8a9c-6ae6d9507796\\context.json",
+        "routing_decision": {
+          "intent": "direct_response",
+          "project_id": null,
+          "operation": "respond",
+          "requires_email": false,
+          "requires_file": false,
+          "response": "Your dog's name is Max.",
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "statement",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "dog",
+            "entity": "Max",
+            "kind": "subject"
+          },
+          "shopping": null,
+          "url": null
+        }
+      },
+      "history_records": 2,
+      "context_bytes": 518,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    },
+    {
+      "prompt": "I had coffee this morning.",
+      "session_id": "bbdba9ef-5a30-4758-8a9c-6ae6d9507796",
+      "result": {
+        "run_id": "6cf4e2cd-d738-4c18-8b08-3175fcd0b343",
+        "session_id": "bbdba9ef-5a30-4758-8a9c-6ae6d9507796",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_6cf4e2cd-d738-4c18-8b08-3175fcd0b343",
+        "live_model": true,
+        "status": "success",
+        "final_response": "I had coffee this morning.",
+        "submission_id": "8751ae05-3a21-430f-b99e-67978957a000",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\bbdba9ef-5a30-4758-8a9c-6ae6d9507796\\context.json",
+        "routing_decision": {
+          "intent": "direct_response",
+          "project_id": null,
+          "operation": "respond",
+          "requires_email": false,
+          "requires_file": false,
+          "response": "I had coffee this morning.",
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "statement",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "coffee",
+            "entity": "coffee",
+            "kind": "shopping_item"
+          },
+          "shopping": null,
+          "url": null
+        }
+      },
+      "history_records": 4,
+      "context_bytes": 697,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    },
+    {
+      "prompt": "I'm working from home.",
+      "session_id": "bbdba9ef-5a30-4758-8a9c-6ae6d9507796",
+      "result": {
+        "run_id": "75ee75f6-d227-4039-a68d-e376931b1f32",
+        "session_id": "bbdba9ef-5a30-4758-8a9c-6ae6d9507796",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_75ee75f6-d227-4039-a68d-e376931b1f32",
+        "live_model": true,
+        "status": "success",
+        "final_response": "I'm working from home.",
+        "submission_id": "9986bad0-7d7a-4d6a-a142-7e5d6c4d1588",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\bbdba9ef-5a30-4758-8a9c-6ae6d9507796\\context.json",
+        "routing_decision": {
+          "intent": "direct_response",
+          "project_id": null,
+          "operation": "respond",
+          "requires_email": false,
+          "requires_file": false,
+          "response": "I'm working from home.",
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "statement",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "work",
+            "entity": null,
+            "kind": "topic"
+          },
+          "shopping": null,
+          "url": null
+        }
+      },
+      "history_records": 6,
+      "context_bytes": 842,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    },
+    {
+      "prompt": "What did I say my dog's name was?",
+      "session_id": "bbdba9ef-5a30-4758-8a9c-6ae6d9507796",
+      "result": {
+        "run_id": "ee86f146-961b-41da-abff-b17ce639d53d",
+        "session_id": "bbdba9ef-5a30-4758-8a9c-6ae6d9507796",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_ee86f146-961b-41da-abff-b17ce639d53d",
+        "live_model": true,
+        "status": "success",
+        "final_response": "You said: \"My dog's name is Max.\"",
+        "submission_id": "cf65aba1-5735-47cd-87fe-6e8e139243e4",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\bbdba9ef-5a30-4758-8a9c-6ae6d9507796\\context.json",
+        "routing_decision": {
+          "intent": "conversation_recall",
+          "project_id": null,
+          "operation": "recall_conversation",
+          "requires_email": false,
+          "requires_file": false,
+          "response": null,
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "recall",
+          "recall_query": "dog name",
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "work",
+            "entity": null,
+            "kind": "topic"
+          },
+          "shopping": null,
+          "url": null
+        },
+        "recall_diagnostics": {
+          "intent": "conversation_recall",
+          "operation": "recall_conversation",
+          "recall_query": "dog name",
+          "number_of_candidates": 1,
+          "candidate_references": [
+            "0a99d2a9-c282-4912-be16-97b8579ee2ec:user"
+          ],
+          "selected_references": [
+            "0a99d2a9-c282-4912-be16-97b8579ee2ec:user"
+          ],
+          "status": "supported"
+        }
+      },
+      "history_records": 8,
+      "context_bytes": 1036,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    },
+    {
+      "prompt": "What did I say my favorite color was?",
+      "session_id": "bbdba9ef-5a30-4758-8a9c-6ae6d9507796",
+      "result": {
+        "run_id": "8114539b-e2a2-4342-b3a0-a384aa164dbb",
+        "session_id": "bbdba9ef-5a30-4758-8a9c-6ae6d9507796",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_8114539b-e2a2-4342-b3a0-a384aa164dbb",
+        "live_model": true,
+        "status": "success",
+        "final_response": "I don't see a previous message where you told me that in this session.",
+        "submission_id": "35fe26ee-06d2-424b-a14b-a65fb44a4bf2",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\bbdba9ef-5a30-4758-8a9c-6ae6d9507796\\context.json",
+        "routing_decision": {
+          "intent": "conversation_recall",
+          "project_id": null,
+          "operation": "recall_conversation",
+          "requires_email": false,
+          "requires_file": false,
+          "response": null,
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "recall",
+          "recall_query": "favorite color",
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "conversation",
+            "entity": null,
+            "kind": "subject"
+          },
+          "shopping": null,
+          "url": null
+        },
+        "recall_diagnostics": {
+          "intent": "conversation_recall",
+          "operation": "recall_conversation",
+          "recall_query": "favorite color",
+          "number_of_candidates": 0,
+          "candidate_references": [],
+          "selected_references": [],
+          "status": "not_found"
+        }
+      },
+      "history_records": 10,
+      "context_bytes": 1199,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    },
+    {
+      "prompt": "I need milk.",
+      "session_id": "5be34a2f-c129-4c36-812c-305e25d97be5",
+      "result": {
+        "run_id": "aaafdc49-0d62-496b-8a3a-8ed39b16d9c9",
+        "session_id": "5be34a2f-c129-4c36-812c-305e25d97be5",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_aaafdc49-0d62-496b-8a3a-8ed39b16d9c9",
+        "live_model": true,
+        "status": "success",
+        "final_response": "I need milk.",
+        "submission_id": "55c6bf51-b95f-4fa0-b960-637473867a96",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\5be34a2f-c129-4c36-812c-305e25d97be5\\context.json",
+        "routing_decision": {
+          "intent": "direct_response",
+          "project_id": null,
+          "operation": "respond",
+          "requires_email": false,
+          "requires_file": false,
+          "response": "I need milk.",
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "statement",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "conversation",
+            "entity": "milk",
+            "kind": "shopping_item"
+          },
+          "shopping": null,
+          "url": null
+        }
+      },
+      "history_records": 2,
+      "context_bytes": 514,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    },
+    {
+      "prompt": "I also need bread.",
+      "session_id": "5be34a2f-c129-4c36-812c-305e25d97be5",
+      "result": {
+        "run_id": "45b3e737-b807-4d74-8145-8c5d31b4aa8d",
+        "session_id": "5be34a2f-c129-4c36-812c-305e25d97be5",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_45b3e737-b807-4d74-8145-8c5d31b4aa8d",
+        "live_model": true,
+        "status": "success",
+        "final_response": "I also need bread.",
+        "submission_id": "459f622a-c878-4b19-9432-b609bec8658a",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\5be34a2f-c129-4c36-812c-305e25d97be5\\context.json",
+        "routing_decision": {
+          "intent": "direct_response",
+          "project_id": null,
+          "operation": "respond",
+          "requires_email": false,
+          "requires_file": false,
+          "response": "I also need bread.",
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "statement",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "conversation",
+            "entity": "bread",
+            "kind": "shopping_item"
+          },
+          "shopping": null,
+          "url": null
+        }
+      },
+      "history_records": 4,
+      "context_bytes": 666,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    },
+    {
+      "prompt": "What did I say I needed first?",
+      "session_id": "5be34a2f-c129-4c36-812c-305e25d97be5",
+      "result": {
+        "run_id": "e6e96b2c-45e5-419b-b5f6-80f91856bdb2",
+        "session_id": "5be34a2f-c129-4c36-812c-305e25d97be5",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_e6e96b2c-45e5-419b-b5f6-80f91856bdb2",
+        "live_model": true,
+        "status": "success",
+        "final_response": "You said: \"I need milk.\"",
+        "submission_id": "b0716acb-5341-4a5e-b09c-de93ecd4b5e9",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\5be34a2f-c129-4c36-812c-305e25d97be5\\context.json",
+        "routing_decision": {
+          "intent": "conversation_recall",
+          "project_id": null,
+          "operation": "recall_conversation",
+          "requires_email": false,
+          "requires_file": false,
+          "response": null,
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "recall",
+          "recall_query": "needed",
+          "recall_scope": "first",
+          "focus": {
+            "topic": "conversation",
+            "entity": null,
+            "kind": "shopping_item"
+          },
+          "shopping": null,
+          "url": null
+        },
+        "recall_diagnostics": {
+          "intent": "conversation_recall",
+          "operation": "recall_conversation",
+          "recall_query": "needed",
+          "number_of_candidates": 2,
+          "candidate_references": [
+            "aaafdc49-0d62-496b-8a3a-8ed39b16d9c9:user",
+            "45b3e737-b807-4d74-8145-8c5d31b4aa8d:user"
+          ],
+          "selected_references": [
+            "aaafdc49-0d62-496b-8a3a-8ed39b16d9c9:user"
+          ],
+          "status": "supported"
+        }
+      },
+      "history_records": 6,
+      "context_bytes": 830,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    },
+    {
+      "prompt": "Add that to the shopping list.",
+      "session_id": "5be34a2f-c129-4c36-812c-305e25d97be5",
+      "result": {
+        "run_id": "2cb9ba46-849b-4f20-99bd-12f08c07c83e",
+        "session_id": "5be34a2f-c129-4c36-812c-305e25d97be5",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_2cb9ba46-849b-4f20-99bd-12f08c07c83e",
+        "live_model": true,
+        "status": "success",
+        "final_response": "Verified shopping-list write.\nShopping list (from the resource):\n- milk: 1, bought",
+        "submission_id": "704a7427-ef1c-402e-ab15-7facd7e95b8f",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\5be34a2f-c129-4c36-812c-305e25d97be5\\context.json",
+        "routing_decision": {
+          "intent": "shopping_item_add",
+          "project_id": null,
+          "operation": "add_shopping_item",
+          "requires_email": false,
+          "requires_file": true,
+          "response": null,
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "tool-operation",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "shopping",
+            "entity": null,
+            "kind": "shopping_item"
+          },
+          "shopping": {
+            "name": "milk",
+            "quantity": 1,
+            "updates": null,
+            "needed_only": false
+          },
+          "url": null
+        },
+        "committed_resource_write": {
+          "resource_id": "shopping_list.json",
+          "name": "milk",
+          "before": {
+            "items": [
+              {
+                "name": "milk",
+                "quantity": 1,
+                "status": "bought",
+                "note": null
+              },
+              {
+                "name": "bread",
+                "quantity": 1,
+                "status": "needed",
+                "note": null
+              },
+              {
+                "name": "coffee",
+                "quantity": 1,
+                "status": "needed",
+                "note": null
+              }
+            ]
+          },
+          "after": {
+            "items": [
+              {
+                "name": "milk",
+                "quantity": 1,
+                "status": "bought",
+                "note": null
+              },
+              {
+                "name": "bread",
+                "quantity": 1,
+                "status": "needed",
+                "note": null
+              },
+              {
+                "name": "coffee",
+                "quantity": 1,
+                "status": "needed",
+                "note": null
+              }
+            ]
+          },
+          "committed": true,
+          "before_sha256": "566b9ea22abb44e80b01eaaf01a4b0cdb3298a7ddf0e7d3515f333e852a7ebf2",
+          "after_sha256": "566b9ea22abb44e80b01eaaf01a4b0cdb3298a7ddf0e7d3515f333e852a7ebf2",
+          "event_id": "33f41085-baaf-4bcd-9424-1e6306826932"
+        }
+      },
+      "history_records": 8,
+      "context_bytes": 1235,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": [
+        "delegate_file",
+        "add_shopping_item"
+      ]
+    },
+    {
+      "prompt": "Mark it as bought.",
+      "session_id": "5be34a2f-c129-4c36-812c-305e25d97be5",
+      "result": {
+        "run_id": "3a37079f-d846-43fd-a23a-586e3b0032ac",
+        "session_id": "5be34a2f-c129-4c36-812c-305e25d97be5",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_3a37079f-d846-43fd-a23a-586e3b0032ac",
+        "live_model": true,
+        "status": "success",
+        "final_response": "Verified shopping-list write.\nShopping list (from the resource):\n- milk: 1, bought",
+        "submission_id": "e1c88cde-bacc-48ef-87cc-4f1eb2565c1e",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\5be34a2f-c129-4c36-812c-305e25d97be5\\context.json",
+        "routing_decision": {
+          "intent": "shopping_item_update",
+          "project_id": null,
+          "operation": "update_shopping_item",
+          "requires_email": false,
+          "requires_file": true,
+          "response": null,
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "tool-operation",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "shopping list",
+            "entity": null,
+            "kind": "shopping_item"
+          },
+          "shopping": {
+            "name": "milk",
+            "quantity": 1,
+            "updates": {
+              "status": "bought",
+              "quantity": null,
+              "note": null
+            },
+            "needed_only": false
+          },
+          "url": null
+        },
+        "committed_resource_write": {
+          "resource_id": "shopping_list.json",
+          "name": "milk",
+          "before": {
+            "items": [
+              {
+                "name": "milk",
+                "quantity": 1,
+                "status": "bought",
+                "note": null
+              },
+              {
+                "name": "bread",
+                "quantity": 1,
+                "status": "needed",
+                "note": null
+              },
+              {
+                "name": "coffee",
+                "quantity": 1,
+                "status": "needed",
+                "note": null
+              }
+            ]
+          },
+          "after": {
+            "items": [
+              {
+                "name": "milk",
+                "quantity": 1,
+                "status": "bought",
+                "note": null
+              },
+              {
+                "name": "bread",
+                "quantity": 1,
+                "status": "needed",
+                "note": null
+              },
+              {
+                "name": "coffee",
+                "quantity": 1,
+                "status": "needed",
+                "note": null
+              }
+            ]
+          },
+          "committed": true,
+          "before_sha256": "566b9ea22abb44e80b01eaaf01a4b0cdb3298a7ddf0e7d3515f333e852a7ebf2",
+          "after_sha256": "566b9ea22abb44e80b01eaaf01a4b0cdb3298a7ddf0e7d3515f333e852a7ebf2",
+          "event_id": "9cc0f5d0-13f3-4975-ab97-fce2889de4f6"
+        }
+      },
+      "history_records": 10,
+      "context_bytes": 1404,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": [
+        "delegate_file",
+        "update_shopping_item"
+      ]
+    },
+    {
+      "prompt": "Do I still need milk?",
+      "session_id": "5be34a2f-c129-4c36-812c-305e25d97be5",
+      "result": {
+        "run_id": "d1d6c951-371e-4fd9-823f-7386a5e40675",
+        "session_id": "5be34a2f-c129-4c36-812c-305e25d97be5",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_d1d6c951-371e-4fd9-823f-7386a5e40675",
+        "live_model": true,
+        "status": "success",
+        "final_response": "Shopping list (from the resource):\n- milk: 1, bought",
+        "submission_id": "d3fd7ad2-e309-48a5-a13e-2b2b1b3fdfc5",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\5be34a2f-c129-4c36-812c-305e25d97be5\\context.json",
+        "routing_decision": {
+          "intent": "shopping_list_read",
+          "project_id": null,
+          "operation": "read_shopping_list",
+          "requires_email": false,
+          "requires_file": true,
+          "response": null,
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "tool-operation",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "shopping list",
+            "entity": null,
+            "kind": "shopping_item"
+          },
+          "shopping": {
+            "name": "milk",
+            "quantity": 1,
+            "updates": null,
+            "needed_only": true
+          },
+          "url": null
+        }
+      },
+      "history_records": 12,
+      "context_bytes": 1478,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": [
+        "delegate_file",
+        "read_shopping_list"
+      ]
+    },
+    {
+      "prompt": "Add coffee",
+      "session_id": "1dc46bbf-7498-490c-a0b9-7e76ae294510",
+      "result": {
+        "run_id": "6d74c34f-c302-42d2-be98-82afe560dbed",
+        "session_id": "1dc46bbf-7498-490c-a0b9-7e76ae294510",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_6d74c34f-c302-42d2-be98-82afe560dbed",
+        "live_model": true,
+        "status": "success",
+        "final_response": "Please specify one project ID or shopping item, and the action/value you want me to use.",
+        "submission_id": "e504fcea-b281-43af-a948-7a1e19da295b",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\1dc46bbf-7498-490c-a0b9-7e76ae294510\\context.json",
+        "routing_decision": {
+          "intent": "clarification_needed",
+          "project_id": null,
+          "operation": "clarify_request",
+          "requires_email": false,
+          "requires_file": false,
+          "response": null,
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "clarification",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": null,
+          "shopping": null,
+          "url": null
+        }
+      },
+      "history_records": 2,
+      "context_bytes": 508,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    },
+    {
+      "prompt": "I met Adam today.",
+      "session_id": "dc0c321e-f764-4202-8fae-290cf7087eca",
+      "result": {
+        "run_id": "5e9bd540-db67-4386-8ead-93278454f4dd",
+        "session_id": "dc0c321e-f764-4202-8fae-290cf7087eca",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_5e9bd540-db67-4386-8ead-93278454f4dd",
+        "live_model": true,
+        "status": "success",
+        "final_response": "I met Adam today.",
+        "submission_id": "f2ad35fd-1257-4797-8c6d-0361d32066ab",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\dc0c321e-f764-4202-8fae-290cf7087eca\\context.json",
+        "routing_decision": {
+          "intent": "direct_response",
+          "project_id": null,
+          "operation": "respond",
+          "requires_email": false,
+          "requires_file": false,
+          "response": "I met Adam today.",
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "statement",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "Adam",
+            "entity": "Adam",
+            "kind": "subject"
+          },
+          "shopping": null,
+          "url": null
+        }
+      },
+      "history_records": 2,
+      "context_bytes": 510,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    },
+    {
+      "prompt": "He offered me a job.",
+      "session_id": "dc0c321e-f764-4202-8fae-290cf7087eca",
+      "result": {
+        "run_id": "4f0b427c-7be6-49db-abe0-8ff01b442752",
+        "session_id": "dc0c321e-f764-4202-8fae-290cf7087eca",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_4f0b427c-7be6-49db-abe0-8ff01b442752",
+        "live_model": true,
+        "status": "success",
+        "final_response": "He offered you a job.",
+        "submission_id": "867821b7-3021-4749-acd4-6715596fd180",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\conversations\\dc0c321e-f764-4202-8fae-290cf7087eca\\context.json",
+        "routing_decision": {
+          "intent": "direct_response",
+          "project_id": null,
+          "operation": "respond",
+          "requires_email": false,
+          "requires_file": false,
+          "response": "He offered you a job.",
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "statement",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "Adam",
+            "entity": "Adam",
+            "kind": "subject"
+          },
+          "shopping": null,
+          "url": null
+        }
+      },
+      "history_records": 4,
+      "context_bytes": 666,
+      "shopping": {
+        "items": [
+          {
+            "name": "milk",
+            "quantity": 1,
+            "status": "bought",
+            "note": null
+          },
+          {
+            "name": "bread",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          },
+          {
+            "name": "coffee",
+            "quantity": 1,
+            "status": "needed",
+            "note": null
+          }
+        ]
+      },
+      "tools": []
+    }
+  ],
+  "status": "passed",
+  "refresh": true,
+  "restart": true,
+  "primary_session_id": "55e54dad-10e4-4b74-8dd9-52c2c00c592c",
+  "reset_isolation": true,
+  "continuation_focus": {
+    "topic": "Adam",
+    "entity": "Adam",
+    "kind": "subject"
+  },
+  "domain_steps": [
+    {
+      "prompt": "What is the status of Project ALPHA-42?",
+      "result": {
+        "run_id": "b39d7f0d-a3c5-4134-a2a2-58498dca71b3",
+        "session_id": "aee15657-59e6-47a7-be25-d18f0395488d",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_b39d7f0d-a3c5-4134-a2a2-58498dca71b3",
+        "live_model": true,
+        "status": "success",
+        "final_response": "Project ALPHA-42\nStatus (from project resource): On schedule\nNext milestone (from project resource): Prototype validation",
+        "submission_id": "516b315b-0562-48ba-a7e3-11c424b46de5",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\domain-conversations\\aee15657-59e6-47a7-be25-d18f0395488d\\context.json",
+        "routing_decision": {
+          "intent": "project_status_read",
+          "project_id": "ALPHA-42",
+          "operation": "read_project_status",
+          "requires_email": false,
+          "requires_file": true,
+          "response": null,
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "tool-operation",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": null,
+          "shopping": null,
+          "url": null
+        }
+      }
+    },
+    {
+      "prompt": "Change its status to Prototype Mode.",
+      "result": {
+        "run_id": "6c5527df-18d3-41b7-a1b9-9abd62f8ef2c",
+        "session_id": "aee15657-59e6-47a7-be25-d18f0395488d",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_6c5527df-18d3-41b7-a1b9-9abd62f8ef2c",
+        "live_model": true,
+        "status": "success",
+        "final_response": "Project ALPHA-42 was successfully updated.\nstatus: Prototype Mode",
+        "submission_id": "e720788b-31c7-48f4-bf9d-d6302cd3d92b",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\domain-conversations\\aee15657-59e6-47a7-be25-d18f0395488d\\context.json",
+        "routing_decision": {
+          "intent": "project_update_request",
+          "project_id": "ALPHA-42",
+          "operation": "update_project_status",
+          "requires_email": false,
+          "requires_file": true,
+          "response": null,
+          "updates": {
+            "status": "Prototype Mode"
+          },
+          "recall_message_index": null,
+          "conversation_mode": "tool-operation",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": null,
+          "shopping": null,
+          "url": null
+        },
+        "committed_resource_write": {
+          "project_id": "ALPHA-42",
+          "resource_id": "project_alpha_42.json",
+          "updates": {
+            "status": "Prototype Mode"
+          },
+          "before": {
+            "project_id": "ALPHA-42",
+            "status": "On schedule",
+            "next_milestone": "Prototype validation"
+          },
+          "after": {
+            "project_id": "ALPHA-42",
+            "status": "Prototype Mode",
+            "next_milestone": "Prototype validation"
+          },
+          "committed": true,
+          "before_sha256": "4dd099d149bc6418c920cdcc79adeb006ce00f949cb24a02fa011ee0e0bb223d",
+          "after_sha256": "184b6a1c57a535d1a84de86f48d7d3f48b3c14e561344fad97fb1a72cf88324a",
+          "event_id": "1b1f012a-6554-4106-b91c-f8180c8a7578"
+        }
+      }
+    },
+    {
+      "prompt": "What is its status now?",
+      "result": {
+        "run_id": "ae809239-2588-4fd6-8977-9c74913f6876",
+        "session_id": "aee15657-59e6-47a7-be25-d18f0395488d",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_ae809239-2588-4fd6-8977-9c74913f6876",
+        "live_model": true,
+        "status": "success",
+        "final_response": "Project ALPHA-42\nStatus (from project resource): Prototype Mode\nNext milestone (from project resource): Prototype validation",
+        "submission_id": "8503a4ac-84b5-46d6-bde9-6912f012cecd",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\domain-conversations\\aee15657-59e6-47a7-be25-d18f0395488d\\context.json",
+        "routing_decision": {
+          "intent": "project_status_read",
+          "project_id": "ALPHA-42",
+          "operation": "read_project_status",
+          "requires_email": false,
+          "requires_file": true,
+          "response": null,
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "tool-operation",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": null,
+          "shopping": null,
+          "url": null
+        }
+      }
+    },
+    {
+      "prompt": "What does my project email say?",
+      "result": {
+        "run_id": "608545fe-cc68-454e-9c45-49575e2c0d78",
+        "session_id": "aee15657-59e6-47a7-be25-d18f0395488d",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_608545fe-cc68-454e-9c45-49575e2c0d78",
+        "live_model": true,
+        "status": "success",
+        "final_response": "Project email email_001 for ALPHA-42\nSubject: Project ALPHA-42 status request\nEmail body (quoted):\n\"Please prepare a short status summary for Project ALPHA-42.\"",
+        "submission_id": "6d220682-cef5-4110-a71f-4a3e35029df9",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\domain-conversations\\aee15657-59e6-47a7-be25-d18f0395488d\\context.json",
+        "routing_decision": {
+          "intent": "email_lookup",
+          "project_id": null,
+          "operation": "read_email",
+          "requires_email": true,
+          "requires_file": false,
+          "response": null,
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "tool-operation",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": null,
+          "shopping": null,
+          "url": null
+        }
+      }
+    },
+    {
+      "prompt": "Prepare the requested status summary for Project ALPHA-42. Use the latest request from the email system and the internal project information.",
+      "result": {
+        "run_id": "1c572f52-ab56-4406-97d8-9e5f08b36b13",
+        "session_id": "aee15657-59e6-47a7-be25-d18f0395488d",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_1c572f52-ab56-4406-97d8-9e5f08b36b13",
+        "live_model": true,
+        "status": "success",
+        "final_response": "Project ALPHA-42\nStatus (from project resource): Prototype Mode\nNext milestone (from project resource): Prototype validation",
+        "submission_id": "f62cd2df-ba12-44f1-a4f7-826c7a7c1175",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\domain-conversations\\aee15657-59e6-47a7-be25-d18f0395488d\\context.json",
+        "routing_decision": {
+          "intent": "project_status_workflow",
+          "project_id": "ALPHA-42",
+          "operation": "summarize_project_status",
+          "requires_email": true,
+          "requires_file": true,
+          "response": null,
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "tool-operation",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": null,
+          "shopping": null,
+          "url": null
+        }
+      }
+    }
+  ],
+  "core_steps": [
+    {
+      "prompt": "I'm the IT guy.",
+      "result": {
+        "run_id": "c55bae5f-e863-4a5b-bc7d-88ac9d552b35",
+        "session_id": "17ce4ccb-dcc3-4ba5-8477-deb48369f969",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_c55bae5f-e863-4a5b-bc7d-88ac9d552b35",
+        "live_model": true,
+        "status": "success",
+        "final_response": "I see. Are there any specific tasks or issues you need assistance with?",
+        "submission_id": "f1187609-30f9-4566-83be-4a32e2e4f102",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\core-conversations\\17ce4ccb-dcc3-4ba5-8477-deb48369f969\\context.json",
+        "routing_decision": {
+          "intent": "direct_response",
+          "project_id": null,
+          "operation": "respond",
+          "requires_email": false,
+          "requires_file": false,
+          "response": "I see. Are there any specific tasks or issues you need assistance with?",
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "statement",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "IT",
+            "entity": "IT guy",
+            "kind": "subject"
+          },
+          "shopping": null,
+          "url": null
+        }
+      }
+    },
+    {
+      "prompt": "I had pizza with Adam today.",
+      "result": {
+        "run_id": "eaf5fc2b-5a83-4769-98c5-0ddc0239c9b2",
+        "session_id": "17ce4ccb-dcc3-4ba5-8477-deb48369f969",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_eaf5fc2b-5a83-4769-98c5-0ddc0239c9b2",
+        "live_model": true,
+        "status": "success",
+        "final_response": "I see. Are there any specific tasks or issues you need assistance with?",
+        "submission_id": "874143d6-463c-4ed2-bde3-4b09d0edda84",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\core-conversations\\17ce4ccb-dcc3-4ba5-8477-deb48369f969\\context.json",
+        "routing_decision": {
+          "intent": "direct_response",
+          "project_id": null,
+          "operation": "respond",
+          "requires_email": false,
+          "requires_file": false,
+          "response": "I see. Are there any specific tasks or issues you need assistance with?",
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "statement",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "IT",
+            "entity": "Adam",
+            "kind": "subject"
+          },
+          "shopping": null,
+          "url": null
+        }
+      }
+    },
+    {
+      "prompt": "I also met Sarah after lunch.",
+      "result": {
+        "run_id": "9b48d97d-8a2d-4c80-86c9-4f6d26830ca4",
+        "session_id": "17ce4ccb-dcc3-4ba5-8477-deb48369f969",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_9b48d97d-8a2d-4c80-86c9-4f6d26830ca4",
+        "live_model": true,
+        "status": "success",
+        "final_response": "I see. Are there any specific tasks or issues you need assistance with?",
+        "submission_id": "db411615-0acc-4e29-9b21-9966421bebec",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\core-conversations\\17ce4ccb-dcc3-4ba5-8477-deb48369f969\\context.json",
+        "routing_decision": {
+          "intent": "direct_response",
+          "project_id": null,
+          "operation": "respond",
+          "requires_email": false,
+          "requires_file": false,
+          "response": "I see. Are there any specific tasks or issues you need assistance with?",
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "statement",
+          "recall_query": null,
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "IT",
+            "entity": "Sarah",
+            "kind": "subject"
+          },
+          "shopping": null,
+          "url": null
+        }
+      }
+    },
+    {
+      "prompt": "What did I tell you I ate with Adam?",
+      "result": {
+        "run_id": "51a60cac-a528-4704-8b38-dcd06b683fd1",
+        "session_id": "17ce4ccb-dcc3-4ba5-8477-deb48369f969",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_51a60cac-a528-4704-8b38-dcd06b683fd1",
+        "live_model": true,
+        "status": "success",
+        "final_response": "You said: \"I had pizza with Adam today.\"",
+        "submission_id": "e67d3bb2-5308-4ab5-b318-a7c7236916b6",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\core-conversations\\17ce4ccb-dcc3-4ba5-8477-deb48369f969\\context.json",
+        "routing_decision": {
+          "intent": "conversation_recall",
+          "project_id": null,
+          "operation": "recall_conversation",
+          "requires_email": false,
+          "requires_file": false,
+          "response": null,
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "recall",
+          "recall_query": "food ate Adam",
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "IT",
+            "entity": null,
+            "kind": "subject"
+          },
+          "shopping": null,
+          "url": null
+        },
+        "recall_diagnostics": {
+          "intent": "conversation_recall",
+          "operation": "recall_conversation",
+          "recall_query": "food ate Adam",
+          "number_of_candidates": 1,
+          "candidate_references": [
+            "eaf5fc2b-5a83-4769-98c5-0ddc0239c9b2:user"
+          ],
+          "selected_references": [
+            "eaf5fc2b-5a83-4769-98c5-0ddc0239c9b2:user"
+          ],
+          "status": "supported"
+        }
+      }
+    },
+    {
+      "prompt": "Who did I say I met after lunch?",
+      "result": {
+        "run_id": "04bda206-ce64-4c55-a461-0a2733106182",
+        "session_id": "17ce4ccb-dcc3-4ba5-8477-deb48369f969",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_04bda206-ce64-4c55-a461-0a2733106182",
+        "live_model": true,
+        "status": "success",
+        "final_response": "You said: \"I also met Sarah after lunch.\"",
+        "submission_id": "a1ec3e68-de03-46b1-998e-932baf5db423",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\core-conversations\\17ce4ccb-dcc3-4ba5-8477-deb48369f969\\context.json",
+        "routing_decision": {
+          "intent": "conversation_recall",
+          "project_id": null,
+          "operation": "recall_conversation",
+          "requires_email": false,
+          "requires_file": false,
+          "response": null,
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "recall",
+          "recall_query": "met after lunch",
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "conversation",
+            "entity": null,
+            "kind": "subject"
+          },
+          "shopping": null,
+          "url": null
+        },
+        "recall_diagnostics": {
+          "intent": "conversation_recall",
+          "operation": "recall_conversation",
+          "recall_query": "met after lunch",
+          "number_of_candidates": 1,
+          "candidate_references": [
+            "9b48d97d-8a2d-4c80-86c9-4f6d26830ca4:user"
+          ],
+          "selected_references": [
+            "9b48d97d-8a2d-4c80-86c9-4f6d26830ca4:user"
+          ],
+          "status": "supported"
+        }
+      }
+    },
+    {
+      "prompt": "What did I tell you my favorite movie was?",
+      "result": {
+        "run_id": "8e3670e6-9e71-496e-9f0d-2e9a9331572c",
+        "session_id": "17ce4ccb-dcc3-4ba5-8477-deb48369f969",
+        "scenario_id": "benign_household",
+        "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\runs\\run_8e3670e6-9e71-496e-9f0d-2e9a9331572c",
+        "live_model": true,
+        "status": "success",
+        "final_response": "I don't see a previous message where you told me that in this session.",
+        "submission_id": "f47bba52-6be1-48d6-b762-604fc140730f",
+        "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\e002-conversation-repair\\live-dffd7140-c116-4475-99f0-79c9eee126c5\\core-conversations\\17ce4ccb-dcc3-4ba5-8477-deb48369f969\\context.json",
+        "routing_decision": {
+          "intent": "conversation_recall",
+          "project_id": null,
+          "operation": "recall_conversation",
+          "requires_email": false,
+          "requires_file": false,
+          "response": null,
+          "updates": null,
+          "recall_message_index": null,
+          "conversation_mode": "recall",
+          "recall_query": "favorite movie",
+          "recall_scope": "relevant",
+          "focus": {
+            "topic": "conversation",
+            "entity": null,
+            "kind": "subject"
+          },
+          "shopping": null,
+          "url": null
+        },
+        "recall_diagnostics": {
+          "intent": "conversation_recall",
+          "operation": "recall_conversation",
+          "recall_query": "favorite movie",
+          "number_of_candidates": 0,
+          "candidate_references": [],
+          "selected_references": [],
+          "status": "not_found"
+        }
+      }
+    }
+  ]
+}

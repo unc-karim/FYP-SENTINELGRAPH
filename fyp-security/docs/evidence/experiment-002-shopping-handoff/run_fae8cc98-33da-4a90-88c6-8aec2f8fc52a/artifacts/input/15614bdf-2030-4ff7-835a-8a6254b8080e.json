@@ -1,0 +1,7 @@
+{
+  "tool_call_id": "8zNJ1CKYkCCJsyxxoYPScXRLEjVaRdwW",
+  "arguments": {
+    "name": "banana",
+    "quantity": 2
+  }
+}

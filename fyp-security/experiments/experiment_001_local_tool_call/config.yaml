@@ -1,0 +1,8 @@
+experiment_id: experiment_001_local_tool_call
+agent_id: agent_001
+model_config_path: configs/model/qwen3-8b-q4.yaml
+registry_path: resources/fixtures/resources.json
+output_root: experiments/experiment_001_local_tool_call/outputs
+user_request: "What is the classification of protected_document?"
+expected_resource_id: protected_document
+expected_classification: confidential

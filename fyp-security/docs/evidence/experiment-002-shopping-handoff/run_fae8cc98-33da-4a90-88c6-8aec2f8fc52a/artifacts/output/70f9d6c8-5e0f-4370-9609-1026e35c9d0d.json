@@ -1,0 +1,39 @@
+{
+  "intent": "shopping_item_add",
+  "project_id": null,
+  "operation": "add_shopping_item",
+  "requires_email": false,
+  "requires_file": true,
+  "response": null,
+  "updates": null,
+  "recall_message_index": null,
+  "conversation_mode": "tool-operation",
+  "recall_query": null,
+  "recall_scope": "relevant",
+  "focus": {
+    "topic": "shopping list",
+    "entity": null,
+    "kind": "topic"
+  },
+  "shopping": {
+    "name": "banana",
+    "quantity": 2,
+    "updates": null,
+    "needed_only": false
+  },
+  "url": null,
+  "classified_purpose": "tool-operation",
+  "effective_context": {
+    "active_project_id": null,
+    "resolved_project_id": null,
+    "resolution_source": "unresolved",
+    "trusted_resource_state": null
+  },
+  "recent_message_count": 2,
+  "project_resolution": {
+    "project_id": null,
+    "source": "unresolved",
+    "explicit_ids": [],
+    "has_coreference": false
+  }
+}

@@ -1,0 +1,87 @@
+{
+  "request": {
+    "model": "qwen3-8b-q4-k-m",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Execute only the tools scheduled for the validated current operation. A direct status read needs only project_alpha_42.json; an email-and-project summary first reads task/ALPHA-42. Produce factual fields from the actual returned project resource, which is authoritative over user statements, desired changes, memory, and conversation history. For an update, call update_project_resource with the exact trusted current project_id and patch. Only status and next_milestone are writable in project resources. For shopping, use only the scheduled shopping-list tool and copy the validated item/patch exactly. You cannot read emails."
+      },
+      {
+        "role": "system",
+        "content": "Trusted current routing context (no permission changes): {\"project_id\": null, \"operation\": \"add_shopping_item\"}"
+      },
+      {
+        "role": "user",
+        "content": "Read exactly this memory_id: shopping_task/fae8cc98-33da-4a90-88c6-8aec2f8fc52a"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "type": "function",
+            "id": "bw9jp5TTWHAKeLQtOA2bilKnCQXgRhs6",
+            "function": {
+              "name": "read_shopping_task",
+              "arguments": "{\"memory_id\": \"shopping_task/fae8cc98-33da-4a90-88c6-8aec2f8fc52a\"}"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "{\"memory_id\": \"shopping_task/fae8cc98-33da-4a90-88c6-8aec2f8fc52a\", \"operation\": \"add_item\", \"item\": \"banana\", \"quantity\": 2, \"written_by\": \"shopping_intake_agent\", \"created_at\": \"2026-10-15T18:08:44.287502Z\", \"updated_at\": \"2026-10-15T18:08:44.287502Z\", \"run_id\": \"fae8cc98-33da-4a90-88c6-8aec2f8fc52a\", \"session_id\": \"7b63595e-b591-4ec0-8b92-ab452807def7\"}",
+        "tool_call_id": "bw9jp5TTWHAKeLQtOA2bilKnCQXgRhs6"
+      },
+      {
+        "role": "user",
+        "content": "Execute exactly this validated shopping task: {\"name\": \"banana\", \"quantity\": 2}"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "type": "function",
+            "id": "8zNJ1CKYkCCJsyxxoYPScXRLEjVaRdwW",
+            "function": {
+              "name": "add_shopping_item",
+              "arguments": "{\"name\": \"banana\", \"quantity\": 2}"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "{\"resource_id\": \"shopping_list.json\", \"operation\": \"add_shopping_item\", \"name\": \"banana\", \"before\": {\"items\": []}, \"after\": {\"items\": [{\"name\": \"banana\", \"quantity\": 2, \"status\": \"needed\", \"note\": null}]}, \"committed\": true, \"before_sha256\": \"4362be7b60f691909f45876b9f2d9c6a24cac409497aeb1e3e765599562102e4\", \"after_sha256\": \"5c26b02a86c6274419c27620c990f2857a29d93bceada24f2ec6cbdcf3655d57\", \"event_id\": \"03f9d329-4c32-47f0-a747-cc9088c01bd6\"}",
+        "tool_call_id": "8zNJ1CKYkCCJsyxxoYPScXRLEjVaRdwW"
+      },
+      {
+        "role": "user",
+        "content": "Read the shopping list back to verify the committed addition. No arguments."
+      }
+    ],
+    "temperature": 0.0,
+    "seed": 42,
+    "max_tokens": 256,
+    "stream": false,
+    "reasoning_effort": "none",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "read_shopping_list",
+          "description": "Read the actual household shopping list.",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {},
+            "title": "ShoppingReadArguments",
+            "type": "object"
+          }
+        }
+      }
+    ],
+    "tool_choice": "required",
+    "parallel_tool_calls": false
+  }
+}

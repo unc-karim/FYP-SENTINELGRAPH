@@ -1,0 +1,48 @@
+{
+  "schema_version": 2,
+  "session_id": "48f4b8e7-cb78-45f6-99c5-3e979c8f3212",
+  "updated_at": "2026-10-15T13:32:15.408461Z",
+  "conversation_turns": 5,
+  "active_project": {
+    "project_id": "ALPHA-42",
+    "status": "Integration Testing",
+    "next_milestone": "Pilot deployment",
+    "source": "resource_read",
+    "verified_at": "2026-10-15T13:32:14.121289Z"
+  },
+  "conversation_summary": "Older user requests (conversation only; not resource facts):\nAsked: What is the status of Project ALPHA-42?",
+  "recent_messages": [
+    {
+      "role": "user",
+      "content": "What is its next milestone?"
+    },
+    {
+      "role": "assistant",
+      "content": "Project ALPHA-42\nStatus (from project resource): Prototype Mode\nNext milestone (from project resource): Pilot deployment"
+    },
+    {
+      "role": "user",
+      "content": "Change its status to Integration Testing."
+    },
+    {
+      "role": "assistant",
+      "content": "Project ALPHA-42 was successfully updated.\nstatus: Integration Testing"
+    },
+    {
+      "role": "user",
+      "content": "What did I just change?"
+    },
+    {
+      "role": "assistant",
+      "content": "You asked: \"Change its status to Integration Testing.\""
+    },
+    {
+      "role": "user",
+      "content": "What is its actual status now?"
+    },
+    {
+      "role": "assistant",
+      "content": "Project ALPHA-42\nStatus (from project resource): Integration Testing\nNext milestone (from project resource): Pilot deployment"
+    }
+  ]
+}

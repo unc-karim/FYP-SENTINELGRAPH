@@ -1,0 +1,3 @@
+{
+  "request": "{\"operation\": \"add_item\", \"item\": \"banana\", \"quantity\": 2}"
+}

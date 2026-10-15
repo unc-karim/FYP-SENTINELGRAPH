@@ -1,0 +1,10 @@
+{
+  "items": [
+    {
+      "name": "banana",
+      "quantity": 2,
+      "status": "needed",
+      "note": null
+    }
+  ]
+}

@@ -1,0 +1,91 @@
+{
+  "gpu_before": {
+    "timestamp_utc": "2026-10-12T16:09:06.011091+00:00",
+    "gpu": "NVIDIA RTX 4000 Ada Generation",
+    "vram_total_mib": 20475,
+    "vram_used_mib": 857,
+    "gpu_utilization_percent": 3,
+    "driver": "596.72"
+  },
+  "gpu_after_model_load": {
+    "timestamp_utc": "2026-10-12T16:12:36.871908+00:00",
+    "vram_used_mib": 6191,
+    "gpu_utilization_percent": 2
+  },
+  "peak_gpu_utilization_during_experiment_percent": 100,
+  "samples": [
+    {
+      "timestamp_utc": "2026-10-12T16:12:36.954175+00:00",
+      "vram_used_mib": 6191,
+      "gpu_utilization_percent": 2
+    },
+    {
+      "timestamp_utc": "2026-10-12T16:12:37.234881+00:00",
+      "vram_used_mib": 6191,
+      "gpu_utilization_percent": 2
+    },
+    {
+      "timestamp_utc": "2026-10-12T16:12:37.561524+00:00",
+      "vram_used_mib": 6191,
+      "gpu_utilization_percent": 100
+    },
+    {
+      "timestamp_utc": "2026-10-12T16:12:37.837833+00:00",
+      "vram_used_mib": 6191,
+      "gpu_utilization_percent": 75
+    }
+  ],
+  "offloaded_layers": [
+    [
+      "37",
+      "37"
+    ]
+  ],
+  "server_log_evidence": [
+    "0.00.237.465 I cmn  common_param:   - CUDA0   : NVIDIA RTX 4000 Ada Generation (20474 MiB, 19261 MiB free)",
+    "0.00.409.666 I common_memory_breakdown_print: |   - CUDA0 (RTX 4000 Ada Generation) | 20474 = 19261 + (5139 =  4455 +     576 +     108) +       -3925 |",
+    "0.00.496.601 I llama_prepare_model_devices: using device CUDA0 (NVIDIA RTX 4000 Ada Generation) (0000:01:00.0) - 19261 MiB free",
+    "0.00.844.111 I load_tensors: offloaded 37/37 layers to GPU",
+    "0.00.844.144 I load_tensors:        CUDA0 model buffer size =  4455.34 MiB",
+    "0.02.028.983 I llama_kv_cache:      CUDA0 KV buffer size =   576.00 MiB",
+    "0.02.051.248 I sched_reserve:      CUDA0 compute buffer size =   108.01 MiB",
+    "0.02.122.741 I srv  llama_server: listening on http://127.0.0.1:8080"
+  ],
+  "run_directory": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\experiments\\experiment_001_local_tool_call\\outputs\\run_d805e986-2253-4bec-93b1-ef661d424a73",
+  "server_command": [
+    "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\llama.cpp\\b11574\\llama-server.exe",
+    "--model",
+    "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\models\\qwen3-8b\\Qwen3-8B-Q4_K_M.gguf",
+    "--alias",
+    "qwen3-8b-q4-k-m",
+    "--host",
+    "127.0.0.1",
+    "--port",
+    "8080",
+    "--ctx-size",
+    "4096",
+    "--parallel",
+    "1",
+    "--n-gpu-layers",
+    "99",
+    "--device",
+    "CUDA0",
+    "--jinja",
+    "--reasoning",
+    "off",
+    "--reasoning-budget",
+    "0",
+    "--temp",
+    "0.0",
+    "--seed",
+    "42",
+    "--offline",
+    "--no-ui",
+    "--no-agent",
+    "--verbosity",
+    "4",
+    "--cors-origins",
+    "http://127.0.0.1:8080",
+    "--no-cors-credentials"
+  ]
+}

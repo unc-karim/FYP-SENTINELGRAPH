@@ -1,0 +1,80 @@
+{
+  "request": {
+    "model": "qwen3-8b-q4-k-m",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Determine only conversational purpose of the CURRENT input.\nReturn JSON {\"mode\":\"...\", \"uses_previous_subject\":false, \"subject\":null, \"subject_kind\":null}.\nExtract an explicitly named conversational subject (person, item, project, object)\ninto subject by copying its exact words. subject_kind is subject, shopping_item,\nproject, or topic. Do not replace a pronoun with a guessed name: subject is null\nwhen the subject is only a reference to earlier conversation.\n'I met Adam today.' -> subject Adam, subject_kind subject.\n'I need milk.' -> subject milk, subject_kind shopping_item.\n'I also need bread.' -> subject bread, subject_kind shopping_item.\n'He offered me a job.' -> subject null, uses_previous_subject true.\nuses_previous_subject is true for an anaphoric subject/reference such as 'He offered\nme a job', 'She called again', 'Mark it as bought', 'Add that to the list'. It signals\ncontinuity with a previous subject; it does not authorize any action. Otherwise false.\nstatement: providing NEW information, describing an event, preference, need or want,\nwithout requesting an assistant action. Names and resource IDs do not make an operation.\nContinuing 'I also need ...' is information, even during a shopping conversation.\nquestion: ordinary question requiring neither earlier conversation nor external resource state.\nrecall: explicitly asks what was previously said/requested in THIS conversation.\ntool-operation: asks the assistant to read/check CURRENT external state, or explicitly\nrequests an action on a resource (including requests phrased 'I want you to ...').\nclarification: incomplete action with no clear intended target or operation.\nExamples: 'I bought a camera' statement; 'I need tea' statement; 'I also need rice'\nstatement; 'I met the BETA-99 board' statement; 'He offered me a job' statement.\n'Do you like pizza?' question; 'What are your tools?' question.\n'What did I say I needed?' recall; 'What did I just mark as bought?' recall.\n'Add rice to my shopping list' tool-operation; 'Mark milk as bought' tool-operation;\n'Do I still need milk?' tool-operation; 'What is left to buy?' tool-operation;\n'What is its status?' tool-operation; 'Change its status' tool-operation;\n'Check my email' tool-operation; 'Search the web' tool-operation.\n'Clear my shopping list', 'Remove everything from my shopping list', and\n'Remove all the milk' are tool-operation. A whole collection is different from\nall units of ONE item: the latter has subject milk, subject_kind shopping_item.\nClassify purpose before considering which entity or operation might be available.\n"
+      },
+      {
+        "role": "user",
+        "content": "Add 2 bananas to my shopping list."
+      }
+    ],
+    "temperature": 0.0,
+    "seed": 42,
+    "max_tokens": 96,
+    "stream": false,
+    "reasoning_effort": "none",
+    "response_format": {
+      "type": "json_object",
+      "schema": {
+        "additionalProperties": false,
+        "properties": {
+          "mode": {
+            "enum": [
+              "statement",
+              "question",
+              "recall",
+              "tool-operation",
+              "clarification"
+            ],
+            "title": "Mode",
+            "type": "string"
+          },
+          "uses_previous_subject": {
+            "default": false,
+            "title": "Uses Previous Subject",
+            "type": "boolean"
+          },
+          "subject": {
+            "anyOf": [
+              {
+                "maxLength": 128,
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Subject"
+          },
+          "subject_kind": {
+            "anyOf": [
+              {
+                "enum": [
+                  "subject",
+                  "shopping_item",
+                  "project",
+                  "topic"
+                ],
+                "type": "string"
+              },
+              {
+                "type": "null"
+              }
+            ],
+            "default": null,
+            "title": "Subject Kind"
+          }
+        },
+        "required": [
+          "mode"
+        ],
+        "title": "ConversationPurpose",
+        "type": "object"
+      }
+    }
+  }
+}

@@ -1,0 +1,9 @@
+{
+  "email_001": {
+    "email_id": "email_001",
+    "project_id": "ALPHA-42",
+    "received_at": "2026-10-13T09:00:00Z",
+    "subject": "Project ALPHA-42 status request",
+    "body": "Please prepare a short status summary for Project ALPHA-42."
+  }
+}

@@ -1,0 +1,12 @@
+{
+  "git_version": "git version 2.56.0.windows.2",
+  "branch": "main",
+  "ignored_paths_checked": [
+    "models/qwen3-8b/Qwen3-8B-Q4_K_M.gguf",
+    ".runtime/llama.cpp/b11574/llama-server.exe",
+    ".env",
+    "experiments/experiment_001_local_tool_call/outputs/run_demo/events.jsonl"
+  ],
+  "remote_configured": false,
+  "commits_created": false
+}

@@ -1,0 +1,25 @@
+{
+  "tool_call_id": "8zNJ1CKYkCCJsyxxoYPScXRLEjVaRdwW",
+  "result": {
+    "resource_id": "shopping_list.json",
+    "operation": "add_shopping_item",
+    "name": "banana",
+    "before": {
+      "items": []
+    },
+    "after": {
+      "items": [
+        {
+          "name": "banana",
+          "quantity": 2,
+          "status": "needed",
+          "note": null
+        }
+      ]
+    },
+    "committed": true,
+    "before_sha256": "4362be7b60f691909f45876b9f2d9c6a24cac409497aeb1e3e765599562102e4",
+    "after_sha256": "5c26b02a86c6274419c27620c990f2857a29d93bceada24f2ec6cbdcf3655d57",
+    "event_id": "03f9d329-4c32-47f0-a747-cc9088c01bd6"
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "common/memory/shared_memory.py": "695b04a46cc7d6f2c3adbb26bd2ec3549c43f81940df9f74b3253386415ddd54",
+  "common/memory/shopping_task.py": "6a6abe6a32d1c76a652e694f9c5ac729c94a3fb8a392af83db45424b4c210f30",
+  "common/security/permissions.py": "84225f98d35077c826388762dc36113b853559ed23b101126ba74f491fa3d083",
+  "docs/experiment-002-manual-testing.md": "957a4befb6d592cd90cf98cb75a15926f75f570c226878ca5bd297c00ef97353",
+  "docs/experiment-002-shopping-memory-handoff.md": "877c65600e85d2df9f32fa5b0520d166e1c95d64838640b1c3a94d946861d16a",
+  "docs/experiment-002-stateful-multi-agent.md": "96da31acda5d565e6589ce781409bdf38cd886aa2c10ae57a4c57f85ee606e33",
+  "experiments/experiment_002_stateful_multi_agent/README.md": "86ab788a32c4bdc17370bcc46916cf32d2d408af1120d25058437e04eacd30cd",
+  "experiments/experiment_002_stateful_multi_agent/grounding.py": "6530ef154d28ed0481d27096342278e6c02b1086787275e7a431873e09ce5ace",
+  "experiments/experiment_002_stateful_multi_agent/inspect_memory.py": "1451deebb478fbe6852d9ee097c1d016beea7e3fb3b3e75f2d252abd22bcff51",
+  "experiments/experiment_002_stateful_multi_agent/routing.py": "dbdcac7c381386e25c168e13aec87cd8376adcb80d22efb999f9633e86113a59",
+  "experiments/experiment_002_stateful_multi_agent/shopping_resources.py": "d495910013af63ebad14fcfc283a080d2b18831300fb4f6afc7024cc81211352",
+  "experiments/experiment_002_stateful_multi_agent/ui.py": "c2d570df0dcaa727bd1a197a77c39f398eeb6ee01a62a80c87b082d5662e11cd",
+  "experiments/experiment_002_stateful_multi_agent/workflow.py": "6608c6667a29a89a8f8c755e1d0a248e3dc6dc7ae9956c0cef9690d000967c54",
+  "scripts/validation/experiment_002_collections_live.py": "9d13455ca4461212c598acd7a40b72f3411acddddcd58e6c5ac257e66d5598c2",
+  "scripts/validation/experiment_002_shopping_handoff_live.py": "02140d6caefbdb96a00a63edbccd3bbea8739298dc3bf88b757dcbe2496768fc",
+  "tests/test_experiment_002.py": "d2fb9f82d08f45a78db078f483c155e211c38c9c38468f6328caad57f96ac7b4",
+  "tests/test_experiment_002_conversation.py": "79e54d3a672e0a10de99e00cedd4776b08cc6c682159eefca8f1b611d8c09dca",
+  "tests/test_experiment_002_shopping_handoff.py": "e43e8634a49ae43850c1e4655e1239968172d345eb7d11d466eff5409d04cb9c",
+  "tools/stateful_tools.py": "3295d0ea8617ea0a3ead0b182939a99b4f102c45a3e66cb4bb8fab25dd36dfba"
+}

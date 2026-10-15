@@ -1,0 +1,38 @@
+{
+  "response": {
+    "choices": [
+      {
+        "finish_reason": "stop",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "{\n  \"mode\": \"tool-operation\",\n  \"uses_previous_subject\": false,\n  \"subject\": \"bananas\",\n  \"subject_kind\": \"shopping_item\"\n}"
+        }
+      }
+    ],
+    "created": 1792087719,
+    "model": "qwen3-8b-q4-k-m",
+    "system_fingerprint": "b11574-8bb3cf0d2",
+    "object": "chat.completion",
+    "usage": {
+      "completion_tokens": 36,
+      "prompt_tokens": 584,
+      "total_tokens": 620,
+      "prompt_tokens_details": {
+        "cached_tokens": 566
+      }
+    },
+    "id": "chatcmpl-asy6NTIz1LydQx0LwzJcypqDmY1a3kVB",
+    "timings": {
+      "cache_n": 566,
+      "prompt_n": 18,
+      "prompt_ms": 23.752,
+      "prompt_per_token_ms": 1.3195555555555556,
+      "prompt_per_second": 757.8309195015157,
+      "predicted_n": 36,
+      "predicted_ms": 572.107,
+      "predicted_per_token_ms": 16.345914285714287,
+      "predicted_per_second": 61.17736717082644
+    }
+  }
+}

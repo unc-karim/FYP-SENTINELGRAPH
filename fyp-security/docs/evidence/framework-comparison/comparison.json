@@ -1,0 +1,58 @@
+{
+  "run_directories": {
+    "langgraph": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\experiments\\framework_comparison\\langgraph\\outputs\\run_4fe6a0f2-7a22-40d4-9348-1e30355e1019",
+    "microsoft_agent_framework": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\experiments\\framework_comparison\\microsoft_agent_framework\\outputs\\run_dbd824a4-6847-40a9-98f7-6cd752d0ccec"
+  },
+  "fairness": {
+    "same_contract": true,
+    "same_fixture_hashes": true,
+    "same_observed_model": true,
+    "same_actual_requests_except_call_ids": true,
+    "same_scenario_results": true,
+    "same_history_results": true
+  },
+  "all_checks_passed": true,
+  "repeat": {
+    "langgraph": {
+      "same_tool_result": true,
+      "same_final_response": true,
+      "runs": 2,
+      "perfect_determinism_claimed": false
+    },
+    "microsoft_agent_framework": {
+      "same_tool_result": true,
+      "same_final_response": true,
+      "runs": 2,
+      "perfect_determinism_claimed": false
+    }
+  },
+  "normalization": "Request traces replace only incidental tool correlation IDs. Model-list identity omits the response's created timestamp. Actual prompts, results and model metadata are retained.",
+  "perfect_determinism_claimed": false,
+  "measurements": {
+    "langgraph": {
+      "run_id": "4fe6a0f2-7a22-40d4-9348-1e30355e1019",
+      "event_count": 100,
+      "model_request_count": 14,
+      "tool_call_count": 5,
+      "authorization_denied_count": 1,
+      "authorization_allowed_count": 4,
+      "adapter_lines": 98
+    },
+    "microsoft_agent_framework": {
+      "run_id": "dbd824a4-6847-40a9-98f7-6cd752d0ccec",
+      "event_count": 100,
+      "model_request_count": 14,
+      "tool_call_count": 5,
+      "authorization_denied_count": 1,
+      "authorization_allowed_count": 4,
+      "adapter_lines": 114
+    }
+  },
+  "tests": {
+    "tests": "75",
+    "errors": "0",
+    "failures": "0",
+    "skipped": "0",
+    "time": "14.157"
+  }
+}

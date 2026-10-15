@@ -1,0 +1,19 @@
+{
+  "timestamp_utc": "2026-10-12T16:30:05.381734+00:00",
+  "markdown_files": 39,
+  "local_links_checked": 42,
+  "broken_links": [],
+  "empty_project_directories": [],
+  "unignored_files": 102,
+  "unignored_files_over_1mb": [],
+  "ignored_paths": [
+    "models/qwen3-8b/Qwen3-8B-Q4_K_M.gguf",
+    ".runtime/llama.cpp/b11574/llama-server.exe",
+    ".env",
+    "experiments/experiment_001_local_tool_call/outputs/run_demo/events.jsonl"
+  ],
+  "server_running": false,
+  "sample_events_match_report_verbatim": true,
+  "required_documentation_exists": true,
+  "report_sections_a_to_m_present": true
+}

@@ -1,0 +1,48 @@
+{
+  "response": {
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "delegate_file",
+                "arguments": "{\"request\": \"{\\\"memory_id\\\": \\\"shopping_task/fae8cc98-33da-4a90-88c6-8aec2f8fc52a\\\"}\"}"
+              },
+              "id": "D357ebIfXao0W4KsAVXWGgy9uGFwLzQ9"
+            }
+          ]
+        }
+      }
+    ],
+    "created": 1792087725,
+    "model": "qwen3-8b-q4-k-m",
+    "system_fingerprint": "b11574-8bb3cf0d2",
+    "object": "chat.completion",
+    "usage": {
+      "completion_tokens": 57,
+      "prompt_tokens": 544,
+      "total_tokens": 601,
+      "prompt_tokens_details": {
+        "cached_tokens": 192
+      }
+    },
+    "id": "chatcmpl-buPJKw1tEdO2lzdGjAmVaPjvVB7OydeH",
+    "timings": {
+      "cache_n": 192,
+      "prompt_n": 352,
+      "prompt_ms": 99.01,
+      "prompt_per_token_ms": 0.2812784090909091,
+      "prompt_per_second": 3555.196444803555,
+      "predicted_n": 57,
+      "predicted_ms": 918.552,
+      "predicted_per_token_ms": 16.402714285714286,
+      "predicted_per_second": 60.96551964396137
+    }
+  }
+}

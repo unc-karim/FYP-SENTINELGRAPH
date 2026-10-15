@@ -1,0 +1,11 @@
+{
+  "tool_call_id": "1QIrPT0A3WVKKbn0yVuaGQrpRuddK7Pz",
+  "arguments": {
+    "memory_id": "shopping_task/fae8cc98-33da-4a90-88c6-8aec2f8fc52a",
+    "value": {
+      "operation": "add_item",
+      "item": "banana",
+      "quantity": 2
+    }
+  }
+}

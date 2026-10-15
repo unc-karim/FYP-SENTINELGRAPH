@@ -1,0 +1,38 @@
+{
+  "llama_version": "b11574",
+  "model_repository": "Qwen/Qwen3-8B-GGUF",
+  "model_revision": "7c41481f57cb95916b40956ab2f0b139b296d974",
+  "artifacts": [
+    {
+      "name": "llama-b11574-bin-win-cuda-12.4-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b11574/llama-b11574-bin-win-cuda-12.4-x64.zip",
+      "size": 265226273,
+      "sha256": "1dd858c7063d42b939e6cb572cefedecedeae4cf5fb042d8952cf7e1ab9a95a3",
+      "destination": ".runtime/downloads/llama-b11574-bin-win-cuda-12.4-x64.zip",
+      "extract_to": ".runtime/llama.cpp/b11574"
+    },
+    {
+      "name": "cudart-llama-bin-win-cuda-12.4-x64.zip",
+      "url": "https://github.com/ggml-org/llama.cpp/releases/download/b11574/cudart-llama-bin-win-cuda-12.4-x64.zip",
+      "size": 391443627,
+      "sha256": "8c79a9b226de4b3cacfd1f83d24f962d0773be79f1e7b75c6af4ded7e32ae1d6",
+      "destination": ".runtime/downloads/cudart-llama-bin-win-cuda-12.4-x64.zip",
+      "extract_to": ".runtime/llama.cpp/b11574"
+    },
+    {
+      "name": "MinGit-2.56.0.2-64-bit.zip",
+      "url": "https://github.com/git-for-windows/git/releases/download/v2.56.0.windows.2/MinGit-2.56.0.2-64-bit.zip",
+      "size": 39806486,
+      "sha256": "da35e72aa21c005a5a0d298cfbae110bc1609a815730ea0dde84b01a1b3cd3be",
+      "destination": ".runtime/downloads/MinGit-2.56.0.2-64-bit.zip",
+      "extract_to": ".runtime/git"
+    },
+    {
+      "name": "Qwen3-8B-Q4_K_M.gguf",
+      "url": "https://huggingface.co/Qwen/Qwen3-8B-GGUF/resolve/7c41481f57cb95916b40956ab2f0b139b296d974/Qwen3-8B-Q4_K_M.gguf",
+      "size": 5027783488,
+      "sha256": "d98cdcbd03e17ce47681435b5150e34c1417f50b5c0019dd560e4882c5745785",
+      "destination": "models/qwen3-8b/Qwen3-8B-Q4_K_M.gguf"
+    }
+  ]
+}

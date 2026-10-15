@@ -1,0 +1,48 @@
+{
+  "response": {
+    "choices": [
+      {
+        "finish_reason": "tool_calls",
+        "index": 0,
+        "message": {
+          "role": "assistant",
+          "content": "",
+          "tool_calls": [
+            {
+              "type": "function",
+              "function": {
+                "name": "write_shopping_task",
+                "arguments": "{\"memory_id\": \"shopping_task/fae8cc98-33da-4a90-88c6-8aec2f8fc52a\", \"value\": {\"operation\": \"add_item\", \"item\": \"banana\", \"quantity\": 2}}"
+              },
+              "id": "1QIrPT0A3WVKKbn0yVuaGQrpRuddK7Pz"
+            }
+          ]
+        }
+      }
+    ],
+    "created": 1792087724,
+    "model": "qwen3-8b-q4-k-m",
+    "system_fingerprint": "b11574-8bb3cf0d2",
+    "object": "chat.completion",
+    "usage": {
+      "completion_tokens": 77,
+      "prompt_tokens": 475,
+      "total_tokens": 552,
+      "prompt_tokens_details": {
+        "cached_tokens": 413
+      }
+    },
+    "id": "chatcmpl-tpUrro69GS5fJpjkmY5e9QVivmuxGVtE",
+    "timings": {
+      "cache_n": 413,
+      "prompt_n": 62,
+      "prompt_ms": 29.423,
+      "prompt_per_token_ms": 0.4745645161290322,
+      "prompt_per_second": 2107.1950514903306,
+      "predicted_n": 77,
+      "predicted_ms": 1239.382,
+      "predicted_per_token_ms": 16.307657894736842,
+      "predicted_per_second": 61.32088411805238
+    }
+  }
+}

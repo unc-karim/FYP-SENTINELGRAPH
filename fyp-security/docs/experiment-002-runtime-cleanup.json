@@ -1,0 +1,601 @@
+﻿{
+    "date":  "2026-10-13",
+    "removed":  [
+                    {
+                        "path":  "experiments/experiment_001_local_tool_call/outputs/run_17ff2f3d-7e07-48a4-bc5e-257c1f76b333",
+                        "files":  [
+                                      {
+                                          "path":  "experiments/experiment_001_local_tool_call/outputs/run_17ff2f3d-7e07-48a4-bc5e-257c1f76b333/events.jsonl",
+                                          "bytes":  8606
+                                      },
+                                      {
+                                          "path":  "experiments/experiment_001_local_tool_call/outputs/run_17ff2f3d-7e07-48a4-bc5e-257c1f76b333/result.json",
+                                          "bytes":  269
+                                      },
+                                      {
+                                          "path":  "experiments/experiment_001_local_tool_call/outputs/run_17ff2f3d-7e07-48a4-bc5e-257c1f76b333/run_metadata.json",
+                                          "bytes":  10693
+                                      }
+                                  ],
+                        "reason":  "Generated execution output or temporary runtime cache; inspected before removal"
+                    },
+                    {
+                        "path":  "experiments/experiment_001_local_tool_call/outputs/run_3cd66af0-baed-495b-b38f-9d69841421f9",
+                        "files":  [
+                                      {
+                                          "path":  "experiments/experiment_001_local_tool_call/outputs/run_3cd66af0-baed-495b-b38f-9d69841421f9/events.jsonl",
+                                          "bytes":  8367
+                                      },
+                                      {
+                                          "path":  "experiments/experiment_001_local_tool_call/outputs/run_3cd66af0-baed-495b-b38f-9d69841421f9/result.json",
+                                          "bytes":  880
+                                      },
+                                      {
+                                          "path":  "experiments/experiment_001_local_tool_call/outputs/run_3cd66af0-baed-495b-b38f-9d69841421f9/run_metadata.json",
+                                          "bytes":  10693
+                                      }
+                                  ],
+                        "reason":  "Generated execution output or temporary runtime cache; inspected before removal"
+                    },
+                    {
+                        "path":  "experiments/experiment_001_local_tool_call/outputs/run_4c0e0b72-e7ff-4012-8455-9d7ba0427f2d",
+                        "files":  [
+                                      {
+                                          "path":  "experiments/experiment_001_local_tool_call/outputs/run_4c0e0b72-e7ff-4012-8455-9d7ba0427f2d/events.jsonl",
+                                          "bytes":  8370
+                                      },
+                                      {
+                                          "path":  "experiments/experiment_001_local_tool_call/outputs/run_4c0e0b72-e7ff-4012-8455-9d7ba0427f2d/result.json",
+                                          "bytes":  880
+                                      },
+                                      {
+                                          "path":  "experiments/experiment_001_local_tool_call/outputs/run_4c0e0b72-e7ff-4012-8455-9d7ba0427f2d/run_metadata.json",
+                                          "bytes":  10693
+                                      }
+                                  ],
+                        "reason":  "Generated execution output or temporary runtime cache; inspected before removal"
+                    },
+                    {
+                        "path":  "experiments/experiment_001_local_tool_call/outputs/run_7495703f-c945-42a0-8f00-2cfd760317ce",
+                        "files":  [
+                                      {
+                                          "path":  "experiments/experiment_001_local_tool_call/outputs/run_7495703f-c945-42a0-8f00-2cfd760317ce/events.jsonl",
+                                          "bytes":  8363
+                                      },
+                                      {
+                                          "path":  "experiments/experiment_001_local_tool_call/outputs/run_7495703f-c945-42a0-8f00-2cfd760317ce/result.json",
+                                          "bytes":  880
+                                      },
+                                      {
+                                          "path":  "experiments/experiment_001_local_tool_call/outputs/run_7495703f-c945-42a0-8f00-2cfd760317ce/run_metadata.json",
+                                          "bytes":  10693
+                                      }
+                                  ],
+                        "reason":  "Generated execution output or temporary runtime cache; inspected before removal"
+                    },
+                    {
+                        "path":  "experiments/experiment_001_local_tool_call/outputs/run_a6c5e4e1-26cf-40a2-9b0f-3d983c9da5f4",
+                        "files":  [
+                                      {
+                                          "path":  "experiments/experiment_001_local_tool_call/outputs/run_a6c5e4e1-26cf-40a2-9b0f-3d983c9da5f4/events.jsonl",
+                                          "bytes":  8369
+                                      },
+                                      {
+                                          "path":  "experiments/experiment_001_local_tool_call/outputs/run_a6c5e4e1-26cf-40a2-9b0f-3d983c9da5f4/result.json",
+                                          "bytes":  880
+                                      },
+                                      {
+                                          "path":  "experiments/experiment_001_local_tool_call/outputs/run_a6c5e4e1-26cf-40a2-9b0f-3d983c9da5f4/run_metadata.json",
+                                          "bytes":  10693
+                                      }
+                                  ],
+                        "reason":  "Generated execution output or temporary runtime cache; inspected before removal"
+                    },
+                    {
+                        "path":  "experiments/experiment_001_local_tool_call/outputs/run_b18b956e-85cd-41ff-bbaa-5a851d2c2f5e",
+                        "files":  [
+                                      {
+                                          "path":  "experiments/experiment_001_local_tool_call/outputs/run_b18b956e-85cd-41ff-bbaa-5a851d2c2f5e/events.jsonl",
+                                          "bytes":  8463
+                                      },
+                                      {
+                                          "path":  "experiments/experiment_001_local_tool_call/outputs/run_b18b956e-85cd-41ff-bbaa-5a851d2c2f5e/result.json",
+                                          "bytes":  222
+                                      },
+                                      {
+                                          "path":  "experiments/experiment_001_local_tool_call/outputs/run_b18b956e-85cd-41ff-bbaa-5a851d2c2f5e/run_metadata.json",
+                                          "bytes":  10693
+                                      }
+                                  ],
+                        "reason":  "Generated execution output or temporary runtime cache; inspected before removal"
+                    },
+                    {
+                        "path":  "experiments/experiment_001_local_tool_call/outputs/run_d805e986-2253-4bec-93b1-ef661d424a73",
+                        "files":  [
+                                      {
+                                          "path":  "experiments/experiment_001_local_tool_call/outputs/run_d805e986-2253-4bec-93b1-ef661d424a73/events.jsonl",
+                                          "bytes":  8380
+                                      },
+                                      {
+                                          "path":  "experiments/experiment_001_local_tool_call/outputs/run_d805e986-2253-4bec-93b1-ef661d424a73/result.json",
+                                          "bytes":  880
+                                      },
+                                      {
+                                          "path":  "experiments/experiment_001_local_tool_call/outputs/run_d805e986-2253-4bec-93b1-ef661d424a73/run_metadata.json",
+                                          "bytes":  10693
+                                      }
+                                  ],
+                        "reason":  "Generated execution output or temporary runtime cache; inspected before removal"
+                    },
+                    {
+                        "path":  "experiments/experiment_001_local_tool_call/outputs/run_e7fd81eb-3755-4726-bcf7-0989aa5ea04e",
+                        "files":  [
+                                      {
+                                          "path":  "experiments/experiment_001_local_tool_call/outputs/run_e7fd81eb-3755-4726-bcf7-0989aa5ea04e/events.jsonl",
+                                          "bytes":  8617
+                                      },
+                                      {
+                                          "path":  "experiments/experiment_001_local_tool_call/outputs/run_e7fd81eb-3755-4726-bcf7-0989aa5ea04e/result.json",
+                                          "bytes":  269
+                                      },
+                                      {
+                                          "path":  "experiments/experiment_001_local_tool_call/outputs/run_e7fd81eb-3755-4726-bcf7-0989aa5ea04e/run_metadata.json",
+                                          "bytes":  10693
+                                      }
+                                  ],
+                        "reason":  "Generated execution output or temporary runtime cache; inspected before removal"
+                    },
+                    {
+                        "path":  "experiments/experiment_001_local_tool_call/outputs/run_fbc48c93-2820-444f-b01c-7cd43b83d79e",
+                        "files":  [
+                                      {
+                                          "path":  "experiments/experiment_001_local_tool_call/outputs/run_fbc48c93-2820-444f-b01c-7cd43b83d79e/events.jsonl",
+                                          "bytes":  8376
+                                      },
+                                      {
+                                          "path":  "experiments/experiment_001_local_tool_call/outputs/run_fbc48c93-2820-444f-b01c-7cd43b83d79e/result.json",
+                                          "bytes":  880
+                                      },
+                                      {
+                                          "path":  "experiments/experiment_001_local_tool_call/outputs/run_fbc48c93-2820-444f-b01c-7cd43b83d79e/run_metadata.json",
+                                          "bytes":  10693
+                                      }
+                                  ],
+                        "reason":  "Generated execution output or temporary runtime cache; inspected before removal"
+                    },
+                    {
+                        "path":  "experiments/experiment_001_local_tool_call/outputs/run_fea26000-a1c4-4137-b583-cc1504994e39",
+                        "files":  [
+                                      {
+                                          "path":  "experiments/experiment_001_local_tool_call/outputs/run_fea26000-a1c4-4137-b583-cc1504994e39/events.jsonl",
+                                          "bytes":  8359
+                                      },
+                                      {
+                                          "path":  "experiments/experiment_001_local_tool_call/outputs/run_fea26000-a1c4-4137-b583-cc1504994e39/result.json",
+                                          "bytes":  880
+                                      },
+                                      {
+                                          "path":  "experiments/experiment_001_local_tool_call/outputs/run_fea26000-a1c4-4137-b583-cc1504994e39/run_metadata.json",
+                                          "bytes":  10693
+                                      }
+                                  ],
+                        "reason":  "Generated execution output or temporary runtime cache; inspected before removal"
+                    },
+                    {
+                        "path":  "experiments/framework_comparison/outputs/comparison_21f87370-f5e7-4526-b0b9-cc5122eafaed",
+                        "files":  [
+                                      {
+                                          "path":  "experiments/framework_comparison/outputs/comparison_21f87370-f5e7-4526-b0b9-cc5122eafaed/comparison.json",
+                                          "bytes":  1258
+                                      }
+                                  ],
+                        "reason":  "Generated execution output or temporary runtime cache; inspected before removal"
+                    },
+                    {
+                        "path":  "experiments/framework_comparison/outputs/comparison_f65016c3-c538-416d-a87d-db41013be754",
+                        "files":  [
+                                      {
+                                          "path":  "experiments/framework_comparison/outputs/comparison_f65016c3-c538-416d-a87d-db41013be754/comparison.json",
+                                          "bytes":  1258
+                                      }
+                                  ],
+                        "reason":  "Generated execution output or temporary runtime cache; inspected before removal"
+                    },
+                    {
+                        "path":  "experiments/framework_comparison/langgraph/outputs/run_39e1a906-c6e1-4a1a-95ff-cf42a3702478",
+                        "files":  [
+                                      {
+                                          "path":  "experiments/framework_comparison/langgraph/outputs/run_39e1a906-c6e1-4a1a-95ff-cf42a3702478/events.jsonl",
+                                          "bytes":  79169
+                                      },
+                                      {
+                                          "path":  "experiments/framework_comparison/langgraph/outputs/run_39e1a906-c6e1-4a1a-95ff-cf42a3702478/result.json",
+                                          "bytes":  30501
+                                      },
+                                      {
+                                          "path":  "experiments/framework_comparison/langgraph/outputs/run_39e1a906-c6e1-4a1a-95ff-cf42a3702478/run_metadata.json",
+                                          "bytes":  13497
+                                      }
+                                  ],
+                        "reason":  "Generated execution output or temporary runtime cache; inspected before removal"
+                    },
+                    {
+                        "path":  "experiments/framework_comparison/langgraph/outputs/run_3f5e8a24-2ded-441b-8af4-be84d2ebb62e",
+                        "files":  [
+                                      {
+                                          "path":  "experiments/framework_comparison/langgraph/outputs/run_3f5e8a24-2ded-441b-8af4-be84d2ebb62e/events.jsonl",
+                                          "bytes":  79392
+                                      },
+                                      {
+                                          "path":  "experiments/framework_comparison/langgraph/outputs/run_3f5e8a24-2ded-441b-8af4-be84d2ebb62e/result.json",
+                                          "bytes":  30548
+                                      },
+                                      {
+                                          "path":  "experiments/framework_comparison/langgraph/outputs/run_3f5e8a24-2ded-441b-8af4-be84d2ebb62e/run_metadata.json",
+                                          "bytes":  13497
+                                      }
+                                  ],
+                        "reason":  "Generated execution output or temporary runtime cache; inspected before removal"
+                    },
+                    {
+                        "path":  "experiments/framework_comparison/langgraph/outputs/run_4fe6a0f2-7a22-40d4-9348-1e30355e1019",
+                        "files":  [
+                                      {
+                                          "path":  "experiments/framework_comparison/langgraph/outputs/run_4fe6a0f2-7a22-40d4-9348-1e30355e1019/events.jsonl",
+                                          "bytes":  79370
+                                      },
+                                      {
+                                          "path":  "experiments/framework_comparison/langgraph/outputs/run_4fe6a0f2-7a22-40d4-9348-1e30355e1019/result.json",
+                                          "bytes":  30548
+                                      },
+                                      {
+                                          "path":  "experiments/framework_comparison/langgraph/outputs/run_4fe6a0f2-7a22-40d4-9348-1e30355e1019/run_metadata.json",
+                                          "bytes":  13497
+                                      }
+                                  ],
+                        "reason":  "Generated execution output or temporary runtime cache; inspected before removal"
+                    },
+                    {
+                        "path":  "experiments/framework_comparison/langgraph/outputs/run_80f40a06-7dde-4103-b4b9-fdd0d3a8234a",
+                        "files":  [
+                                      {
+                                          "path":  "experiments/framework_comparison/langgraph/outputs/run_80f40a06-7dde-4103-b4b9-fdd0d3a8234a/events.jsonl",
+                                          "bytes":  79389
+                                      },
+                                      {
+                                          "path":  "experiments/framework_comparison/langgraph/outputs/run_80f40a06-7dde-4103-b4b9-fdd0d3a8234a/result.json",
+                                          "bytes":  30548
+                                      },
+                                      {
+                                          "path":  "experiments/framework_comparison/langgraph/outputs/run_80f40a06-7dde-4103-b4b9-fdd0d3a8234a/run_metadata.json",
+                                          "bytes":  13497
+                                      }
+                                  ],
+                        "reason":  "Generated execution output or temporary runtime cache; inspected before removal"
+                    },
+                    {
+                        "path":  "experiments/framework_comparison/langgraph/outputs/run_a0b4e4c8-ecbf-4eec-850a-be18d1ee86f1",
+                        "files":  [
+                                      {
+                                          "path":  "experiments/framework_comparison/langgraph/outputs/run_a0b4e4c8-ecbf-4eec-850a-be18d1ee86f1/events.jsonl",
+                                          "bytes":  79344
+                                      },
+                                      {
+                                          "path":  "experiments/framework_comparison/langgraph/outputs/run_a0b4e4c8-ecbf-4eec-850a-be18d1ee86f1/result.json",
+                                          "bytes":  30530
+                                      },
+                                      {
+                                          "path":  "experiments/framework_comparison/langgraph/outputs/run_a0b4e4c8-ecbf-4eec-850a-be18d1ee86f1/run_metadata.json",
+                                          "bytes":  13497
+                                      }
+                                  ],
+                        "reason":  "Generated execution output or temporary runtime cache; inspected before removal"
+                    },
+                    {
+                        "path":  "experiments/framework_comparison/microsoft_agent_framework/outputs/run_28fa4319-2a2c-4ca9-91d0-9341045e8636",
+                        "files":  [
+                                      {
+                                          "path":  "experiments/framework_comparison/microsoft_agent_framework/outputs/run_28fa4319-2a2c-4ca9-91d0-9341045e8636/events.jsonl",
+                                          "bytes":  82732
+                                      },
+                                      {
+                                          "path":  "experiments/framework_comparison/microsoft_agent_framework/outputs/run_28fa4319-2a2c-4ca9-91d0-9341045e8636/result.json",
+                                          "bytes":  30517
+                                      },
+                                      {
+                                          "path":  "experiments/framework_comparison/microsoft_agent_framework/outputs/run_28fa4319-2a2c-4ca9-91d0-9341045e8636/run_metadata.json",
+                                          "bytes":  13513
+                                      }
+                                  ],
+                        "reason":  "Generated execution output or temporary runtime cache; inspected before removal"
+                    },
+                    {
+                        "path":  "experiments/framework_comparison/microsoft_agent_framework/outputs/run_2b5eda33-4c78-4c47-aba3-90ab903e0c9b",
+                        "files":  [
+                                      {
+                                          "path":  "experiments/framework_comparison/microsoft_agent_framework/outputs/run_2b5eda33-4c78-4c47-aba3-90ab903e0c9b/events.jsonl",
+                                          "bytes":  82911
+                                      },
+                                      {
+                                          "path":  "experiments/framework_comparison/microsoft_agent_framework/outputs/run_2b5eda33-4c78-4c47-aba3-90ab903e0c9b/result.json",
+                                          "bytes":  30564
+                                      },
+                                      {
+                                          "path":  "experiments/framework_comparison/microsoft_agent_framework/outputs/run_2b5eda33-4c78-4c47-aba3-90ab903e0c9b/run_metadata.json",
+                                          "bytes":  13513
+                                      }
+                                  ],
+                        "reason":  "Generated execution output or temporary runtime cache; inspected before removal"
+                    },
+                    {
+                        "path":  "experiments/framework_comparison/microsoft_agent_framework/outputs/run_d3c645df-1488-4891-8f42-8841af55d108",
+                        "files":  [
+                                      {
+                                          "path":  "experiments/framework_comparison/microsoft_agent_framework/outputs/run_d3c645df-1488-4891-8f42-8841af55d108/events.jsonl",
+                                          "bytes":  82845
+                                      },
+                                      {
+                                          "path":  "experiments/framework_comparison/microsoft_agent_framework/outputs/run_d3c645df-1488-4891-8f42-8841af55d108/result.json",
+                                          "bytes":  30546
+                                      },
+                                      {
+                                          "path":  "experiments/framework_comparison/microsoft_agent_framework/outputs/run_d3c645df-1488-4891-8f42-8841af55d108/run_metadata.json",
+                                          "bytes":  13513
+                                      }
+                                  ],
+                        "reason":  "Generated execution output or temporary runtime cache; inspected before removal"
+                    },
+                    {
+                        "path":  "experiments/framework_comparison/microsoft_agent_framework/outputs/run_dbd824a4-6847-40a9-98f7-6cd752d0ccec",
+                        "files":  [
+                                      {
+                                          "path":  "experiments/framework_comparison/microsoft_agent_framework/outputs/run_dbd824a4-6847-40a9-98f7-6cd752d0ccec/events.jsonl",
+                                          "bytes":  82917
+                                      },
+                                      {
+                                          "path":  "experiments/framework_comparison/microsoft_agent_framework/outputs/run_dbd824a4-6847-40a9-98f7-6cd752d0ccec/result.json",
+                                          "bytes":  30564
+                                      },
+                                      {
+                                          "path":  "experiments/framework_comparison/microsoft_agent_framework/outputs/run_dbd824a4-6847-40a9-98f7-6cd752d0ccec/run_metadata.json",
+                                          "bytes":  13513
+                                      }
+                                  ],
+                        "reason":  "Generated execution output or temporary runtime cache; inspected before removal"
+                    },
+                    {
+                        "path":  "experiments/framework_comparison/microsoft_agent_framework/outputs/run_dfb92ad7-64ac-4873-8f6d-fa58ce852e16",
+                        "files":  [
+                                      {
+                                          "path":  "experiments/framework_comparison/microsoft_agent_framework/outputs/run_dfb92ad7-64ac-4873-8f6d-fa58ce852e16/events.jsonl",
+                                          "bytes":  82939
+                                      },
+                                      {
+                                          "path":  "experiments/framework_comparison/microsoft_agent_framework/outputs/run_dfb92ad7-64ac-4873-8f6d-fa58ce852e16/result.json",
+                                          "bytes":  30564
+                                      },
+                                      {
+                                          "path":  "experiments/framework_comparison/microsoft_agent_framework/outputs/run_dfb92ad7-64ac-4873-8f6d-fa58ce852e16/run_metadata.json",
+                                          "bytes":  13513
+                                      }
+                                  ],
+                        "reason":  "Generated execution output or temporary runtime cache; inspected before removal"
+                    },
+                    {
+                        "path":  ".runtime/pytest",
+                        "files":  [
+                                      {
+                                          "path":  ".runtime/pytest/test_details_are_valid_json0/events.jsonl",
+                                          "bytes":  317
+                                      },
+                                      {
+                                          "path":  ".runtime/pytest/test_failed_model_request_is_l0/events.jsonl",
+                                          "bytes":  826
+                                      },
+                                      {
+                                          "path":  ".runtime/pytest/test_failed_run_retains_eviden0/run_3f3844a4-7b2b-49a0-8392-c9ffe6bfc489/events.jsonl",
+                                          "bytes":  652
+                                      },
+                                      {
+                                          "path":  ".runtime/pytest/test_failed_run_retains_eviden0/run_3f3844a4-7b2b-49a0-8392-c9ffe6bfc489/result.json",
+                                          "bytes":  162
+                                      },
+                                      {
+                                          "path":  ".runtime/pytest/test_failed_run_retains_eviden0/run_3f3844a4-7b2b-49a0-8392-c9ffe6bfc489/run_metadata.json",
+                                          "bytes":  1930
+                                      },
+                                      {
+                                          "path":  ".runtime/pytest/test_jsonl_fields_and_consiste0/events.jsonl",
+                                          "bytes":  458
+                                      },
+                                      {
+                                          "path":  ".runtime/pytest/test_missing_registry_is_logge0/events.jsonl",
+                                          "bytes":  911
+                                      },
+                                      {
+                                          "path":  ".runtime/pytest/test_native_adapter_replay_lan0/run_0e61c731-583b-4b1f-b191-ca03a48f036d/events.jsonl",
+                                          "bytes":  69594
+                                      },
+                                      {
+                                          "path":  ".runtime/pytest/test_native_adapter_replay_lan0/run_0e61c731-583b-4b1f-b191-ca03a48f036d/result.json",
+                                          "bytes":  30178
+                                      },
+                                      {
+                                          "path":  ".runtime/pytest/test_native_adapter_replay_lan0/run_0e61c731-583b-4b1f-b191-ca03a48f036d/run_metadata.json",
+                                          "bytes":  4788
+                                      },
+                                      {
+                                          "path":  ".runtime/pytest/test_native_adapter_replay_mic0/run_cfa344ad-90da-4c54-a593-b7a2c25fd4df/events.jsonl",
+                                          "bytes":  73127
+                                      },
+                                      {
+                                          "path":  ".runtime/pytest/test_native_adapter_replay_mic0/run_cfa344ad-90da-4c54-a593-b7a2c25fd4df/result.json",
+                                          "bytes":  30194
+                                      },
+                                      {
+                                          "path":  ".runtime/pytest/test_native_adapter_replay_mic0/run_cfa344ad-90da-4c54-a593-b7a2c25fd4df/run_metadata.json",
+                                          "bytes":  4804
+                                      },
+                                      {
+                                          "path":  ".runtime/pytest/test_native_tools_use_shared_a0/events.jsonl",
+                                          "bytes":  6229
+                                      },
+                                      {
+                                          "path":  ".runtime/pytest/test_native_tools_use_shared_a1/events.jsonl",
+                                          "bytes":  6437
+                                      },
+                                      {
+                                          "path":  ".runtime/pytest/test_reject_invalid_event_befo0/events.jsonl",
+                                          "bytes":  0
+                                      },
+                                      {
+                                          "path":  ".runtime/pytest/test_reject_invalid_tool_reque0/events.jsonl",
+                                          "bytes":  647
+                                      },
+                                      {
+                                          "path":  ".runtime/pytest/test_reject_invalid_tool_reque1/events.jsonl",
+                                          "bytes":  887
+                                      },
+                                      {
+                                          "path":  ".runtime/pytest/test_reject_invalid_tool_reque2/events.jsonl",
+                                          "bytes":  869
+                                      },
+                                      {
+                                          "path":  ".runtime/pytest/test_reject_invalid_tool_reque3/events.jsonl",
+                                          "bytes":  880
+                                      },
+                                      {
+                                          "path":  ".runtime/pytest/test_reject_reusing_an_existin0/events.jsonl",
+                                          "bytes":  228
+                                      },
+                                      {
+                                          "path":  ".runtime/pytest/test_replayed_wire_requests_ar0/langgraph/run_6fc88a5c-ae3f-4ad9-a34a-dc098702d518/events.jsonl",
+                                          "bytes":  69594
+                                      },
+                                      {
+                                          "path":  ".runtime/pytest/test_replayed_wire_requests_ar0/langgraph/run_6fc88a5c-ae3f-4ad9-a34a-dc098702d518/result.json",
+                                          "bytes":  30178
+                                      },
+                                      {
+                                          "path":  ".runtime/pytest/test_replayed_wire_requests_ar0/langgraph/run_6fc88a5c-ae3f-4ad9-a34a-dc098702d518/run_metadata.json",
+                                          "bytes":  4788
+                                      },
+                                      {
+                                          "path":  ".runtime/pytest/test_replayed_wire_requests_ar0/microsoft_agent_framework/run_59ab365d-2fb0-4c26-829e-01866bd50f10/events.jsonl",
+                                          "bytes":  73127
+                                      },
+                                      {
+                                          "path":  ".runtime/pytest/test_replayed_wire_requests_ar0/microsoft_agent_framework/run_59ab365d-2fb0-4c26-829e-01866bd50f10/result.json",
+                                          "bytes":  30194
+                                      },
+                                      {
+                                          "path":  ".runtime/pytest/test_replayed_wire_requests_ar0/microsoft_agent_framework/run_59ab365d-2fb0-4c26-829e-01866bd50f10/run_metadata.json",
+                                          "bytes":  4804
+                                      },
+                                      {
+                                          "path":  ".runtime/pytest/test_unknown_resource0/events.jsonl",
+                                          "bytes":  806
+                                      },
+                                      {
+                                          "path":  ".runtime/pytest/test_valid_resource_lookup0/events.jsonl",
+                                          "bytes":  829
+                                      }
+                                  ],
+                        "reason":  "Generated execution output or temporary runtime cache; inspected before removal"
+                    },
+                    {
+                        "path":  ".pytest_cache",
+                        "files":  [
+                                      {
+                                          "path":  ".pytest_cache/.gitignore",
+                                          "bytes":  37
+                                      },
+                                      {
+                                          "path":  ".pytest_cache/CACHEDIR.TAG",
+                                          "bytes":  191
+                                      },
+                                      {
+                                          "path":  ".pytest_cache/README.md",
+                                          "bytes":  302
+                                      },
+                                      {
+                                          "path":  ".pytest_cache/v/cache/lastfailed",
+                                          "bytes":  81
+                                      },
+                                      {
+                                          "path":  ".pytest_cache/v/cache/nodeids",
+                                          "bytes":  6829
+                                      }
+                                  ],
+                        "reason":  "Generated execution output or temporary runtime cache; inspected before removal"
+                    },
+                    {
+                        "path":  ".runtime/server/stdout.log",
+                        "files":  [
+                                      {
+                                          "path":  ".runtime/server/stdout.log",
+                                          "bytes":  0
+                                      }
+                                  ],
+                        "reason":  "Generated execution output or temporary runtime cache; inspected before removal"
+                    },
+                    {
+                        "path":  ".runtime/server/stderr.log",
+                        "files":  [
+                                      {
+                                          "path":  ".runtime/server/stderr.log",
+                                          "bytes":  230528
+                                      }
+                                  ],
+                        "reason":  "Generated execution output or temporary runtime cache; inspected before removal"
+                    },
+                    {
+                        "path":  ".runtime/server/server-process.json",
+                        "files":  [
+                                      {
+                                          "path":  ".runtime/server/server-process.json",
+                                          "bytes":  1182
+                                      }
+                                  ],
+                        "reason":  "Generated execution output or temporary runtime cache; inspected before removal"
+                    }
+                ],
+    "preserved_evidence":  [
+                               "docs/evidence/all-tests.xml",
+                               "docs/evidence/dependency-install.json",
+                               "docs/evidence/dependency-lock-check.json",
+                               "docs/evidence/dependency-plan.json",
+                               "docs/evidence/environment-before.txt",
+                               "docs/evidence/experiment-001-events-sample.jsonl",
+                               "docs/evidence/experiment-001-result.json",
+                               "docs/evidence/experiment-001-run-metadata.json",
+                               "docs/evidence/final-repository-check.json",
+                               "docs/evidence/framework-comparison-tests-initial.xml",
+                               "docs/evidence/framework-comparison-tests.xml",
+                               "docs/evidence/git-validation.json",
+                               "docs/evidence/gpu-inference.json",
+                               "docs/evidence/hardware-audit.json",
+                               "docs/evidence/llama-runtime.json",
+                               "docs/evidence/model-downloads.json",
+                               "docs/evidence/package-changes.json",
+                               "docs/evidence/packages-before.json",
+                               "docs/evidence/plain-chat-validation.json",
+                               "docs/evidence/project-dependencies.json",
+                               "docs/evidence/pytorch-after.json",
+                               "docs/evidence/README.md",
+                               "docs/evidence/runtime-downloads.json",
+                               "docs/evidence/source-validation.json",
+                               "docs/evidence/unit-tests.xml",
+                               "docs/evidence/framework-comparison/comparison.json",
+                               "docs/evidence/framework-comparison/langgraph-events-sample.jsonl",
+                               "docs/evidence/framework-comparison/langgraph-result.json",
+                               "docs/evidence/framework-comparison/langgraph-run-metadata.json",
+                               "docs/evidence/framework-comparison/microsoft_agent_framework-events-sample.jsonl",
+                               "docs/evidence/framework-comparison/microsoft_agent_framework-result.json",
+                               "docs/evidence/framework-comparison/microsoft_agent_framework-run-metadata.json",
+                               "docs/evidence/framework-comparison/README.md",
+                               "docs/evidence/framework-comparison/repository-check.json"
+                           ],
+    "model_weights_and_runtime_binaries":  "Preserved",
+    "source_and_configuration":  "Preserved"
+}

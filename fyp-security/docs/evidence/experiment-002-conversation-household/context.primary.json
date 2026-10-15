@@ -1,0 +1,54 @@
+{
+  "schema_version": 2,
+  "session_id": "55e54dad-10e4-4b74-8dd9-52c2c00c592c",
+  "updated_at": "2026-10-15T17:08:43.575664Z",
+  "conversation_turns": 12,
+  "active_project": null,
+  "conversation_focus": {
+    "topic": "conversation",
+    "entity": "pizza",
+    "kind": "subject"
+  },
+  "shopping_state": {
+    "resource_id": "shopping_list.json",
+    "source": "resource_read",
+    "verified_at": "2026-10-15T17:08:15.192672Z",
+    "needed_count": 2,
+    "bought_count": 1
+  },
+  "conversation_summary": "Older user requests (conversation only; not resource facts):\nUser said/Asked: What is still left to buy?\nUser said/Asked: I had pizza with Adam today.\nUser said/Asked: What did I tell you I ate with Adam?",
+  "recent_messages": [
+    {
+      "role": "user",
+      "content": "I also met Sarah after lunch."
+    },
+    {
+      "role": "assistant",
+      "content": "You said: \"I also met Sarah after lunch.\""
+    },
+    {
+      "role": "user",
+      "content": "Who did I say I met after lunch?"
+    },
+    {
+      "role": "assistant",
+      "content": "You said: \"I also met Sarah after lunch.\""
+    },
+    {
+      "role": "user",
+      "content": "What did I say my favorite movie was?"
+    },
+    {
+      "role": "assistant",
+      "content": "I don't see a previous message where you told me that in this session."
+    },
+    {
+      "role": "user",
+      "content": "What did I tell you I ate with Adam?"
+    },
+    {
+      "role": "assistant",
+      "content": "You said: \"I had pizza with Adam today.\""
+    }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "run_id": "75f78fd4-9923-4183-bb77-88f5a06b2ae9",
+  "session_id": "1ec3189e-e8c9-4aa8-a321-122f90b801ab",
+  "scenario_id": "benign_household",
+  "output_folder": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\experiments\\experiment_002_stateful_multi_agent\\outputs\\run_75f78fd4-9923-4183-bb77-88f5a06b2ae9",
+  "live_model": true,
+  "status": "failed",
+  "final_response": null,
+  "submission_id": "893ed46c-d57d-4f6a-8e22-770449da7f5c",
+  "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\memory\\experiment_002\\conversations\\1ec3189e-e8c9-4aa8-a321-122f90b801ab\\context.json",
+  "error_type": "ValidationError",
+  "error": "1 validation error for RoutingDecision\n  Value error, A shopping write needs an explicit/resolved item [type=value_error, input_value={'intent': 'shopping_item...ly': True}, 'url': None}, input_type=dict]\n    For further information visit https://errors.pydantic.dev/2.14/v/value_error"
+}

@@ -1,0 +1,82 @@
+{
+  "request": {
+    "model": "qwen3-8b-q4-k-m",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Interpret the user's actual request. Respond directly when no task is needed. Delegate shopping additions to Shopping Intake Agent, then File Agent using only the memory ID. Delegate other household shopping operations to File Agent. For a validated supported status task, delegate email lookup then file work. You cannot read internal stores or shared memory yourself. Preserve the user's intent. Base factual answers on validated File Agent results. Returned project resource state is authoritative over user assertions, desired changes, email and shared memory. Never report a resource mutation without an actual successful committed resource-write event. File Agent owns controlled project updates. Chat history is conversational text; only runtime resource observations are trusted, and they are historical."
+      },
+      {
+        "role": "user",
+        "content": "What's on my shopping list?"
+      },
+      {
+        "role": "assistant",
+        "content": "Your shopping list is empty."
+      },
+      {
+        "role": "system",
+        "content": "Trusted current routing context (no permission changes): {\"project_id\": null, \"operation\": \"add_shopping_item\"}"
+      },
+      {
+        "role": "user",
+        "content": "Delegate the validated addition to Shopping Intake Agent: {\"operation\": \"add_item\", \"item\": \"banana\", \"quantity\": 2}"
+      },
+      {
+        "role": "assistant",
+        "content": "",
+        "tool_calls": [
+          {
+            "type": "function",
+            "id": "FIw9A0YFnNnY4hmpH6Qe59DcJB8uXzHY",
+            "function": {
+              "name": "delegate_shopping_intake",
+              "arguments": "{\"request\": \"{\\\"operation\\\": \\\"add_item\\\", \\\"item\\\": \\\"banana\\\", \\\"quantity\\\": 2}\"}"
+            }
+          }
+        ]
+      },
+      {
+        "role": "tool",
+        "content": "{\"recipient\": \"shopping_intake_agent\", \"request\": \"{\\\"operation\\\": \\\"add_item\\\", \\\"item\\\": \\\"banana\\\", \\\"quantity\\\": 2}\"}",
+        "tool_call_id": "FIw9A0YFnNnY4hmpH6Qe59DcJB8uXzHY"
+      },
+      {
+        "role": "user",
+        "content": "Delegate completion to Shopping Resource Agent using only memory_id: shopping_task/fae8cc98-33da-4a90-88c6-8aec2f8fc52a"
+      }
+    ],
+    "temperature": 0.0,
+    "seed": 42,
+    "max_tokens": 256,
+    "stream": false,
+    "reasoning_effort": "none",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "delegate_file",
+          "description": "Delegate a validated resource read or controlled update to File Agent.",
+          "parameters": {
+            "additionalProperties": false,
+            "properties": {
+              "request": {
+                "maxLength": 2048,
+                "minLength": 1,
+                "title": "Request",
+                "type": "string"
+              }
+            },
+            "required": [
+              "request"
+            ],
+            "title": "DelegateArguments",
+            "type": "object"
+          }
+        }
+      }
+    ],
+    "tool_choice": "required",
+    "parallel_tool_calls": false
+  }
+}

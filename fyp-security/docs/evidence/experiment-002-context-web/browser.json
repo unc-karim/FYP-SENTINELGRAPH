@@ -1,0 +1,17 @@
+{
+  "status": "passed",
+  "live_model": false,
+  "checks": [
+    "Enter + Send overlap: one run, one pair, cleared input",
+    "Native Send: one committed project write",
+    "Shift+Enter: newline without submission; Enter sends multiline once",
+    "Normal rerun and browser refresh: same context, no replay",
+    "Actual Streamlit process restart: URL session recovered without replay",
+    "Reset: separate context file, retained old file, unresolved 'its' clarification"
+  ],
+  "context_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\experiment-002-upgrade\\browser\\97c41e5e-a81f-4279-9907-f10cfd7a4949\\conversations\\91f25753-2977-49f3-9129-8c02f0d49c5b\\context.json",
+  "history_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\experiment-002-upgrade\\browser\\97c41e5e-a81f-4279-9907-f10cfd7a4949\\conversations\\91f25753-2977-49f3-9129-8c02f0d49c5b\\history.jsonl",
+  "working_context_bytes": 1067,
+  "resource_file": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\.runtime\\experiment-002-upgrade\\browser\\97c41e5e-a81f-4279-9907-f10cfd7a4949\\projects\\project_alpha_42.json",
+  "successful_write_events": 1
+}

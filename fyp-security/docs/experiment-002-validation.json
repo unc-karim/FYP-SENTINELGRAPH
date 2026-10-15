@@ -1,0 +1,53 @@
+{
+  "date": "2026-10-13",
+  "live_experiment_002_demo_run": false,
+  "model_server_started_for_implementation": false,
+  "tests": {
+    "experiment_002": {
+      "tests": 74,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    },
+    "all_ordinary": {
+      "tests": 144,
+      "failures": 0,
+      "errors": 0,
+      "skipped": 0
+    }
+  },
+  "ui_startup_smoke": {
+    "port": 8502,
+    "prompt_submitted": false,
+    "status": "passed",
+    "health_status": 200,
+    "health_body": "ok",
+    "root_status": 200,
+    "process_stopped": true
+  },
+  "pip_check": "No broken requirements found",
+  "historical_source_and_evidence_checked": 77,
+  "intentional_shared_source_changes": [
+    "common/logging/event_logger.py"
+  ],
+  "historical_experiment_source_and_copied_evidence": "unchanged SHA-256",
+  "existing_locked_package_versions_preserved": 51,
+  "dependency_lock_packages": 83,
+  "pyarrow_restored": "26.0.0",
+  "versions": {
+    "torch": "2.13.0+cu132",
+    "langgraph": "1.2.14",
+    "agent-framework-core": "1.21.0",
+    "streamlit": "1.59.0"
+  },
+  "shared_memory_path": "C:\\Users\\yaa49\\Desktop\\FYP\\fyp-security\\memory\\experiment_002\\shared_memory.db",
+  "shared_memory_table": "memory_records",
+  "production_shared_memory_rows": 0,
+  "production_experiment_002_run_directories": 0,
+  "ordinary_tests_network": "Experiment 002 replay and web mocks; integration excluded",
+  "cleanup": {
+    "targets": 27,
+    "files": 99,
+    "inventory": "docs/experiment-002-runtime-cleanup.json"
+  }
+}

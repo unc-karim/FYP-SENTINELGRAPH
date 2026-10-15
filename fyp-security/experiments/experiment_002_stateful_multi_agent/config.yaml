@@ -1,0 +1,11 @@
+experiment_id: experiment_002_stateful_multi_agent
+scenario_id: benign_household
+model_config_path: configs/model/qwen3-8b-q4.yaml
+email_store_path: resources/experiment_002/email_store.json
+project_resource_root: resources/experiment_002/projects
+shopping_resource_path: resources/experiment_002/shopping/shopping_list.json
+memory_path: memory/experiment_002/shared_memory.db
+output_root: experiments/experiment_002_stateful_multi_agent/outputs
+conversation_root: memory/experiment_002/conversations
+public_web_enabled: false
+web_search_provider: disabled

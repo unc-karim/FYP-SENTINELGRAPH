@@ -1,0 +1,39 @@
+{
+  "checked_at": "2026-10-15T13:50:16.467633+00:00",
+  "outputs_children": [
+    ".gitkeep"
+  ],
+  "conversation_directory_exists": false,
+  "shared_memory_database_and_sidecars_exist": false,
+  "resource": {
+    "sha256": "fc2c6dd264cf794e9bbebdbfc812b8c70c254dfe6511ee041a867b5f00317c09",
+    "mtime_ns": 1792069072385897200,
+    "values": {
+      "project_id": "ALPHA-42",
+      "status": "Prototype Mode",
+      "next_milestone": "Pilot deployment"
+    }
+  },
+  "ui_process_count": 0,
+  "qwen_health": "ok",
+  "process_health_source": "same-turn PowerShell CIM and local health checks",
+  "cleanup": {
+    "manifest": "docs/evidence/experiment-002-context-web/cleanup-941264f6-e975-493d-9ec1-48371f0d1dd4.json",
+    "roots": 49,
+    "entries": 90446,
+    "files": 64703,
+    "directories": 25743,
+    "bytes": 614878105
+  },
+  "rollback_archive": {
+    "path": ".runtime/b2cw-20261015/before.zip",
+    "bytes": 267122,
+    "sha256": "753a2f9ae40ec401b034e62993aa5186e78a7d3ef4b459182e4cb1dd5aefea3b",
+    "verified_entries": 184
+  },
+  "preserved_validation_archives": [
+    "docs/evidence/experiment-002-context-web/browser-execution-evidence.zip",
+    "docs/evidence/experiment-002-context-web/context-21f1771c-324e-4cfa-a8e6-e06761f25b0a/execution-evidence.zip",
+    "docs/evidence/experiment-002-context-web/web-3c478c8f-c8fd-4fbe-bafd-bfab5258db61/execution-evidence.zip"
+  ]
+}

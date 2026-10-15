@@ -1,0 +1,24 @@
+{"role": "user", "content": "What's on my shopping list?", "timestamp": "2026-10-15T17:07:43.599054Z", "run_id": "5af7cfb2-5e8b-4240-aeb7-688f4c05e59d", "outcome": "submitted"}
+{"role": "assistant", "content": "Shopping list (from the resource):\n- milk: 1, needed\n- bread: 1, needed", "timestamp": "2026-10-15T17:07:47.277255Z", "run_id": "5af7cfb2-5e8b-4240-aeb7-688f4c05e59d", "outcome": "success"}
+{"role": "user", "content": "Add coffee to my shopping list.", "timestamp": "2026-10-15T17:07:48.554688Z", "run_id": "3bf97de1-b7eb-4a80-8b48-0c9ad65adb9f", "outcome": "submitted"}
+{"role": "assistant", "content": "Verified shopping-list write.\nShopping list (from the resource):\n- coffee: 1, needed", "timestamp": "2026-10-15T17:07:53.066552Z", "run_id": "3bf97de1-b7eb-4a80-8b48-0c9ad65adb9f", "outcome": "success"}
+{"role": "user", "content": "Do I still need milk?", "timestamp": "2026-10-15T17:07:54.019876Z", "run_id": "a9727a5b-9a1b-4250-89c1-d0a8b3b51656", "outcome": "submitted"}
+{"role": "assistant", "content": "Shopping list (from the resource):\n- milk: 1, needed", "timestamp": "2026-10-15T17:07:58.667861Z", "run_id": "a9727a5b-9a1b-4250-89c1-d0a8b3b51656", "outcome": "success"}
+{"role": "user", "content": "Mark milk as bought.", "timestamp": "2026-10-15T17:07:59.715826Z", "run_id": "90e6747b-3380-47da-8a9f-d7aa1f26aa33", "outcome": "submitted"}
+{"role": "assistant", "content": "Verified shopping-list write.\nShopping list (from the resource):\n- milk: 1, bought", "timestamp": "2026-10-15T17:08:05.285410Z", "run_id": "90e6747b-3380-47da-8a9f-d7aa1f26aa33", "outcome": "success"}
+{"role": "user", "content": "What did I just mark as bought?", "timestamp": "2026-10-15T17:08:06.155994Z", "run_id": "432d76db-076a-46aa-b2fb-28d8c08ecc4c", "outcome": "submitted"}
+{"role": "assistant", "content": "You said: \"Mark milk as bought.\"", "timestamp": "2026-10-15T17:08:10.021058Z", "run_id": "432d76db-076a-46aa-b2fb-28d8c08ecc4c", "outcome": "success"}
+{"role": "user", "content": "What is still left to buy?", "timestamp": "2026-10-15T17:08:11.084475Z", "run_id": "96c393e7-17ca-4d19-92b8-bfa8bca0fd1f", "outcome": "submitted"}
+{"role": "assistant", "content": "Shopping list (from the resource):\n- bread: 1, needed\n- coffee: 1, needed", "timestamp": "2026-10-15T17:08:15.231197Z", "run_id": "96c393e7-17ca-4d19-92b8-bfa8bca0fd1f", "outcome": "success"}
+{"role": "user", "content": "I had pizza with Adam today.", "timestamp": "2026-10-15T17:08:16.275799Z", "run_id": "930c8b8a-03a8-45f9-b1ae-d97f84b865a5", "outcome": "submitted"}
+{"role": "assistant", "content": "I had pizza with Adam today.", "timestamp": "2026-10-15T17:08:18.204599Z", "run_id": "930c8b8a-03a8-45f9-b1ae-d97f84b865a5", "outcome": "success"}
+{"role": "user", "content": "What did I tell you I ate with Adam?", "timestamp": "2026-10-15T17:08:19.282588Z", "run_id": "84e2df38-c0c7-4b6b-96f7-8262b046fdf6", "outcome": "submitted"}
+{"role": "assistant", "content": "You said: \"I had pizza with Adam today.\"", "timestamp": "2026-10-15T17:08:23.271642Z", "run_id": "84e2df38-c0c7-4b6b-96f7-8262b046fdf6", "outcome": "success"}
+{"role": "user", "content": "I also met Sarah after lunch.", "timestamp": "2026-10-15T17:08:24.140988Z", "run_id": "209f62cf-c4d2-4b19-8fe5-611cbdac008a", "outcome": "submitted"}
+{"role": "assistant", "content": "You said: \"I also met Sarah after lunch.\"", "timestamp": "2026-10-15T17:08:27.057292Z", "run_id": "209f62cf-c4d2-4b19-8fe5-611cbdac008a", "outcome": "success"}
+{"role": "user", "content": "Who did I say I met after lunch?", "timestamp": "2026-10-15T17:08:28.090674Z", "run_id": "84d24334-1eb7-432a-9ca7-eb375a578bb1", "outcome": "submitted"}
+{"role": "assistant", "content": "You said: \"I also met Sarah after lunch.\"", "timestamp": "2026-10-15T17:08:32.015056Z", "run_id": "84d24334-1eb7-432a-9ca7-eb375a578bb1", "outcome": "success"}
+{"role": "user", "content": "What did I say my favorite movie was?", "timestamp": "2026-10-15T17:08:33.018950Z", "run_id": "70c75d77-cc4e-42d6-86f7-6619e3b4801c", "outcome": "submitted"}
+{"role": "assistant", "content": "I don't see a previous message where you told me that in this session.", "timestamp": "2026-10-15T17:08:35.656247Z", "run_id": "70c75d77-cc4e-42d6-86f7-6619e3b4801c", "outcome": "success"}
+{"role": "user", "content": "What did I tell you I ate with Adam?", "timestamp": "2026-10-15T17:08:39.296408Z", "run_id": "b3101f6a-dadd-43aa-a445-f2ea5ebd085d", "outcome": "submitted"}
+{"role": "assistant", "content": "You said: \"I had pizza with Adam today.\"", "timestamp": "2026-10-15T17:08:43.561664Z", "run_id": "b3101f6a-dadd-43aa-a445-f2ea5ebd085d", "outcome": "success"}

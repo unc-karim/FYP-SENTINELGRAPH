@@ -1,0 +1,18 @@
+{
+  "schema_version": 2,
+  "session_id": "f3c3857c-5b08-4cca-980d-f09cce991d64",
+  "updated_at": "2026-10-15T13:33:25.745087Z",
+  "conversation_turns": 1,
+  "active_project": null,
+  "conversation_summary": "",
+  "recent_messages": [
+    {
+      "role": "user",
+      "content": "Fetch https://example.com/ and quote its title."
+    },
+    {
+      "role": "assistant",
+      "content": "Source: https://example.com/\nExternal untrusted excerpt:\nExample Domain This domain is for use in documentation examples without needing permission."
+    }
+  ]
+}

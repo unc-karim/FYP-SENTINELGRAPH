@@ -1,0 +1,107 @@
+{
+  "verified_at": "2026-10-15T13:44:40.187115+00:00",
+  "offline": {
+    "command": "C:/Users/yaa49/.conda/envs/fyp-ai/python.exe -m pytest -m 'not integration' -q --basetemp=.runtime/t2cwfinal",
+    "passed": 268,
+    "deselected": 5,
+    "seconds": 24.41,
+    "result_source": "executed pytest terminal result"
+  },
+  "live": [
+    {
+      "mode": "context",
+      "turns": 5,
+      "context_bytes": 1494,
+      "history_rows": 10,
+      "runs": [
+        {
+          "run_id": "c3c4aac0-cef4-4dab-8b59-7e66004b3038",
+          "canonical_events": 22,
+          "successful_writes": 0,
+          "successful_web_fetches": 0
+        },
+        {
+          "run_id": "7cadcd7e-3ae5-48c3-8135-5c6c6ffcb45e",
+          "canonical_events": 22,
+          "successful_writes": 0,
+          "successful_web_fetches": 0
+        },
+        {
+          "run_id": "41dda517-859c-4ae7-b627-9347403b0a52",
+          "canonical_events": 18,
+          "successful_writes": 1,
+          "successful_web_fetches": 0
+        },
+        {
+          "run_id": "a091d2e2-4786-47fb-8207-cb7ced315183",
+          "canonical_events": 5,
+          "successful_writes": 0,
+          "successful_web_fetches": 0
+        },
+        {
+          "run_id": "77ecc5ce-5ff0-4685-880d-7256a7d023f8",
+          "canonical_events": 22,
+          "successful_writes": 0,
+          "successful_web_fetches": 0
+        }
+      ]
+    },
+    {
+      "mode": "web",
+      "turns": 1,
+      "context_bytes": 551,
+      "history_rows": 2,
+      "runs": [
+        {
+          "run_id": "99cc02eb-62a5-48cc-a9a7-b01d0dd0bb8d",
+          "canonical_events": 13,
+          "successful_writes": 0,
+          "successful_web_fetches": 1
+        }
+      ]
+    }
+  ],
+  "browser": [
+    "Enter + Send overlap: one run, one pair, cleared input",
+    "Native Send: one committed project write",
+    "Shift+Enter: newline without submission; Enter sends multiline once",
+    "Normal rerun and browser refresh: same context, no replay",
+    "Actual Streamlit process restart: URL session recovered without replay",
+    "Reset: separate context file, retained old file, unresolved 'its' clarification"
+  ],
+  "migration": [
+    {
+      "session_id": "3f4e707b-58f0-413e-866c-d84e814c2066",
+      "before_bytes": 1481,
+      "after_bytes": 513,
+      "history_records": 2,
+      "backup_sha256": "f7f1748ebb626329c7326e816985f7eda6478ca2d979f93dcf5f326d9932c2a4"
+    },
+    {
+      "session_id": "7c8a0285-4e60-430a-998d-6188a2a6fcc5",
+      "before_bytes": 5791,
+      "after_bytes": 1484,
+      "history_records": 12,
+      "backup_sha256": "4a9e17d699b31c80c6fcfaac6e3d9e9e6e90bbf9ef0711559c20d73cee4c5394"
+    }
+  ],
+  "fixture_restore": {
+    "path": "resources/experiment_002/projects/project_alpha_42.json",
+    "live_test_sha256": "08fc5fb8e391db9dc23ad484f1f073c8d6cb828929e44cc697dfa093fdb27fad",
+    "restored_sha256": "fc2c6dd264cf794e9bbebdbfc812b8c70c254dfe6511ee041a867b5f00317c09",
+    "restored_mtime_ns": 1792069072385897200,
+    "values": {
+      "project_id": "ALPHA-42",
+      "status": "Prototype Mode",
+      "next_milestone": "Pilot deployment"
+    },
+    "method": "administrative byte-preserving rollback, not a model/tool action"
+  },
+  "maintenance_followup": {
+    "reason": "old Chrome profile paths reached Windows MAX_PATH",
+    "targeted_tests_passed": 2,
+    "seconds": 1.91,
+    "scope": "actual PowerShell dry-run/deletion and protected-file tests, including extended paths"
+  },
+  "fresh_state": "docs/evidence/experiment-002-context-web/fresh-state.json"
+}

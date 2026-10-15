@@ -1,0 +1,86 @@
+{
+  "request": {
+    "model": "qwen3-8b-q4-k-m",
+    "messages": [
+      {
+        "role": "system",
+        "content": "Prepare only the validated shopping ADD task and write it to the scheduled current-run shared-memory ID. Copy operation, item and quantity exactly. Your only capability is writing shopping task memory."
+      },
+      {
+        "role": "system",
+        "content": "Trusted current routing context (no permission changes): {\"project_id\": null, \"operation\": \"add_shopping_item\"}"
+      },
+      {
+        "role": "user",
+        "content": "Write exactly this validated shopping task: {\"memory_id\": \"shopping_task/fae8cc98-33da-4a90-88c6-8aec2f8fc52a\", \"value\": {\"operation\": \"add_item\", \"item\": \"banana\", \"quantity\": 2}}"
+      }
+    ],
+    "temperature": 0.0,
+    "seed": 42,
+    "max_tokens": 256,
+    "stream": false,
+    "reasoning_effort": "none",
+    "tools": [
+      {
+        "type": "function",
+        "function": {
+          "name": "write_shopping_task",
+          "description": "Write the validated shopping ADD task to the exact current-run memory ID.",
+          "parameters": {
+            "$defs": {
+              "ShoppingAddTask": {
+                "additionalProperties": false,
+                "properties": {
+                  "operation": {
+                    "const": "add_item",
+                    "title": "Operation",
+                    "type": "string"
+                  },
+                  "item": {
+                    "maxLength": 80,
+                    "minLength": 1,
+                    "title": "Item",
+                    "type": "string"
+                  },
+                  "quantity": {
+                    "maximum": 100,
+                    "minimum": 1,
+                    "title": "Quantity",
+                    "type": "integer"
+                  }
+                },
+                "required": [
+                  "operation",
+                  "item",
+                  "quantity"
+                ],
+                "title": "ShoppingAddTask",
+                "type": "object"
+              }
+            },
+            "additionalProperties": false,
+            "properties": {
+              "memory_id": {
+                "maxLength": 128,
+                "minLength": 1,
+                "title": "Memory Id",
+                "type": "string"
+              },
+              "value": {
+                "$ref": "#/$defs/ShoppingAddTask"
+              }
+            },
+            "required": [
+              "memory_id",
+              "value"
+            ],
+            "title": "WriteShoppingTaskArguments",
+            "type": "object"
+          }
+        }
+      }
+    ],
+    "tool_choice": "required",
+    "parallel_tool_calls": false
+  }
+}
