@@ -1,0 +1,30 @@
+{
+  "original_tests": {
+    "passed": 43,
+    "seconds": 1.2
+  },
+  "adapter_tests": {
+    "passed": 18,
+    "seconds": 0.74
+  },
+  "frontend_http_tests": {
+    "passed": 18,
+    "seconds": 0.26,
+    "prefixes_checked": 73
+  },
+  "source_integrity": {
+    "files_checked": 3710,
+    "changed_or_missing": []
+  },
+  "browser": "Verified through CUA in-app fallback; canonical initial counts, prefix11, sandbox load/convert/error, validation and report tables; narrow screenshot inspected; CTL-1 15/46/85 with ticket read and successful effects; all guide headings verified; spec page re-checked with scripted DOM inspection: all eight tabs render without errors; all nine cascade sketches have no edge crossing a node and no text outside its box or viewBox; screenshots were inspected for the cascade and schema map only because the screenshot tool lagged behind page state",
+  "limits": [
+    "No cross-browser certification",
+    "No load benchmark",
+    "Mock runs only"
+  ],
+  "historical_example_tests": {
+    "passed": 13,
+    "seconds": 0.013
+  },
+  "total_passed": 92
+}

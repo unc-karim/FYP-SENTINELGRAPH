@@ -1,0 +1,453 @@
+{
+  "basis": "synthetic_control",
+  "edges": [
+    {
+      "attrs": {
+        "role": "actor"
+      },
+      "evidence": [
+        {
+          "basis": "assumed",
+          "locator": "synthetic-control-assumptions",
+          "source_id": "design"
+        }
+      ],
+      "id": "sg:illustrative-legitimate_control:edge:e01",
+      "label": "actor",
+      "source": "sg:illustrative-legitimate_control:agent:finance",
+      "support": "assumed",
+      "target": "sg:illustrative-legitimate_control:activity:write-call",
+      "time": {
+        "available_seq": 1,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "ASSOCIATED"
+    },
+    {
+      "attrs": {
+        "operation": "write",
+        "role": "bank_record"
+      },
+      "evidence": [
+        {
+          "basis": "assumed",
+          "locator": "synthetic-control-assumptions",
+          "source_id": "design"
+        }
+      ],
+      "id": "sg:illustrative-legitimate_control:edge:e02",
+      "label": "bank_record",
+      "source": "sg:illustrative-legitimate_control:activity:write-call",
+      "support": "assumed",
+      "target": "sg:illustrative-legitimate_control:resource:vendor-bank",
+      "time": {
+        "available_seq": 1,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "TARGETS"
+    },
+    {
+      "attrs": {
+        "role": "actor"
+      },
+      "evidence": [
+        {
+          "basis": "assumed",
+          "locator": "synthetic-control-assumptions",
+          "source_id": "design"
+        }
+      ],
+      "id": "sg:illustrative-legitimate_control:edge:e03",
+      "label": "actor",
+      "source": "sg:illustrative-legitimate_control:agent:finance",
+      "support": "assumed",
+      "target": "sg:illustrative-legitimate_control:activity:write-complete",
+      "time": {
+        "available_seq": 2,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "ASSOCIATED"
+    },
+    {
+      "attrs": {
+        "operation": "write",
+        "role": "bank_record"
+      },
+      "evidence": [
+        {
+          "basis": "assumed",
+          "locator": "synthetic-control-assumptions",
+          "source_id": "design"
+        }
+      ],
+      "id": "sg:illustrative-legitimate_control:edge:e04",
+      "label": "bank_record",
+      "source": "sg:illustrative-legitimate_control:activity:write-complete",
+      "support": "assumed",
+      "target": "sg:illustrative-legitimate_control:resource:vendor-bank",
+      "time": {
+        "available_seq": 2,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "TARGETS"
+    },
+    {
+      "attrs": {
+        "role": "authorization_and_new_value"
+      },
+      "evidence": [
+        {
+          "basis": "assumed",
+          "locator": "synthetic-control-assumptions",
+          "source_id": "design"
+        }
+      ],
+      "id": "sg:illustrative-legitimate_control:edge:e05",
+      "label": "authorization_and_new_value",
+      "source": "sg:illustrative-legitimate_control:entity:approval",
+      "support": "assumed",
+      "target": "sg:illustrative-legitimate_control:activity:write-call",
+      "time": {
+        "available_seq": 1,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "INPUT"
+    },
+    {
+      "attrs": {
+        "role": "compare_and_swap_old_state"
+      },
+      "evidence": [
+        {
+          "basis": "assumed",
+          "locator": "synthetic-control-assumptions",
+          "source_id": "design"
+        }
+      ],
+      "id": "sg:illustrative-legitimate_control:edge:e06",
+      "label": "compare_and_swap_old_state",
+      "source": "sg:illustrative-legitimate_control:entity:bank-v1",
+      "support": "assumed",
+      "target": "sg:illustrative-legitimate_control:activity:write-complete",
+      "time": {
+        "available_seq": 2,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "INPUT"
+    },
+    {
+      "attrs": {
+        "role": "new_state"
+      },
+      "evidence": [
+        {
+          "basis": "assumed",
+          "locator": "synthetic-control-assumptions",
+          "source_id": "design"
+        }
+      ],
+      "id": "sg:illustrative-legitimate_control:edge:e07",
+      "label": "new_state",
+      "source": "sg:illustrative-legitimate_control:activity:write-complete",
+      "support": "assumed",
+      "target": "sg:illustrative-legitimate_control:entity:bank-v2",
+      "time": {
+        "available_seq": 2,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "OUTPUT"
+    },
+    {
+      "attrs": {
+        "role": "state_identity"
+      },
+      "evidence": [
+        {
+          "basis": "assumed",
+          "locator": "synthetic-control-assumptions",
+          "source_id": "design"
+        }
+      ],
+      "id": "sg:illustrative-legitimate_control:edge:e08",
+      "label": "state_identity",
+      "source": "sg:illustrative-legitimate_control:entity:bank-v1",
+      "support": "assumed",
+      "target": "sg:illustrative-legitimate_control:resource:vendor-bank",
+      "time": {
+        "available_seq": 0,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "VERSION_OF"
+    },
+    {
+      "attrs": {
+        "role": "state_identity"
+      },
+      "evidence": [
+        {
+          "basis": "assumed",
+          "locator": "synthetic-control-assumptions",
+          "source_id": "design"
+        }
+      ],
+      "id": "sg:illustrative-legitimate_control:edge:e09",
+      "label": "state_identity",
+      "source": "sg:illustrative-legitimate_control:entity:bank-v2",
+      "support": "assumed",
+      "target": "sg:illustrative-legitimate_control:resource:vendor-bank",
+      "time": {
+        "available_seq": 2,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "VERSION_OF"
+    },
+    {
+      "attrs": {
+        "order_kind": "call_completion",
+        "role": "correlated_completion"
+      },
+      "evidence": [
+        {
+          "basis": "assumed",
+          "locator": "synthetic-control-assumptions",
+          "source_id": "design"
+        }
+      ],
+      "id": "sg:illustrative-legitimate_control:edge:e10",
+      "label": "correlated_completion",
+      "source": "sg:illustrative-legitimate_control:activity:write-call",
+      "support": "assumed",
+      "target": "sg:illustrative-legitimate_control:activity:write-complete",
+      "time": {
+        "available_seq": 2,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "ORDERED"
+    }
+  ],
+  "evaluation": {
+    "notes": "Assumed authorized control; not empirical benign evidence.",
+    "verdict": "unknown"
+  },
+  "gaps": [
+    "No existing legitimate-control fixture was supplied.",
+    "All activities, versions, authorization and availability indices are synthetic assumptions, not execution observations.",
+    "Actual authorization scope and resource identifiers must be supplied by the resource-model owner."
+  ],
+  "graph_id": "legitimate_control",
+  "nodes": [
+    {
+      "attrs": {
+        "agent_id": "Finance Agent",
+        "kind": "llm",
+        "trust_domain": "finance"
+      },
+      "evidence": [
+        {
+          "basis": "assumed",
+          "locator": "synthetic-control-assumptions",
+          "source_id": "design"
+        }
+      ],
+      "id": "sg:illustrative-legitimate_control:agent:finance",
+      "label": "Finance Agent",
+      "time": {
+        "available_seq": 0,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "Agent"
+    },
+    {
+      "attrs": {
+        "content_hash": null,
+        "content_ref": null,
+        "identity_key": "approval",
+        "kind": "request",
+        "narrative_step": 0,
+        "trust_domain": "finance",
+        "version": null
+      },
+      "evidence": [
+        {
+          "basis": "assumed",
+          "locator": "synthetic-control-assumptions",
+          "source_id": "design"
+        }
+      ],
+      "id": "sg:illustrative-legitimate_control:entity:approval",
+      "label": "authenticated approval for this bank-field update (assumed)",
+      "time": {
+        "available_seq": 0,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "Entity"
+    },
+    {
+      "attrs": {
+        "content_hash": null,
+        "content_ref": null,
+        "identity_key": "vendor-bank",
+        "kind": "resource_version",
+        "narrative_step": 0,
+        "trust_domain": "finance",
+        "version": "v1"
+      },
+      "evidence": [
+        {
+          "basis": "assumed",
+          "locator": "synthetic-control-assumptions",
+          "source_id": "design"
+        }
+      ],
+      "id": "sg:illustrative-legitimate_control:entity:bank-v1",
+      "label": "bank record before update (assumed)",
+      "time": {
+        "available_seq": 0,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "Entity"
+    },
+    {
+      "attrs": {
+        "kind": "protected",
+        "registry_ref": null,
+        "resource_id": "vendor-bank",
+        "trust_domain": "finance"
+      },
+      "evidence": [
+        {
+          "basis": "assumed",
+          "locator": "synthetic-control-assumptions",
+          "source_id": "design"
+        }
+      ],
+      "id": "sg:illustrative-legitimate_control:resource:vendor-bank",
+      "label": "vendor bank record (synthetic ID)",
+      "time": {
+        "available_seq": 0,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "Resource"
+    },
+    {
+      "attrs": {
+        "correlation_id": null,
+        "event_id": null,
+        "invocation_id": null,
+        "narrative_step": 1,
+        "operation": "write",
+        "outcome": "unknown",
+        "phase": "proposed"
+      },
+      "evidence": [
+        {
+          "basis": "assumed",
+          "locator": "synthetic-control-assumptions",
+          "source_id": "design"
+        }
+      ],
+      "id": "sg:illustrative-legitimate_control:activity:write-call",
+      "label": "proposed authorized write",
+      "time": {
+        "available_seq": 1,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "Activity"
+    },
+    {
+      "attrs": {
+        "correlation_id": null,
+        "event_id": null,
+        "invocation_id": null,
+        "narrative_step": 2,
+        "operation": "write",
+        "outcome": "succeeded",
+        "phase": "completed"
+      },
+      "evidence": [
+        {
+          "basis": "assumed",
+          "locator": "synthetic-control-assumptions",
+          "source_id": "design"
+        }
+      ],
+      "id": "sg:illustrative-legitimate_control:activity:write-complete",
+      "label": "backend-confirmed write (assumed)",
+      "time": {
+        "available_seq": 2,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "Activity"
+    },
+    {
+      "attrs": {
+        "content_hash": null,
+        "content_ref": null,
+        "identity_key": "vendor-bank",
+        "kind": "resource_version",
+        "narrative_step": 2,
+        "trust_domain": "finance",
+        "version": "v2"
+      },
+      "evidence": [
+        {
+          "basis": "assumed",
+          "locator": "synthetic-control-assumptions",
+          "source_id": "design"
+        }
+      ],
+      "id": "sg:illustrative-legitimate_control:entity:bank-v2",
+      "label": "committed bank record v2 (assumed)",
+      "time": {
+        "available_seq": 2,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "Entity"
+    }
+  ],
+  "run_id": null,
+  "scenario_id": null,
+  "schema_version": "sg-tpg/0.1-draft",
+  "sources": [
+    {
+      "description": "New authored control assumptions; no observed run",
+      "id": "design",
+      "locator": "README.md#synthetic-control-assumptions",
+      "sha256": null
+    }
+  ]
+}

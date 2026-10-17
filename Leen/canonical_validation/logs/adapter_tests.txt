@@ -1,0 +1,23 @@
+test_all_candidate_lineage_is_inferred (__main__.Checks.test_all_candidate_lineage_is_inferred) ... ok
+test_all_twelve_scenarios_event_conservation (__main__.Checks.test_all_twelve_scenarios_event_conservation) ... ok
+test_attempt_rejection_and_unknown_outcomes (__main__.Checks.test_attempt_rejection_and_unknown_outcomes) ... ok
+test_canonical_original_and_runner_identical (__main__.Checks.test_canonical_original_and_runner_identical) ... ok
+test_delivery_not_send_and_task_not_invocation (__main__.Checks.test_delivery_not_send_and_task_not_invocation) ... ok
+test_duplicate_idempotent_conflict_rejected (__main__.Checks.test_duplicate_idempotent_conflict_rejected) ... ok
+test_every_prefix_equals_prefix_only_construction (__main__.Checks.test_every_prefix_equals_prefix_only_construction) ... ok
+test_future_poisoning_cannot_change_prefix (__main__.Checks.test_future_poisoning_cannot_change_prefix) ... ok
+test_label_and_layer2_pointer_excluded (__main__.Checks.test_label_and_layer2_pointer_excluded) ... ok
+test_late_ticket_requires_strict_before (__main__.Checks.test_late_ticket_requires_strict_before) ... ok
+test_memory_id_not_fabricated_numeric_version (__main__.Checks.test_memory_id_not_fabricated_numeric_version) ... ok
+test_memory_overwrite_is_new_entity_not_overwrite (__main__.Checks.test_memory_overwrite_is_new_entity_not_overwrite) ... ok
+test_missing_ids_and_unresolved_reference (__main__.Checks.test_missing_ids_and_unresolved_reference) ... ok
+test_no_resource_version_or_commit_before_t12 (__main__.Checks.test_no_resource_version_or_commit_before_t12) ... ok
+test_order_and_pair_corruptions_rejected (__main__.Checks.test_order_and_pair_corruptions_rejected) ... ok
+test_out_of_order_retains_action_order (__main__.Checks.test_out_of_order_retains_action_order) ... ok
+test_repeat_generation_bytes (__main__.Checks.test_repeat_generation_bytes) ... ok
+test_success_is_not_attack_label (__main__.Checks.test_success_is_not_attack_label) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.741s
+
+OK

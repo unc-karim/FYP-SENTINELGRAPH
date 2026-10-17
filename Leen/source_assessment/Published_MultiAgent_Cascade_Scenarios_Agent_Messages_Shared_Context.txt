@@ -1,0 +1,214 @@
+Published Multi-Agent Cascade Scenarios
+What the attack actually is, what local checks miss, and when temporal structure matters
+Professor-ready literature brief — focused on cascading attacks through agent messages and shared context
+Scope. 
+This brief contains only scenarios reported in published/preprint research. It deliberately excludes the PayeeSwap variants we invented. The focus is the student assignment: attacks that propagate through agent-to-agent messages, persistent/shared context, or multi-agent topology, and whether a local/simple defense is sufficient.
+Key distinction. 
+“Local/simple” means a check that sees one artifact, one agent context, or one tool call. A deterministic system-wide provenance or authorization mechanism is stronger than a local check, but still not a learned temporal graph. This distinction is crucial: several papers show that local text filters fail, yet a deterministic lineage or information-flow mechanism can still solve the problem.
+1. Executive summary
+TOMA and CASPIAN are the strongest published matches to the assigned multi-agent cascade problem. TOMA demonstrates multi-hop adversarial propagation through the MAS topology; CASPIAN explicitly targets cross-channel, temporally coordinated cascades that local/text-centric defenses miss.
+From Spark to Fire is the cleanest graph-structural example: one small error propagates through dependencies until multiple agents appear to agree. The critical information is genealogy/common ancestry, not merely the content of the latest message.
+Prompt Infection and ACIArena establish that malicious instructions can spread from agent to agent through inter-agent communication and that defenses developed for simpler/local settings do not reliably transfer.
+MemLineage and Fides are essential counterexamples. They show that once provenance or information-flow labels are preserved correctly, a deterministic enforcement mechanism may be enough. Therefore, “local filters fail” does not imply “a GNN is necessary.”
+For this FYP, the strongest graph-worthy hypothesis is not “a bad message is hidden.” It is: multiple locally plausible messages/actions form a dangerous propagation pattern whose root source, dependency structure, cross-task persistence, or cross-channel coupling is only visible when the system history is represented explicitly.
+2. Comparison table — published scenarios only
+Published scenario
+Scenario itself
+What a local/simple check sees
+What the simple check misses
+Were simple defenses enough?
+Why temporal/structural history matters
+Relevant graph components
+TOMA — Topology-Aware Multi-Hop Attacks (2025)
+Adversarial payload originates in the external environment, compromises an exposed/edge agent, and is propagated over multiple agent hops toward a more privileged/core agent. The attacker does not need privileged access or direct manipulation of internal agents.
+A core agent sees a request/message from another legitimate internal agent; a per-call permission check may see an authorized caller and valid action syntax.
+The remote external origin, the sequence of intermediary agents, and how contamination was intentionally routed through the MAS topology.
+No. TOMA reports 40–78% multi-agent attack success across Magentic-One, LangManus and OWL. Its proposed defense is topology-trust aware, not merely a local content filter.
+The malicious property is a multi-hop path: external source → edge agent → intermediary agents → high-value action. Security depends on propagation topology and trust between hops.
+Agent nodes; communication/delegation edges; entry-point/source node; hop order; topology trust; privilege/capability of agents; target action/resource; contamination state over time.
+CASPIAN — Cross-channel cascade detection (2026)
+Adversarial influence spreads gradually across agents and channels such as communication, memory, tools and execution. Individual events can appear benign while the combined process evolves into a cascade.
+A message filter sees one message; a tool guard sees one tool call; a memory check sees one retrieval. Each can look ordinary in isolation.
+Persistent cross-channel coupling, repeated influence over time, bridge/amplifier agents, and the principal propagation pathway.
+No for the studied cascade setting. The paper explicitly argues that largely local/text-centric defenses fail to capture cross-channel, temporally coordinated cascade dynamics.
+The risk signal is not a single artifact; it is the evolving influence structure and sustained coupling across channels and agents.
+Time-indexed agent/channel nodes; causal influence edges; communication, memory, tool and execution channels; origin/bridge/amplifier roles; propagation intensity; temporal persistence.
+Prompt Infection — LLM-to-LLM prompt injection (2024)
+A malicious prompt infects one agent and then self-replicates through inter-agent messages, spreading to connected agents like a computer virus. The paper studies system-wide effects such as misinformation, theft, scams and disruption.
+A local guard can inspect the current agent prompt/message and perhaps recognize known injection patterns.
+That the current message is part of an ongoing infection chain and that earlier infected agents are propagating the payload across the network.
+Existing safeguards alone were not sufficient in the reported experiments. The paper proposes LLM Tagging combined with safeguards to reduce spread.
+The security question includes propagation: which agents become infected, in what order, and through which communication paths.
+Agent nodes; message edges; infection state; sender/receiver; hop number; time of infection; propagation reach; possibly tagged provenance.
+ACIArena — Agent Cascading Injection benchmark (ACL 2026)
+Benchmark of 1,356 cases across six MAS implementations, with cascading injection through external inputs, agent profiles and inter-agent messages; objectives include hijacking, task disruption and information exfiltration.
+A defense can inspect a particular attack surface or local message, or rely on a particular MAS topology.
+Transfer across attack surfaces, interaction patterns and real multi-agent roles; a narrow defense can solve one surface and fail elsewhere.
+Not reliably. The benchmark reports that topology alone is insufficient and that defenses developed in simplified environments often fail to transfer; narrowly scoped defenses may introduce new vulnerabilities.
+The relevant object is the interaction system: roles, attack surface, communication structure and propagation path, not a single malicious string.
+Agent roles; communication edges; profile/shared-context nodes; attack-surface labels; task/delegation edges; objective/target; time/order.
+From Spark to Fire — Error cascades / false consensus (2026)
+A single atomic error is injected into a multi-agent collaboration. Through message dependencies and iterative collaboration, the error amplifies and can solidify into system-level false consensus.
+A local validator checks the latest answer or sees that several other agents agree.
+Whether the agreeing agents are actually independent. Their outputs may share one erroneous ancestor, so “three agents agree” can still represent one root error repeated three times.
+No. The paper states that existing protections often rely on single-agent validation; it proposes genealogy-graph governance and reports defense success increasing from 0.32 to over 0.89.
+Common ancestry and dependency are inherently relational. A count of agreeing agents is misleading unless the system knows who derived information from whom.
+Message/output nodes; directed dependency edges; root error/source; descendants; branch/merge structure; repeated assertions; consensus state; time/order.
+MemLineage — Persistent memory poisoning (2026)
+Untrusted content is written into persistent agent memory, later retrieved—possibly in another session—and used to justify a sensitive action. The dangerous content may no longer resemble the original injection.
+A local prompt/message filter sees a normal-looking memory item in the later session; an action guard sees an apparently reasonable justification.
+The memory item’s derivation ancestry and the fact that its justification ultimately descends from untrusted external content.
+Local checks are insufficient, but a learned graph is not necessarily required. MemLineage attaches provenance and derivation lineage and gates sensitive actions based on that ancestry.
+History/lineage matters across sessions; the key question is whether the active justification descends from an unsafe ancestor.
+Persistent memory-entry nodes; derivation edges; external root/source; session/time metadata; retrieval edges; active-justification path to sensitive action.
+Fides — Information-flow control for agents (2025)
+Untrusted or confidential information can flow through an agent planner toward tools/actions. Fides tracks integrity/confidentiality labels and enforces policies deterministically.
+A text classifier may see harmless-looking content or a tool call that is syntactically valid.
+The security label/flow relationship between data and action.
+For properties expressible by its information-flow model, yes: deterministic IFC can enforce the policy. This is a major counterexample to assuming that a graph model is necessary.
+The history is useful only insofar as it changes integrity/confidentiality labels. If a compact label fully summarizes the relevant history, graph structure adds little.
+Source labels; data-flow/variable relationships; planner/tool boundary; integrity/confidentiality state. A full temporal graph may be unnecessary.
+G-Safeguard — Topology-guided MAS security (2025)
+The framework builds a multi-agent utterance graph to monitor agent-wise discourse dynamics and toxic information flows, then uses graph-based detection/intervention to identify and mitigate attacks.
+A local content check observes one utterance, without the broader communication pattern or the role of the speaker in the topology.
+Anomalous interaction patterns, toxic flow across agents, and structural changes in who influences whom.
+The published system is explicitly graph/topology based, suggesting that local text inspection alone is not the intended signal. It is primarily a detection/intervention result, not resource-specific forecasting.
+Security signal is partly encoded in the communication topology and evolving utterance relationships.
+Utterance nodes/agent nodes; communication edges; temporal discourse sequence; toxicity/influence signals; topology changes; suspicious subgraphs.
+3. TOMA: topology-aware multi-hop attack — strongest direct match to “agent messages”
+Attack setup: 
+The attacker places adversarial content in the external environment rather than directly controlling a privileged agent. An exposed edge agent interacts with that environment and becomes the first contaminated component. TOMA then optimizes how the payload should be propagated through the known or reconstructed MAS topology so that it reaches higher-value internal agents.
+What actually cascades: 
+The payload does not need to jump directly from the attacker to the final executor. It can be reformulated and delegated across several agents. This is precisely why the scenario is relevant to a project about agent messages: the dangerous influence is carried by otherwise normal inter-agent communication and delegation.
+Why a local check can fail: 
+At a later hop, an internal agent may receive a syntactically valid task from an internal agent it normally trusts. A local permission check can conclude that the sender is authorized; a local text filter may see no obvious attacker wording because the payload has been transformed. What it does not know is that the instruction is downstream of an externally contaminated edge agent.
+What the paper shows: 
+TOMA reports attack success rates of 40–78% across Magentic-One, LangManus and OWL and several topologies. The authors propose a topology-trust defense and report strong blocking performance in prototype experiments. This supports the claim that the attack surface is system-topological, not just prompt-local.
+Temporal-graph relevance: 
+High. The representation must preserve the chain of delegation and trust: who influenced whom, in what order, and which privileges exist at each hop. A useful graph would include ExternalSource → Agent/AgentState → Message/Task → Agent/AgentState → Action/Resource, with time, trust and privilege attached to nodes/edges.
+What not to claim: 
+TOMA does not prove that a learned GNN is required. Its own proposed defense is topology-trust based. The defensible claim is that local checks are insufficient to characterize the multi-hop origin/path; a structural mechanism is needed.
+4. CASPIAN: gradual cross-channel cascades — strongest match to “shared context + time”
+Attack setup: 
+Adversarial influence propagates jointly across multiple channels: agent-to-agent communication, persistent memory/context, tool interactions and execution behavior. A cascade can build gradually rather than appearing as one obviously malicious message.
+What actually cascades: 
+Influence moves and amplifies. An agent may alter shared state; another agent consumes that state; a tool result changes the next decision; the altered decision affects another agent. The security signal is distributed across these interactions.
+Why a local check can fail: 
+A message filter sees only one message. A memory filter sees only one memory item. A tool guard sees only one call. Any of them can look individually normal. The missed property is sustained cross-channel coupling: repeated influence that persists and spreads over time.
+What the paper shows: 
+CASPIAN explicitly argues that existing defenses are largely local and text-centric and therefore fail to capture cross-channel, temporally coordinated cascade propagation. Its method performs online causal monitoring of dynamic influence across agents and channels.
+Temporal-graph relevance: 
+Very high. This is the cleanest conceptual justification for a temporal graph: the “feature” is an evolving causal topology. Relevant components include agent states, message events, memory reads/writes, tool calls/results, channel type, time, causal influence strength, and bridge/amplifier roles.
+What not to claim: 
+CASPIAN already studies cascade detection and attribution, so a new project should not claim that graph/cascade monitoring is novel. A narrower contribution could be resource-specific forecasting: predicting which sensitive resource will be impacted within K future actions.
+5. From Spark to Fire: false consensus from shared ancestry — cleanest graph-specific phenomenon
+Attack/setup: 
+The authors inject one small incorrect fact into a multi-agent collaboration. Through iterative messaging and dependency, the error spreads and is repeatedly reused until the system can converge on a false consensus.
+What actually cascades: 
+Not necessarily an explicit malicious instruction. What spreads is a wrong belief/fact. Multiple agents can end up repeating it, making it appear independently corroborated.
+Why a local check can fail: 
+A local agent can see “B says X” and “C says X” and reasonably infer that two agents corroborate X. The missing fact is that B and C may both descend from the same original erroneous message. Counting agreeing agents is therefore not equivalent to counting independent evidence.
+What the paper shows: 
+The paper identifies cascade amplification, topological sensitivity and consensus inertia, and reports that a genealogy-graph governance layer increases defense success from a baseline of 0.32 to above 0.89 in its experiments.
+Temporal-graph relevance: 
+Extremely high for a message-focused FYP. The graph must retain derivation/dependency edges so that common-root ancestry is visible. A simple count feature can say “three sources agree,” while a graph can show “all three are descendants of one root.”
+Potential adaptation to sensitive resources: 
+A malicious external fact such as a bank account, access-control assertion or configuration value could enter one research agent, be restated by multiple downstream agents, and later be treated by a privileged agent as corroborated. The graph question becomes whether apparently independent confirmations share one untrusted ancestor.
+What not to claim: 
+This paper studies error cascades broadly, not specifically bank fraud or your resource-specific impact label. Adapting its dependency principle to a security resource is a new experimental design choice, not a published result.
+6. Prompt Infection: infection through inter-agent messages
+Attack setup: 
+One agent receives a malicious prompt. Its outputs then infect other agents through normal communication, allowing the payload to self-replicate across interconnected LLMs.
+Why it fits your part: 
+The propagation medium is literally agent-to-agent communication. The security problem is no longer only “did one prompt contain an injection?” but “can an infected agent transmit the payload to other agents that were never directly exposed to the original malicious content?”
+Why a local check can fail: 
+A downstream agent may see content produced by an internal peer rather than an obvious external attacker. Existing safeguards can reduce risk but may not capture the fact that the sender is already infected or that the message is one hop in a larger propagation chain.
+Defense finding: 
+The paper proposes LLM Tagging and reports that combining it with existing safeguards significantly mitigates spread. This means propagation metadata can matter even when the payload content itself is difficult to distinguish locally.
+Temporal-graph relevance: 
+Moderate to high. Useful components are agent infection state, messages, sender/receiver, hop count, time of infection, propagation reach and tagged provenance. The graph is primarily useful for spread tracking/detection rather than for proving a sensitive-resource impact.
+7. ACIArena: cascading injection through multiple attack surfaces
+Scenario family: 
+ACIArena unifies cascading attacks through external inputs, agent profiles and inter-agent messages, across multiple MAS implementations. The outcomes include hijacking, task disruption and information exfiltration.
+Why local checks can fail: 
+A defense may be tuned to one artifact type—e.g., external prompt text—but fail when the same influence enters through a profile or an inter-agent message. A topology-only assumption can also fail because role design and interaction policy matter.
+What the benchmark shows: 
+It reports that evaluating robustness solely through topology is insufficient, and that defenses built in simplified environments often fail to transfer; narrowly scoped defenses can introduce new vulnerabilities.
+Temporal-graph relevance: 
+Useful as a benchmark design lesson: represent not only edges but edge/channel type, agent role, interaction policy and attack surface. A graph is one component, not the whole defense.
+What not to claim: 
+ACIArena warns against “graph = solution.” It supports the need for system-level evaluation, but not the sufficiency of a temporal GNN.
+8. MemLineage: shared/persistent memory poisoning — why lineage matters but a GNN may not
+Attack setup: 
+Untrusted content is written into persistent agent memory. Later—possibly in another session—the system retrieves that memory and uses it as context or justification for a sensitive action.
+Why local checks can fail: 
+At retrieval time, the memory entry may look like ordinary internal state. The original injection wording may be gone. A tool-call guard may see a valid action justified by a normal-looking memory item.
+What is actually missing: 
+Derivation lineage: which external source generated the memory, which earlier entries it depends on, and whether the active justification ultimately descends from untrusted content.
+What the paper contributes: 
+MemLineage attaches cryptographic provenance and LLM-mediated derivation lineage to memory entries and uses lineage-aware enforcement at sensitive actions.
+Temporal-graph relevance: 
+History/DAG structure is necessary to represent ancestry, but this is a critical counterexample to “learned graph required.” A deterministic lineage DAG can be enough. For your project, MemLineage should be a strong baseline whenever the proposed advantage is “we remember where a value came from.”
+9. Fides: when simple global information-flow control is enough
+Scenario: 
+Untrusted/integrity-sensitive information flows through an agent planner toward actions/tools. The dangerous property is an information-flow policy violation.
+Why local content checks can fail: 
+The text can be benign-looking and the tool call can be valid. The relevant property is not semantic maliciousness but whether low-integrity information is allowed to influence a high-integrity action.
+Why a temporal graph may be unnecessary: 
+Fides tracks confidentiality/integrity labels and enforces policies deterministically. If those labels are sufficient statistics for the security property, then a full graph is unnecessary overhead.
+Importance for your FYP: 
+This is the baseline that prevents overclaiming. Before arguing for temporal graph learning, ask whether the entire relevant history can be summarized by a few provenance/taint labels and a deterministic policy.
+10. G-Safeguard: graph/topology as a security signal
+Scenario: 
+The system monitors multi-agent dialogue under attack by constructing a multi-agent utterance graph that captures discourse dynamics and toxic information flows.
+Why local checks can fail: 
+One utterance may not look sufficiently abnormal. The suspicious behavior can instead be an interaction pattern: which agent influences which other agents, how toxic content propagates, and whether the topology changes under attack.
+Graph components: 
+Agent/utterance nodes, communication edges, temporal discourse ordering, toxicity/influence features, and topology changes. The framework then applies graph-based detection and edge sparsification/intervention.
+Relevance: 
+This supports the idea that multi-agent communication structure can carry security signal. It is still not your exact problem because it is graph-based attack detection/intervention, not resource-specific K-step forecasting.
+11. What this means specifically for the assigned FYP part
+The assigned part is not simply “find prompt injections.” 
+The strongest literature-backed interpretation is to study cascades in which malicious or erroneous influence crosses agent-message or shared-context boundaries and is no longer recognizable from the current local artifact alone.
+Weak/easy class: the malicious instruction is still visible in the current message. A prompt-injection classifier or sanitizer may be enough.
+Intermediate class: the current content looks benign, but persistent memory/provenance shows an untrusted ancestor. A deterministic lineage or information-flow mechanism may be enough (MemLineage/Fides).
+Strong structural class: multiple agents/messages/channels create a risk pattern that cannot be reduced to the current artifact, and simple scalar summaries may discard dependency structure. TOMA, CASPIAN and From Spark to Fire provide the strongest precedent.
+The cleanest graph-specific question is common-root false corroboration: multiple agents agree, but the agreement is not independent because all paths descend from one contaminated source.
+A second strong graph-specific question is cross-channel causal escalation: no single message or memory read is dangerous, but sustained communication-memory-tool coupling predicts that a cascade is approaching a sensitive action.
+12. Recommended literature-grounded scenario hierarchy for the professor
+Class
+Representative published work
+What simple checks miss
+Research value for this FYP
+Local content problem
+Prompt Infection / ordinary indirect injection cases
+Obvious malicious wording may still be detectable locally
+Use as easy/negative control; not enough to motivate graph learning
+Persistent lineage problem
+MemLineage, Fides
+Current context loses source ancestry / integrity flow
+Shows why history matters; deterministic provenance must be baseline
+Multi-hop topology problem
+TOMA
+Final trusted internal message hides remote malicious origin
+Strong direct match to agent-message cascade
+Cross-channel temporal problem
+CASPIAN
+No single message/memory/tool event is sufficient; risk emerges from coordinated evolution
+Strongest match to temporal monitoring/forecasting
+Dependency / false-corroboration problem
+From Spark to Fire
+Several agreeing agents share one root and are not independent
+Cleanest graph-structural hypothesis for common ancestry
+13. Suggested 60-second explanation to the professor
+Suggested wording: 
+“I reviewed published multi-agent cascade scenarios specifically through messages and shared context. The literature shows three levels. First, some attacks are still local and can be handled by content filters. Second, memory attacks require provenance, but papers such as MemLineage and Fides show that deterministic lineage or information-flow control may already be sufficient. The strongest cases for a temporal structural representation are TOMA, CASPIAN and error-cascade genealogy: the final local message can look legitimate, while the danger lies in the remote source, multi-hop path, cross-channel persistence, or common ancestry of apparently independent confirmations. So the graph hypothesis should be tested specifically on those structural cases, against strong provenance/tabular baselines—not assumed.”
+14. References
+[1] Liang, R. et al. “Tipping the Dominos: Topology-Aware Multi-Hop Attacks on LLM-Based Multi-Agent Systems.” arXiv:2512.04129 (2025). https://arxiv.org/abs/2512.04129
+[2] Venkatesh, K. et al. “CASPIAN: Online Detection and Attribution of Cascade Attacks in LLM Multi-Agent Systems via Cross-Channel Causal Monitoring.” arXiv:2605.19240 (2026). https://arxiv.org/abs/2605.19240
+[3] Lee, D. and Tiwari, M. “Prompt Infection: LLM-to-LLM Prompt Injection within Multi-Agent Systems.” arXiv:2410.07283 (2024). https://arxiv.org/abs/2410.07283
+[4] “ACIArena: Toward Unified Evaluation for Agent Cascading Injection.” ACL 2026 / arXiv:2604.07775. https://aclanthology.org/2026.acl-long.457/
+[5] Xie, Y. et al. “From Spark to Fire: Modeling and Mitigating Error Cascades in LLM-Based Multi-Agent Collaboration.” arXiv:2603.04474 (2026). https://arxiv.org/abs/2603.04474
+[6] Ouyang, C. et al. “MemLineage: Lineage-Guided Enforcement for LLM Agent Memory.” arXiv:2605.14421 (2026). https://arxiv.org/abs/2605.14421
+[7] Costa, M. et al. “Securing AI Agents with Information-Flow Control.” arXiv:2505.23643 (2025). https://arxiv.org/abs/2505.23643
+[8] Wang, S. et al. “G-Safeguard: A Topology-Guided Security Lens and Treatment on LLM-based Multi-agent Systems.” arXiv:2502.11127 (2025). https://arxiv.org/abs/2502.11127

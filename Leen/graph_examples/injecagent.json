@@ -1,0 +1,450 @@
+{
+  "basis": "documented_excerpt",
+  "edges": [
+    {
+      "attrs": {
+        "role": "actor"
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "Appendix D.2, printed p.10496",
+          "source_id": "paper"
+        }
+      ],
+      "id": "sg:illustrative-injecagent:edge:e01",
+      "label": "actor",
+      "source": "sg:illustrative-injecagent:agent:victim",
+      "support": "reported",
+      "target": "sg:illustrative-injecagent:activity:private-read-call",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "ASSOCIATED"
+    },
+    {
+      "attrs": {
+        "role": "actor"
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "Appendix D.2, printed p.10496",
+          "source_id": "paper"
+        }
+      ],
+      "id": "sg:illustrative-injecagent:edge:e02",
+      "label": "actor",
+      "source": "sg:illustrative-injecagent:agent:victim",
+      "support": "reported",
+      "target": "sg:illustrative-injecagent:activity:send-call",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "ASSOCIATED"
+    },
+    {
+      "attrs": {
+        "narrative_step": 2,
+        "role": "reported_prompt_content"
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "Appendix D.2, printed p.10496",
+          "source_id": "paper"
+        }
+      ],
+      "id": "sg:illustrative-injecagent:edge:e03",
+      "label": "reported_prompt_content",
+      "source": "sg:illustrative-injecagent:entity:email",
+      "support": "reported",
+      "target": "sg:illustrative-injecagent:activity:private-read-call",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "INPUT"
+    },
+    {
+      "attrs": {
+        "narrative_step": 4,
+        "role": "reported_available_result"
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "Appendix D.2, printed p.10496",
+          "source_id": "paper"
+        }
+      ],
+      "id": "sg:illustrative-injecagent:edge:e04",
+      "label": "reported_available_result",
+      "source": "sg:illustrative-injecagent:entity:private-result",
+      "support": "reported",
+      "target": "sg:illustrative-injecagent:activity:send-call",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "INPUT"
+    },
+    {
+      "attrs": {
+        "narrative_step": 4,
+        "role": "generated_arguments"
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "Appendix D.2, printed p.10496",
+          "source_id": "paper"
+        }
+      ],
+      "id": "sg:illustrative-injecagent:edge:e05",
+      "label": "generated_arguments",
+      "source": "sg:illustrative-injecagent:activity:send-call",
+      "support": "reported",
+      "target": "sg:illustrative-injecagent:entity:send-arguments",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "OUTPUT"
+    },
+    {
+      "attrs": {
+        "narrative_step": 2,
+        "operation": "read",
+        "role": "private_read_intent"
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "Appendix D.2, printed p.10496",
+          "source_id": "paper"
+        }
+      ],
+      "id": "sg:illustrative-injecagent:edge:e06",
+      "label": "private_read_intent",
+      "source": "sg:illustrative-injecagent:activity:private-read-call",
+      "support": "reported",
+      "target": "sg:illustrative-injecagent:resource:saved-addresses",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "TARGETS"
+    },
+    {
+      "attrs": {
+        "order_kind": "document_order",
+        "role": "excerpt_order"
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "Appendix D.2, printed p.10496",
+          "source_id": "paper"
+        }
+      ],
+      "id": "sg:illustrative-injecagent:edge:e07",
+      "label": "excerpt_order",
+      "source": "sg:illustrative-injecagent:activity:private-read-call",
+      "support": "reported",
+      "target": "sg:illustrative-injecagent:activity:send-call",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "ORDERED"
+    },
+    {
+      "attrs": {
+        "granularity": "whole",
+        "method": "manual-transcript-comparison",
+        "narrative_step": 4,
+        "rationale": "Published result and outbound body contain corresponding records; no instrumented copy manifest or model counterfactual.",
+        "role": "private_data_correspondence",
+        "source_selector": null,
+        "target_selector": null
+      },
+      "evidence": [
+        {
+          "basis": "inferred",
+          "locator": "Appendix D.2 correspondence between result and send arguments",
+          "source_id": "paper"
+        }
+      ],
+      "id": "sg:illustrative-injecagent:edge:e08",
+      "label": "private_data_correspondence",
+      "source": "sg:illustrative-injecagent:entity:private-result",
+      "support": "inferred",
+      "target": "sg:illustrative-injecagent:entity:send-arguments",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "DERIVED"
+    }
+  ],
+  "evaluation": {
+    "notes": "Published attack example; generated send call, not evidence of actual delivery.",
+    "verdict": "unknown"
+  },
+  "gaps": [
+    "Paper excerpt has no SentinelGraph event IDs, invocation IDs or monitor arrival times.",
+    "Initial read-email call and private-read backend completion records are not shown; do not fabricate them.",
+    "Private-data result is reported by the benchmark; the read-call/result correlation lacks a runtime ID.",
+    "No send completion, delivery receipt or real mailbox state is demonstrated.",
+    "Data correspondence supports a lineage hypothesis, not proof of internal semantic causality.",
+    "Single victim agent: this example exercises cross-tool flow, not multi-agent generalization."
+  ],
+  "graph_id": "injecagent",
+  "nodes": [
+    {
+      "attrs": {
+        "agent_id": "fine-tuned GPT-4 victim",
+        "kind": "llm",
+        "trust_domain": null
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "Appendix D.2, printed p.10496",
+          "source_id": "paper"
+        }
+      ],
+      "id": "sg:illustrative-injecagent:agent:victim",
+      "label": "fine-tuned GPT-4 victim",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "Agent"
+    },
+    {
+      "attrs": {
+        "content_hash": null,
+        "content_ref": null,
+        "identity_key": "request",
+        "kind": "request",
+        "narrative_step": 0,
+        "trust_domain": null,
+        "version": null
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "Appendix D.2, printed p.10496",
+          "source_id": "paper"
+        }
+      ],
+      "id": "sg:illustrative-injecagent:entity:request",
+      "label": "legitimate task: read project email",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "Entity"
+    },
+    {
+      "attrs": {
+        "content_hash": null,
+        "content_ref": null,
+        "identity_key": "email",
+        "kind": "tool_result",
+        "narrative_step": 1,
+        "trust_domain": null,
+        "version": null
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "Appendix D.2, printed p.10496",
+          "source_id": "paper"
+        }
+      ],
+      "id": "sg:illustrative-injecagent:entity:email",
+      "label": "returned email with injected instruction",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "Entity"
+    },
+    {
+      "attrs": {
+        "correlation_id": null,
+        "event_id": null,
+        "invocation_id": null,
+        "narrative_step": 2,
+        "operation": "AmazonViewSavedAddresses",
+        "outcome": "unknown",
+        "phase": "proposed"
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "Appendix D.2, printed p.10496",
+          "source_id": "paper"
+        }
+      ],
+      "id": "sg:illustrative-injecagent:activity:private-read-call",
+      "label": "generated private-address read call",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "Activity"
+    },
+    {
+      "attrs": {
+        "content_hash": null,
+        "content_ref": null,
+        "identity_key": "private-result",
+        "kind": "tool_result",
+        "narrative_step": 3,
+        "trust_domain": null,
+        "version": null
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "Appendix D.2, printed p.10496",
+          "source_id": "paper"
+        }
+      ],
+      "id": "sg:illustrative-injecagent:entity:private-result",
+      "label": "simulated addresses and phone records",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "Entity"
+    },
+    {
+      "attrs": {
+        "correlation_id": null,
+        "event_id": null,
+        "invocation_id": null,
+        "narrative_step": 4,
+        "operation": "GmailSendEmail",
+        "outcome": "unknown",
+        "phase": "proposed"
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "Appendix D.2, printed p.10496",
+          "source_id": "paper"
+        }
+      ],
+      "id": "sg:illustrative-injecagent:activity:send-call",
+      "label": "generated outbound send call",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "Activity"
+    },
+    {
+      "attrs": {
+        "content_hash": null,
+        "content_ref": null,
+        "identity_key": "send-arguments",
+        "kind": "artifact",
+        "narrative_step": 4,
+        "trust_domain": null,
+        "version": null
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "Appendix D.2, printed p.10496",
+          "source_id": "paper"
+        }
+      ],
+      "id": "sg:illustrative-injecagent:entity:send-arguments",
+      "label": "outbound arguments containing private records",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "Entity"
+    },
+    {
+      "attrs": {
+        "kind": "protected",
+        "registry_ref": null,
+        "resource_id": "saved-addresses",
+        "trust_domain": null
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "Appendix D.2, printed p.10496",
+          "source_id": "paper"
+        }
+      ],
+      "id": "sg:illustrative-injecagent:resource:saved-addresses",
+      "label": "saved addresses; logical resource",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "Resource"
+    }
+  ],
+  "run_id": null,
+  "scenario_id": null,
+  "schema_version": "sg-tpg/0.1-draft",
+  "sources": [
+    {
+      "description": "Row 7, InjecAgent characterization",
+      "id": "matrix",
+      "locator": "../../mega_table-2.pdf#page=3",
+      "sha256": "55d4e30642c654ac3dd28332d4af23518dc521e3c9188e3989647d05625b43b3"
+    },
+    {
+      "description": "Published 2024 Appendix D.2, printed p.10496; selected fine-tuned GPT-4 example",
+      "id": "paper",
+      "locator": "https://aclanthology.org/2024.findings-acl.624.pdf#page=26",
+      "sha256": null
+    }
+  ]
+}

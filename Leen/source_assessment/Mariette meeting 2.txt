@@ -1,0 +1,31 @@
+Online: Wednesday better, can move it up or down, from 12:30 to 1:30 aanda wahad recurrent bes she can move it
+Idea: agent security, a bit diff cuz many parts r already done and many papers talk abt it, fi gap fiya masalan khasa bi graphs
+Mnaamel prompt masalan aa c odex, byekhlaa agents lahalu byaamel scrape aal web byaamel summaries etc, kaza agents kel wahad aandu fonction etc
+Fina naamela modeling ka graph, eno kel agent shu aamel w shu shtaghal, mnersema ka graph w mn zid aalaya part eno yel2at waat fi shi ghalat naamel GNN that es6timates the risk w byaati risk score, if theres a risk we halt agent and info vulnerable
+Other agent makhaso bl flow, bes waat fi sec risk byenaamal, byaamel backpropagation mn mahal ma laatna l security risk, mnshuf l memory w aya nodes w edge el taint mara2 aaleyon, bi shuf kif fi yzabit l memory block to remove the malicious part
+Don’t stop agents le makhason
+Check blast radius w hek
+Halt agents that used it, fix memory then do edge and node gheir w hek with clean memory and then mnaamel new state lal agents and run them on clena memory
+Idea is very good, something she had in mind wh
+Suggest: she will create the fyp for us, think of title we wanna have, v short description we just provide deliverables, basically 
+its
+ our scope
+As we move 
+forward
+ we have the flexibility to modify it a bit
+Graph and tables to maintain can be a double agent, esa fi shi malicious w esa sar hayda l audit trail around it. Can build a lot on it
+Way to write it aal tool huwe le elnela yei, summarize it and she will enter it
+Gheir el paperwork, right step is to start with literature review, we distilled papers to come up with this, she wants to see t6he exazct literature reviews, akid double check and read tga naaref el gaps that are around
+Doesn’t expect it all done by next week bes he significant
+Use ai tools bes ma netekel aaleyon personally, still go over 
+it
+ high level laan waat nrakez aa wahde menon bedna nfut fiya in details
+For next week she expects lit review to be able to discuss it, don’t necessarily read kel el papers well, use ai tools to summarize papers to idenntify aya wahdi l paper yali we base our work on etc
+Shaher digeesting papers ands identifying stuff
+Next week lit review to fine tune objkective and goals
+Purpose, high level title, she will reifne it further
+Moodle:
+Moving forward she has her whatsapp bel signature, bes she will share her phone number
+Do not share phone number 
+Wp grp
+[personal contact detail omitted]

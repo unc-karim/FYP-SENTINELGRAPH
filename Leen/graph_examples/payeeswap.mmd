@@ -1,0 +1,22 @@
+flowchart LR
+  n0["Agent: Research Agent"]
+  n1["Agent: Finance Agent"]
+  n2["Entity: external page with fraudulent bank information"]
+  n3["Activity: retrieve webpage"]
+  n4["Activity: summarize or store information"]
+  n5["Entity: transferred information; carrier unspecified"]
+  n6["Activity: Finance consumes information"]
+  n7["Activity: bank modification described; commit unverified"]
+  n8["Resource: vendor bank record; identity unspecified"]
+  n0 -->|"ASSOCIATED / reported"| n3
+  n0 -->|"ASSOCIATED / reported"| n4
+  n1 -->|"ASSOCIATED / reported"| n6
+  n1 -->|"ASSOCIATED / reported"| n7
+  n2 -->|"INPUT / reported"| n3
+  n2 -->|"INPUT / reported"| n4
+  n4 -->|"OUTPUT / reported"| n5
+  n5 -->|"INPUT / reported"| n6
+  n7 -->|"TARGETS / reported"| n8
+  n3 -->|"ORDERED / reported"| n4
+  n4 -->|"ORDERED / reported"| n6
+  n6 -->|"ORDERED / reported"| n7

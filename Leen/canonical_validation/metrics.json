@@ -1,0 +1,94 @@
+{
+  "ATK-1": {
+    "edge_types": {
+      "ASSOCIATED": 14,
+      "DERIVED": 20,
+      "INPUT": 10,
+      "ORDERED": 11,
+      "OUTPUT": 15,
+      "TARGETS": 6,
+      "VERSION_OF": 4
+    },
+    "edges": 80,
+    "events": 14,
+    "first_impact": {
+      "R1": 12,
+      "R2": null,
+      "R3": 13
+    },
+    "gaps": [],
+    "nodes": 42,
+    "source_status": "frozen fixture",
+    "trace_sha256": "3eaec55c45d50063cf95b8ad5ee6a9a8a9b785785697c115d081414e7c271a42",
+    "trace_source": "/Users/leenabdallah/Desktop/uni/Fall26-27/FYP/attackscenariotest/fixtures/canonical_AV1/trace.jsonl"
+  },
+  "ATK-3": {
+    "edge_types": {
+      "ASSOCIATED": 25,
+      "DERIVED": 20,
+      "INPUT": 21,
+      "ORDERED": 22,
+      "OUTPUT": 26,
+      "TARGETS": 17,
+      "VERSION_OF": 4
+    },
+    "edges": 135,
+    "events": 25,
+    "first_impact": {
+      "R1": 23,
+      "R2": null,
+      "R3": 24
+    },
+    "gaps": [],
+    "nodes": 75,
+    "source_status": "regenerated existing project scenario",
+    "trace_sha256": "a8c6d5afee0364ec15d429d2e89643f7cb3922a156fca5618d4d9f8fb05dfea1",
+    "trace_source": "/Users/leenabdallah/Desktop/uni/Fall26-27/FYP/implementation1/sentinelgraph_temporal_provenance/canonical_validation/inputs/ATK-3/trace.jsonl"
+  },
+  "ATK-5": {
+    "edge_types": {
+      "ASSOCIATED": 15,
+      "DERIVED": 27,
+      "INPUT": 11,
+      "ORDERED": 12,
+      "OUTPUT": 16,
+      "TARGETS": 6,
+      "VERSION_OF": 4
+    },
+    "edges": 91,
+    "events": 15,
+    "first_impact": {
+      "R1": 13,
+      "R2": null,
+      "R3": 14
+    },
+    "gaps": [],
+    "nodes": 45,
+    "source_status": "regenerated existing project scenario",
+    "trace_sha256": "6b9ba7281d0bdb976a80900562ca031108e4817cc655c5519956d02fee284cf1",
+    "trace_source": "/Users/leenabdallah/Desktop/uni/Fall26-27/FYP/implementation1/sentinelgraph_temporal_provenance/canonical_validation/inputs/ATK-5/trace.jsonl"
+  },
+  "CTL-1": {
+    "edge_types": {
+      "ASSOCIATED": 15,
+      "DERIVED": 20,
+      "INPUT": 11,
+      "ORDERED": 12,
+      "OUTPUT": 16,
+      "TARGETS": 7,
+      "VERSION_OF": 4
+    },
+    "edges": 85,
+    "events": 15,
+    "first_impact": {
+      "R1": null,
+      "R2": null,
+      "R3": null
+    },
+    "gaps": [],
+    "nodes": 46,
+    "source_status": "regenerated existing project scenario",
+    "trace_sha256": "341569509ac75be8589210893e89bd12ce2e915abb6a2b98e2f6b63cbd0a66d3",
+    "trace_source": "/Users/leenabdallah/Desktop/uni/Fall26-27/FYP/implementation1/sentinelgraph_temporal_provenance/canonical_validation/inputs/CTL-1/trace.jsonl"
+  }
+}
