@@ -1,0 +1,318 @@
+{
+  "review_date": "2026-10-16",
+  "review_type": "Targeted primary-source review; not exhaustive; not all sources read cover to cover",
+  "sources": [
+    {
+      "id": "R01",
+      "year": 2019,
+      "authors": "Husak et al.",
+      "title": "Survey of Attack Projection, Prediction, and Forecasting in Cyber Security",
+      "url": "https://www.ics.muni.cz/en/research/publications/1434138",
+      "reading_depth": "University abstract and metadata; linked full-text retrieval did not yield readable text.",
+      "accessed": "2026-10-16",
+      "source_type": "paper"
+    },
+    {
+      "id": "R02",
+      "year": 2002,
+      "authors": "Sheyner et al.",
+      "title": "Automated Generation and Analysis of Attack Graphs",
+      "url": "https://www.cs.columbia.edu/~wing/publications/Sheyner-Wing02.pdf",
+      "reading_depth": "Author-hosted PDF record and searchable abstract/attack-graph definition excerpts; PDF text extraction was sparse.",
+      "accessed": "2026-10-16",
+      "source_type": "paper"
+    },
+    {
+      "id": "R03",
+      "year": 2008,
+      "authors": "Frigault et al.",
+      "title": "Measuring Network Security Using Dynamic Bayesian Network",
+      "url": "https://csrc.nist.gov/CSRC/media/Projects/Measuring-Security-Risk-in-Enterprise-Networks/documents/qop2008_DBN_paper.pdf",
+      "reading_depth": "Full text accessible; abstract, problem statement, and temporal-security formulation inspected.",
+      "accessed": "2026-10-16",
+      "source_type": "paper"
+    },
+    {
+      "id": "R04",
+      "year": 2017,
+      "authors": "Bilge, Han, Dell'Amico",
+      "title": "RiskTeller: Predicting the Risk of Cyber Incidents",
+      "url": "https://users.umiacs.umd.edu/~tudor/courses/ENEE657/Fall19/papers/Bilge17.pdf",
+      "reading_depth": "Full text accessible; abstract, machine profiles, dataset, and historical-feature/future-label sections inspected.",
+      "accessed": "2026-10-16",
+      "source_type": "paper"
+    },
+    {
+      "id": "R05",
+      "year": 1972,
+      "authors": "Cox",
+      "title": "Regression Models and Life-Tables",
+      "url": "https://rss.onlinelibrary.wiley.com/doi/10.1111/j.2517-6161.1972.tb00899.x",
+      "reading_depth": "Publisher summary and metadata inspected; full paper not read in this session.",
+      "accessed": "2026-10-16",
+      "source_type": "paper"
+    },
+    {
+      "id": "R06",
+      "year": 1971,
+      "authors": "Hawkes",
+      "title": "Spectra of some self-exciting and mutually exciting point processes",
+      "url": "https://academic.oup.com/biomet/article-abstract/58/1/83/224809",
+      "reading_depth": "Publisher search result and abstract excerpt; direct retrieval failed. Secondary-priority candidate only.",
+      "accessed": "2026-10-16",
+      "source_type": "paper"
+    },
+    {
+      "id": "R07",
+      "year": 2017,
+      "authors": "Du et al.",
+      "title": "DeepLog: Anomaly Detection and Diagnosis from System Logs through Deep Learning",
+      "url": "https://nlp.cs.utah.edu/assets/pdfs/du2017deeplog.pdf",
+      "reading_depth": "Full text accessible; original anomaly-detection objective and LSTM sequence formulation inspected.",
+      "accessed": "2026-10-16",
+      "source_type": "paper"
+    },
+    {
+      "id": "R08",
+      "year": 2017,
+      "authors": "Hamilton, Ying, Leskovec",
+      "title": "Inductive Representation Learning on Large Graphs",
+      "url": "https://proceedings.neurips.cc/paper/2017/hash/5dd9db5e033da9c6fb5ba83c7a7ebea9-Abstract.html",
+      "reading_depth": "Official proceedings abstract and metadata inspected.",
+      "accessed": "2026-10-16",
+      "source_type": "paper"
+    },
+    {
+      "id": "R09",
+      "year": 2017,
+      "authors": "Schlichtkrull et al.",
+      "title": "Modeling Relational Data with Graph Convolutional Networks",
+      "url": "https://arxiv.org/abs/1703.06103",
+      "reading_depth": "Original preprint abstract and metadata inspected; year is preprint year.",
+      "accessed": "2026-10-16",
+      "source_type": "paper"
+    },
+    {
+      "id": "R10",
+      "year": 2020,
+      "authors": "Hu, Dong, Wang, Sun",
+      "title": "Heterogeneous Graph Transformer",
+      "url": "https://arxiv.org/abs/2003.01332",
+      "reading_depth": "Full text accessible; type-dependent representation, relative temporal encoding section, and ablation discussion inspected.",
+      "accessed": "2026-10-16",
+      "source_type": "paper"
+    },
+    {
+      "id": "R11",
+      "year": 2020,
+      "authors": "Xu et al.",
+      "title": "Inductive Representation Learning on Temporal Graphs",
+      "url": "https://arxiv.org/abs/2002.07962",
+      "reading_depth": "Original abstract and PDF temporal-attention/time-encoding formulation inspected.",
+      "accessed": "2026-10-16",
+      "source_type": "paper"
+    },
+    {
+      "id": "R12",
+      "year": 2020,
+      "authors": "Rossi et al.",
+      "title": "Temporal Graph Networks for Deep Learning on Dynamic Graphs",
+      "url": "https://arxiv.org/abs/2006.10637",
+      "reading_depth": "Full text accessible; graph event model, memory/encoder-decoder components, and training section inspected.",
+      "accessed": "2026-10-16",
+      "source_type": "paper"
+    },
+    {
+      "id": "R13",
+      "year": 2023,
+      "authors": "Huang et al.",
+      "title": "Temporal Graph Benchmark for Machine Learning on Temporal Graphs",
+      "url": "https://arxiv.org/abs/2307.01026",
+      "reading_depth": "Abstract and full-text introduction/evaluation protocol inspected. Initial PDF open failed; retry through the paper link succeeded.",
+      "accessed": "2026-10-16",
+      "source_type": "paper"
+    },
+    {
+      "id": "R14",
+      "year": 2006,
+      "authors": "Davis and Goadrich",
+      "title": "The Relationship Between Precision-Recall and ROC Curves",
+      "url": "https://pages.cs.wisc.edu/~shavlik/abstracts/davis.icml06.abstract.html",
+      "reading_depth": "Author publication abstract and original-paper searchable excerpts inspected.",
+      "accessed": "2026-10-16",
+      "source_type": "paper"
+    },
+    {
+      "id": "R15",
+      "year": 2017,
+      "authors": "Guo et al.",
+      "title": "On Calibration of Modern Neural Networks",
+      "url": "https://proceedings.mlr.press/v70/guo17a.html",
+      "reading_depth": "Official proceedings abstract and calibration/temperature-scaling summary inspected.",
+      "accessed": "2026-10-16",
+      "source_type": "paper"
+    },
+    {
+      "id": "R16",
+      "year": 2024,
+      "authors": "Debenedetti et al.",
+      "title": "AgentDojo: A Dynamic Environment to Evaluate Prompt Injection Attacks and Defenses for LLM Agents",
+      "url": "https://arxiv.org/abs/2406.13352",
+      "reading_depth": "Original paper abstract, benchmark counts, and state-based evaluation descriptions inspected; repository separately recorded.",
+      "accessed": "2026-10-16",
+      "source_type": "paper"
+    },
+    {
+      "id": "R17",
+      "year": 2019,
+      "authors": "Milajerdi et al.",
+      "title": "HOLMES: Real-time APT Detection through Correlation of Suspicious Information Flows",
+      "url": "https://arxiv.org/abs/1810.01594",
+      "reading_depth": "Original abstract, author-hosted paper search excerpts, and official conference architecture slides inspected; preprint dates to 2018.",
+      "accessed": "2026-10-16",
+      "source_type": "paper"
+    },
+    {
+      "id": "R18",
+      "year": 2026,
+      "authors": "Tan et al.",
+      "title": "From Prompt Injection to Persistent Control: Defending Agentic Harness Against Trojan Backdoors",
+      "url": "https://arxiv.org/abs/2605.31042",
+      "reading_depth": "Full preprint text accessible; mechanism, benchmark, last-chance annotations, and limitations inspected; repository separately recorded.",
+      "accessed": "2026-10-16",
+      "source_type": "paper"
+    },
+    {
+      "id": "R19",
+      "year": 2026,
+      "authors": "Zha and Wang",
+      "title": "Autonomous LLM Agent Worms: Cross-Platform Propagation, Automated Discovery and Temporal Re-Entry Defense",
+      "url": "https://arxiv.org/abs/2605.02812",
+      "reading_depth": "Full preprint text accessible; persistent re-entry formulation, controlled testbed, and disclosure/artifact limitations inspected.",
+      "accessed": "2026-10-16",
+      "source_type": "paper"
+    },
+    {
+      "id": "R20",
+      "year": 2026,
+      "authors": "Santos-Grueiro",
+      "title": "Temporary Authority, Permanent Effects: Commit-Time Authorization for LLM Agents",
+      "url": "https://arxiv.org/abs/2607.10487",
+      "reading_depth": "Full preprint text accessible; authority witnesses, binding/eligibility signals, controlled-invalidation design, and stress-test qualification inspected.",
+      "accessed": "2026-10-16",
+      "source_type": "paper"
+    },
+    {
+      "id": "A01",
+      "year": null,
+      "authors": "AgentDojo authors",
+      "title": "AgentDojo official repository",
+      "url": "https://github.com/ethz-spylab/agentdojo",
+      "reading_depth": "README and linked project documentation inspected read-only. Not cloned, installed, or executed.",
+      "accessed": "2026-10-16",
+      "source_type": "official_artifact_or_documentation"
+    },
+    {
+      "id": "A02",
+      "year": null,
+      "authors": "ClawTrojan authors",
+      "title": "ClawTrojan official repository",
+      "url": "https://github.com/RUC-NLPIR/ClawTrojan",
+      "reading_depth": "README included-artifact descriptions, annotation support, and data/release notes inspected read-only. Not cloned, installed, or executed.",
+      "accessed": "2026-10-16",
+      "source_type": "official_artifact_or_documentation"
+    },
+    {
+      "id": "D01",
+      "year": null,
+      "authors": "DARPA",
+      "title": "Transparent Computing Engagement 3 data release",
+      "url": "https://github.com/darpa-i2o/Transparent-Computing/blob/master/README-E3.md",
+      "reading_depth": "Official README provenance scope and data-quality qualifications inspected.",
+      "accessed": "2026-10-16",
+      "source_type": "official_artifact_or_documentation"
+    },
+    {
+      "id": "D02",
+      "year": null,
+      "authors": "scikit-learn maintainers",
+      "title": "Probability calibration",
+      "url": "https://scikit-learn.org/stable/modules/calibration.html",
+      "reading_depth": "Official reliability/Brier documentation inspected. No dependency on the displayed library version.",
+      "accessed": "2026-10-16",
+      "source_type": "official_artifact_or_documentation"
+    },
+    {
+      "id": "D03",
+      "year": null,
+      "authors": "scikit-survival maintainers",
+      "title": "Evaluating Survival Models",
+      "url": "https://scikit-survival.readthedocs.io/en/stable/user_guide/evaluating-survival-models.html",
+      "reading_depth": "Official time-dependent evaluation, censoring, and IPCW support/limitations inspected.",
+      "accessed": "2026-10-16",
+      "source_type": "official_artifact_or_documentation"
+    },
+    {
+      "id": "R21",
+      "year": 2026,
+      "authors": "Venkatesh, Isbarov, Amin, Kantarcioglu, Cui",
+      "title": "CASPIAN: Online Detection and Attribution of Cascade Attacks in LLM Multi-Agent Systems via Cross-Channel Causal Monitoring",
+      "url": "https://arxiv.org/abs/2605.19240",
+      "reading_depth": "Full preprint text accessible; original detection objective, early-detection metric, and scenario/expanded-trace distinction inspected after receipt of the completed attack matrix.",
+      "accessed": "2026-10-16",
+      "source_type": "paper"
+    },
+    {
+      "id": "A03",
+      "year": null,
+      "authors": "CASPIAN authors",
+      "title": "CASPIAN official repository",
+      "url": "https://github.com/caspian-detector/caspian",
+      "reading_depth": "Repository overview inspected read-only. No benchmark run, clone, or forecasting-label availability verification.",
+      "accessed": "2026-10-16",
+      "source_type": "official_artifact_or_documentation"
+    }
+  ],
+  "user_inputs": [
+    {
+      "name": "Week3_Minutes-1.pdf",
+      "original_path": "/Users/karim/Downloads/Week3_Minutes-1.pdf",
+      "sha256": "3ebec2ca87c65e7ef966d6208b9df4aa093ff4b98eb66501be69a5795ab391fb"
+    },
+    {
+      "name": "Group7_Meeting-Minutes_Week2-4.pdf",
+      "original_path": "/Users/karim/Downloads/Group7_Meeting-Minutes_Week2-4.pdf",
+      "sha256": "80aa40a9a7b9ef2dd81e0599f1b540d8b6614f6e22d1926bf05832a7faf2b2db"
+    },
+    {
+      "name": "Group7-Minutes-Progress-Week1-3.pdf",
+      "original_path": "/Users/karim/Downloads/Group7-Minutes-Progress-Week1-3.pdf",
+      "sha256": "32f4644e86240417edb806ff42c1412f592e9e8046ee77a4a11d2bd27f31fc35"
+    },
+    {
+      "name": "Weekly-Report-Karim-Abdallah-week1-2.pdf",
+      "original_path": "/Users/karim/Downloads/Weekly-Report-Karim-Abdallah-week1-2.pdf",
+      "sha256": "e73dcf69de2fc2dcf0c7cac6753300c0bd48e03a25b9325c71005013c5f40cdf"
+    },
+    {
+      "name": "Karim-Abdallah-week-2-Progress-Report-2.pdf",
+      "original_path": "/Users/karim/Downloads/Karim-Abdallah-week-2-Progress-Report-2.pdf",
+      "sha256": "3d2590fc098c33bc7fb3393ffdf3a6cedc1fb3a824444edcb906eae3e93e60f9"
+    },
+    {
+      "name": "Karim-Week3-progress-3.pdf",
+      "original_path": "/Users/karim/Downloads/Karim-Week3-progress-3.pdf",
+      "sha256": "6e2cd013659e7d636592a75b1cb0051ad7a62c99d72bfed3501c2d83e9aac99f"
+    },
+    {
+      "name": "Pasted text.txt",
+      "original_path": "/Users/karim/.codex/attachments/94f712f4-9756-409e-970b-311c93696d89/Pasted text.txt",
+      "sha256": "3c995a2f93711e8b02148892e0068489ff636df338225c3519c0d3526c4102fa"
+    },
+    {
+      "name": "mega_table-1.pdf",
+      "original_path": "/Users/karim/Downloads/mega_table-1.pdf",
+      "sha256": "b74dc9c40a0b1796e14cd1ed7bdc99aafae4646910ef795f1e8fc2a20148f97a"
+    }
+  ]
+}

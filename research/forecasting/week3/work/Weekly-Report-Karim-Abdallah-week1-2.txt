@@ -1,0 +1,37 @@
+--- Page 1 ---
+American University of Beirut 
+EECE 501 – Final Year Project 
+Course Coordinator – Dr. Youssef Tawk 
+Weekly Progress Report – Submitted per Student 
+Name: Date: 
+Group Members Name: 
+Total time in hours spent on the project during this week: 
+List your personal contribution to the project during this week: 
+List your planned personal contribution to the project for the next week: 
+As of today, the teamwork within my group is: 
+          Excellent     Good               Ok   Deteriorating     Poor 
+ 
+Hassan Hashem, Youssed Al hajj Younes, Leen Abdallah
+9
+This week, I focused on the runtime security representation of the system and on graph 
+learning and probability calibration approaches that could support the project. For the runtime 
+representation, I reviewed how existing work models multi-agent systems beyond simple 
+agent-to-agent communication, including tool calls, shared and persistent memory, provenance, 
+privileges, delegation, sensitive resources, and timestamps. I also compared existing graph-
+based approaches to understand what they capture and what information our own 
+representation would need to preserve.
+I also reviewed graph learning approaches relevant to dynamic and heterogeneous systems, 
+including GraphSAGE, HGT, TGN, and TGAT, focusing on how they handle different node 
+and edge types, temporal interactions, and unseen agents or resources. I also looked at 
+evaluation methods for probabilistic and early-warning predictions, including Brier score, 
+ECE, AUROC, AUPRC, lead time, false-alarm rate, and per-resource calibration.
+I will investigate delayed or persistent attacks involving pending or scheduled actions, where 
+malicious state is introduced early but only causes a harmful effect several steps later. I will 
+look into what information needs to be preserved to trace the original malicious input to the 
+eventual security impact, and whether simpler defenses can still identify the threat once the 
+initial context is no longer directly visible. I will also study how agent state, persistent memory, 
+scheduled actions, and timestamps could be represented over time, and review possible 
+temporal graph models, graph update strategies, datasets, and open-source environments that 
+could be used to study long-horizon security risks.
+Karim Abdallah 9/26/26
+✔

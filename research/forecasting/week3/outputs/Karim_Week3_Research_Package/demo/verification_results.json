@@ -1,0 +1,28 @@
+{
+  "synthetic_only": true,
+  "trained_model": false,
+  "runs": 12,
+  "prefix_horizon_rows": 36,
+  "row_counts": {
+    "positive": 7,
+    "negative": 20,
+    "censored": 3,
+    "excluded_prior_impact": 6
+  },
+  "checks_passed": 15,
+  "hypothetical_brier_example": {
+    "p": [
+      0.8,
+      0.3,
+      0.1,
+      0.7
+    ],
+    "y": [
+      1,
+      0,
+      0,
+      1
+    ],
+    "brier": 0.0575
+  }
+}

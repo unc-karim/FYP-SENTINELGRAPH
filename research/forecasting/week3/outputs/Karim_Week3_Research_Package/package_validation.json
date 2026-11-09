@@ -1,0 +1,22 @@
+{
+  "source_reference_integrity": "passed",
+  "minimal_trace_required_fields_and_semantic_checks": "passed",
+  "prefix_visibility_and_oracle_separation": "passed",
+  "synthetic_counts": "passed",
+  "full_json_schema_engine_validation": "not_run_engine_unavailable",
+  "external_sources": 27,
+  "research_works": 21,
+  "supplied_inputs": 8,
+  "synthetic_rows": 36,
+  "predictive_models_trained": 0,
+  "pdf_pages": 18,
+  "pdf_annotation_count": 84,
+  "pdf_text_and_reference_checks": "passed",
+  "original_input_hashes": "verified_locally",
+  "pdf_visual_review": "all_pages_reviewed_in_contact_sheets_and_key_pages_at_full_resolution",
+  "pdf_render_warnings": 0,
+  "matrix_recreated": false,
+  "scope": "Karim Abdallah Week 3 forecasting research and meeting preparation",
+  "documentation_update": "Expanded detailed meeting talk added; research report and executable demonstration unchanged.",
+  "local_context_update": "Plain-language talk added after read-only inspection of Youssef code and saved evidence; no framework experiments rerun."
+}

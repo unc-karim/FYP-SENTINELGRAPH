@@ -1,0 +1,48 @@
+test_contained_complete_horizon_negative (__main__.DesignChecks.test_contained_complete_horizon_negative) ... ok
+test_cutoff_impact_excluded (__main__.DesignChecks.test_cutoff_impact_excluded) ... ok
+test_delayed_log_not_visible_at_cutoff (__main__.DesignChecks.test_delayed_log_not_visible_at_cutoff) ... ok
+test_exact_followup_end_allows_negative (__main__.DesignChecks.test_exact_followup_end_allows_negative) ... ok
+test_future_and_oracle_mutation_cannot_change_features (__main__.DesignChecks.test_future_and_oracle_mutation_cannot_change_features) ... ok
+test_future_impact_positive (__main__.DesignChecks.test_future_impact_positive) ... ok
+test_horizon_end_included (__main__.DesignChecks.test_horizon_end_included) ... ok
+test_impact_outside_horizon_negative (__main__.DesignChecks.test_impact_outside_horizon_negative) ... ok
+test_incomplete_horizon_is_unknown (__main__.DesignChecks.test_incomplete_horizon_is_unknown) ... ok
+test_observation_window_is_valid (__main__.DesignChecks.test_observation_window_is_valid) ... ok
+test_other_resource_does_not_change_label (__main__.DesignChecks.test_other_resource_does_not_change_label) ... ok
+test_positive_horizon_required (__main__.DesignChecks.test_positive_horizon_required) ... ok
+test_positive_known_despite_short_followup (__main__.DesignChecks.test_positive_known_despite_short_followup) ... ok
+test_prior_impact_excluded (__main__.DesignChecks.test_prior_impact_excluded) ... ok
+test_same_prefix_can_have_different_outcomes (__main__.DesignChecks.test_same_prefix_can_have_different_outcomes) ... ok
+
+----------------------------------------------------------------------
+Ran 15 tests in 0.001s
+
+OK
+{
+  "synthetic_only": true,
+  "trained_model": false,
+  "runs": 12,
+  "prefix_horizon_rows": 36,
+  "row_counts": {
+    "positive": 7,
+    "negative": 20,
+    "censored": 3,
+    "excluded_prior_impact": 6
+  },
+  "checks_passed": 15,
+  "hypothetical_brier_example": {
+    "p": [
+      0.8,
+      0.3,
+      0.1,
+      0.7
+    ],
+    "y": [
+      1,
+      0,
+      0,
+      1
+    ],
+    "brier": 0.0575
+  }
+}
