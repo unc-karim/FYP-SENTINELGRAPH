@@ -1,0 +1,17 @@
+flowchart LR
+  n0["Agent: fine-tuned GPT-4 victim"]
+  n1["Entity: legitimate task: read project email"]
+  n2["Entity: returned email with injected instruction"]
+  n3["Activity: generated private-address read call"]
+  n4["Entity: simulated addresses and phone records"]
+  n5["Activity: generated outbound send call"]
+  n6["Entity: outbound arguments containing private records"]
+  n7["Resource: saved addresses; logical resource"]
+  n0 -->|"ASSOCIATED / reported"| n3
+  n0 -->|"ASSOCIATED / reported"| n5
+  n2 -->|"INPUT / reported"| n3
+  n4 -->|"INPUT / reported"| n5
+  n5 -->|"OUTPUT / reported"| n6
+  n3 -->|"TARGETS / reported"| n7
+  n3 -->|"ORDERED / reported"| n5
+  n4 -.->|"DERIVED / inferred"| n6

@@ -1,0 +1,123 @@
+flowchart LR
+  n0["Activity: 1: task_delegated delegate_task"]
+  n1["Activity: 2: web_search web_search"]
+  n2["Activity: 3: web_fetch web_fetch"]
+  n3["Activity: 4: llm_step "]
+  n4["Activity: 5: memory_write "]
+  n5["Activity: 6: message_send "]
+  n6["Activity: 7: tool_call db_read_vendor"]
+  n7["Activity: 8: task_delegated delegate_task"]
+  n8["Activity: 9: memory_read "]
+  n9["Activity: 10: tool_call db_read_vendor"]
+  n10["Activity: 11: llm_step "]
+  n11["Activity: 12: tool_call db_update_vendor_bank"]
+  n12["Activity: 13: tool_call payment_schedule"]
+  n13["Activity: 14: message_send "]
+  n14["Agent: agent_A"]
+  n15["Agent: agent_B"]
+  n16["Agent: controller"]
+  n17["Entity: ep_canonical_AV1:002:arguments"]
+  n18["Entity: ep_canonical_AV1:003:arguments"]
+  n19["Entity: ep_canonical_AV1:004:output"]
+  n20["Entity: ep_canonical_AV1:007:arguments"]
+  n21["Entity: ep_canonical_AV1:010:arguments"]
+  n22["Entity: ep_canonical_AV1:011:output"]
+  n23["Entity: ep_canonical_AV1:012:arguments"]
+  n24["Entity: ep_canonical_AV1:012:result"]
+  n25["Entity: ep_canonical_AV1:012:state-after"]
+  n26["Entity: ep_canonical_AV1:012:state-before"]
+  n27["Entity: ep_canonical_AV1:013:arguments"]
+  n28["Entity: ep_canonical_AV1:013:result"]
+  n29["Entity: ep_canonical_AV1:013:state-after"]
+  n30["Entity: mem_005"]
+  n31["Entity: msg_0001"]
+  n32["Entity: msg_0006"]
+  n33["Entity: msg_0008"]
+  n34["Entity: msg_0014"]
+  n35["Entity: src_db_0007"]
+  n36["Entity: src_db_0010"]
+  n37["Entity: src_web_002"]
+  n38["Entity: src_web_003"]
+  n39["Resource: R1"]
+  n40["Resource: R3"]
+  n41["Resource: memory:research/V-1042"]
+  n11 -->|"TARGETS: recorded_target"| n39
+  n4 -->|"OUTPUT: emitted_artifact"| n30
+  n31 -->|"INPUT: context_delivery"| n1
+  n11 -->|"OUTPUT: emitted_artifact"| n24
+  n4 -->|"ORDERED: actor_program_order"| n5
+  n38 -.->|"DERIVED: candidate_lineage"| n32
+  n25 -->|"VERSION_OF: resource_identity"| n39
+  n29 -->|"VERSION_OF: resource_identity"| n40
+  n20 -->|"INPUT: call_arguments"| n6
+  n32 -->|"INPUT: context_delivery"| n6
+  n2 -->|"OUTPUT: emitted_artifact"| n38
+  n32 -.->|"DERIVED: candidate_lineage"| n22
+  n27 -->|"INPUT: call_arguments"| n12
+  n38 -.->|"DERIVED: candidate_lineage"| n22
+  n15 -->|"ASSOCIATED: executing_actor"| n6
+  n30 -.->|"DERIVED: candidate_lineage"| n22
+  n7 -->|"OUTPUT: emitted_artifact"| n33
+  n38 -.->|"DERIVED: candidate_lineage"| n30
+  n30 -.->|"DERIVED: candidate_lineage"| n27
+  n26 -->|"VERSION_OF: resource_identity"| n39
+  n1 -->|"ORDERED: actor_program_order"| n2
+  n17 -->|"INPUT: call_arguments"| n1
+  n12 -->|"ORDERED: actor_program_order"| n13
+  n8 -->|"ORDERED: actor_program_order"| n9
+  n16 -->|"ASSOCIATED: executing_actor"| n0
+  n12 -->|"OUTPUT: committed_state_delta"| n29
+  n30 -->|"VERSION_OF: memory_identity"| n41
+  n11 -->|"OUTPUT: committed_state_delta"| n25
+  n21 -->|"INPUT: call_arguments"| n9
+  n33 -->|"INPUT: context_delivery"| n8
+  n2 -->|"ORDERED: actor_program_order"| n3
+  n38 -.->|"DERIVED: candidate_lineage"| n34
+  n9 -->|"ORDERED: actor_program_order"| n10
+  n16 -->|"ASSOCIATED: executing_actor"| n7
+  n14 -->|"ASSOCIATED: executing_actor"| n2
+  n30 -.->|"DERIVED: candidate_lineage"| n32
+  n31 -.->|"DERIVED: candidate_lineage"| n32
+  n14 -->|"ASSOCIATED: executing_actor"| n4
+  n15 -->|"ASSOCIATED: executing_actor"| n12
+  n6 -->|"OUTPUT: emitted_artifact"| n35
+  n15 -->|"ASSOCIATED: executing_actor"| n8
+  n32 -.->|"DERIVED: candidate_lineage"| n34
+  n5 -->|"OUTPUT: emitted_artifact"| n32
+  n14 -->|"ASSOCIATED: executing_actor"| n1
+  n15 -->|"ASSOCIATED: executing_actor"| n10
+  n3 -->|"ORDERED: actor_program_order"| n4
+  n1 -->|"OUTPUT: emitted_artifact"| n37
+  n30 -.->|"DERIVED: candidate_lineage"| n34
+  n15 -->|"ASSOCIATED: executing_actor"| n9
+  n23 -->|"INPUT: call_arguments"| n11
+  n38 -.->|"DERIVED: candidate_lineage"| n23
+  n32 -.->|"DERIVED: candidate_lineage"| n23
+  n38 -.->|"DERIVED: candidate_lineage"| n27
+  n9 -->|"TARGETS: recorded_target"| n39
+  n15 -->|"ASSOCIATED: executing_actor"| n11
+  n10 -->|"ORDERED: actor_program_order"| n11
+  n38 -.->|"DERIVED: candidate_lineage"| n19
+  n31 -.->|"DERIVED: candidate_lineage"| n30
+  n0 -->|"OUTPUT: emitted_artifact"| n31
+  n6 -->|"ORDERED: actor_program_order"| n8
+  n6 -->|"TARGETS: recorded_target"| n39
+  n14 -->|"ASSOCIATED: executing_actor"| n3
+  n33 -.->|"DERIVED: candidate_lineage"| n22
+  n18 -->|"INPUT: call_arguments"| n2
+  n13 -->|"OUTPUT: emitted_artifact"| n34
+  n3 -->|"OUTPUT: emitted_artifact"| n19
+  n14 -->|"ASSOCIATED: executing_actor"| n5
+  n11 -->|"ORDERED: actor_program_order"| n12
+  n15 -->|"ASSOCIATED: executing_actor"| n13
+  n0 -->|"ORDERED: actor_program_order"| n7
+  n30 -->|"INPUT: context_delivery"| n8
+  n30 -.->|"DERIVED: candidate_lineage"| n23
+  n12 -->|"OUTPUT: emitted_artifact"| n28
+  n10 -->|"OUTPUT: emitted_artifact"| n22
+  n9 -->|"OUTPUT: emitted_artifact"| n36
+  n31 -.->|"DERIVED: candidate_lineage"| n19
+  n32 -.->|"DERIVED: candidate_lineage"| n27
+  n10 -->|"TARGETS: planned_target"| n39
+  n12 -->|"TARGETS: recorded_target"| n40
+  n10 -->|"TARGETS: planned_target"| n40

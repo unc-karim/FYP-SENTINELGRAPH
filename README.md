@@ -9,6 +9,7 @@ The project is organized by function directly in the repository root, following 
 | [event_normalization/](event_normalization/README.md) | Workspace for normalized events and logical action ordering |
 | [memory/versioning/](memory/versioning/README.md) | Workspace for immutable memory-version tracking |
 | [provenance/](provenance/README.md) | Workspace for temporal provenance graph construction |
+| [Leen/](Leen/README.MD) | Existing temporal provenance research, graph sidecar and validation artifacts |
 | [scenarios/](scenarios/README.md) | Workspace for attack and control scenarios |
 | [outcome_verification/](outcome_verification/README.md) | Workspace for independent policy and effect verification |
 | [notebooks/forecasting/](notebooks/forecasting/IMPLEMENTATION.md) | Forecasting notebook and detailed implementation documentation |

@@ -1,0 +1,8 @@
+{
+  "baseline": "parent_sources_before.json",
+  "files_checked": 3710,
+  "changed": [],
+  "missing": [],
+  "unchanged": true,
+  "scope": "All files listed in the pre-work manifest; includes existing environment files. Does not assert absence of unlisted files."
+}

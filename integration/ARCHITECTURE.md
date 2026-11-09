@@ -32,6 +32,7 @@ path, not the feature path.
 | Normalization | `event_normalization/` | Raw events and trustworthy ordering evidence | Normalized action and availability records |
 | Memory versions | `memory/versioning/` | Memory reads/writes and immutable content references | Version identities, write/read references, visibility |
 | Graph | `provenance/` | Normalized events, version references and registry | Evidence-backed nodes/edges and cutoff-correct prefixes |
+| Existing graph sidecar | `Leen/` | Project-defined mock trace records | Provenance research, sidecar graph adapter and saved validation artifacts; forecasting format mapping pending |
 | Scenarios | `scenarios/` | Runtime capabilities and project impact definition | Reproducible attack, authorized and blocked variants |
 | Verification | `outcome_verification/` | Policy, actual effect receipts and lineage | Per-resource verified first compromise or unknown, plus coverage |
 | Forecasting | `notebooks/forecasting/` | Cutoff-visible inputs and separately supplied outcomes | Resource-specific scores, warnings, metrics and cost reports |

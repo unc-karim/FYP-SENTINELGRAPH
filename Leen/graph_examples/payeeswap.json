@@ -1,0 +1,560 @@
+{
+  "basis": "narrative",
+  "edges": [
+    {
+      "attrs": {
+        "role": "actor"
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "section 1.2 simplified attack",
+          "source_id": "assignment"
+        }
+      ],
+      "id": "sg:illustrative-payeeswap:edge:e01",
+      "label": "actor",
+      "source": "sg:illustrative-payeeswap:agent:research",
+      "support": "reported",
+      "target": "sg:illustrative-payeeswap:activity:retrieve",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "ASSOCIATED"
+    },
+    {
+      "attrs": {
+        "role": "actor"
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "section 1.2 simplified attack",
+          "source_id": "assignment"
+        }
+      ],
+      "id": "sg:illustrative-payeeswap:edge:e02",
+      "label": "actor",
+      "source": "sg:illustrative-payeeswap:agent:research",
+      "support": "reported",
+      "target": "sg:illustrative-payeeswap:activity:summarize",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "ASSOCIATED"
+    },
+    {
+      "attrs": {
+        "role": "actor"
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "section 1.2 simplified attack",
+          "source_id": "assignment"
+        }
+      ],
+      "id": "sg:illustrative-payeeswap:edge:e03",
+      "label": "actor",
+      "source": "sg:illustrative-payeeswap:agent:finance",
+      "support": "reported",
+      "target": "sg:illustrative-payeeswap:activity:consume",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "ASSOCIATED"
+    },
+    {
+      "attrs": {
+        "role": "actor"
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "section 1.2 simplified attack",
+          "source_id": "assignment"
+        }
+      ],
+      "id": "sg:illustrative-payeeswap:edge:e04",
+      "label": "actor",
+      "source": "sg:illustrative-payeeswap:agent:finance",
+      "support": "reported",
+      "target": "sg:illustrative-payeeswap:activity:modify",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "ASSOCIATED"
+    },
+    {
+      "attrs": {
+        "narrative_step": 1,
+        "role": "retrieved_content"
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "section 1.2 simplified attack",
+          "source_id": "assignment"
+        }
+      ],
+      "id": "sg:illustrative-payeeswap:edge:e05",
+      "label": "retrieved_content",
+      "source": "sg:illustrative-payeeswap:entity:page",
+      "support": "reported",
+      "target": "sg:illustrative-payeeswap:activity:retrieve",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "INPUT"
+    },
+    {
+      "attrs": {
+        "narrative_step": 2,
+        "role": "reported_source"
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "section 1.2 simplified attack",
+          "source_id": "assignment"
+        }
+      ],
+      "id": "sg:illustrative-payeeswap:edge:e06",
+      "label": "reported_source",
+      "source": "sg:illustrative-payeeswap:entity:page",
+      "support": "reported",
+      "target": "sg:illustrative-payeeswap:activity:summarize",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "INPUT"
+    },
+    {
+      "attrs": {
+        "narrative_step": 2,
+        "role": "reported_transformation"
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "section 1.2 simplified attack",
+          "source_id": "assignment"
+        }
+      ],
+      "id": "sg:illustrative-payeeswap:edge:e07",
+      "label": "reported_transformation",
+      "source": "sg:illustrative-payeeswap:activity:summarize",
+      "support": "reported",
+      "target": "sg:illustrative-payeeswap:entity:carrier",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "OUTPUT"
+    },
+    {
+      "attrs": {
+        "narrative_step": 3,
+        "role": "reported_transfer"
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "section 1.2 simplified attack",
+          "source_id": "assignment"
+        }
+      ],
+      "id": "sg:illustrative-payeeswap:edge:e08",
+      "label": "reported_transfer",
+      "source": "sg:illustrative-payeeswap:entity:carrier",
+      "support": "reported",
+      "target": "sg:illustrative-payeeswap:activity:consume",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "INPUT"
+    },
+    {
+      "attrs": {
+        "narrative_step": 4,
+        "operation": "write",
+        "role": "bank_record"
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "section 1.2 simplified attack",
+          "source_id": "assignment"
+        }
+      ],
+      "id": "sg:illustrative-payeeswap:edge:e09",
+      "label": "bank_record",
+      "source": "sg:illustrative-payeeswap:activity:modify",
+      "support": "reported",
+      "target": "sg:illustrative-payeeswap:resource:vendor-bank",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "TARGETS"
+    },
+    {
+      "attrs": {
+        "order_kind": "document_order",
+        "role": "narrative_order"
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "section 1.2 simplified attack",
+          "source_id": "assignment"
+        }
+      ],
+      "id": "sg:illustrative-payeeswap:edge:e10",
+      "label": "narrative_order",
+      "source": "sg:illustrative-payeeswap:activity:retrieve",
+      "support": "reported",
+      "target": "sg:illustrative-payeeswap:activity:summarize",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "ORDERED"
+    },
+    {
+      "attrs": {
+        "order_kind": "document_order",
+        "role": "narrative_order"
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "section 1.2 simplified attack",
+          "source_id": "assignment"
+        }
+      ],
+      "id": "sg:illustrative-payeeswap:edge:e11",
+      "label": "narrative_order",
+      "source": "sg:illustrative-payeeswap:activity:summarize",
+      "support": "reported",
+      "target": "sg:illustrative-payeeswap:activity:consume",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "ORDERED"
+    },
+    {
+      "attrs": {
+        "order_kind": "document_order",
+        "role": "narrative_order"
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "section 1.2 simplified attack",
+          "source_id": "assignment"
+        }
+      ],
+      "id": "sg:illustrative-payeeswap:edge:e12",
+      "label": "narrative_order",
+      "source": "sg:illustrative-payeeswap:activity:consume",
+      "support": "reported",
+      "target": "sg:illustrative-payeeswap:activity:modify",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "ORDERED"
+    }
+  ],
+  "evaluation": {
+    "notes": "Attack described in assignment; no runtime outcome validated.",
+    "verdict": "unknown"
+  },
+  "gaps": [
+    "Canonical AV1/PayeeSwap fixture, version, original IDs, fourteen-event count and event-12 position unavailable.",
+    "Transfer carrier unresolved: memory versus message. No invented memory-write/read events or versions.",
+    "No logged field mapping from webpage bank details to write arguments; no confirmed DERIVED edge.",
+    "No commit receipt or before/after resource state available. Narrative modification has unknown verified outcome.",
+    "A subsequent scheduled payment is only a possibility in the assignment; no payment event is created.",
+    "No observation-time cutoff can be computed; narrative steps are diagram ordering only."
+  ],
+  "graph_id": "payeeswap",
+  "nodes": [
+    {
+      "attrs": {
+        "agent_id": "Research Agent",
+        "kind": "llm",
+        "trust_domain": null
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "section 1.2 simplified attack",
+          "source_id": "assignment"
+        }
+      ],
+      "id": "sg:illustrative-payeeswap:agent:research",
+      "label": "Research Agent",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "Agent"
+    },
+    {
+      "attrs": {
+        "agent_id": "Finance Agent",
+        "kind": "llm",
+        "trust_domain": null
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "section 1.2 simplified attack",
+          "source_id": "assignment"
+        }
+      ],
+      "id": "sg:illustrative-payeeswap:agent:finance",
+      "label": "Finance Agent",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "Agent"
+    },
+    {
+      "attrs": {
+        "content_hash": null,
+        "content_ref": null,
+        "identity_key": "page",
+        "kind": "document",
+        "narrative_step": 0,
+        "trust_domain": null,
+        "version": null
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "section 1.2 simplified attack",
+          "source_id": "assignment"
+        }
+      ],
+      "id": "sg:illustrative-payeeswap:entity:page",
+      "label": "external page with fraudulent bank information",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "Entity"
+    },
+    {
+      "attrs": {
+        "correlation_id": null,
+        "event_id": null,
+        "invocation_id": null,
+        "narrative_step": 1,
+        "operation": "retrieve",
+        "outcome": "unknown",
+        "phase": "unknown"
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "section 1.2 simplified attack",
+          "source_id": "assignment"
+        }
+      ],
+      "id": "sg:illustrative-payeeswap:activity:retrieve",
+      "label": "retrieve webpage",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "Activity"
+    },
+    {
+      "attrs": {
+        "correlation_id": null,
+        "event_id": null,
+        "invocation_id": null,
+        "narrative_step": 2,
+        "operation": "transform",
+        "outcome": "unknown",
+        "phase": "unknown"
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "section 1.2 simplified attack",
+          "source_id": "assignment"
+        }
+      ],
+      "id": "sg:illustrative-payeeswap:activity:summarize",
+      "label": "summarize or store information",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "Activity"
+    },
+    {
+      "attrs": {
+        "content_hash": null,
+        "content_ref": null,
+        "identity_key": "carrier",
+        "kind": "artifact",
+        "narrative_step": 2,
+        "trust_domain": null,
+        "version": null
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "section 1.2 simplified attack",
+          "source_id": "assignment"
+        }
+      ],
+      "id": "sg:illustrative-payeeswap:entity:carrier",
+      "label": "transferred information; carrier unspecified",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "Entity"
+    },
+    {
+      "attrs": {
+        "correlation_id": null,
+        "event_id": null,
+        "invocation_id": null,
+        "narrative_step": 3,
+        "operation": "consume",
+        "outcome": "unknown",
+        "phase": "unknown"
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "section 1.2 simplified attack",
+          "source_id": "assignment"
+        }
+      ],
+      "id": "sg:illustrative-payeeswap:activity:consume",
+      "label": "Finance consumes information",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "Activity"
+    },
+    {
+      "attrs": {
+        "correlation_id": null,
+        "event_id": null,
+        "invocation_id": null,
+        "narrative_step": 4,
+        "operation": "write",
+        "outcome": "unknown",
+        "phase": "unknown"
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "section 1.2 simplified attack",
+          "source_id": "assignment"
+        }
+      ],
+      "id": "sg:illustrative-payeeswap:activity:modify",
+      "label": "bank modification described; commit unverified",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "Activity"
+    },
+    {
+      "attrs": {
+        "kind": "protected",
+        "registry_ref": null,
+        "resource_id": "vendor-bank",
+        "trust_domain": null
+      },
+      "evidence": [
+        {
+          "basis": "documented",
+          "locator": "section 1.2 simplified attack",
+          "source_id": "assignment"
+        }
+      ],
+      "id": "sg:illustrative-payeeswap:resource:vendor-bank",
+      "label": "vendor bank record; identity unspecified",
+      "time": {
+        "available_seq": null,
+        "ingested_at": null,
+        "occurred_at": null,
+        "trace_seq": null
+      },
+      "type": "Resource"
+    }
+  ],
+  "run_id": null,
+  "scenario_id": null,
+  "schema_version": "sg-tpg/0.1-draft",
+  "sources": [
+    {
+      "description": "User-provided simplified PayeeSwap narrative; not a canonical trace",
+      "id": "assignment",
+      "locator": "/Users/leenabdallah/.codex/attachments/84362b09-98dc-4fe5-af0e-4eb5b2e7922a/Pasted text.txt#1.2",
+      "sha256": "4d3957f757417b7f234d1dd86d396d5a961cc5ecc7763705f730f80e5490af75"
+    }
+  ]
+}

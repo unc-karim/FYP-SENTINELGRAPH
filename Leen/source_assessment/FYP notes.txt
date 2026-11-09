@@ -1,0 +1,58 @@
+4
+Topology-Aware multi-hop adversarial propagation (TOMA)
+Source:
+Tipping the Dominos: Topology-Aware Multi-Hop Attacks on LLM-Based Multi-Agent Systems
+ 
+— Liang et al., 2025.
+ 
+https://arxiv.org/pdf/2512.04129
+  
+Attack Mechanism: 
+An adversarial payload originates from the external environment and first contaminates an exposed (edge) agent. The attack then exploits the multi-agent communication network structure or topology to propagate the malicious input across several agent hops until it reaches a higher-value or more privileged agent. The payload may be transformed or rephrased at each hop, so the final downstream instruction can seem like a legitimate internal task rather than an obvious attack. The attack does not require direct access to the final privileged agent. 
+Entry pint:
+External content or environment observed by an exposed/edge agent
+Carrier:
+Inter-agent messages, delegated tasks, summaries, or outputs passed between agents
+Vulnerability: 
+Downstream agents trust and reinterpret outputs from upstream agents without preserving the full remote provenance of the information. 
+The system therefre allows malicious influence from an untrusted external source to inherit trust as it moves through legitimate internal agents. 
+Propagation Path:
+External adversarial source
+Exposed edge agent
+Internal message/delegation of tasks
+Intermediary agent(s)
+Higher privilege/ core agent
+Sensitive downstream action or resource
+The important characteristic is that contamination travels through multiple agent hops in the system topology rather than directly from the attacker to the final executor
+Timing:
+The attack unfolds over multiple agent interactions or hops rather than necessarily in one turn
+Persistence:
+Malicious influence persists through the chain of delegated tasks/ messages even if the original adversarial wording is transformed or no longer visible to the final agent. 
+The relevant state is therefore the propagation history rather than only the current message. 
+Context:
+LLM-based multi-agent systems in which agents communicate, delegate subtasks, and have different capabilities or privileges. 
+System-level:
+Inter-agent communication layer; task delegation/ orchestration layer; agent topology; downstream tool/ resource access. 
+The paper evaluates the attack across Magnetic-One, LangManus, and OWL, with several representative multi-agent topologies. 
+Protected resource:
+Sensitive capabilities or resources available to downstream/ high-privilege agents, such as privileged tools, files, system operations, or other protected actions. 
+Impact:
+A downstream agent performs an attacker-intended action even though the attackker never directly controlled that agent
+The paper reports success rates of roughly 40-78% across the evaluated MAS architectures and topologies. 
+Observable trace:
+External input
+Exposed agent contamination
+Sequence of inter-agent communications/delegations
+Propagation toward higher-privilege agents
+Sensitive action. 
+Important observable features include:
+External/ untrusted root source
+Number of agent hops
+Sender/ receiver sequence
+Trust level of each hop
+Increasing downstream privilege
+Transformation of the payload across agents
+Final sensitive action
+Simple defenses: 
+A local content filter at the final agent may fail because the final instruction can appear benign and originate from a legitimate internal agent. TOMA therefore motivates topology-
+aware trust/ provenance tracking rather than inspecting only the latest message. The paper proposes a topology-trust defense framework and reports that its prototype blocks 94.8% of adaptive and composite attacks in its evaluation. 

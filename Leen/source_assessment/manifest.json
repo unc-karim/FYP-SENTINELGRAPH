@@ -1,0 +1,20 @@
+{
+  "research_date": "2026-10-14",
+  "original_workspace_files": [
+    {
+      "path": "../mega_table-2.pdf",
+      "sha256": "55d4e30642c654ac3dd28332d4af23518dc521e3c9188e3989647d05625b43b3",
+      "pages": 5
+    }
+  ],
+  "missing_inputs": [
+    "SentinelGraph contract and version",
+    "canonical AV1/PayeeSwap trace",
+    "second runtime attack trace",
+    "legitimate-control fixture",
+    "runtime logging/extraction code",
+    "resource registry",
+    "supervisor notes"
+  ],
+  "note": "No original files modified. Generated narrative/synthetic IDs are not canonical IDs."
+}

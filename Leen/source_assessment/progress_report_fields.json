@@ -1,0 +1,41 @@
+{
+  "ProgressReports/ProgressReport-Week3.pdf": {
+    "Group Members Name": "Karim Abdallah, Youssef Al Hajj Youness, Hassan Hashem",
+    "Total time in hours spent on the project during this week": "10",
+    "List your personal contribution to the project during this week": "This week, I contributed to the attack characterization matrix by reviewing and analyzing recent research on multi-agent cascading attacks. I added and documented three representative attack types: TOMA, CASPIAN, and From Spark to Fire. For each attack, I identified the attack mechanism, entry point and vulnerability, propagation path, timing and persistence, system context, protected resource and impact, and observable detection features. I also compared the three attacks to highlight common patterns such as multi-hop propagation, cross-channel influence, provenance loss, shared ancestry, and amplification.  ",
+    "List your planned personal contribution to the project for the next week": "Next week, I will investigate how the attacks already documented in the matrix can be represented using a common temporal provenance graph. I will identify the required node types, edge relationships, timestamps, attributes, and provenance information needed to model interactions between agents, memory, tools, and protected resources. I will also review foundational work on provenance graphs, temporal graphs, and dependency tracking, and develop an initial graph representation for representative cascading attacks while identifying any runtime information that would need to be collected during future experiments.",
+    "Student Name": "Leen Abdallah",
+    "Date1_af_date": "10/10/2026",
+    "Check Box2": "/Yes",
+    "Check Box3": "/Off",
+    "Check Box4": "/Off",
+    "Check Box5": "/Off",
+    "Check Box6": "/Off"
+  },
+  "ProgressReports/ProgressReport1.pdf": {
+    "Group Members Name": "Hassan Hashem, Youssef Al Haj Younes, Karim Abdallah",
+    "Total time in hours spent on the project during this week": "9",
+    "List your personal contribution to the project during this week": "This week, I focused on the introduction, threat model, as well as the detection, reachability and forecasting parts of the project through literature review and analysis of existing work. For the introduction, I worked on clearly defining the overall research problem and the forecasting target of SentinelGraph, particularly the idea of predicting the probability that a specific sensitive resource will experience a security impact within the next K actions based on the current multi-agent runtime state. \n\nI also worked on refining the threat model by identifying the possible attacker entry points, propagation channels, protected resources, and the types of events that should count as concrete security impacts. In addition, I also reviewed the distinction between authorization, detection, reachability, and forecasting, with particular attention to how forecasting differs from simply identifying an ongoing attack or simply determining which resources are technically reachable. I also analyzed closely related work to better understand where the novelty of SentinelGraph may lie, especially in combining a heterogeneous runtime representation with calibrated, resource-specific, finite-horizon impact forecasting. ",
+    "List your planned personal contribution to the project for the next week": "I will investigate a multi-agent cascading attack in which the malicious influence propagates through agent messages, shared context, or persistent memory before eventually affecting a sensitive resource. I will define the target resource and the exact security impact, study how the attack progresses across multiple agents, and determine what trace information would be required to reconstruct the propagation path over time. \n\nI will also evaluate simpler defense methods, such as stronger system prompts, message-level filtering, self-checking agents, or lightweight guard models, and whether they can detect or prevent an attack effectively before considering a graph-based approach. In parallel, I will determine which timestamps, agent-state information, messages, memory interactions, and tool activity should be represented in a temporal graph, and review relevant existing benchmarks, datasets, open-source models, and graph-based architectures that could be used to evaluate this type of cascading attacks. ",
+    "Student Name": "Leen Abdallah",
+    "Date1_af_date": "26/09/2026",
+    "Check Box2": "/Yes",
+    "Check Box3": "/Off",
+    "Check Box4": "/Off",
+    "Check Box5": "/Off",
+    "Check Box6": "/Off"
+  },
+  "ProgressReports/ProgressReport2-Leenabdallah.pdf": {
+    "Group Members Name": "Youssef el Hajj, Hassan Hashem, Leen Abdallah",
+    "Total time in hours spent on the project during this week": "9",
+    "List your personal contribution to the project during this week": "I focused on the multi-agent cascading attack/ shared-context part of the project. I implemented a small PayeeSwap scenario, built a deterministic runner, tested several attack/ control variants against simple defenses, and analyzed which attacks are already caught by local checks versus which may require broader temporal or provenance information. I also reviewed several published multi-agent cascade scenarios and summarized how attacks propagate through agent messages, shared memory and delayed context, and where simple local defenses fail. ",
+    "List your planned personal contribution to the project for the next week": "I will participate in building the attack-indexing matrix requested in the meeting: a broad literature-based list of attack types and subtypes, with each attack characterized by a common feature vector describing how it occurs, the exploited vulnerability, propagation channel, affected system level or resource, frequency or conditions of occurrence, potential damage and observable behavioral signature. I will also study the matrix to identify common fingerprints across different attacks, regroup similar attacks beyond the current 4 categories, and assess whether our framework could detect attacks generically based on shared descriptors rather than only recognizing a fixed set of 4 attack types. ",
+    "Student Name": "Leen Abdallah",
+    "Date1_af_date": "3/10/2026",
+    "Check Box2": "/Yes",
+    "Check Box3": "/Off",
+    "Check Box4": "/Off",
+    "Check Box5": "/Off",
+    "Check Box6": "/Off"
+  }
+}

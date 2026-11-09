@@ -1,5 +1,10 @@
 # Temporal provenance graph and historical cutoffs
 
+Leen's separately developed [temporal provenance package](../Leen/README.MD)
+contains an existing graph sidecar and validation artifacts. Its sidecar format
+differs from the forecasting notebook's input contract; an adapter and team
+review are still required. That package is retained intact at its original path.
+
 **Workspace for Youssef's Week 6 graph component.** Place new graph-construction
 code, producer-format documentation, adapter mappings and small focused examples
 here as they are developed. This is separate from the existing self-contained

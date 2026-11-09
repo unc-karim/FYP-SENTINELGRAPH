@@ -1,0 +1,186 @@
+Section 1;
+Modern agents interact with tools, memory, external data and other agents, so security must be considered at workflow level, not only individual-action level.
+A sequence of individually authorized actions can still create a globally unsafe outcome.
+The project asks whether the current heterogeneous runtime state can predict a future impact on a specific sensitive resource within the next \(K\) actions.
+The prediction target is
+At the current action \(t\), given everything observed so far 
+\(
+G
+_{
+\le 
+t}\
+), what is the probability that resource \(r\) suffers the defined security impact within the next \(K\) actions?
+The document defines \(Y^{(K)}_{r,t}=1\) if the resource experiences an impact during:
+t+1… t+K
+It is resource-specific because “the system is risky” is less actionable than identifying which database, API, credential store, etc. is at risk.
+The literature fits together as a chain:
+SentinelGraph sits mainly between runtime representation and future resource-level risk.
+The novelty is not any one component by itself; it has to come from the combination and the exact finite-horizon resource-specific prediction task.
+ 
+Section 2:
+defines 
+exactly what counts as the security problem in this project, what the attacker is allowed to control, what assets are protected, and what kinds of questions SentinelGraph is trying to answer
+.
+  
+We are studying adversarial influence that propagates through the workflow and eventually creates a concrete harmful effect on a protected resource.
+Security-driven cascading impact: 
+It does not treat every hallucination,
+ 
+low-quality answer, or application bug as a security incident.
+Forecasting model requires a clear definition of what counts as a positive outcome
+So things like:
+hallucination,
+a low-quality answer,
+malformed output,
+a normal software bug,
+are not automatically considered attacks.
+ 
+Core concern: indirect attacker influence
+Ex: 
+an attacker may only control a webpage, yet the webpage
+ 
+can influence a research agent, which influences shared memory, which then influences a
+ 
+high-privilege finance agent.
+The protected assets are explicit operational resources. Examples include customer databases,
+financial accounts, trading APIs, credential stores, internal files, or administrative tools. A
+positive security label should correspond to a concrete effect on one of these assets rather than
+to a vague judgment that an interaction looks suspicious.
+This subsection defines 
+what the attacker is assumed to be able to influence
+.
+The attacker does not need direct control of the whole system.
+They may control only one entry point.
+The review gives several examples:
+external content such as a webpage,
+email,
+document,
+retrieved item,
+remote-service response,
+one agent or remote peer,
+a memory entry,
+a tool or environment response.
+The attacker can influence information entering the workflow, even if they do not have direct access to the final sensitive resource.
+The attacker does not need direct access to the target
+A useful way to understand the threat model is this:
+Classical access-control thinking asks:
+\[ \text{Can attacker directly access resource } r? \]
+This project is interested in:
+\[ \text{Can attacker influence an agent that can affect resource } r? \]
+2.2 Protected Assets and Security Impact
+This subsection defines 
+what is actually being protected
+.
+The document says protected assets are 
+explicit operational resources
+.
+
+  ustomer databases,
+
+  financial accounts,
+
+  trading APIs,
+
+  credential stores,
+
+  internal files,
+
+  administrative too
+ls
+A useful positive label should correspond to something observable, for example:
+unauthorized read,
+unauthorized write,
+data disclosure,
+privileged call,
+harmful state change.
+These are explicitly listed in the threat-model table. FYP_Literature_Review (1)
+For the proof of concept, the project assumes that:
+the tracing system,
+experiment controller,
+label generator,
+are trustworthy.
+Why?
+Because if the monitoring infrastructure itself could be corrupted, then you get a second research problem:
+“Can we trust our observations?”
+The review explicitly says hallucinations and malformed outputs may still be useful as 
+secondary stress tests
+, but they should not be mixed into the main adversarial security label.
+ 
+
+  
+The project studies adversarial cascading security impact, not every model failure.
+
+  
+The attacker does not need direct access to the final resource; indirect influence through agents, memory, or tools is sufficient.
+
+  
+Possible attacker-controlled entry points include external content, remote agents, memory, and tool/environment responses.
+
+  
+Protected assets are explicit operational resources such as databases, APIs, credential stores, financial accounts, and internal files.
+
+  
+A positive security label should correspond to a concrete impact such as unauthorized access, disclosure, privileged tool use, or harmful state change.
+
+  
+The proof-of-concept assumes the tracing and experimental infrastructure is trusted.
+
+  
+Reliability faults such as hallucinations are separated from adversarial attacks in the main evaluation.
+
+  
+The review distinguishes authorization, detection, reachability, and forecasting.
+
+  
+Authorization asks whether an operation is allowed.
+
+  
+Detection asks whether malicious activity is already happening.
+
+  
+Reachability asks what harmful states are possible.
+
+  
+Forecasting asks which harmful consequence is likely soon and with what probability.
+
+  
+SentinelGraph mainly targets the fourth question: forecasting future resource-level impact before it occurs.
+5. 
+Section 5 is where we really position the novelty of the project. The key distinction is between detection, reachability, and forecasting. Detection asks whether an attack is already developing, while reachability asks which harmful states or resources are possible from the current state. Forecasting goes one step further and asks which specific resource is likely to be impacted soon, and with what probability. Existing work already covers early cascade detection, attack graphs, proactive safety, trajectory-level forecasting, and even temporal graph-based risk, so we cannot claim novelty simply from being proactive or graph-based. FYP_Literature_Review (1)
+The narrower contribution we are testing is whether a heterogeneous runtime representation containing agents, resources, privileges, provenance, and temporal interactions can support a calibrated probability of impact on a specific resource within the next \(K\) actions. Reachability can help identify what is exposed, but forecasting should tell us which of those possible paths is actually becoming likely. We also distinguish this from attack-stage prediction: stage prediction 
+is attacker-centric, while our target is consequence-centric, meaning we predict which operational resource is likely to be affected. Finally, we care about lead time as well as accuracy, because a warning several actions before impact is much more useful than one that arrives immediately before the harmful event. 
+\
+V important idea, lots of questions for better scoping:
+How would we define: looking for a specific resource kif ha ykun el impact tabaao. How would we detect eno heida l resource ken sabab aw aandu major role bi yale sar later, what data would 
+we explore?? Constraints in pdf: context aan shu sar, were building a graph ha ydelna, w at each step we log events that happened with steps, masalan traceback nerjaa la wara etc. 
+Aana multi agent system baattelo prompt injection w it succeeded. To detect eno it succeeded, mafrud fi action aamala kenit malicious
+, leading up to smthg later, maybe mailicious step itself was able to bypass the LLM to instruct it in a hidden way to log the problem w prepare to launch an attack within a long time. Masalan put timer then attack and asked it to encode command and save it in encoded way in context that’s not readable, so we might not be able to log this problem. How to trace this?? Chain of thought processing needs to be extracted and read out. When to say ok the users asking me to hide this step w how w whether it agrees or not w whether fi part of his self thought bi ele to go with it or not? Btaarif meno esa aam taamel shi to benefit the ysstem or not
+When I want to do log or traceback or chain of thoughts, I have the option : naamel evaluation aa open source model bel awal. Assume we wanna build aa multi agent system bedna access aalei?? Proprietary?? But we want to prove a technique that would work on systems. Say chatgpt is proprietary we cant net7akkam fi, start with something open source we can do the tracing on it
+Esa ghayarrt el instructions w sahabet system prompt, can I benchmark adei el system prompt hametne mn prompt injection attacks + benchmark against well known attacks. Check datasets containing masalan haydi el prompt inj w haydi el model configuration w shu sar fi nesbet attacks. Gather dataset to have smthg to benchmark or evaluate against and based on what type of config
+Maybe prompts = accurate makes it much better w bi wafer aktar mn graph, esa laa then el contribution beda tkun cases wen ma adrin naamel simple solution metl system prompt w message passses (isolate the following node or model or call w bsir kel mara beelo to recheck esa fi shi bl logs malicious or suspicious). When simple techniques don’t work when and how can I use better or stronger stuff
+Should look into: wen aandi types of inj attacks. Esa aandi config shwya aadalta metl multi region system aw system prompt aw aamalet isolate la naamel self check aal node. Wtv message I retrieve from simple agent mnaamela check + context li aandi yei + cross reference, barki fi attack that ibcluded encoding a program bi context an agent maa trigger upon a message from another agent, coould be some kind of attack. \
+Do smthg to trigger agent, could be portrayed kaaeno security measurement metl background software check retrieval la info ta nebaato la shi etc. would be a huge pb
+Look at entire flow or some scenarios bi kuno malicious as a whole.
+Goal: hal fi security measure that would be ebetter esa aamalet instruction tuning aw subagewnt zghir aw language filter model, aw small layer fo2 el agent btaamel hal checks, aw fi approach ahsan yali hie tabaa el graph: dataset with malicious scores. 
+Tackle each question lahal
+Bedna ntalee shi
+Go back: bedna ntalee dataset fi bi alba or should extract mena problems not solvable by small filters or instruction tuning, but stuff that need more
+Next: cascading problems, evaluate on the long run barki ysir aandi meshkli because of several stuff, measuring anthropy inside system over time. 
+Node: takes as input: 
+Kel node represents an agent el state teeito timestamp w state// how would I define the state of an agent
+Temporal graph, need timestamp. In node: put in it timestamps that show something. Graph of interconnected nodes kl wahad representing agent state at certain timestamp. 
+Kaaerno aamalt tool call. W eltelu la agent to report shu sar maao aw summary kel shi woselo bi certain time, masalan scheduled tasks, messages received etc. can also say: separate stuff ure asked to do between what u think is standard w what else seems malicious. 
+Idea: if I have the graph itself, fi input zyede aam yenzed aaleya yale huwe el trace continued: sar aandi tool call, 
+Ex: I received smthg from tool calls and updated smthg, we can pass it as extra signal, but idw to let my graph network working alll the time or consuming too much overhead..
+Trying to make model that will predict esa aandi security problem. We don’t want it to be active continuouslyt cuz it will slow down process. Timestamp on each thing if the diffrence in t will be very small. Training model that takes every tool call w aam yghayer kel el graph, sar aandi bias jeye men bara that doesn’t contribute a lot to my model (ex tool calls men aws w men backend ana hateto w shi website search ro api jdid, kel ho sawa as a theorybut need to check research, would induce bias that I don’t necessarily want). Ex many uodates from tool calls from same service, my graoh might tell me aandi shi khoter bi hel part bes barki ykun mafiya si
+Bi hemo aktar ykun el model aam yekhod per node state of every agent, review of what it has w scheduled stuff, shu wosella informaiton
+Say aamalet check kel noss seaa w buul la kel agent baatli shu sar eendak summary w ashya taamla (costs mnih bl api traffic), I take this log and save it aandi within my node. Bi my graoh aandi state la kel agent bt ele eno within hal timestamp b hal nhar shu sar fi aandi summary of my work w shu woselne, w barki tkun el nodes expanded shu aamal calls el agent etc, so diff properties put in the state. For now: aana state agent timestamp context. Take context bi ele summary b hal timestamp shu ken aandi summary of tasks w shu woselne etc add to it eno what I found is standard/ could be malicious > sar aandi state w b alb el graphs state. Find a way eno hel graph to pass it thru attention mechanism ytale3 meno problems bi context agents aw relation bayneton (interconnected problem), if this would provide gd enough signal ele, byetlaa el output le huwe probability of security risk
+Timestamps: do temporal context
+Temporal graoh attention network, benchmark and evaluate each
+Take this design, do audit aaleya, w esa fi shufo shu keno l limitations w against what they benchmarked ta naamel menon better scope aal attacks to explore
+environment: need to see what kind of LLMs w injection attacks keno prone to attacks aktar. Against real attacks that happened wen ken fi more likelihood of security attacks (small vs larger models, what kind of injections deghre feto bel models w eemlu meshkl). Other pt worth investigating for some type of attacks: stegenography attacks?? (hide msg in other types of data) Tried using an image fi bi alba.. wouldn’t suggest nfut fiya bes shufo esa certain types of attacks r more likely than others cz it can help bl benchmarking
+design the arc hitecture 
+graph models: could be successful in this pb but not always
+evaluate diff kinds of architecture kif theyre impacvting the project
+hal all ppl r pivoting towards LLMs metl small llama model?? Or graph based models r + efficient w can capture relations between agents
+esa aandi graph models existing and successful enough, s7abuwon w s7abo kel shi sheghel heni aamlino w shufo shu hene w wen keno strenghts w for the next meeting compare them with this design. 
