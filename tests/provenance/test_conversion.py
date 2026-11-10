@@ -70,9 +70,10 @@ def test_directions_match_notebook_and_origin_is_reversed(shopping_rows):
     for edge in audit['edges']:
         src_ok, dst_ok = RELATION_TYPES[edge['relation']]
         assert types[edge['source']] in src_ok and types[edge['target']] in dst_ok
-        source_edge = origin[edge['origin_edge_id']]
-        assert (edge['source'], edge['target']) == (source_edge['target'], source_edge['source'])
         assert edge['supporting_event_ids']
+        if edge['relation'] in {'ACTED_BY', 'HAS_VERSION', 'USED'}:
+            source_edge = origin[edge['origin_edge_ids'][0]]
+            assert (edge['source'], edge['target']) == (source_edge['target'], source_edge['source'])
     acted = [e for e in audit['edges'] if e['relation'] == 'ACTED_BY']
     assert len(acted) == sum(e['type'] == 'ASSOCIATED' for e in env['graph']['edges']) == len(env['events'])
     assert sum(e['relation'] == 'HAS_VERSION' for e in audit['edges']) == \
@@ -84,10 +85,10 @@ def test_all_eleven_relations_declared_and_unmapped_edges_retained(shopping_rows
     audit = build_audit_graph(env, {'run_id': run_id(SHOPPING)})
     relations = audit['conversion']['relations']
     assert set(relations) == set(RELATION_TYPES)
-    assert {r for r, v in relations.items() if v['status'] == 'emitted'} == {'ACTED_BY', 'HAS_VERSION'}
-    assert all(v['emitted'] == 0 for r, v in relations.items() if v['status'] != 'emitted')
+    assert {r for r, v in relations.items() if v['status'] == 'blocked'} == {'SENT_TO', 'DELETED', 'PRECEDES', 'CAN_REACH'}
+    assert all(v['emitted'] == 0 for r, v in relations.items() if v['status'] == 'blocked')
     unmapped = {u['id'] for u in audit['conversion']['unmapped_producer_edges']}
-    mapped = {e['origin_edge_id'] for e in audit['edges']}
+    mapped = {o for e in audit['edges'] for o in e['origin_edge_ids']}
     assert unmapped | mapped == {e['id'] for e in env['graph']['edges']}
     assert not unmapped & mapped
     assert all(u['reason'] for u in audit['conversion']['unmapped_producer_edges'])
