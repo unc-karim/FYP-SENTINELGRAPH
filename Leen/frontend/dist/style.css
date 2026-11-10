@@ -28,3 +28,18 @@ svg.gs-svg text{font-size:10px;fill:#244239}.map .edge{fill:none;stroke-width:1.
 .panel.attack .needs{grid-template-columns:170px minmax(0,1fr);line-height:1.65}.panel.attack h3{margin:24px 0 8px}.panel.attack .eyebrow{margin-bottom:8px}.needs dd .chip{margin:1px 3px 1px 0}.theme{margin-top:10px}.theme .cards{margin-top:14px}.flash{animation:gsflash 1.6s ease-out}@keyframes gsflash{0%,40%{box-shadow:0 0 0 4px #e3c68e}100%{box-shadow:none}}
 .card pre{font-size:11px;max-height:340px}.edgetable td:first-child{white-space:nowrap}
 @media(max-width:1100px){.cards.two{grid-template-columns:1fr}.layers{grid-template-columns:1fr}.arrow{transform:rotate(90deg);text-align:center}.card dl,.needs,.panel.attack .needs{grid-template-columns:1fr}}
+
+/* Canonical pipeline inspection */
+#pipelineSource{width:100%;max-width:850px;padding:12px;border:1px solid var(--line);border-radius:6px;background:white;font:inherit;color:inherit}#pipeline .cutoff-row{flex-wrap:wrap}#pipelineStatus{margin:16px 0;color:var(--teal)}#pipeline .panel{min-width:0}#pipeline table{table-layout:fixed}#pipelineGraphArea svg{max-height:460px;width:100%}select:focus-visible{outline:3px solid #c18422;outline-offset:3px}
+
+/* The full prefix keeps readable node sizes and scrolls instead of shrinking
+   thousands of pixels of history into the event inspector. */
+.history-toolbar{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+#pipelineZoomLabel{min-width:48px;text-align:center;font-variant-numeric:tabular-nums}
+#pipelineFullGraph{height:560px;max-height:70vh;min-height:220px;overflow:auto;border:1px solid var(--line);border-radius:7px;background:#f8faf9;overscroll-behavior:contain}
+#pipelineFullGraph svg{width:auto;min-width:0;max-width:none;max-height:none}
+#pipelineFullGraph svg text{font-size:12px}
+#pipelineFullGraph [data-history-node]{cursor:pointer}
+#pipelineFullGraph [data-history-node]:hover rect,#pipelineFullGraph [data-history-node]:focus rect,#pipelineFullGraph .history-selected rect{stroke:#116b66;stroke-width:3}
+#pipelineFullGraph [data-history-node]:focus{outline:none}
+#pipelineFullGraph [data-history-edge]:hover{stroke:#172e34;stroke-width:3}

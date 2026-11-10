@@ -1,0 +1,23 @@
+test_assets_and_security_headers (__main__.FrontendTests.test_assets_and_security_headers) ... ok
+test_bad_cutoffs_and_requests (__main__.FrontendTests.test_bad_cutoffs_and_requests) ... ok
+test_catalog_and_report_availability (__main__.FrontendTests.test_catalog_and_report_availability) ... ok
+test_conversion_and_determinism (__main__.FrontendTests.test_conversion_and_determinism) ... ok
+test_each_proposed_node_type_is_needed_by_an_attack (__main__.FrontendTests.test_each_proposed_node_type_is_needed_by_an_attack) ... ok
+test_every_cascade_edge_is_valid_and_time_ordered (__main__.FrontendTests.test_every_cascade_edge_is_valid_and_time_ordered) ... ok
+test_every_http_prefix_matches_adapter (__main__.FrontendTests.test_every_http_prefix_matches_adapter) ... ok
+test_external_origin_rejected (__main__.FrontendTests.test_external_origin_rejected) ... ok
+test_gap_claims_are_true_of_the_contract (__main__.FrontendTests.test_gap_claims_are_true_of_the_contract) ... ok
+test_inventory_matches_frozen_contract (__main__.FrontendTests.test_inventory_matches_frozen_contract) ... ok
+test_inventory_report_is_current (__main__.FrontendTests.test_inventory_report_is_current) ... ok
+test_missing_event_id_and_missing_action_index (__main__.FrontendTests.test_missing_event_id_and_missing_action_index) ... ok
+test_overlarge_body_rejected (__main__.FrontendTests.test_overlarge_body_rejected) ... ok
+test_page_is_wired_and_self_contained (__main__.FrontendTests.test_page_is_wired_and_self_contained) ... ok
+test_references_resolve_and_sources_are_https (__main__.FrontendTests.test_references_resolve_and_sources_are_https) ... ok
+test_trace_endpoint_respects_cutoff (__main__.FrontendTests.test_trace_endpoint_respects_cutoff) ... ok
+test_whitelist_no_file_traversal (__main__.FrontendTests.test_whitelist_no_file_traversal) ... ok
+test_zero_and_precommit (__main__.FrontendTests.test_zero_and_precommit) ... ok
+
+----------------------------------------------------------------------
+Ran 18 tests in 0.261s
+
+OK

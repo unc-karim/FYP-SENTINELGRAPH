@@ -1,0 +1,2 @@
+# Tested with Python 3.14.2; no model API, telemetry collector or database required.
+pydantic==2.13.5

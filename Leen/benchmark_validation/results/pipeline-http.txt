@@ -1,0 +1,11 @@
+test_catalog_and_all_sources (__main__.PipelineHTTPTests.test_catalog_and_all_sources) ... ok
+test_origin_and_upload_limits (__main__.PipelineHTTPTests.test_origin_and_upload_limits) ... ok
+test_page_and_script_are_served (__main__.PipelineHTTPTests.test_page_and_script_are_served) ... ok
+test_source_whitelist (__main__.PipelineHTTPTests.test_source_whitelist) ... ok
+test_uploaded_artifacts_are_never_opened (__main__.PipelineHTTPTests.test_uploaded_artifacts_are_never_opened) ... ok
+test_uploaded_runtime_and_invalid_event (__main__.PipelineHTTPTests.test_uploaded_runtime_and_invalid_event) ... ok
+
+----------------------------------------------------------------------
+Ran 6 tests in 0.740s
+
+OK

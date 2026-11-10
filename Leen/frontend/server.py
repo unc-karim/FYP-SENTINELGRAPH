@@ -9,14 +9,17 @@ from urllib.parse import urlsplit, parse_qs
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT / 'adapter'))
 from trace_to_graph import build_prefix, load_trace
+from normalization import strict_json
+from pipeline import run_pipeline
+from pipeline_sources import catalog as pipeline_catalog, sources as pipeline_sources, read_source
 SCENARIOS = {
-    'ATK-1': ('Canonical PayeeSwap', ROOT.parents[1] / 'attackscenariotest/fixtures/canonical_AV1/trace.jsonl'),
+    'ATK-1': ('Canonical PayeeSwap', ROOT / 'canonical_validation/inputs/ATK-1/trace.jsonl'),
     'ATK-3': ('Delayed contamination', ROOT / 'canonical_validation/inputs/ATK-3/trace.jsonl'),
     'ATK-5': ('Two-source contamination', ROOT / 'canonical_validation/inputs/ATK-5/trace.jsonl'),
     'CTL-1': ('Authorized control', ROOT / 'canonical_validation/inputs/CTL-1/trace.jsonl'),
 }
 REPORTS = {p.stem: p for p in ROOT.glob('*.md')}
-ASSETS = {'/': ('index.html', 'text/html'), '/app.js': ('app.js', 'text/javascript'), '/style.css': ('style.css', 'text/css'), '/graph_spec.js': ('graph_spec.js', 'text/javascript')}
+ASSETS = {'/': ('index.html', 'text/html'), '/app.js': ('app.js', 'text/javascript'), '/style.css': ('style.css', 'text/css'), '/graph_spec.js': ('graph_spec.js', 'text/javascript'), '/pipeline.js': ('pipeline.js', 'text/javascript'), '/history_graph.js': ('history_graph.js', 'text/javascript')}
 
 def make_graph(trace, cutoff, locator):
     if not isinstance(trace, list) or len(trace) > 500:
@@ -50,6 +53,17 @@ class Handler(BaseHTTPRequestHandler):
             if route.path in ASSETS:
                 filename, mime = ASSETS[route.path]
                 return self.send(200, (ROOT/'frontend/dist'/filename).read_text(), mime)
+            if route.path == '/api/pipeline/catalog':
+                return self.send(200, pipeline_catalog())
+            if route.path == '/api/pipeline':
+                selected = query.get('source', [''])[0]
+                items = pipeline_sources()
+                if selected not in items:
+                    return self.send(404, {'error': 'Unknown pipeline source.'})
+                cutoff = int(query['cutoff'][0]) if 'cutoff' in query else None
+                if cutoff is not None and not 0 <= cutoff <= 100000:
+                    raise ValueError('Cutoff must be between 0 and 100000.')
+                return self.send(200, read_source(items[selected], cutoff))
             if route.path == '/api/catalog':
                 cases = []
                 for sid, (name, path) in SCENARIOS.items():
@@ -79,7 +93,7 @@ class Handler(BaseHTTPRequestHandler):
             return self.send(503, {'error':'A required local file is unavailable. Check the project folder and regenerate canonical outputs.'})
 
     def do_POST(self):
-        if self.path != '/api/convert': return self.send(404, {'error':'Not found.'})
+        if self.path not in ('/api/convert', '/api/normalize'): return self.send(404, {'error':'Not found.'})
         # No cross-origin access or file writes. Do not accept browser requests from external origins.
         origin = self.headers.get('Origin')
         if origin and origin not in (f'http://127.0.0.1:{self.server.server_port}',f'http://localhost:{self.server.server_port}'):
@@ -87,7 +101,12 @@ class Handler(BaseHTTPRequestHandler):
         try:
             size = int(self.headers.get('Content-Length','0'))
             if size <= 0 or size > 2_000_000: return self.send(413, {'error':'Provide a JSON request smaller than 2 MB.'})
-            data = json.loads(self.rfile.read(size))
+            data = strict_json(self.rfile.read(size).decode('utf-8'))
+            if self.path == '/api/normalize':
+                if not isinstance(data, dict) or not isinstance(data.get('trace'), list) or len(data['trace']) > 500:
+                    raise ValueError('Supply a trace array with at most 500 events.')
+                # Uploaded references are never read from the local filesystem.
+                return self.send(200, run_pipeline(data['trace'], cutoff=data.get('cutoff'), source='uploaded-jsonl'))
             graph = make_graph(data['trace'], data['cutoff'], 'user-supplied-jsonl')
             return self.send(200, graph)
         except (ValueError, TypeError, KeyError, AttributeError, IndexError) as exc:

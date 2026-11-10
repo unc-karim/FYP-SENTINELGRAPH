@@ -1,5 +1,7 @@
 # SentinelGraph: system explanation and testing guide
 
+**Update, 10 November 2026:** this page describes the original prototype. The extended pipeline, benchmark audit, current dependencies and step-by-step tests are documented in [Pipeline Implementation](Pipeline_Implementation.md). The viewer now includes **07 Pipeline & benchmarks**. Install `Leen/requirements.txt` from the repository root. The canonical ATK-1 fixture is now bundled locally.
+
 ## Open the frontend
 
 Open **http://127.0.0.1:8765** while the local server is running. To restart later, double-click `Start_SentinelGraph.command` in this package, keep its Terminal window open, then open that address in your browser. Stop the server with Control-C. If the port is already in use, use the existing server or stop it before starting another.

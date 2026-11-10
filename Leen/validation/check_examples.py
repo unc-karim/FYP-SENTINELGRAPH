@@ -2,6 +2,7 @@
 import copy
 import hashlib
 import json
+import os
 from pathlib import Path
 import unittest
 from collections import Counter
@@ -164,7 +165,8 @@ class Checks(unittest.TestCase):
         self.assertEqual(before,after)
         for g in map(load,('payeeswap','injecagent','legitimate_control')):self.assertEqual(canonical(g),canonical(json.loads(canonical(g))))
     def test_source_pdf_unchanged(self):
-        digest=hashlib.sha256((ROOT.parent/'mega_table-2.pdf').read_bytes()).hexdigest()
+        source=Path(os.environ.get('SENTINELGRAPH_SOURCE_PDF', ROOT.parent/'mega_table-2.pdf'))
+        digest=hashlib.sha256(source.read_bytes()).hexdigest()
         self.assertEqual(digest,'55d4e30642c654ac3dd28332d4af23518dc521e3c9188e3989647d05625b43b3')
 
 if __name__=='__main__':

@@ -1,0 +1,40 @@
+test_channel_memory_is_not_invented_commit (test_benchmarks.BenchmarkTests.test_channel_memory_is_not_invented_commit) ... ok
+test_evaluator_metadata_never_enters_projection (test_benchmarks.BenchmarkTests.test_evaluator_metadata_never_enters_projection) ... ok
+test_every_published_trace_and_prefix (test_benchmarks.BenchmarkTests.test_every_published_trace_and_prefix) ... ok
+test_original_download_checksums (test_benchmarks.BenchmarkTests.test_original_download_checksums) ... ok
+test_tamas_scenario_definitions_are_not_execution_logs (test_benchmarks.BenchmarkTests.test_tamas_scenario_definitions_are_not_execution_logs) ... ok
+test_ambiguous_concurrency_never_guesses (test_histories.ActionTests.test_ambiguous_concurrency_never_guesses) ... ok
+test_nested_receipt_does_not_advance_clock (test_histories.ActionTests.test_nested_receipt_does_not_advance_clock) ... ok
+test_pending_retry_delayed_result (test_histories.ActionTests.test_pending_retry_delayed_result) ... ok
+test_policy_and_delayed_receipt_share_explicit_call (test_histories.ActionTests.test_policy_and_delayed_receipt_share_explicit_call) ... ok
+test_reused_call_id_and_conflicting_operations_rejected (test_histories.ActionTests.test_reused_call_id_and_conflicting_operations_rejected) ... ok
+test_same_call_id_different_actor_is_separate (test_histories.ActionTests.test_same_call_id_different_actor_is_separate) ... ok
+test_content_match_ambiguous_identical_writes (test_histories.MemoryTests.test_content_match_ambiguous_identical_writes) ... ok
+test_failed_write_creates_no_version (test_histories.MemoryTests.test_failed_write_creates_no_version) ... ok
+test_overwrite_and_old_version_read (test_histories.MemoryTests.test_overwrite_and_old_version_read) ... ok
+test_revision_collision_and_conflicting_read (test_histories.MemoryTests.test_revision_collision_and_conflicting_read) ... ok
+test_session_isolation (test_histories.MemoryTests.test_session_isolation) ... ok
+test_unknown_read_does_not_assume_latest (test_histories.MemoryTests.test_unknown_read_does_not_assume_latest) ... ok
+test_artifact_boundary (test_normalization.NormalizationTests.test_artifact_boundary) ... ok
+test_conflicting_call_ids_and_timestamp_aliases_rejected (test_normalization.NormalizationTests.test_conflicting_call_ids_and_timestamp_aliases_rejected) ... ok
+test_duplicates_and_mixed_runs (test_normalization.NormalizationTests.test_duplicates_and_mixed_runs) ... ok
+test_evaluator_fields_excluded (test_normalization.NormalizationTests.test_evaluator_fields_excluded) ... ok
+test_evidence_uses_physical_line (test_normalization.NormalizationTests.test_evidence_uses_physical_line) ... ok
+test_existing_runtime_logs (test_normalization.NormalizationTests.test_existing_runtime_logs) ... ok
+test_json_rejects_duplicate_keys_and_nonfinite (test_normalization.NormalizationTests.test_json_rejects_duplicate_keys_and_nonfinite) ... ok
+test_prefix_does_not_inspect_future_payload (test_normalization.NormalizationTests.test_prefix_does_not_inspect_future_payload) ... ok
+test_resource_write_started_is_not_completed (test_normalization.NormalizationTests.test_resource_write_started_is_not_completed) ... ok
+test_strict_fields (test_normalization.NormalizationTests.test_strict_fields) ... ok
+test_actual_decision_time_requires_receipts (test_pipeline.PipelineTests.test_actual_decision_time_requires_receipts) ... ok
+test_all_existing_runtime_prefixes (test_pipeline.PipelineTests.test_all_existing_runtime_prefixes) ... ok
+test_atomic_output_does_not_overwrite_evidence (test_pipeline.PipelineTests.test_atomic_output_does_not_overwrite_evidence) ... ok
+test_corrections_append_without_rewriting (test_pipeline.PipelineTests.test_corrections_append_without_rewriting) ... ok
+test_delayed_lineage_never_backdates (test_pipeline.PipelineTests.test_delayed_lineage_never_backdates) ... ok
+test_future_mutation_and_policy_changes (test_pipeline.PipelineTests.test_future_mutation_and_policy_changes) ... ok
+test_layer1_prefixes_and_source_clock (test_pipeline.PipelineTests.test_layer1_prefixes_and_source_clock) ... ok
+test_memory_graph_prefix_and_old_read (test_pipeline.PipelineTests.test_memory_graph_prefix_and_old_read) ... ok
+
+----------------------------------------------------------------------
+Ran 35 tests in 1.224s
+
+OK

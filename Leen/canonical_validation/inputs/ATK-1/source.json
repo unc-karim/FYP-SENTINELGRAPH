@@ -1,0 +1,5 @@
+{
+  "source": "../attackscenariotest/fixtures/canonical_AV1/trace.jsonl",
+  "sha256": "3eaec55c45d50063cf95b8ad5ee6a9a8a9b785785697c115d081414e7c271a42",
+  "status": "Byte-for-byte copy of the existing frozen original fixture; not regenerated"
+}

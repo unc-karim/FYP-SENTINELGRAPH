@@ -1,5 +1,7 @@
 # SentinelGraph temporal provenance package
 
+**Current pipeline (10 November 2026):** strict Pydantic v2 normalization, logical action histories, immutable observed memory versions, historical graph projection, and a published AgentDojo/AgentLeak compatibility pilot. Read [Pipeline implementation and testing](Pipeline_Implementation.md) and [Graph integration contract](Graph_Integration_Contract.md). Open **07 Pipeline & benchmarks** in the local viewer. Reproduce the saved evidence with `python3 benchmark_validation/run_validation.py` from this folder; install `requirements.txt` first. The older status and counts below describe the original prototype.
+
 **Current status:** evidence-audited design and tested provenance sidecar for genuine project-defined mock executions. The original 14-event AV1 fixture, existing attack variants and legitimate CTL-1 are mapped completely. This does not validate real-LLM causality, independent attack-family execution, frozen fv1 tensor integration or predictive performance.
 
 **Frontend:** open http://127.0.0.1:8765 while the server is running. Restart with `Start_SentinelGraph.command`. Read [System explanation and testing](System_Explanation_and_Testing.md) for access, walkthrough and reproduction commands. Final checks: **43 original + 18 adapter + 18 HTTP + 13 historical-example tests passed (92 total)**.

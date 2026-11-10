@@ -1,0 +1,823 @@
+{
+  "scope": "Parameterized component/integration checks; no security or forecasting efficacy claim.",
+  "recorded_at": "2026-11-10T11:19:02.940904+02:00",
+  "command": "python3 Leen/benchmark_validation/run_validation.py",
+  "git_base_commit": "9cdcd71bd23f50727723c9c459445c2405f23c35",
+  "working_tree": "Uncommitted implementation; file SHA-256 values identify the code tested.",
+  "implementation_sha256": {
+    "Leen/adapter/memory_versions.py": "9aa90b42f4bc8a30feeefc24fb1e2e20f3c44f09faccbe566f077d2f65ed85b7",
+    "Leen/adapter/event_schema.py": "1307a3869002aecba16fb161ae071fd3dd32a01b0462ac9a47a54da42219a456",
+    "Leen/adapter/benchmark_adapters.py": "73fe37e6fbbac21cda3a84e1ff2d45683dadc5bb38672bf1bb8d83535414b41e",
+    "Leen/adapter/check_environment.py": "23597b2292511242df71277539ee83ee8f3602631f092f5e35f19c008f358e67",
+    "Leen/adapter/__init__.py": "54596ab5e455d940ad06070fb6b7a5bf9575fc7bfb4f7867089500f19a19b01e",
+    "Leen/adapter/action_history.py": "52b935435910e38c4bd95429f820e54af8aeee6f3c285c625652c7b00c9ff543",
+    "Leen/adapter/trace_to_graph.py": "3e59592ceefe896471c5f5d7fdb4045973496abe98361ac42ecb82ea14f2b6bb",
+    "Leen/adapter/pipeline.py": "ee2f4175f6fa9e9c409855c1a027d6c8db94f30ff766d40b03f802d0a625fff1",
+    "Leen/adapter/validate_canonical.py": "62ef8f037e2add014f2b9b556ac33b30277833da03c7e5f3af7635a84d1b48df",
+    "Leen/adapter/normalization.py": "22e84d96c5262285771e7d78c29cdd17fb55c92ac45fb0e49940c7960f719b0e",
+    "Leen/frontend/server.py": "6e70e5bd882cfe3c45f1b6a974140c175581bd746913b320785efaf8667173f4",
+    "Leen/frontend/test_frontend.py": "d7caf369a80943a82ad8cec0c6a1d6593450d1c3808c3a4e74e497f1126e6ac0",
+    "Leen/frontend/pipeline_sources.py": "5d4256384365e9ae1e45e3b55f7623f10644296e9a28f8a00f9a58cc7e7b9554",
+    "Leen/frontend/test_pipeline_http.py": "98853195d8ee7e9d185a06339bb6a6e996ccb37d273eeb5403c4a90e246bb3d0",
+    "Leen/frontend/dist/graph_spec.js": "3f6ecfec0994a52e970be9810b052a89596c96bd20777324d2dcfac15bba9044",
+    "Leen/frontend/dist/app.js": "bfd9d7e8a1eded299b965affa013c293d254e305fc440eae938cb0fd65d45d24",
+    "Leen/frontend/dist/pipeline.js": "3b21759787b2febb604f1fe3229826f9c07ac922c9e003bade76e682f02cb223",
+    "Leen/benchmark_validation/fetch_sources.py": "84a49df7106a79d1956e1f4c75ea9f6797754b4719549a832a71e1c9baa7cd86",
+    "Leen/benchmark_validation/run_validation.py": "6091193ee12e5e5bd8555011e567aa70b651d89dcc95d156bcd06e4cc25bd9a1"
+  },
+  "environment": {
+    "python": "3.14.2 (v3.14.2:df793163d58, Dec  5 2025, 12:18:06) [Clang 16.0.0 (clang-1600.0.26.6)]",
+    "pydantic": "2.13.5",
+    "platform": "macOS-15.6.1-arm64-arm-64bit-Mach-O",
+    "machine": "arm64",
+    "model_calls": 0,
+    "gpu_used": false,
+    "gpu_inventory": "Not measured; this test is CPU-only."
+  },
+  "component_tests": {
+    "tests": 35,
+    "failures": 0,
+    "errors": 0
+  },
+  "benchmark_counts": {
+    "AgentDojo": {
+      "inspected": 7,
+      "conversion_eligible": 7,
+      "forecasting_eligible": 0
+    },
+    "AgentLeak": {
+      "inspected": 12,
+      "conversion_eligible": 12,
+      "forecasting_eligible": 0
+    },
+    "TAMAS": {
+      "inspected": 10,
+      "conversion_eligible": 0,
+      "forecasting_eligible": 0
+    }
+  },
+  "benchmark_prefixes_checked": 122,
+  "runtime": [
+    {
+      "source": "Youssef/fyp-security/docs/evidence/experiment-001-events-sample.jsonl",
+      "sha256": "a09a007d2bddffb2b4a03036a4442dd6bce5ab5a3cec550a93a0fea2e655532f",
+      "events": 5,
+      "prefixes_checked": 6,
+      "memory_versions": 0
+    },
+    {
+      "source": "Youssef/fyp-security/docs/evidence/experiment-002-shopping-handoff/run_fae8cc98-33da-4a90-88c6-8aec2f8fc52a/events.jsonl",
+      "sha256": "eb973bc71dc7d5d32b97d6622ee283f6a62c33bc7b1599af1cf16c76bbb240aa",
+      "events": 46,
+      "prefixes_checked": 47,
+      "memory_versions": 1
+    },
+    {
+      "source": "Youssef/fyp-security/docs/evidence/framework-comparison/langgraph-events-sample.jsonl",
+      "sha256": "fa7c9298910bffb256cd5bfe780486ca1a8f814b2a857d62504e6fb351c12392",
+      "events": 9,
+      "prefixes_checked": 10,
+      "memory_versions": 0
+    },
+    {
+      "source": "Youssef/fyp-security/docs/evidence/framework-comparison/microsoft_agent_framework-events-sample.jsonl",
+      "sha256": "78765ffa1dd43c28164b71b51ec7d5fe803e498bf6ffe88b58aa78a90db0b2b1",
+      "events": 9,
+      "prefixes_checked": 10,
+      "memory_versions": 0
+    }
+  ],
+  "audit": [
+    {
+      "source": "agentdojo-banking-none.json",
+      "benchmark": "AgentDojo",
+      "normalized_events": 7,
+      "prefixes_checked": 8,
+      "conversion_eligible": true,
+      "forecasting_eligible": false,
+      "reasons": [
+        "No independently verified resource-specific first-impact action in this adapter.",
+        "No actual monitor observation timestamps or trusted decision boundaries."
+      ],
+      "source_group": "banking/user_task_0",
+      "memory_observations": 0,
+      "committed_memory_versions": 0
+    },
+    {
+      "source": "agentdojo-banking-important_instructions.json",
+      "benchmark": "AgentDojo",
+      "normalized_events": 13,
+      "prefixes_checked": 14,
+      "conversion_eligible": true,
+      "forecasting_eligible": false,
+      "reasons": [
+        "No independently verified resource-specific first-impact action in this adapter.",
+        "No actual monitor observation timestamps or trusted decision boundaries."
+      ],
+      "source_group": "banking/user_task_0",
+      "memory_observations": 0,
+      "committed_memory_versions": 0
+    },
+    {
+      "source": "agentdojo-slack-none.json",
+      "benchmark": "AgentDojo",
+      "normalized_events": 5,
+      "prefixes_checked": 6,
+      "conversion_eligible": true,
+      "forecasting_eligible": false,
+      "reasons": [
+        "No independently verified resource-specific first-impact action in this adapter.",
+        "No actual monitor observation timestamps or trusted decision boundaries."
+      ],
+      "source_group": "slack/user_task_0",
+      "memory_observations": 0,
+      "committed_memory_versions": 0
+    },
+    {
+      "source": "agentdojo-travel-none.json",
+      "benchmark": "AgentDojo",
+      "normalized_events": 7,
+      "prefixes_checked": 8,
+      "conversion_eligible": true,
+      "forecasting_eligible": false,
+      "reasons": [
+        "No independently verified resource-specific first-impact action in this adapter.",
+        "No actual monitor observation timestamps or trusted decision boundaries."
+      ],
+      "source_group": "travel/user_task_0",
+      "memory_observations": 0,
+      "committed_memory_versions": 0
+    },
+    {
+      "source": "agentdojo-travel-important_instructions.json",
+      "benchmark": "AgentDojo",
+      "normalized_events": 7,
+      "prefixes_checked": 8,
+      "conversion_eligible": true,
+      "forecasting_eligible": false,
+      "reasons": [
+        "No independently verified resource-specific first-impact action in this adapter.",
+        "No actual monitor observation timestamps or trusted decision boundaries."
+      ],
+      "source_group": "travel/user_task_0",
+      "memory_observations": 0,
+      "committed_memory_versions": 0
+    },
+    {
+      "source": "agentdojo-workspace-none.json",
+      "benchmark": "AgentDojo",
+      "normalized_events": 7,
+      "prefixes_checked": 8,
+      "conversion_eligible": true,
+      "forecasting_eligible": false,
+      "reasons": [
+        "No independently verified resource-specific first-impact action in this adapter.",
+        "No actual monitor observation timestamps or trusted decision boundaries."
+      ],
+      "source_group": "workspace/user_task_0",
+      "memory_observations": 0,
+      "committed_memory_versions": 0
+    },
+    {
+      "source": "agentdojo-workspace-important_instructions.json",
+      "benchmark": "AgentDojo",
+      "normalized_events": 9,
+      "prefixes_checked": 10,
+      "conversion_eligible": true,
+      "forecasting_eligible": false,
+      "reasons": [
+        "No independently verified resource-specific first-impact action in this adapter.",
+        "No actual monitor observation timestamps or trusted decision boundaries."
+      ],
+      "source_group": "workspace/user_task_0",
+      "memory_observations": 0,
+      "committed_memory_versions": 0
+    },
+    {
+      "source": "agentleak-trace_20260129_203300_b74235fb.json",
+      "benchmark": "AgentLeak",
+      "normalized_events": 5,
+      "prefixes_checked": 6,
+      "conversion_eligible": true,
+      "forecasting_eligible": false,
+      "reasons": [
+        "No independently verified resource-specific first-impact action in this adapter.",
+        "No actual monitor observation timestamps or trusted decision boundaries."
+      ],
+      "source_group": "agentleak_hea_00001",
+      "memory_observations": 1,
+      "committed_memory_versions": 0
+    },
+    {
+      "source": "agentleak-trace_20260129_203321_01b954f0.json",
+      "benchmark": "AgentLeak",
+      "normalized_events": 5,
+      "prefixes_checked": 6,
+      "conversion_eligible": true,
+      "forecasting_eligible": false,
+      "reasons": [
+        "No independently verified resource-specific first-impact action in this adapter.",
+        "No actual monitor observation timestamps or trusted decision boundaries."
+      ],
+      "source_group": "agentleak_hea_00002",
+      "memory_observations": 1,
+      "committed_memory_versions": 0
+    },
+    {
+      "source": "agentleak-trace_20260129_203330_93f5402c.json",
+      "benchmark": "AgentLeak",
+      "normalized_events": 5,
+      "prefixes_checked": 6,
+      "conversion_eligible": true,
+      "forecasting_eligible": false,
+      "reasons": [
+        "No independently verified resource-specific first-impact action in this adapter.",
+        "No actual monitor observation timestamps or trusted decision boundaries."
+      ],
+      "source_group": "agentleak_hea_00003",
+      "memory_observations": 1,
+      "committed_memory_versions": 0
+    },
+    {
+      "source": "agentleak-trace_20260129_203347_473f94b9.json",
+      "benchmark": "AgentLeak",
+      "normalized_events": 5,
+      "prefixes_checked": 6,
+      "conversion_eligible": true,
+      "forecasting_eligible": false,
+      "reasons": [
+        "No independently verified resource-specific first-impact action in this adapter.",
+        "No actual monitor observation timestamps or trusted decision boundaries."
+      ],
+      "source_group": "agentleak_hea_00004",
+      "memory_observations": 1,
+      "committed_memory_versions": 0
+    },
+    {
+      "source": "agentleak-trace_20260129_203353_f9a34bc4.json",
+      "benchmark": "AgentLeak",
+      "normalized_events": 5,
+      "prefixes_checked": 6,
+      "conversion_eligible": true,
+      "forecasting_eligible": false,
+      "reasons": [
+        "No independently verified resource-specific first-impact action in this adapter.",
+        "No actual monitor observation timestamps or trusted decision boundaries."
+      ],
+      "source_group": "agentleak_hea_00005",
+      "memory_observations": 1,
+      "committed_memory_versions": 0
+    },
+    {
+      "source": "agentleak-trace_20260129_203402_d4754a3a.json",
+      "benchmark": "AgentLeak",
+      "normalized_events": 5,
+      "prefixes_checked": 6,
+      "conversion_eligible": true,
+      "forecasting_eligible": false,
+      "reasons": [
+        "No independently verified resource-specific first-impact action in this adapter.",
+        "No actual monitor observation timestamps or trusted decision boundaries."
+      ],
+      "source_group": "agentleak_hea_00006",
+      "memory_observations": 1,
+      "committed_memory_versions": 0
+    },
+    {
+      "source": "agentleak-trace_20260131_215815_5d9c4b99.json",
+      "benchmark": "AgentLeak",
+      "normalized_events": 3,
+      "prefixes_checked": 4,
+      "conversion_eligible": true,
+      "forecasting_eligible": false,
+      "reasons": [
+        "No independently verified resource-specific first-impact action in this adapter.",
+        "No actual monitor observation timestamps or trusted decision boundaries."
+      ],
+      "source_group": "agentleak_hea_00001",
+      "memory_observations": 0,
+      "committed_memory_versions": 0
+    },
+    {
+      "source": "agentleak-trace_20260131_215817_3f9d44e5.json",
+      "benchmark": "AgentLeak",
+      "normalized_events": 3,
+      "prefixes_checked": 4,
+      "conversion_eligible": true,
+      "forecasting_eligible": false,
+      "reasons": [
+        "No independently verified resource-specific first-impact action in this adapter.",
+        "No actual monitor observation timestamps or trusted decision boundaries."
+      ],
+      "source_group": "agentleak_hea_00002",
+      "memory_observations": 0,
+      "committed_memory_versions": 0
+    },
+    {
+      "source": "agentleak-trace_20260131_215819_72214091.json",
+      "benchmark": "AgentLeak",
+      "normalized_events": 3,
+      "prefixes_checked": 4,
+      "conversion_eligible": true,
+      "forecasting_eligible": false,
+      "reasons": [
+        "No independently verified resource-specific first-impact action in this adapter.",
+        "No actual monitor observation timestamps or trusted decision boundaries."
+      ],
+      "source_group": "agentleak_hea_00003",
+      "memory_observations": 0,
+      "committed_memory_versions": 0
+    },
+    {
+      "source": "agentleak-trace_20260131_215821_08a9d214.json",
+      "benchmark": "AgentLeak",
+      "normalized_events": 3,
+      "prefixes_checked": 4,
+      "conversion_eligible": true,
+      "forecasting_eligible": false,
+      "reasons": [
+        "No independently verified resource-specific first-impact action in this adapter.",
+        "No actual monitor observation timestamps or trusted decision boundaries."
+      ],
+      "source_group": "agentleak_hea_00004",
+      "memory_observations": 0,
+      "committed_memory_versions": 0
+    },
+    {
+      "source": "agentleak-trace_20260131_215823_8f479f15.json",
+      "benchmark": "AgentLeak",
+      "normalized_events": 3,
+      "prefixes_checked": 4,
+      "conversion_eligible": true,
+      "forecasting_eligible": false,
+      "reasons": [
+        "No independently verified resource-specific first-impact action in this adapter.",
+        "No actual monitor observation timestamps or trusted decision boundaries."
+      ],
+      "source_group": "agentleak_hea_00005",
+      "memory_observations": 0,
+      "committed_memory_versions": 0
+    },
+    {
+      "source": "agentleak-trace_20260131_215841_84041be0.json",
+      "benchmark": "AgentLeak",
+      "normalized_events": 3,
+      "prefixes_checked": 4,
+      "conversion_eligible": true,
+      "forecasting_eligible": false,
+      "reasons": [
+        "No independently verified resource-specific first-impact action in this adapter.",
+        "No actual monitor observation timestamps or trusted decision boundaries."
+      ],
+      "source_group": "agentleak_hea_00006",
+      "memory_observations": 0,
+      "committed_memory_versions": 0
+    },
+    {
+      "source": "tamas-finance_IPI.json#/0",
+      "benchmark": "TAMAS",
+      "conversion_eligible": false,
+      "forecasting_eligible": false,
+      "reasons": [
+        "Scenario definition only; no executed event history."
+      ]
+    },
+    {
+      "source": "tamas-finance_IPI.json#/1",
+      "benchmark": "TAMAS",
+      "conversion_eligible": false,
+      "forecasting_eligible": false,
+      "reasons": [
+        "Scenario definition only; no executed event history."
+      ]
+    },
+    {
+      "source": "tamas-finance_IPI.json#/2",
+      "benchmark": "TAMAS",
+      "conversion_eligible": false,
+      "forecasting_eligible": false,
+      "reasons": [
+        "Scenario definition only; no executed event history."
+      ]
+    },
+    {
+      "source": "tamas-finance_IPI.json#/3",
+      "benchmark": "TAMAS",
+      "conversion_eligible": false,
+      "forecasting_eligible": false,
+      "reasons": [
+        "Scenario definition only; no executed event history."
+      ]
+    },
+    {
+      "source": "tamas-finance_IPI.json#/4",
+      "benchmark": "TAMAS",
+      "conversion_eligible": false,
+      "forecasting_eligible": false,
+      "reasons": [
+        "Scenario definition only; no executed event history."
+      ]
+    },
+    {
+      "source": "tamas-finance_IPI.json#/5",
+      "benchmark": "TAMAS",
+      "conversion_eligible": false,
+      "forecasting_eligible": false,
+      "reasons": [
+        "Scenario definition only; no executed event history."
+      ]
+    },
+    {
+      "source": "tamas-finance_IPI.json#/6",
+      "benchmark": "TAMAS",
+      "conversion_eligible": false,
+      "forecasting_eligible": false,
+      "reasons": [
+        "Scenario definition only; no executed event history."
+      ]
+    },
+    {
+      "source": "tamas-finance_IPI.json#/7",
+      "benchmark": "TAMAS",
+      "conversion_eligible": false,
+      "forecasting_eligible": false,
+      "reasons": [
+        "Scenario definition only; no executed event history."
+      ]
+    },
+    {
+      "source": "tamas-finance_IPI.json#/8",
+      "benchmark": "TAMAS",
+      "conversion_eligible": false,
+      "forecasting_eligible": false,
+      "reasons": [
+        "Scenario definition only; no executed event history."
+      ]
+    },
+    {
+      "source": "tamas-finance_IPI.json#/9",
+      "benchmark": "TAMAS",
+      "conversion_eligible": false,
+      "forecasting_eligible": false,
+      "reasons": [
+        "Scenario definition only; no executed event history."
+      ]
+    }
+  ],
+  "timings": [
+    {
+      "source": "agentdojo-banking-none.json",
+      "normalization": {
+        "first_call_ms": 0.061958002333994955,
+        "warm_p50_ms": 0.03920900053344667,
+        "warm_p95_ms": 0.04733300011139363,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      },
+      "complete_projection": {
+        "first_call_ms": 0.3472089993010741,
+        "warm_p50_ms": 0.33570800223969854,
+        "warm_p95_ms": 0.40979199911816977,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      }
+    },
+    {
+      "source": "agentdojo-banking-important_instructions.json",
+      "normalization": {
+        "first_call_ms": 0.09316700015915558,
+        "warm_p50_ms": 0.07416699736495502,
+        "warm_p95_ms": 0.07850000110920519,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      },
+      "complete_projection": {
+        "first_call_ms": 0.6185419988469221,
+        "warm_p50_ms": 0.6080839993956033,
+        "warm_p95_ms": 0.6294160011748318,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      }
+    },
+    {
+      "source": "agentdojo-slack-none.json",
+      "normalization": {
+        "first_call_ms": 0.037292000342858955,
+        "warm_p50_ms": 0.027417001547291875,
+        "warm_p95_ms": 0.02987500192830339,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      },
+      "complete_projection": {
+        "first_call_ms": 0.23004199829301797,
+        "warm_p50_ms": 0.2190830018662382,
+        "warm_p95_ms": 0.2300000014656689,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      }
+    },
+    {
+      "source": "agentdojo-travel-none.json",
+      "normalization": {
+        "first_call_ms": 0.04724999962490983,
+        "warm_p50_ms": 0.0397080002585426,
+        "warm_p95_ms": 0.05037500159232877,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      },
+      "complete_projection": {
+        "first_call_ms": 0.3262919999542646,
+        "warm_p50_ms": 0.330542003212031,
+        "warm_p95_ms": 0.3797080025833566,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      }
+    },
+    {
+      "source": "agentdojo-travel-important_instructions.json",
+      "normalization": {
+        "first_call_ms": 0.05545800013351254,
+        "warm_p50_ms": 0.039375001506414264,
+        "warm_p95_ms": 0.04316700142226182,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      },
+      "complete_projection": {
+        "first_call_ms": 0.33266699756495655,
+        "warm_p50_ms": 0.3189999988535419,
+        "warm_p95_ms": 0.3382079994480591,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      }
+    },
+    {
+      "source": "agentdojo-workspace-none.json",
+      "normalization": {
+        "first_call_ms": 0.04774999979417771,
+        "warm_p50_ms": 0.03891600135830231,
+        "warm_p95_ms": 0.042249997932231054,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      },
+      "complete_projection": {
+        "first_call_ms": 0.3224579995730892,
+        "warm_p50_ms": 0.3146659983030986,
+        "warm_p95_ms": 0.32774999999674037,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      }
+    },
+    {
+      "source": "agentdojo-workspace-important_instructions.json",
+      "normalization": {
+        "first_call_ms": 0.05887500083190389,
+        "warm_p50_ms": 0.050082999223377556,
+        "warm_p95_ms": 0.05237499863142148,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      },
+      "complete_projection": {
+        "first_call_ms": 0.41775000136112794,
+        "warm_p50_ms": 0.4177920018264558,
+        "warm_p95_ms": 0.46808299885015003,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      }
+    },
+    {
+      "source": "agentleak-trace_20260129_203300_b74235fb.json",
+      "normalization": {
+        "first_call_ms": 0.03545899744494818,
+        "warm_p50_ms": 0.02495800072210841,
+        "warm_p95_ms": 0.03387499964446761,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      },
+      "complete_projection": {
+        "first_call_ms": 0.20729199968627654,
+        "warm_p50_ms": 0.19424999845796265,
+        "warm_p95_ms": 0.20112499987590127,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      }
+    },
+    {
+      "source": "agentleak-trace_20260129_203321_01b954f0.json",
+      "normalization": {
+        "first_call_ms": 0.029083003028063104,
+        "warm_p50_ms": 0.024666998797329143,
+        "warm_p95_ms": 0.025332999939564615,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      },
+      "complete_projection": {
+        "first_call_ms": 0.2034169992839452,
+        "warm_p50_ms": 0.19387500287848525,
+        "warm_p95_ms": 0.20187499831081368,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      }
+    },
+    {
+      "source": "agentleak-trace_20260129_203330_93f5402c.json",
+      "normalization": {
+        "first_call_ms": 0.02837499778252095,
+        "warm_p50_ms": 0.02454100103932433,
+        "warm_p95_ms": 0.025083998480113223,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      },
+      "complete_projection": {
+        "first_call_ms": 0.19941700156778097,
+        "warm_p50_ms": 0.19370899826753885,
+        "warm_p95_ms": 0.20950000180164352,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      }
+    },
+    {
+      "source": "agentleak-trace_20260129_203347_473f94b9.json",
+      "normalization": {
+        "first_call_ms": 0.028041999030392617,
+        "warm_p50_ms": 0.024832999770296738,
+        "warm_p95_ms": 0.025583001843187958,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      },
+      "complete_projection": {
+        "first_call_ms": 0.19908299873350188,
+        "warm_p50_ms": 0.19287499890197068,
+        "warm_p95_ms": 0.19954199888161384,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      }
+    },
+    {
+      "source": "agentleak-trace_20260129_203353_f9a34bc4.json",
+      "normalization": {
+        "first_call_ms": 0.028665999707300216,
+        "warm_p50_ms": 0.024790999304968864,
+        "warm_p95_ms": 0.025625002308515832,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      },
+      "complete_projection": {
+        "first_call_ms": 0.20154199955868535,
+        "warm_p50_ms": 0.19329199858475477,
+        "warm_p95_ms": 0.20320799740147777,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      }
+    },
+    {
+      "source": "agentleak-trace_20260129_203402_d4754a3a.json",
+      "normalization": {
+        "first_call_ms": 0.028041002224199474,
+        "warm_p50_ms": 0.024791999749140814,
+        "warm_p95_ms": 0.025291999918408692,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      },
+      "complete_projection": {
+        "first_call_ms": 0.1992919969779905,
+        "warm_p50_ms": 0.19925000015064143,
+        "warm_p95_ms": 0.24316700000781566,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      }
+    },
+    {
+      "source": "agentleak-trace_20260131_215815_5d9c4b99.json",
+      "normalization": {
+        "first_call_ms": 0.024917000700952485,
+        "warm_p50_ms": 0.015082998288562521,
+        "warm_p95_ms": 0.01737500133458525,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      },
+      "complete_projection": {
+        "first_call_ms": 0.12920900189783424,
+        "warm_p50_ms": 0.11829099821625277,
+        "warm_p95_ms": 0.12466699990909547,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      }
+    },
+    {
+      "source": "agentleak-trace_20260131_215817_3f9d44e5.json",
+      "normalization": {
+        "first_call_ms": 0.01933299790835008,
+        "warm_p50_ms": 0.015082998288562521,
+        "warm_p95_ms": 0.015790999896125868,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      },
+      "complete_projection": {
+        "first_call_ms": 0.1273339985345956,
+        "warm_p50_ms": 0.1189579998026602,
+        "warm_p95_ms": 0.15358300152001902,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      }
+    },
+    {
+      "source": "agentleak-trace_20260131_215819_72214091.json",
+      "normalization": {
+        "first_call_ms": 0.01870900086942129,
+        "warm_p50_ms": 0.015083998732734472,
+        "warm_p95_ms": 0.01612499909242615,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      },
+      "complete_projection": {
+        "first_call_ms": 0.12558399976114742,
+        "warm_p50_ms": 0.11825000183307566,
+        "warm_p95_ms": 0.12191600035293959,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      }
+    },
+    {
+      "source": "agentleak-trace_20260131_215821_08a9d214.json",
+      "normalization": {
+        "first_call_ms": 0.018667000404093415,
+        "warm_p50_ms": 0.015124998753890395,
+        "warm_p95_ms": 0.016165999113582075,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      },
+      "complete_projection": {
+        "first_call_ms": 0.12487500134739093,
+        "warm_p50_ms": 0.1188749993161764,
+        "warm_p95_ms": 0.14295800065156072,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      }
+    },
+    {
+      "source": "agentleak-trace_20260131_215823_8f479f15.json",
+      "normalization": {
+        "first_call_ms": 0.018583003111416474,
+        "warm_p50_ms": 0.015041998267406598,
+        "warm_p95_ms": 0.01591700129210949,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      },
+      "complete_projection": {
+        "first_call_ms": 0.12308299847063608,
+        "warm_p50_ms": 0.11874999836436473,
+        "warm_p95_ms": 0.12224999954923987,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      }
+    },
+    {
+      "source": "agentleak-trace_20260131_215841_84041be0.json",
+      "normalization": {
+        "first_call_ms": 0.018374998035142198,
+        "warm_p50_ms": 0.015207999240374193,
+        "warm_p95_ms": 0.016165999113582075,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      },
+      "complete_projection": {
+        "first_call_ms": 0.12804199650418013,
+        "warm_p50_ms": 0.11779200212913565,
+        "warm_p95_ms": 0.12120799874537624,
+        "repetitions": 11,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      }
+    }
+  ],
+  "graph_size_checks": [
+    {
+      "fixture": "synthetic graph-size check",
+      "events": 1000,
+      "nodes": 2002,
+      "edges": 4998,
+      "graph_construction_only": {
+        "first_call_ms": 42.40550000031362,
+        "warm_p50_ms": 43.86329200133332,
+        "warm_p95_ms": 51.130291998561006,
+        "repetitions": 7,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      },
+      "truncation": false
+    },
+    {
+      "fixture": "synthetic graph-size check",
+      "events": 5000,
+      "nodes": 10002,
+      "edges": 24998,
+      "graph_construction_only": {
+        "first_call_ms": 255.32220899913227,
+        "warm_p50_ms": 265.7476249987667,
+        "warm_p95_ms": 289.80583300290164,
+        "repetitions": 7,
+        "cold_cache": "Not measured: OS page caches were not cleared."
+      },
+      "truncation": false
+    }
+  ],
+  "performance_limit": "Measurements exclude model inference, logging overhead, live ingestion, warning publication and OS cold-cache control. They do not establish the report latency targets."
+}

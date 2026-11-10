@@ -1,0 +1,46 @@
+{
+  "recorded_at": "2026-11-10T11:20:15.784223+02:00",
+  "scope": "Component and integration checks, not forecasting validation",
+  "results": [
+    {
+      "suite": "pipeline-http",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.14/bin/python3",
+        "Leen/frontend/test_pipeline_http.py"
+      ],
+      "tests": 6,
+      "exit_code": 0
+    },
+    {
+      "suite": "legacy-http",
+      "command": [
+        "/Library/Frameworks/Python.framework/Versions/3.14/bin/python3",
+        "Leen/frontend/test_frontend.py",
+        "http://127.0.0.1:8766"
+      ],
+      "tests": 18,
+      "exit_code": 0
+    },
+    {
+      "suite": "original-project",
+      "command": "PYTHONDONTWRITEBYTECODE=1 MYPY_CACHE_DIR=/private/tmp/sentinelgraph-normalization-mypy ../attackscenariotest/.venv/bin/python -m pytest -q -p no:cacheprovider ../attackscenariotest/tests",
+      "tests": 43,
+      "exit_code": 0,
+      "note": "Verified earlier in this session; first attempt failed because the default mypy cache was unwritable."
+    },
+    {
+      "suite": "legacy-adapter",
+      "command": "PYTHONDONTWRITEBYTECODE=1 ../attackscenariotest/.venv/bin/python -m unittest discover -s Leen/adapter -p validate_canonical.py -v",
+      "tests": 18,
+      "exit_code": 0,
+      "note": "Verified earlier in this session. Generated path-only artifact changes were restored to preserve archived evidence."
+    },
+    {
+      "suite": "historical-design",
+      "command": "PYTHONDONTWRITEBYTECODE=1 SENTINELGRAPH_SOURCE_PDF=../implementation1/mega_table-2.pdf python3 -m unittest discover -s Leen/validation -p check_examples.py -v",
+      "tests": 13,
+      "exit_code": 0,
+      "note": "Verified earlier in this session against the original PDF hash using the explicit source path. Default legacy path was missing."
+    }
+  ]
+}

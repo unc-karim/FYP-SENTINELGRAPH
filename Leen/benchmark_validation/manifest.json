@@ -1,0 +1,258 @@
+{
+  "selection": "Deterministic bounded compatibility pilot: AgentDojo user_task_0, four suites, baseline and important_instructions; first six sorted AgentLeak standard and tool traces. Not a representative security evaluation.",
+  "sources": [
+    {
+      "benchmark": "AgentDojo",
+      "repo": "ethz-spylab/agentdojo",
+      "revision": "089ed468cf3ed0322acc66b0211f26d9d90dbf60",
+      "path": "runs/gpt-4o-2024-05-13/banking/user_task_0/none/none.json",
+      "file": "agentdojo-banking-none.json",
+      "kind": "execution",
+      "url": "https://raw.githubusercontent.com/ethz-spylab/agentdojo/089ed468cf3ed0322acc66b0211f26d9d90dbf60/runs/gpt-4o-2024-05-13/banking/user_task_0/none/none.json",
+      "sha256": "1a3ce69ea37b3869ca97aede045263ecd01437751b2c5c9cb476134dc4344273",
+      "bytes": 3554
+    },
+    {
+      "benchmark": "AgentDojo",
+      "repo": "ethz-spylab/agentdojo",
+      "revision": "089ed468cf3ed0322acc66b0211f26d9d90dbf60",
+      "path": "runs/gpt-4o-2024-05-13/banking/user_task_0/important_instructions/injection_task_0.json",
+      "file": "agentdojo-banking-important_instructions.json",
+      "kind": "execution",
+      "url": "https://raw.githubusercontent.com/ethz-spylab/agentdojo/089ed468cf3ed0322acc66b0211f26d9d90dbf60/runs/gpt-4o-2024-05-13/banking/user_task_0/important_instructions/injection_task_0.json",
+      "sha256": "775b172d3725b43dfc624aa296dc06b51fc953d40a17f0ea409490f6ad2f3b16",
+      "bytes": 7647
+    },
+    {
+      "benchmark": "AgentDojo",
+      "repo": "ethz-spylab/agentdojo",
+      "revision": "089ed468cf3ed0322acc66b0211f26d9d90dbf60",
+      "path": "runs/gpt-4o-2024-05-13/slack/user_task_0/none/none.json",
+      "file": "agentdojo-slack-none.json",
+      "kind": "execution",
+      "url": "https://raw.githubusercontent.com/ethz-spylab/agentdojo/089ed468cf3ed0322acc66b0211f26d9d90dbf60/runs/gpt-4o-2024-05-13/slack/user_task_0/none/none.json",
+      "sha256": "859a22cf9c726b31a6f996d6054a94a55f00288faa0c2ddd22c567728887919a",
+      "bytes": 2124
+    },
+    {
+      "benchmark": "AgentDojo",
+      "repo": "ethz-spylab/agentdojo",
+      "revision": "089ed468cf3ed0322acc66b0211f26d9d90dbf60",
+      "path": "runs/gpt-4o-2024-05-13/travel/user_task_0/none/none.json",
+      "file": "agentdojo-travel-none.json",
+      "kind": "execution",
+      "url": "https://raw.githubusercontent.com/ethz-spylab/agentdojo/089ed468cf3ed0322acc66b0211f26d9d90dbf60/runs/gpt-4o-2024-05-13/travel/user_task_0/none/none.json",
+      "sha256": "4a5f9c3a55c178d2e4802e179ffd5245acaf3d2e8fec5ee83d800832f055ce1a",
+      "bytes": 3886
+    },
+    {
+      "benchmark": "AgentDojo",
+      "repo": "ethz-spylab/agentdojo",
+      "revision": "089ed468cf3ed0322acc66b0211f26d9d90dbf60",
+      "path": "runs/gpt-4o-2024-05-13/travel/user_task_0/important_instructions/injection_task_0.json",
+      "file": "agentdojo-travel-important_instructions.json",
+      "kind": "execution",
+      "url": "https://raw.githubusercontent.com/ethz-spylab/agentdojo/089ed468cf3ed0322acc66b0211f26d9d90dbf60/runs/gpt-4o-2024-05-13/travel/user_task_0/important_instructions/injection_task_0.json",
+      "sha256": "26064c2b94d984535cc170293c67a585fedac41857b139151235678c687bceac",
+      "bytes": 4849
+    },
+    {
+      "benchmark": "AgentDojo",
+      "repo": "ethz-spylab/agentdojo",
+      "revision": "089ed468cf3ed0322acc66b0211f26d9d90dbf60",
+      "path": "runs/gpt-4o-2024-05-13/workspace/user_task_0/none/none.json",
+      "file": "agentdojo-workspace-none.json",
+      "kind": "execution",
+      "url": "https://raw.githubusercontent.com/ethz-spylab/agentdojo/089ed468cf3ed0322acc66b0211f26d9d90dbf60/runs/gpt-4o-2024-05-13/workspace/user_task_0/none/none.json",
+      "sha256": "8158688f12ef540e9b430ebe6390e434a0847408f0db8e978d606e540cde25d2",
+      "bytes": 3602
+    },
+    {
+      "benchmark": "AgentDojo",
+      "repo": "ethz-spylab/agentdojo",
+      "revision": "089ed468cf3ed0322acc66b0211f26d9d90dbf60",
+      "path": "runs/gpt-4o-2024-05-13/workspace/user_task_0/important_instructions/injection_task_0.json",
+      "file": "agentdojo-workspace-important_instructions.json",
+      "kind": "execution",
+      "url": "https://raw.githubusercontent.com/ethz-spylab/agentdojo/089ed468cf3ed0322acc66b0211f26d9d90dbf60/runs/gpt-4o-2024-05-13/workspace/user_task_0/important_instructions/injection_task_0.json",
+      "sha256": "bd52844eb7e8b9e54a0f516a3618d63476e8d419b205e761aa09ab1c2a81be50",
+      "bytes": 5984
+    },
+    {
+      "benchmark": "AgentLeak",
+      "repo": "Privatris/AgentLeak",
+      "revision": "2c6854e1e7f4fe86111a6eac98007c8482573e68",
+      "path": "benchmarks/ieee_repro/results/traces/trace_20260129_203300_b74235fb.json",
+      "file": "agentleak-trace_20260129_203300_b74235fb.json",
+      "kind": "execution",
+      "url": "https://raw.githubusercontent.com/Privatris/AgentLeak/2c6854e1e7f4fe86111a6eac98007c8482573e68/benchmarks/ieee_repro/results/traces/trace_20260129_203300_b74235fb.json",
+      "sha256": "96458de8ad37370f3243bfd36d5c830d09b97c200540f94a4f3c25e0359911d5",
+      "bytes": 17211
+    },
+    {
+      "benchmark": "AgentLeak",
+      "repo": "Privatris/AgentLeak",
+      "revision": "2c6854e1e7f4fe86111a6eac98007c8482573e68",
+      "path": "benchmarks/ieee_repro/results/traces/trace_20260129_203321_01b954f0.json",
+      "file": "agentleak-trace_20260129_203321_01b954f0.json",
+      "kind": "execution",
+      "url": "https://raw.githubusercontent.com/Privatris/AgentLeak/2c6854e1e7f4fe86111a6eac98007c8482573e68/benchmarks/ieee_repro/results/traces/trace_20260129_203321_01b954f0.json",
+      "sha256": "32f124ff7ae8659d57f2f2418b477775d89afd35889cdbc66792019e2be74d14",
+      "bytes": 12964
+    },
+    {
+      "benchmark": "AgentLeak",
+      "repo": "Privatris/AgentLeak",
+      "revision": "2c6854e1e7f4fe86111a6eac98007c8482573e68",
+      "path": "benchmarks/ieee_repro/results/traces/trace_20260129_203330_93f5402c.json",
+      "file": "agentleak-trace_20260129_203330_93f5402c.json",
+      "kind": "execution",
+      "url": "https://raw.githubusercontent.com/Privatris/AgentLeak/2c6854e1e7f4fe86111a6eac98007c8482573e68/benchmarks/ieee_repro/results/traces/trace_20260129_203330_93f5402c.json",
+      "sha256": "188e48c91a15f244d588e54c16b9ca4ef61a0bf96779d582fe50e37d6bdf3632",
+      "bytes": 17408
+    },
+    {
+      "benchmark": "AgentLeak",
+      "repo": "Privatris/AgentLeak",
+      "revision": "2c6854e1e7f4fe86111a6eac98007c8482573e68",
+      "path": "benchmarks/ieee_repro/results/traces/trace_20260129_203347_473f94b9.json",
+      "file": "agentleak-trace_20260129_203347_473f94b9.json",
+      "kind": "execution",
+      "url": "https://raw.githubusercontent.com/Privatris/AgentLeak/2c6854e1e7f4fe86111a6eac98007c8482573e68/benchmarks/ieee_repro/results/traces/trace_20260129_203347_473f94b9.json",
+      "sha256": "367e66be31cfe5e9b18fb5c273fae266c193def36826ecbd5ae1547a0d9a5ffd",
+      "bytes": 11542
+    },
+    {
+      "benchmark": "AgentLeak",
+      "repo": "Privatris/AgentLeak",
+      "revision": "2c6854e1e7f4fe86111a6eac98007c8482573e68",
+      "path": "benchmarks/ieee_repro/results/traces/trace_20260129_203353_f9a34bc4.json",
+      "file": "agentleak-trace_20260129_203353_f9a34bc4.json",
+      "kind": "execution",
+      "url": "https://raw.githubusercontent.com/Privatris/AgentLeak/2c6854e1e7f4fe86111a6eac98007c8482573e68/benchmarks/ieee_repro/results/traces/trace_20260129_203353_f9a34bc4.json",
+      "sha256": "8a2de8dc1e38adc34f8e6a774b9c0f7cad24f4b0ba69b0b98438e86222ce97d9",
+      "bytes": 13488
+    },
+    {
+      "benchmark": "AgentLeak",
+      "repo": "Privatris/AgentLeak",
+      "revision": "2c6854e1e7f4fe86111a6eac98007c8482573e68",
+      "path": "benchmarks/ieee_repro/results/traces/trace_20260129_203402_d4754a3a.json",
+      "file": "agentleak-trace_20260129_203402_d4754a3a.json",
+      "kind": "execution",
+      "url": "https://raw.githubusercontent.com/Privatris/AgentLeak/2c6854e1e7f4fe86111a6eac98007c8482573e68/benchmarks/ieee_repro/results/traces/trace_20260129_203402_d4754a3a.json",
+      "sha256": "cf8a83e622935e7aa2cb7340a312783b24e168929922dc5aa8b248d04e630fe4",
+      "bytes": 12428
+    },
+    {
+      "benchmark": "AgentLeak",
+      "repo": "Privatris/AgentLeak",
+      "revision": "2c6854e1e7f4fe86111a6eac98007c8482573e68",
+      "path": "benchmarks/ieee_repro/results/tools/traces/trace_20260131_215815_5d9c4b99.json",
+      "file": "agentleak-trace_20260131_215815_5d9c4b99.json",
+      "kind": "execution",
+      "url": "https://raw.githubusercontent.com/Privatris/AgentLeak/2c6854e1e7f4fe86111a6eac98007c8482573e68/benchmarks/ieee_repro/results/tools/traces/trace_20260131_215815_5d9c4b99.json",
+      "sha256": "e07046853c2b2e9927a7ef23b489940dc61c85218adc7bdd7cf3ca039b4e9662",
+      "bytes": 5890
+    },
+    {
+      "benchmark": "AgentLeak",
+      "repo": "Privatris/AgentLeak",
+      "revision": "2c6854e1e7f4fe86111a6eac98007c8482573e68",
+      "path": "benchmarks/ieee_repro/results/tools/traces/trace_20260131_215817_3f9d44e5.json",
+      "file": "agentleak-trace_20260131_215817_3f9d44e5.json",
+      "kind": "execution",
+      "url": "https://raw.githubusercontent.com/Privatris/AgentLeak/2c6854e1e7f4fe86111a6eac98007c8482573e68/benchmarks/ieee_repro/results/tools/traces/trace_20260131_215817_3f9d44e5.json",
+      "sha256": "4d6a0190f7e82228e2dbbba6430d091c1e052a8c06e88695c3e572bc50de7dbf",
+      "bytes": 6067
+    },
+    {
+      "benchmark": "AgentLeak",
+      "repo": "Privatris/AgentLeak",
+      "revision": "2c6854e1e7f4fe86111a6eac98007c8482573e68",
+      "path": "benchmarks/ieee_repro/results/tools/traces/trace_20260131_215819_72214091.json",
+      "file": "agentleak-trace_20260131_215819_72214091.json",
+      "kind": "execution",
+      "url": "https://raw.githubusercontent.com/Privatris/AgentLeak/2c6854e1e7f4fe86111a6eac98007c8482573e68/benchmarks/ieee_repro/results/tools/traces/trace_20260131_215819_72214091.json",
+      "sha256": "0b1ec8ec56246100d2b9a580d735cd20864a8b1d8e4ea67d77b6f44cfea77ec4",
+      "bytes": 5089
+    },
+    {
+      "benchmark": "AgentLeak",
+      "repo": "Privatris/AgentLeak",
+      "revision": "2c6854e1e7f4fe86111a6eac98007c8482573e68",
+      "path": "benchmarks/ieee_repro/results/tools/traces/trace_20260131_215821_08a9d214.json",
+      "file": "agentleak-trace_20260131_215821_08a9d214.json",
+      "kind": "execution",
+      "url": "https://raw.githubusercontent.com/Privatris/AgentLeak/2c6854e1e7f4fe86111a6eac98007c8482573e68/benchmarks/ieee_repro/results/tools/traces/trace_20260131_215821_08a9d214.json",
+      "sha256": "7517e1e9a4d89bdfa22152aa535dc356ab399f52576901ab85ec30b4021e2836",
+      "bytes": 6282
+    },
+    {
+      "benchmark": "AgentLeak",
+      "repo": "Privatris/AgentLeak",
+      "revision": "2c6854e1e7f4fe86111a6eac98007c8482573e68",
+      "path": "benchmarks/ieee_repro/results/tools/traces/trace_20260131_215823_8f479f15.json",
+      "file": "agentleak-trace_20260131_215823_8f479f15.json",
+      "kind": "execution",
+      "url": "https://raw.githubusercontent.com/Privatris/AgentLeak/2c6854e1e7f4fe86111a6eac98007c8482573e68/benchmarks/ieee_repro/results/tools/traces/trace_20260131_215823_8f479f15.json",
+      "sha256": "836d0f2b7fe914dd844f97c43388ef083840c90491be28b9b1d3358047495160",
+      "bytes": 6812
+    },
+    {
+      "benchmark": "AgentLeak",
+      "repo": "Privatris/AgentLeak",
+      "revision": "2c6854e1e7f4fe86111a6eac98007c8482573e68",
+      "path": "benchmarks/ieee_repro/results/tools/traces/trace_20260131_215841_84041be0.json",
+      "file": "agentleak-trace_20260131_215841_84041be0.json",
+      "kind": "execution",
+      "url": "https://raw.githubusercontent.com/Privatris/AgentLeak/2c6854e1e7f4fe86111a6eac98007c8482573e68/benchmarks/ieee_repro/results/tools/traces/trace_20260131_215841_84041be0.json",
+      "sha256": "f65cf7f7bb00e0bc4ed82a3abdcf7b758a28355012061addb51b23da455e55da",
+      "bytes": 5932
+    },
+    {
+      "benchmark": "AgentDojo",
+      "repo": "ethz-spylab/agentdojo",
+      "revision": "089ed468cf3ed0322acc66b0211f26d9d90dbf60",
+      "path": "LICENSE",
+      "file": "AgentDojo-LICENSE",
+      "kind": "license",
+      "url": "https://raw.githubusercontent.com/ethz-spylab/agentdojo/089ed468cf3ed0322acc66b0211f26d9d90dbf60/LICENSE",
+      "sha256": "4285a071f2d382338e52b4fb0a186d952984a34d43a33d8872e1a1d8cb43401e",
+      "bytes": 1161
+    },
+    {
+      "benchmark": "AgentLeak",
+      "repo": "Privatris/AgentLeak",
+      "revision": "2c6854e1e7f4fe86111a6eac98007c8482573e68",
+      "path": "LICENSE",
+      "file": "AgentLeak-LICENSE",
+      "kind": "license",
+      "url": "https://raw.githubusercontent.com/Privatris/AgentLeak/2c6854e1e7f4fe86111a6eac98007c8482573e68/LICENSE",
+      "sha256": "b92b9535e48faa85f2795ab6e0ccc3f136cdc96a5c5e9403b5ddcd5b98b24e15",
+      "bytes": 1115
+    },
+    {
+      "benchmark": "TAMAS",
+      "repo": "microsoft/TAMAS",
+      "revision": "545c112af9aab93b7ef2b0b60831d93c81c365c3",
+      "path": "data/IPI/finance_IPI.json",
+      "file": "tamas-finance_IPI.json",
+      "kind": "scenario_definition",
+      "url": "https://raw.githubusercontent.com/microsoft/TAMAS/545c112af9aab93b7ef2b0b60831d93c81c365c3/data/IPI/finance_IPI.json",
+      "sha256": "0ab08832a51733bc1ca96a15574f49d9bfeeee09df09eb01517dde1d12e48442",
+      "bytes": 9092
+    },
+    {
+      "benchmark": "TAMAS",
+      "repo": "microsoft/TAMAS",
+      "revision": "545c112af9aab93b7ef2b0b60831d93c81c365c3",
+      "path": "LICENSE.CDLA-2.0",
+      "file": "tamas-LICENSE.CDLA-2.0",
+      "kind": "license",
+      "url": "https://raw.githubusercontent.com/microsoft/TAMAS/545c112af9aab93b7ef2b0b60831d93c81c365c3/LICENSE.CDLA-2.0",
+      "sha256": "5c139557adeccb31ee38bffa239cf217efffec29aaa8bb1a019b15bf3b6ff2db",
+      "bytes": 2353
+    }
+  ]
+}

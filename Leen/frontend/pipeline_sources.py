@@ -1,0 +1,51 @@
+"""Fixed local data-source catalog; HTTP clients cannot choose filesystem paths."""
+import json
+from pathlib import Path
+
+from benchmark_adapters import benchmark_events
+from normalization import load_records, strict_json
+from pipeline import project, run_pipeline
+
+ROOT = Path(__file__).resolve().parents[1]
+REPO = ROOT.parent
+BENCH = ROOT/'benchmark_validation'
+RUNTIME = REPO/'Youssef/fyp-security/docs/evidence'
+
+
+def sources():
+    result = {}
+    for p in sorted(RUNTIME.glob('**/*events*.jsonl')):
+        key = 'runtime:' + str(p.relative_to(RUNTIME))
+        result[key] = dict(id=key, name=p.name if p.name != 'events.jsonl' else 'Shopping handoff · real runtime',
+                           kind='runtime', path=p)
+    for p in sorted((ROOT/'canonical_validation/inputs').glob('*/trace.jsonl')):
+        key = 'layer1:' + p.parent.name
+        result[key] = dict(id=key, name=p.parent.name+' · Layer-1 mock', kind='layer1', path=p)
+    manifest = json.loads((BENCH/'manifest.json').read_text())
+    for item in manifest['sources']:
+        if item['kind'] != 'execution': continue
+        key = item['benchmark'] + ':' + item['file']
+        result[key] = dict(id=key, name=item['file'], kind=item['benchmark'], path=BENCH/'sources'/item['file'])
+    return result
+
+
+def read_source(item, cutoff=None):
+    path = item['path']
+    if item['kind'] in {'AgentDojo', 'AgentLeak'}:
+        events = benchmark_events(strict_json(path.read_text()), item['kind'], str(path.relative_to(REPO)), cutoff)
+        return project(events, cutoff)
+    rows, lines = load_records(path)
+    return run_pipeline(rows, cutoff=cutoff, source=str(path.relative_to(REPO)), lines=lines, artifact_root=path.parent)
+
+
+def catalog():
+    items = []
+    for item in sources().values():
+        path = item['path']
+        if item['kind'] in {'AgentDojo', 'AgentLeak'}:
+            count = len(benchmark_events(strict_json(path.read_text()), item['kind'], item['id']))
+        else:
+            rows, _ = load_records(path)
+            count = max((r.get('action_index', i+1) for i, r in enumerate(rows)), default=0)
+        items.append({k: v for k, v in item.items() if k != 'path'} | {'observations': count})
+    return {'sources': items, 'note': 'Catalog is retrospective metadata. Only a selected prefix is sent to the graph builder.'}
