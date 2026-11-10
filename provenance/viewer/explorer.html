@@ -1,0 +1,423 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>Provenance graph · replay order</title>
+<style>
+:root { --bg1:#e8eef6; --bg2:#f8fafd; --ink:#1d1d1f; --muted:#6e6e73; --edge:#8e8e93; --glass:rgba(255,255,255,.62);
+  --line:rgba(0,0,0,.08); --halo:#f3f6fa; --lane:rgba(255,255,255,.38); --band:rgba(255,159,10,.07); --accent:#FF9F0A; --sel:#0A84FF; }
+@media (prefers-color-scheme: dark) {
+  :root { --bg1:#0b0f14; --bg2:#161b22; --ink:#f5f5f7; --muted:#a1a1a6; --edge:#8e8e93; --glass:rgba(40,42,48,.66);
+    --line:rgba(255,255,255,.11); --halo:#11161c; --lane:rgba(255,255,255,.035); --band:rgba(255,159,10,.06); --accent:#FFD60A; --sel:#409CFF; }
+}
+* { box-sizing:border-box; }
+html, body { margin:0; height:100%; overflow:hidden; color:var(--ink);
+  background:radial-gradient(1400px 700px at 15% 0%, var(--bg2), var(--bg1));
+  font:13px -apple-system, BlinkMacSystemFont, "Segoe UI", system-ui, sans-serif; }
+body { display:flex; flex-direction:column; }
+.glass { background:var(--glass); border:1px solid var(--line); backdrop-filter:blur(18px) saturate(170%);
+  -webkit-backdrop-filter:blur(18px) saturate(170%); box-shadow:0 1px 0 rgba(255,255,255,.35) inset, 0 8px 28px rgba(0,0,0,.14); }
+header { padding:8px 12px 4px; display:flex; flex-direction:column; gap:6px; }
+.row { display:flex; align-items:center; gap:8px; flex-wrap:wrap; }
+.pill, button { border-radius:999px; padding:5px 12px; color:var(--ink); font:inherit; }
+button { cursor:pointer; border:1px solid var(--line); background:var(--glass); transition:transform .15s, background .15s; }
+button:hover:not(:disabled) { transform:translateY(-1px); }
+button:disabled { opacity:.35; cursor:default; }
+button.on { background:var(--sel); color:#fff; border-color:transparent; }
+.banner { font-weight:600; }
+.seg { display:inline-flex; gap:4px; }
+#ticks { display:flex; gap:3px; overflow-x:auto; flex:1; min-width:0; padding:4px 2px 6px; scrollbar-width:thin; scrollbar-color:var(--line) transparent; }
+#ticks button { padding:3px 7px; font-size:11px; flex:none; position:relative; }
+#ticks button.mem::after, #ticks button.done::after { content:''; position:absolute; left:50%; bottom:-3px; width:5px; height:5px;
+  margin-left:-2.5px; border-radius:50%; background:var(--accent); }
+#ticks button.done::after { background:#30D158; }
+#meta { color:var(--muted); font-size:12px; }
+#stage { position:relative; flex:1; min-height:0; }
+svg { width:100%; height:100%; display:block; cursor:grab; }
+#summary { margin:0 12px 10px; border-radius:16px; padding:9px 14px; font-size:12.5px; max-height:132px; overflow:auto; flex:none; }
+#summary ul { columns:2 340px; column-gap:28px; }
+#summary h3 { margin:0 0 4px; font-size:13.5px; }
+#summary ul { margin:0; padding-left:16px; } #summary li { margin:2px 0; }
+#summary .note { color:var(--muted); font-size:11px; margin-top:6px; }
+#panel { position:absolute; right:12px; top:12px; bottom:12px; width:340px; border-radius:18px; padding:14px 16px; overflow:auto; }
+#panel h2 { margin:0 0 2px; font-size:16px; } #panel .sub { color:var(--muted); margin-bottom:10px; }
+#panel table { width:100%; border-collapse:collapse; font-size:12px; }
+#panel td { vertical-align:top; padding:4px 4px; border-top:1px solid var(--line); word-break:break-word; }
+#panel td:first-child { color:var(--muted); width:38%; }
+#panel h4 { margin:12px 0 4px; font-size:12px; color:var(--muted); text-transform:uppercase; letter-spacing:.05em; }
+#panel .link { display:block; width:100%; text-align:left; border-radius:10px; margin:3px 0; padding:5px 9px; font-size:12px; }
+#panel .close { position:absolute; right:10px; top:10px; padding:2px 9px; }
+#tip { position:absolute; pointer-events:none; border-radius:12px; padding:6px 10px; font-size:12px; max-width:320px; }
+.node { cursor:pointer; transition:opacity .2s; }
+.node .bubble { transform-box:fill-box; transform-origin:center; transition:transform .2s ease-out; }
+.node:hover .bubble, .node.selected .bubble { transform:scale(1.14); }
+.node:hover .glass-fill, .node.selected .glass-fill { filter:url(#glow); }
+.node.enter .bubble { animation:pop .5s ease-out; }
+@keyframes pop { from { transform:scale(.1); opacity:0; } to { transform:scale(1); opacity:1; } }
+.node .rim { fill:none; stroke:rgba(255,255,255,.92); stroke-width:1.2; }
+.node .ring { fill:none; stroke-width:1.2; stroke-opacity:.8; }
+.node .newring { fill:none; stroke:var(--accent); stroke-width:2.2; opacity:0; }
+.node.new .newring { opacity:1; animation:pulse 1.6s ease-in-out 3; }
+@keyframes pulse { 50% { stroke-width:5; stroke-opacity:.35; } }
+.node.status-requested .ring, .node.status-started .ring, .node.status-pending .ring { stroke-dasharray:3 2.5; }
+.node.status-unknown .ring { stroke-dasharray:1 2.5; }
+.node.status-denied .ring, .node.status-failed .ring { stroke:#FF453A; stroke-width:2.2; stroke-opacity:1; }
+.node.fallback { opacity:.55; } .node.fallback .ring { stroke-dasharray:2 3; }
+.node .glyph { font-size:10px; font-weight:700; fill:var(--ink); opacity:.65; text-anchor:middle; dominant-baseline:central; pointer-events:none; }
+.node .l1, .node .l2 { text-anchor:middle; paint-order:stroke; stroke:var(--halo); stroke-width:3.5px; pointer-events:none; }
+.node .l1 { font-size:11.5px; font-weight:600; fill:var(--ink); }
+.node .l2 { font-size:10px; fill:var(--muted); }
+.edge { transition:opacity .2s; }
+.edge.enter { animation:fadein .5s ease-out; }
+@keyframes fadein { from { opacity:0; } }
+.node.leaving, .edge.leaving { opacity:0 !important; transition:opacity .25s; pointer-events:none; }
+.edge .line { fill:none; stroke:var(--edge); stroke-width:1.2; stroke-opacity:.55; }
+.edge .hit { fill:none; stroke:transparent; stroke-width:12; cursor:pointer; }
+.edge.new .line { stroke:var(--accent); stroke-opacity:1; stroke-width:2; }
+.edge.rel-WROTE_TO .line, .edge.rel-READ_FROM .line, .edge.rel-GENERATED.tomem .line { stroke-opacity:.85; }
+.elabel { font-size:9.5px; fill:var(--muted); text-anchor:middle; paint-order:stroke; stroke:var(--halo); stroke-width:3px; pointer-events:none; opacity:0; transition:opacity .2s; }
+.elabel.show { opacity:1; }
+.node { cursor:grab; } .node.dragging { cursor:grabbing; }
+.node.moved .rim { stroke-dasharray:2 2; }
+svg.focus .node:not(.near), svg.focus .edge:not(.near), svg.focus .elabel:not(.near) { opacity:.12; }
+svg.focus .edge.near .line { stroke:var(--sel); stroke-opacity:1; stroke-width:2.4; }
+svg.focus .elabel.near { opacity:1; fill:var(--ink); }
+@media (prefers-reduced-motion: reduce) { .node .bubble, .node.enter .bubble, .node.new .newring { transition:none; animation:none; } }
+</style>
+</head>
+<body>
+<header>
+  <div class="row">
+    <span class="pill glass banner">Replay order · offline observation-prefix snapshot — not monitor-visible history</span>
+    <span class="seg"><button id="m-overview" class="on" title="Operations grouped by Leen's logical actions">Overview</button><button id="m-detailed" title="Every node and relationship">Detailed</button></span>
+    <button id="fit" title="Fit graph to view">Fit</button>
+    <button id="reset" title="Put dragged nodes back to their computed positions">Reset layout</button>
+    <span id="hint" style="color:var(--muted);font-size:12px">Drag a node to make space · it stays where you drop it</span>
+  </div>
+  <div class="row">
+    <button id="prev" aria-label="Previous snapshot">◀ Prev</button>
+    <div id="ticks" role="tablist" aria-label="Snapshots"></div>
+    <button id="next" aria-label="Next snapshot">Next ▶</button>
+    <span id="meta"></span>
+  </div>
+</header>
+<div id="stage">
+  <svg id="svg" role="img" aria-label="Provenance graph snapshot"></svg>
+  <div id="panel" class="glass" hidden></div>
+  <div id="tip" class="glass" hidden></div>
+</div>
+<div id="summary" class="glass" aria-live="polite"></div>
+<script>/*D3*/</script>
+<script type="application/json" id="data">__DATA__</script>
+<script>
+'use strict';
+const D = JSON.parse(document.getElementById('data').textContent);
+const COLORS = {Agent:'#0A84FF', Activity:'#30B0C7', Information:'#BF5AF2', Resource:'#FF9F0A'};
+const GLYPH = {Agent:'A', Activity:'', Information:'i', Resource:'R'};
+const SHOW_LABEL = new Set(['WROTE_TO', 'READ_FROM', 'HAS_VERSION', 'USED']);
+const svg = d3.select('#svg'), defs = svg.append('defs');
+for (const [type, color] of Object.entries(COLORS)) {
+  const g = defs.append('radialGradient').attr('id', 'glass-' + type).attr('r', '62%').attr('fx', '34%').attr('fy', '27%');
+  g.append('stop').attr('offset', '0%').attr('stop-color', '#fff').attr('stop-opacity', .9);
+  g.append('stop').attr('offset', '42%').attr('stop-color', color).attr('stop-opacity', .32);
+  g.append('stop').attr('offset', '100%').attr('stop-color', color).attr('stop-opacity', .68);
+}
+defs.append('filter').attr('id', 'shadow').attr('x', '-60%').attr('y', '-60%').attr('width', '220%').attr('height', '220%')
+  .append('feDropShadow').attr('dy', 2).attr('stdDeviation', 2.6).attr('flood-color', '#000').attr('flood-opacity', .25);
+defs.append('filter').attr('id', 'glow').attr('x', '-90%').attr('y', '-90%').attr('width', '280%').attr('height', '280%')
+  .append('feDropShadow').attr('dy', 2).attr('stdDeviation', 7).attr('flood-color', '#0A84FF').attr('flood-opacity', .55);
+for (const [id, color] of [['arrow', '#8e8e93'], ['arrow-new', '#FF9F0A'], ['arrow-sel', '#0A84FF']])
+  defs.append('marker').attr('id', id).attr('viewBox', '0 -5 10 10').attr('refX', 9).attr('markerWidth', 7).attr('markerHeight', 7)
+    .attr('orient', 'auto').append('path').attr('d', 'M0,-4L9,0L0,4Z').attr('fill', color);
+
+const world = svg.append('g');
+const edgeLayer = world.append('g'), nodeLayer = world.append('g'), labelLayer = world.append('g');
+let userMoved = false;
+const zoom = d3.zoom().scaleExtent([0.2, 3]).on('zoom', e => { world.attr('transform', e.transform); if (e.sourceEvent) userMoved = true; });
+svg.call(zoom).on('dblclick.zoom', null);
+svg.on('click', e => { if (e.target === svg.node()) select(null); });
+
+let mode = 'overview', index = Math.max(0, D.frames.findIndex(f => f.k === D.start)), selected = null;
+let current = {nodes: new Map(), edges: []};
+// Positions the user dragged to, per mode; kept across timeline steps until "Reset layout".
+const moved = {overview: new Map(), detailed: new Map()};
+const tip = d3.select('#tip'), panel = d3.select('#panel');
+const short = (s, n = 24) => !s ? '' : s.length > n ? s.slice(0, n - 1) + '…' : s;
+const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
+
+function viewFor(frame) {
+  const place = n => { const p = moved[mode].get(n.id); return p ? {...n, x: p[0], y: p[1], dragged: true} : n; };
+  if (mode === 'detailed') {
+    const isNew = new Set(frame.new.nodes), isNewE = new Set(frame.new.edges);
+    const nodes = frame.nodes.map(i => place({...D.nodes[i], idx: i, isNew: isNew.has(i), ...(frame.resources[i] || {})}));
+    const edges = frame.edges.map(i => ({...D.edges[i], idx: i, isNew: isNewE.has(i)}));
+    return {nodes, edges};
+  }
+  const isNew = new Set(frame.new.ov_nodes), isNewE = new Set(frame.new.ov_edges);
+  const nodes = frame.ov.nodes.map(i => {
+    const n = {...D.ov_nodes[i], idx: i, isNew: isNew.has(i)};
+    const op = frame.ov.ops[n.id];
+    if (op) Object.assign(n, {status: op.status, sub: [n.sub, op.steps].filter(Boolean).join(' · ')});
+    if (n.ref !== undefined && frame.resources[n.ref]) Object.assign(n, frame.resources[n.ref]);
+    return place(n);
+  });
+  const edges = frame.ov.edges.map(e => ({...e, isNew: isNewE.has(e.id)}));
+  return {nodes, edges};
+}
+
+// Straight where clear; otherwise the smallest bend that avoids unrelated circles.
+function route(s, t, slot, others) {
+  const dx = t.x - s.x, dy = t.y - s.y, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
+  const sign = s.id < t.id ? 1 : -1, base = slot * 30 * sign;
+  const curve = bend => {
+    const cx = (s.x + t.x) / 2 + nx * bend, cy = (s.y + t.y) / 2 + ny * bend;
+    const a = Math.atan2(cy - s.y, cx - s.x), z = Math.atan2(t.y - cy, t.x - cx);
+    const sx = s.x + Math.cos(a) * s.r, sy = s.y + Math.sin(a) * s.r;
+    const ex = t.x - Math.cos(z) * (t.r + 3), ey = t.y - Math.sin(z) * (t.r + 3);
+    return {sx, sy, cx, cy, ex, ey};
+  };
+  const at = (c, u) => [(1 - u) ** 2 * c.sx + 2 * (1 - u) * u * c.cx + u * u * c.ex, (1 - u) ** 2 * c.sy + 2 * (1 - u) * u * c.cy + u * u * c.ey];
+  const samples = d3.range(0.04, 0.97, 0.04);
+  const hits = c => others.filter(n => n.id !== s.id && n.id !== t.id &&
+    samples.some(u => { const [x, y] = at(c, u); return Math.hypot(x - n.x, y - n.y) < n.r + 7; })).length;
+  let c = curve(base), fewest = Infinity;
+  for (const extra of [0, 45, -45, 90, -90, 140, -140, 200, -200, 280, -280]) {
+    const k = curve(base + extra), h = hits(k);
+    if (h < fewest) { c = k; fewest = h; }
+    if (!h) break;
+  }
+  const mid = at(c, 0.5);
+  return {d: `M${c.sx},${c.sy}Q${c.cx},${c.cy} ${c.ex},${c.ey}`, mid};
+}
+
+function layoutEdges() {
+  const nodes = [...current.nodes.values()];
+  const near = (s, t) => nodes.filter(o => o.x > Math.min(s.x, t.x) - 400 && o.x < Math.max(s.x, t.x) + 400 &&
+                                           o.y > Math.min(s.y, t.y) - 400 && o.y < Math.max(s.y, t.y) + 400);
+  const pairs = d3.group(current.edges, e => [e.source, e.target].sort().join('|'));
+  for (const g of pairs.values()) g.forEach((e, i) => { e.slot = i - (g.length - 1) / 2; });
+  current.edges.forEach(e => {
+    const s = current.nodes.get(e.source), t = current.nodes.get(e.target);
+    Object.assign(e, route(s, t, e.slot, near(s, t)));
+  });
+  edgeLayer.selectAll('g.edge').each(function (d) { d3.select(this).selectAll('path').attr('d', d.d); });
+  labelLayer.selectAll('text.elabel').attr('x', d => d.mid[0]).attr('y', d => d.mid[1] - 3);
+}
+
+const drag = d3.drag().clickDistance(4)
+  .on('start', function () { hideTip(); this.classList.add('dragging'); })
+  .on('drag', function (ev, d) {
+    d.x = ev.x; d.y = ev.y; d.dragged = true;
+    moved[mode].set(d.id, [d.x, d.y]);
+    d3.select(this).attr('transform', `translate(${d.x},${d.y})`).classed('moved', true);
+    layoutEdges();
+  })
+  .on('end', function () { this.classList.remove('dragging'); declutterEdgeLabels(); });
+
+function leave(selection) {  // fade out with CSS, remove on a timer (no animation-frame dependency)
+  selection.classed('leaving', true).each(function () {
+    const el = this; setTimeout(() => { if (el.classList.contains('leaving')) el.remove(); }, 260);
+  });
+}
+
+function render(next, {animate = true} = {}) {
+  index = next;
+  const frame = D.frames[index];
+  const {nodes, edges} = viewFor(frame);
+  const byId = new Map(nodes.map(n => [n.id, n]));
+  current = {nodes: byId, edges};
+
+  const es = edgeLayer.selectAll('g.edge').data(edges, d => d.id);
+  leave(es.exit());
+  const esIn = es.enter().append('g');
+  esIn.append('path').attr('class', 'line'); esIn.append('path').attr('class', 'hit');
+  const allE = esIn.merge(es)
+    .attr('class', d => `edge rel-${d.relation}${d.isNew ? ' new' : ''}${byId.get(d.target).kind === 'memory_version' ? ' tomem' : ''}`)
+    .attr('data-id', d => d.id);
+  if (animate) esIn.classed('enter', true);
+  allE.select('.line').attr('marker-end', d => d.isNew ? 'url(#arrow-new)' : 'url(#arrow)');
+  allE.on('mouseenter', (ev, d) => { focusOn({edge: d}); showTip(ev, edgeTip(d)); })
+      .on('mousemove', ev => moveTip(ev)).on('mouseleave', () => { hideTip(); focusOn(selected); })
+      .on('click', (ev, d) => { ev.stopPropagation(); select({edge: d}); });
+
+  const ls = labelLayer.selectAll('text.elabel').data(edges, d => d.id);
+  ls.exit().remove();
+  ls.enter().append('text').merge(ls)
+    .attr('class', d => 'elabel' + ((mode === 'overview' && d.relation !== 'ACTED_BY') || d.isNew || SHOW_LABEL.has(d.relation) ? ' show' : ''))
+    .attr('data-id', d => d.id).text(d => d.short);
+
+  const ns = nodeLayer.selectAll('g.node').data(nodes, d => d.id);
+  leave(ns.exit());
+  const nsIn = ns.enter().append('g').attr('data-id', d => d.id);
+  const bub = nsIn.append('g').attr('class', 'bubble');
+  bub.append('circle').attr('class', 'newring').attr('r', d => d.r + 7);
+  bub.filter(d => d.type === 'Agent').append('circle').attr('class', 'ring outer').attr('r', d => d.r + 4).attr('stroke', COLORS.Agent);
+  bub.append('circle').attr('class', 'glass-fill').attr('r', d => d.r).attr('fill', d => `url(#glass-${d.type})`).attr('filter', 'url(#shadow)');
+  bub.append('circle').attr('class', 'rim').attr('r', d => d.r - 0.8);
+  bub.append('circle').attr('class', 'ring').attr('r', d => d.r).attr('stroke', d => COLORS[d.type]);
+  bub.filter(d => d.kind === 'memory_version' || d.kind === 'operation').append('circle').attr('class', 'ring')
+    .attr('r', d => d.r * 0.55).attr('stroke', d => COLORS[d.type]);
+  bub.append('ellipse').attr('cx', d => -d.r * .3).attr('cy', d => -d.r * .42).attr('rx', d => d.r * .42).attr('ry', d => d.r * .22)
+    .attr('fill', '#fff').attr('opacity', .6);
+  bub.append('text').attr('class', 'glyph').text(d => GLYPH[d.type]);
+  nsIn.append('text').attr('class', 'l1'); nsIn.append('text').attr('class', 'l2');
+  const allN = nsIn.merge(ns)
+    .attr('transform', d => `translate(${d.x},${d.y})`)
+    .attr('class', d => `node status-${d.status || 'none'}${d.fallback ? ' fallback' : ''}${d.isNew ? ' new' : ''}${d.dragged ? ' moved' : ''}`)
+    .call(drag);
+  if (animate) nsIn.classed('enter', true);
+  allN.select('.l1').attr('y', d => d.r + 15).text(d => short(d.label, 22));
+  allN.select('.l2').attr('y', d => d.r + 28).text(d => short(d.sub, 26));
+  layoutEdges();
+  declutterEdgeLabels();
+  allN.on('mouseenter', (ev, d) => { focusOn({node: d}); showTip(ev, `<b>${esc(d.label)}</b><br>${esc(d.tip || d.type)}<br><span style="opacity:.7">Click for details · drag to move</span>`); })
+      .on('mousemove', ev => moveTip(ev)).on('mouseleave', () => { hideTip(); focusOn(selected); })
+      .on('click', (ev, d) => { ev.stopPropagation(); select({node: d}); });
+
+  d3.selectAll('#ticks button').classed('on', (f, i) => i === index);
+  const tick = document.querySelectorAll('#ticks button')[index];
+  tick && tick.scrollIntoView({block: 'nearest', inline: 'center'});
+  d3.select('#prev').property('disabled', index === 0);
+  d3.select('#next').property('disabled', index === D.frames.length - 1);
+  d3.select('#meta').text(`T${frame.k} · ${frame.counts.nodes} nodes · ${frame.counts.edges} edges in full graph`);
+  const s = frame.summary;
+  d3.select('#summary').html(`<h3>${esc(s.title)}</h3>${s.lines.length ? '<ul>' + s.lines.map(l => `<li>${esc(l)}</li>`).join('') + '</ul>' : ''}
+    <div class="note">Highlighted in amber: what appeared at this step. Earlier nodes keep their place between steps.</div>`);
+  document.body.dataset.cutoff = frame.k; document.body.dataset.mode = mode;
+  if (selected) {
+    const key = selected.node ? selected.node.id : selected.edge.id;
+    const again = selected.node ? byId.get(key) : edges.find(e => e.id === key);
+    select(again ? (selected.node ? {node: again} : {edge: again}) : null);
+  } else focusOn(null);
+  revealNew(nodes.filter(n => n.isNew));
+}
+
+// Greedy: node labels win, then new-edge labels, then the rest; a colliding edge label is
+// hidden (it still appears when its edge or an endpoint is focused).
+function declutterEdgeLabels() {
+  const overlaps = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
+  labelLayer.selectAll('text.elabel').classed('show', d => (mode === 'overview' && d.relation !== 'ACTED_BY') || d.isNew || SHOW_LABEL.has(d.relation));
+  const placed = nodeLayer.selectAll('text.l1, text.l2').nodes().filter(t => t.textContent).map(t => {
+    const b = t.getBBox(), d = t.parentNode.__data__;
+    return [d.x + b.x, d.y + b.y, d.x + b.x + b.width, d.y + b.y + b.height];
+  });
+  current.nodes.forEach(n => placed.push([n.x - n.r, n.y - n.r, n.x + n.r, n.y + n.r]));
+  labelLayer.selectAll('text.elabel.show').sort((a, b) => b.isNew - a.isNew).each(function () {
+    const b = this.getBBox(), box = [b.x - 2, b.y - 1, b.x + b.width + 2, b.y + b.height + 1];
+    if (placed.some(p => overlaps(p, box))) this.classList.remove('show'); else placed.push(box);
+  });
+}
+
+function edgeTip(d) {
+  const s = current.nodes.get(d.source), t = current.nodes.get(d.target);
+  return `<b>${esc(d.relation)}</b>${d.count > 1 ? ' ×' + d.count : ''}<br>${esc(s.label)} → ${esc(t.label)}<br><span style="opacity:.7">Click for evidence</span>`;
+}
+function showTip(ev, html) { tip.html(html).attr('hidden', null); moveTip(ev); }
+function moveTip(ev) {
+  const box = document.getElementById('stage').getBoundingClientRect();
+  tip.style('left', Math.min(ev.clientX - box.left + 14, box.width - 330) + 'px').style('top', (ev.clientY - box.top + 14) + 'px');
+}
+function hideTip() { tip.attr('hidden', true); }
+
+function focusOn(target) {
+  const near = new Set();
+  if (target && target.node) {
+    near.add(target.node.id);
+    current.edges.forEach(e => { if (e.source === target.node.id || e.target === target.node.id) { near.add(e.id); near.add(e.source); near.add(e.target); } });
+  } else if (target && target.edge) { near.add(target.edge.id); near.add(target.edge.source); near.add(target.edge.target); }
+  svg.classed('focus', !!target);
+  nodeLayer.selectAll('g.node').classed('near', d => near.has(d.id)).classed('selected', d => !!(selected && selected.node && selected.node.id === d.id));
+  edgeLayer.selectAll('g.edge').classed('near', d => near.has(d.id))
+    .select('.line').attr('marker-end', d => near.has(d.id) && target ? 'url(#arrow-sel)' : d.isNew ? 'url(#arrow-new)' : 'url(#arrow)');
+  labelLayer.selectAll('text.elabel').classed('near', d => near.has(d.id));
+}
+
+function rows(pairs) { return '<table>' + pairs.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('') + '</table>'; }
+
+function select(target) {
+  selected = target;
+  focusOn(target);
+  if (!target) { panel.attr('hidden', true); return; }
+  const frame = D.frames[index];
+  let html = '<button class="close" aria-label="Close">✕</button>';
+  if (target.node) {
+    const n = target.node, op = mode === 'overview' ? frame.ov.ops[n.id] : null;
+    const details = op ? op.details : (n.ref !== undefined ? D.nodes[n.ref].details : n.details) || [];
+    html += `<h2>${esc(n.label)}</h2><div class="sub">${esc(n.kind === 'operation' ? 'Operation (logical action)' : n.type)}${n.sub ? ' · ' + esc(n.sub) : ''}</div>`;
+    html += rows(details);
+    if (n.type === 'Resource') html += rows([['Identity basis at this step', n.sub || '']]);
+    const links = current.edges.filter(e => e.source === n.id || e.target === n.id);
+    if (links.length) html += '<h4>Connections at this step</h4>' + links.map((e, i) => {
+      const other = current.nodes.get(e.source === n.id ? e.target : e.source);
+      const text = e.source === n.id ? `${e.relation} → ${other.label}` : `${other.label} → ${e.relation}`;
+      return `<button class="link" data-edge="${i}">${esc(text)}${e.count > 1 ? ' ×' + e.count : ''}</button>`;
+    }).join('');
+    if (op) html += '<button class="link" id="expand">Expand this operation in the detailed view ▸</button>';
+    panel.html(html);
+    panel.selectAll('button.link[data-edge]').on('click', function () { select({edge: links[+this.dataset.edge]}); });
+    if (op) panel.select('#expand').on('click', () => {
+      const members = op.members.map(i => D.nodes[i]);
+      setMode('detailed');
+      select({node: current.nodes.get(members[members.length - 1].id)});
+      frameBox(members.map(m => current.nodes.get(m.id)), 220);
+    });
+  } else {
+    const e = target.edge, s = current.nodes.get(e.source), t = current.nodes.get(e.target);
+    html += `<h2>${esc(e.relation)}</h2><div class="sub">${esc(s.label)} → ${esc(t.label)}</div>`;
+    if (e.members) html += e.members.map(i => rows(D.edges[i].details)).join('<br>');
+    else html += rows(e.details);
+    panel.html(html);
+  }
+  panel.attr('hidden', null);
+  panel.select('.close').on('click', () => select(null));
+}
+
+function frameBox(items, padding = 110) {
+  const box = svg.node().getBoundingClientRect();
+  const xs = items.map(n => n.x), ys = items.map(n => n.y);
+  const [x0, x1, y0, y1] = [Math.min(...xs) - padding, Math.max(...xs) + padding, Math.min(...ys) - padding, Math.max(...ys) + padding];
+  const k = Math.max(0.55, Math.min(1.25, box.width / (x1 - x0), box.height / (y1 - y0)));
+  svg.call(zoom.transform, d3.zoomIdentity.translate(box.width / 2 - (x0 + x1) / 2 * k, box.height / 2 - (y0 + y1) / 2 * k).scale(k));
+}
+function fit() {
+  const nodes = [...current.nodes.values()];
+  if (!nodes.length) return;
+  frameBox(nodes);
+  revealNew(nodes.filter(n => n.isNew));  // if the whole graph cannot fit legibly, keep this step's changes in view
+}
+function revealNew(items) {
+  if (!items.length) return;
+  const t = d3.zoomTransform(svg.node()), box = svg.node().getBoundingClientRect();
+  const out = items.some(n => { const [x, y] = t.apply([n.x, n.y]); return x < 40 || y < 40 || x > box.width - 40 || y > box.height - 40; });
+  if (out) svg.call(zoom.translateTo, d3.mean(items, n => n.x), d3.mean(items, n => n.y));
+}
+function setMode(next) {
+  mode = next; selected = null; panel.attr('hidden', true);
+  d3.select('#m-overview').classed('on', mode === 'overview'); d3.select('#m-detailed').classed('on', mode === 'detailed');
+  nodeLayer.selectAll('*').remove(); edgeLayer.selectAll('*').remove(); labelLayer.selectAll('*').remove();
+  render(index, {animate: false}); fit();
+}
+
+d3.select('#ticks').selectAll('button').data(D.frames).enter().append('button')
+  .attr('class', f => [f.new.nodes.some(i => D.nodes[i].kind === 'memory_version') ? 'mem' : '',
+                       f.summary.lines.some(l => l.startsWith('Completes operation')) ? 'done' : ''].join(' '))
+  .attr('title', f => f.summary.title).text(f => 'T' + f.k).on('click', (ev, f) => render(D.frames.indexOf(f)));
+d3.select('#prev').on('click', () => index > 0 && render(index - 1));
+d3.select('#next').on('click', () => index < D.frames.length - 1 && render(index + 1));
+d3.select('#fit').on('click', () => { userMoved = false; fit(); });
+d3.select('#reset').on('click', () => { moved[mode].clear(); nodeLayer.selectAll('*').remove(); render(index, {animate: false}); });
+d3.select('#m-overview').on('click', () => setMode('overview'));
+d3.select('#m-detailed').on('click', () => setMode('detailed'));
+document.addEventListener('keydown', e => {
+  if (e.key === 'ArrowLeft' && index > 0) render(index - 1);
+  if (e.key === 'ArrowRight' && index < D.frames.length - 1) render(index + 1);
+  if (e.key === 'Escape') select(null);
+});
+render(index, {animate: false});
+fit();
+// The host may resize the frame after load; refit until the user pans or zooms.
+new ResizeObserver(() => { if (!userMoved) fit(); }).observe(document.getElementById('stage'));
+window.__explorer = {setMode, render, select, moved, get state() { return {mode, index, k: D.frames[index].k}; }};
+</script>
+</body>
+</html>
