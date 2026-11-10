@@ -9,8 +9,8 @@ from pathlib import Path
 import networkx as nx
 import pytest
 
-from Leen.adapter.normalization import load_records
-from Leen.adapter.pipeline import run_pipeline
+from event_normalization.normalization import load_records
+from integration.normalization_pipeline import run_pipeline
 from provenance.conversion import RELATION_TYPES, SCHEMA_VERSION, build_audit_graph, dumps, to_networkx
 
 ROOT = Path(__file__).resolve().parents[2]

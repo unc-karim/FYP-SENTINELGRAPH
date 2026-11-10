@@ -22,7 +22,7 @@ import copy
 import hashlib
 import json
 
-from Leen.adapter.pipeline import validate_graph
+from provenance.sidecar_projection import validate_graph
 
 SCHEMA_VERSION = 'sg-provenance.audit/0.2-provisional'
 RULE_VERSION = 'm4/1'

@@ -10,9 +10,9 @@ from pathlib import Path
 
 import pytest
 
-from Leen.adapter.benchmark_adapters import benchmark_events
-from Leen.adapter.normalization import load_records, strict_json
-from Leen.adapter.pipeline import run_pipeline
+from event_normalization.benchmark_adapters import benchmark_events
+from event_normalization.normalization import load_records, strict_json
+from integration.normalization_pipeline import run_pipeline
 from provenance.conversion import build_audit_graph, dumps
 from provenance.snapshots import MODE, SNAPSHOT_SCHEMA, snapshot_benchmark, snapshot_jsonl
 from test_conversion import ROOT, RUNTIME_STREAMS, SHOPPING

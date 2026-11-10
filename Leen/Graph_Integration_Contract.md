@@ -2,7 +2,7 @@
 
 Version: `sg-events/1.0` -> `sg-pipeline/1.0` -> `sg-tpg/0.3-normalized`.
 
-The integration is implemented locally in `adapter/pipeline.py`; it does not send messages to teammates or replace the frozen fv1 tensor contract. Pydantic's generated event JSON Schema is in `benchmark_validation/results/canonical-event.schema.json`.
+The integration is implemented locally in `integration/normalization_pipeline.py` (orchestration and CLI) and `provenance/sidecar_projection.py` (graph projection) at the repository root; `adapter/pipeline.py` remains a compatibility wrapper with the same API and CLI; it does not send messages to teammates or replace the frozen fv1 tensor contract. Pydantic's generated event JSON Schema is in `benchmark_validation/results/canonical-event.schema.json`.
 
 ## APIs and invariants
 

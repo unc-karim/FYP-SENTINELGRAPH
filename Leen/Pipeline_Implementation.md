@@ -12,13 +12,15 @@ What was missing was an integrated adapter for the runtime's different log forma
 
 ## What is implemented now
 
+Implementation paths are relative to the repository root. The former `Leen/adapter/` modules are compatibility wrappers re-exporting the same objects, so the commands and imports below still work unchanged; new code can use `python -m integration.normalization_pipeline` and `from integration.normalization_pipeline import run_pipeline`.
+
 | Step | Implementation | What it establishes |
 |---|---|---|
-| 1. Canonical normalization | `adapter/event_schema.py`, `adapter/normalization.py` | Strict Pydantic v2 records; source IDs and evidence locations; explicit missing fields; runtime, Layer-1 and canonical JSONL input |
-| 2. Logical actions | `adapter/action_history.py` | Request/result grouping, explicit correlation scope, distinct retries, pending operations, nested service receipts and completion indices |
-| 3. Memory versions | `adapter/memory_versions.py` | Immutable observed writes, predecessor links, exact old-revision reads, content-supported matches and unresolved reads |
-| 4. Historical graph projection | `adapter/pipeline.py` | Event-to-graph mapping, cutoff-safe reconstruction, timestamp-bound reconstruction where actual observation times exist, version relations and graph validation |
-| 5. External sources | `adapter/benchmark_adapters.py` | Published AgentDojo message/tool traces and AgentLeak channel observations, with benchmark labels excluded |
+| 1. Canonical normalization | `event_normalization/event_schema.py`, `event_normalization/normalization.py` | Strict Pydantic v2 records; source IDs and evidence locations; explicit missing fields; runtime, Layer-1 and canonical JSONL input |
+| 2. Logical actions | `event_normalization/action_history.py` | Request/result grouping, explicit correlation scope, distinct retries, pending operations, nested service receipts and completion indices |
+| 3. Memory versions | `memory/versioning/memory_versions.py` | Immutable observed writes, predecessor links, exact old-revision reads, content-supported matches and unresolved reads |
+| 4. Historical graph projection | `integration/normalization_pipeline.py` (orchestration, CLI), `provenance/sidecar_projection.py` (graph) | Event-to-graph mapping, cutoff-safe reconstruction, timestamp-bound reconstruction where actual observation times exist, version relations and graph validation |
+| 5. External sources | `event_normalization/benchmark_adapters.py` | Published AgentDojo message/tool traces and AgentLeak channel observations, with benchmark labels excluded |
 | 6. Inspection and reproduction | `frontend/pipeline_sources.py`, `frontend/dist/pipeline.js`, `benchmark_validation` | Local viewer, source checksums, licenses, eligibility audit, tests, timings and source-supported examples |
 
 The original runtime, its authorization enforcement, SQLite database, source logs, labels and model configuration have not been changed. A byte-identical copy of the original ATK-1 trace is now bundled under `canonical_validation/inputs/ATK-1`, so the viewer no longer depends on that external fixture path. Its source/checksum are recorded in `source.json`.

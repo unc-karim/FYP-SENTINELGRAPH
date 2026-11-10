@@ -22,7 +22,7 @@ from pathlib import Path
 
 import numpy as np
 
-from Leen.adapter.normalization import load_records
+from event_normalization.normalization import load_records
 from provenance.snapshots import snapshot_jsonl
 
 ROOT = Path(__file__).resolve().parents[1]

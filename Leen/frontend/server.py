@@ -52,7 +52,7 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if route.path in ASSETS:
                 filename, mime = ASSETS[route.path]
-                return self.send(200, (ROOT/'frontend/dist'/filename).read_text(), mime)
+                return self.send(200, (ROOT/'frontend/dist'/filename).read_text(encoding='utf-8'), mime)
             if route.path == '/api/pipeline/catalog':
                 return self.send(200, pipeline_catalog())
             if route.path == '/api/pipeline':
@@ -69,7 +69,7 @@ class Handler(BaseHTTPRequestHandler):
                 for sid, (name, path) in SCENARIOS.items():
                     trace = load_trace(path)
                     cases.append({'id':sid, 'name':name, 'actions':max(e['action_index'] for e in trace), 'source':'Original frozen fixture' if sid=='ATK-1' else 'Existing scenario regenerated', 'origin':'mock'})
-                return self.send(200, {'scenarios':cases, 'reports':list(REPORTS), 'frontend_validation':json.loads((ROOT/'canonical_validation/frontend_results.json').read_text()), 'validation':json.loads((ROOT/'canonical_validation/test_results.json').read_text()), 'integrity':json.loads((ROOT/'source_assessment/source_integrity.json').read_text())})
+                return self.send(200, {'scenarios':cases, 'reports':list(REPORTS), 'frontend_validation':json.loads((ROOT/'canonical_validation/frontend_results.json').read_text(encoding='utf-8')), 'validation':json.loads((ROOT/'canonical_validation/test_results.json').read_text(encoding='utf-8')), 'integrity':json.loads((ROOT/'source_assessment/source_integrity.json').read_text(encoding='utf-8'))})
             if route.path in ('/api/graph', '/api/trace'):
                 sid = query.get('scenario', ['ATK-1'])[0]
                 if sid not in SCENARIOS: return self.send(404, {'error':'Unknown scenario.'})
@@ -81,11 +81,11 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send(200, {'trace':[e for e in trace if e['action_index']<=cutoff]})
                 return self.send(200, graph)
             if route.path == '/api/inventory':
-                return self.send(200, json.loads((ROOT/'frontend/dist/inventory.json').read_text()))
+                return self.send(200, json.loads((ROOT/'frontend/dist/inventory.json').read_text(encoding='utf-8')))
             if route.path == '/api/report':
                 name = query.get('name',['README'])[0]
                 if name not in REPORTS: return self.send(404, {'error':'Unknown report.'})
-                return self.send(200, {'title':name, 'markdown':REPORTS[name].read_text()})
+                return self.send(200, {'title':name, 'markdown':REPORTS[name].read_text(encoding='utf-8')})
             return self.send(404, {'error':'Not found.'})
         except (ValueError, TypeError, KeyError, AttributeError) as exc:
             return self.send(400, {'error':str(exc)})

@@ -1,12 +1,18 @@
 # Event normalization and logical action order
 
-**Entry point for Leen's component.** The implemented normalizer and action
-history are in [Leen/adapter](../Leen/adapter/). Read the
+**Entry point for Leen's component.** The canonical schema, normalizer, action
+history and benchmark adapters live here: [event_schema.py](event_schema.py),
+[normalization.py](normalization.py), [action_history.py](action_history.py) and
+[benchmark_adapters.py](benchmark_adapters.py), moved unchanged from `Leen/adapter/`.
+The pipeline orchestration and CLI are in
+[integration/normalization_pipeline.py](../integration/normalization_pipeline.py) and the
+sidecar graph projection in [provenance/sidecar_projection.py](../provenance/sidecar_projection.py).
+The old `Leen/adapter/*.py` modules remain as compatibility wrappers, so
+`from Leen.adapter.pipeline import run_pipeline`, flat imports and
+`python Leen/adapter/pipeline.py ...` keep working. Read the
 [implementation guide](../Leen/Pipeline_Implementation.md),
 [team handoff](../Leen/TEAM_HANDOFF.md), and
 [producer contract](../Leen/Graph_Integration_Contract.md).
-The implementation stays at its existing path during the repository merge;
-the runtime logger and historical evidence are preserved.
 
 ## Input
 

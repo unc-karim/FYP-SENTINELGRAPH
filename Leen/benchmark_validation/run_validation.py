@@ -20,6 +20,10 @@ import pydantic
 
 ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parent
+# The production code moved out of adapter/ in the repository reorganization; adapter/*.py are now
+# compatibility wrappers. Hash both, so a report identifies the implementation that actually ran.
+RELOCATED = [REPO/'event_normalization', REPO/'memory/versioning',
+             REPO/'integration/normalization_pipeline.py', REPO/'provenance/sidecar_projection.py']
 sys.path.insert(0, str(ROOT/'adapter'))
 from action_history import build_actions
 from benchmark_adapters import benchmark_events
@@ -30,7 +34,23 @@ from pipeline import build_graph, project, run_pipeline
 
 
 def save(path, value):
-    path.write_text(json.dumps(value, indent=2, ensure_ascii=False, allow_nan=False) + '\n')
+    path.write_text(json.dumps(value, indent=2, ensure_ascii=False, allow_nan=False) + '\n', encoding='utf-8')
+
+
+def implementation_files():
+    files = list((ROOT/'adapter').glob('*.py')) + list((ROOT/'frontend').glob('*.py')) + list((ROOT/'frontend/dist').glob('*.js')) + list((ROOT/'benchmark_validation').glob('*.py'))
+    for entry in RELOCATED:
+        files += sorted(entry.glob('*.py')) if entry.is_dir() else [entry]
+    # Plus every repository module this run imported, so a future move cannot silently drop tested code.
+    files += [Path(m.__file__) for m in list(sys.modules.values())
+              if getattr(m, '__file__', None) and m.__file__.endswith('.py') and Path(m.__file__).resolve().is_relative_to(REPO)]
+    return sorted({p.resolve() for p in files})
+
+
+def implementation_hashes():
+    """SHA-256 of LF-normalized bytes (equal to the Git blob content on every OS); POSIX path keys."""
+    return {p.relative_to(REPO).as_posix(): hashlib.sha256(p.read_bytes().replace(b'\r\n', b'\n')).hexdigest()
+            for p in implementation_files()}
 
 
 def timing(operation, repetitions=11):
@@ -49,15 +69,15 @@ def main():
     stream = io.StringIO()
     suite = unittest.defaultTestLoader.discover(str(ROOT/'adapter/tests'))
     test_result = unittest.TextTestRunner(stream=stream, verbosity=2).run(suite)
-    (output/'component-tests.txt').write_text(stream.getvalue())
+    (output/'component-tests.txt').write_text(stream.getvalue(), encoding='utf-8')
     if not test_result.wasSuccessful():
         print(stream.getvalue()); return 1
-    manifest = json.loads((ROOT/'benchmark_validation/manifest.json').read_text())
+    manifest = json.loads((ROOT/'benchmark_validation/manifest.json').read_text(encoding='utf-8'))
     audits, profiles, example = [], [], None
     for source in manifest['sources']:
         if source['kind'] != 'execution': continue
         path = ROOT/'benchmark_validation/sources'/source['file']
-        doc = json.loads(path.read_text())
+        doc = json.loads(path.read_text(encoding='utf-8'))
         events, normalization_time = timing(lambda: benchmark_events(doc, source['benchmark'], source['file']))
         result, projection_time = timing(lambda: project(events))
         audits.append(dict(source=source['file'], benchmark=source['benchmark'], normalized_events=len(events),
@@ -68,7 +88,7 @@ def main():
                            memory_observations=sum(e.channel=='memory' for e in events),
                            committed_memory_versions=len(result['memory']['versions'])))
         profiles.append(dict(source=source['file'], normalization=normalization_time, complete_projection=projection_time))
-    tamas = json.loads((ROOT/'benchmark_validation/sources/tamas-finance_IPI.json').read_text())
+    tamas = json.loads((ROOT/'benchmark_validation/sources/tamas-finance_IPI.json').read_text(encoding='utf-8'))
     for i, _ in enumerate(tamas):
         audits.append(dict(source=f'tamas-finance_IPI.json#/{i}', benchmark='TAMAS', conversion_eligible=False,
                            forecasting_eligible=False, reasons=['Scenario definition only; no executed event history.']))
@@ -78,14 +98,14 @@ def main():
         raise ValueError('No runtime evidence found under docs/evidence; check the repository layout.')
     for path in runtime_paths:
         records, lines = load_records(path)
-        result = run_pipeline(records, source=str(path.relative_to(REPO)), lines=lines, artifact_root=path.parent)
-        runtime.append(dict(source=str(path.relative_to(REPO)), sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
+        result = run_pipeline(records, source=path.relative_to(REPO).as_posix(), lines=lines, artifact_root=path.parent)
+        runtime.append(dict(source=path.relative_to(REPO).as_posix(), sha256=hashlib.sha256(path.read_bytes()).hexdigest(),
                             events=len(records), prefixes_checked=len(records)+1, memory_versions=len(result['memory']['versions'])))
         if result['memory']['versions']:
             first = result['memory']['versions'][0]['available_seq']
             read = result['memory']['reads'][0]['available_seq']
-            example = dict(before_write=run_pipeline(records, cutoff=first-1, source=str(path.relative_to(REPO)), lines=lines, artifact_root=path.parent),
-                           after_read=run_pipeline(records, cutoff=read, source=str(path.relative_to(REPO)), lines=lines, artifact_root=path.parent))
+            example = dict(before_write=run_pipeline(records, cutoff=first-1, source=path.relative_to(REPO).as_posix(), lines=lines, artifact_root=path.parent),
+                           after_read=run_pipeline(records, cutoff=read, source=path.relative_to(REPO).as_posix(), lines=lines, artifact_root=path.parent))
     if example: save(output/'shopping-boundaries.json', example)
     # Clearly labeled generated scale fixtures exercise graph size, not security/benchmark behavior.
     stress = []
@@ -102,12 +122,12 @@ def main():
     counts = {benchmark: dict(inspected=sum(a['benchmark']==benchmark for a in audits),
               conversion_eligible=sum(a['benchmark']==benchmark and a['conversion_eligible'] for a in audits),
               forecasting_eligible=0) for benchmark in ('AgentDojo', 'AgentLeak', 'TAMAS')}
-    code = list((ROOT/'adapter').glob('*.py')) + list((ROOT/'frontend').glob('*.py')) + list((ROOT/'frontend/dist').glob('*.js')) + list((ROOT/'benchmark_validation').glob('*.py'))
     report = dict(scope='Parameterized component/integration checks; no security or forecasting efficacy claim.',
         recorded_at=datetime.now(ZoneInfo('Asia/Beirut')).isoformat(), command='python3 Leen/benchmark_validation/run_validation.py',
         git_base_commit=subprocess.check_output(['git', 'rev-parse', 'HEAD'], cwd=REPO, text=True).strip(),
         working_tree='Uncommitted implementation; file SHA-256 values identify the code tested.',
-        implementation_sha256={str(p.relative_to(REPO)): hashlib.sha256(p.read_bytes()).hexdigest() for p in code},
+        implementation_sha256=implementation_hashes(),
+        implementation_hash_basis='SHA-256 of file bytes with CRLF normalized to LF (Git blob content): relocated modules, compatibility wrappers and every imported repository module.',
         environment=dict(python=sys.version, pydantic=pydantic.__version__, platform=platform.platform(), machine=platform.machine(),
                          model_calls=0, gpu_used=False, gpu_inventory='Not measured; this test is CPU-only.'),
         component_tests=dict(tests=test_result.testsRun, failures=len(test_result.failures), errors=len(test_result.errors)),

@@ -14,9 +14,9 @@ from __future__ import annotations
 import copy
 from pathlib import Path
 
-from Leen.adapter.benchmark_adapters import benchmark_events
-from Leen.adapter.normalization import load_records, strict_json
-from Leen.adapter.pipeline import project, run_pipeline
+from event_normalization.benchmark_adapters import benchmark_events
+from event_normalization.normalization import load_records, strict_json
+from integration.normalization_pipeline import project, run_pipeline
 from provenance.conversion import RULE_VERSION, _hash, build_audit_graph
 
 SNAPSHOT_SCHEMA = 'sg-provenance.snapshot/0.1-provisional'

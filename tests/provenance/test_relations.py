@@ -8,9 +8,9 @@ from pathlib import Path
 
 import pytest
 
-from Leen.adapter.benchmark_adapters import benchmark_events
-from Leen.adapter.normalization import load_records, strict_json
-from Leen.adapter.pipeline import project, run_pipeline
+from event_normalization.benchmark_adapters import benchmark_events
+from event_normalization.normalization import load_records, strict_json
+from integration.normalization_pipeline import project, run_pipeline
 from provenance.conversion import RELATION_TYPES, build_audit_graph, dumps
 from test_conversion import ROOT, RUNTIME_STREAMS, SHOPPING, envelope, run_id
 

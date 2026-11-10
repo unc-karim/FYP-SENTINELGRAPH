@@ -1,11 +1,11 @@
 # Memory-version tracking
 
 **Entry point for Leen's component.** Version tracking is implemented in
-[Leen/adapter/memory_versions.py](../../Leen/adapter/memory_versions.py), with
-tests in [test_histories.py](../../Leen/adapter/tests/test_histories.py).
+[memory_versions.py](memory_versions.py) (`memory.versioning.memory_versions`), moved
+unchanged from `Leen/adapter/memory_versions.py`, which remains as a compatibility
+wrapper. Tests stay in [test_histories.py](../../Leen/adapter/tests/test_histories.py).
 Read the [producer contract](../../Leen/Graph_Integration_Contract.md) and
-[team handoff](../../Leen/TEAM_HANDOFF.md). This directory links to the existing
-implementation rather than duplicating it during the repository reorganization.
+[team handoff](../../Leen/TEAM_HANDOFF.md).
 
 Input is the normalized stream of memory operations, content references and
 visibility evidence. Output should identify each immutable memory/content

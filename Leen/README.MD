@@ -1,5 +1,16 @@
 # SentinelGraph temporal provenance package
 
+**Module locations (repository reorganization):** the shared production code moved out of
+`adapter/`, unchanged: schema, normalization, action history and benchmark adapters →
+[`event_normalization/`](../event_normalization/README.md); memory versions →
+[`memory/versioning/`](../memory/versioning/README.md); pipeline orchestration and CLI →
+[`integration/normalization_pipeline.py`](../integration/normalization_pipeline.py); sidecar graph
+projection → [`provenance/sidecar_projection.py`](../provenance/sidecar_projection.py).
+`adapter/{event_schema,normalization,action_history,benchmark_adapters,memory_versions,pipeline}.py`
+are compatibility wrappers re-exporting the same objects, so every import, command, test and the
+viewer below work as before. `adapter/trace_to_graph.py`, `validate_canonical.py`,
+`check_environment.py`, tests, viewer, evidence and documents are unchanged and stay here.
+
 **Current pipeline (10 November 2026):** strict Pydantic v2 normalization, logical action histories, immutable observed memory versions, historical graph projection, and a published AgentDojo/AgentLeak compatibility pilot. Read [Pipeline implementation and testing](Pipeline_Implementation.md) and [Graph integration contract](Graph_Integration_Contract.md). Open **07 Pipeline & benchmarks** in the local viewer. Reproduce the saved evidence with `python3 benchmark_validation/run_validation.py` from this folder; install `requirements.txt` first. The older status and counts below describe the original prototype.
 
 **Current status:** evidence-audited design and tested provenance sidecar for genuine project-defined mock executions. The original 14-event AV1 fixture, existing attack variants and legitimate CTL-1 are mapped completely. This does not validate real-LLM causality, independent attack-family execution, frozen fv1 tensor integration or predictive performance.
