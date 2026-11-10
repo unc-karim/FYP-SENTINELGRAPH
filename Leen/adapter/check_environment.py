@@ -18,8 +18,11 @@ def check():
         path = ROOT/'benchmark_validation/sources'/item['file']
         if not path.is_file() or hashlib.sha256(path.read_bytes()).hexdigest() != item['sha256']:
             problems.append('Missing or changed benchmark source: ' + item['file'])
+    runtime_files = list((ROOT.parent/'docs/evidence').glob('**/*events*.jsonl'))
+    if not runtime_files:
+        problems.append('Missing runtime evidence under docs/evidence; share the repository with its evidence and artifacts.')
     result = dict(python=sys.version, executable=sys.executable, platform=platform.platform(),
-                  pydantic=version, benchmark_files=len(manifest['sources']),
+                  pydantic=version, runtime_files=len(runtime_files), benchmark_files=len(manifest['sources']),
                   ready=not problems, problems=problems,
                   scope='Offline normalization, replay and local viewer; GPU/model availability is not claimed.')
     print(json.dumps(result, indent=2))

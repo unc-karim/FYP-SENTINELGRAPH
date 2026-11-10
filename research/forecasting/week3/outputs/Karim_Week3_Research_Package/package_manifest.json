@@ -1,0 +1,100 @@
+{
+  "files": [
+    {
+      "path": "Forecasting_Method_Comparison.md",
+      "bytes": 4488,
+      "sha256": "75b6db210c4d77b5055a97ef9dfab889e5c36ff5f3c04619f85e35f5af3dfbdb"
+    },
+    {
+      "path": "Karim_Meeting_Talk_Plain_Language.md",
+      "bytes": 11478,
+      "sha256": "60489e5824e3949c4ef3f818061ebf74ee6909b996d5b9b162a66439be157b39"
+    },
+    {
+      "path": "Karim_Week3_Detailed_Talk.md",
+      "bytes": 18189,
+      "sha256": "7e9643661d13a9e493247da45acc30ebf700959cba402a8232d4fc025518928f"
+    },
+    {
+      "path": "Karim_Week3_Meeting_Notes.md",
+      "bytes": 10285,
+      "sha256": "d5b3a4aa8bb56b9eaf89fb28cc29a3c78679e1559087da096c7a9ca31a852f58"
+    },
+    {
+      "path": "README.md",
+      "bytes": 2078,
+      "sha256": "71dfcc21ad5056718b5ad7e9dd895fca1e91852e4df4d08b49064d11c59727ba"
+    },
+    {
+      "path": "Research_Log.md",
+      "bytes": 9205,
+      "sha256": "5436475a3e9483e5b9ec7a5ee921a8cd45c9397448b8a59f128377e27cb17d02"
+    },
+    {
+      "path": "Research_Report.md",
+      "bytes": 47452,
+      "sha256": "6c524a36accbd86103ae27854d1214e5131c0f599f3b9b60f4955b5a0a1f6f0d"
+    },
+    {
+      "path": "Research_Report.pdf",
+      "bytes": 72821,
+      "sha256": "18435d61ecf31f4e0c7d4cde3652d3bdeebb486f978c131cad6ef135d5b1bd3b"
+    },
+    {
+      "path": "START_HERE.md",
+      "bytes": 8529,
+      "sha256": "26b44fbc16d181d3a19cf8731ad33488012982ac114f85b8e406a10fa61d3d7f"
+    },
+    {
+      "path": "demo/forecasting_demo.py",
+      "bytes": 10506,
+      "sha256": "f695133d748d75a2e23bf4e8c891993c4892e410ed46da0764777f8cb2ffa2d0"
+    },
+    {
+      "path": "demo/labeled_examples.json",
+      "bytes": 74394,
+      "sha256": "afada200d536df3759d7210bc4bf546723212b1ea57b2dcd2ef66bf375b5093d"
+    },
+    {
+      "path": "demo/synthetic_traces.json",
+      "bytes": 23643,
+      "sha256": "ca5253891e9223518c986c2ef002adb77a251935e1a02f728ef55181544c3cb1"
+    },
+    {
+      "path": "demo/verification_log.txt",
+      "bytes": 2070,
+      "sha256": "c912ad37afa0d977ae6e0cf76da85ab4594db6b3fc59e5074e79300d5e5fc301"
+    },
+    {
+      "path": "demo/verification_results.json",
+      "bytes": 406,
+      "sha256": "c6386c893600611b8cc5e9765b2ac7ee9d783c556a68f08c99d8c8661438eca1"
+    },
+    {
+      "path": "package_validation.json",
+      "bytes": 1047,
+      "sha256": "acf128d3a3939d8a396dc7d1c33f070dc1ba09bbb533706b68f930ef1fd19df8"
+    },
+    {
+      "path": "runtime_trace.schema.json",
+      "bytes": 3329,
+      "sha256": "9858f1891d8726e30d7429d6980ff57d4d1b96a9391457e5f74e8ffd8a29ae4e"
+    },
+    {
+      "path": "sources.json",
+      "bytes": 13796,
+      "sha256": "eeccc06e3bf0bfcf3047f27f2641f4902f568b2ad2cb62f701a33ea20d27248d"
+    },
+    {
+      "path": "tools/render_report.py",
+      "bytes": 7678,
+      "sha256": "f9dd3871fd0bb55f52da358d9f12cef2049554fe9e070319fb8a9cc9c5ccd80a"
+    },
+    {
+      "path": "tools/verify_package.py",
+      "bytes": 2901,
+      "sha256": "0518fcf9314446ccf9a99b8284d85d3e467ccb8e1a71e04fc989e316d3534bbf"
+    }
+  ],
+  "manifest_excludes_its_own_hash": true
+}

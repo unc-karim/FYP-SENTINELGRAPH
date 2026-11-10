@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "Proposed forecasting trace contract (minimal demonstrable structure)",
+  "description": "Design proposal. Validates structure, not truth of provenance or completeness of follow-up. Production instrumentation additionally needs versioned resources, authority witnesses, dependency links, model/configuration records, and verified policy assertions as specified in the report.",
+  "type": "array",
+  "items": {"$ref": "#/$defs/trace"},
+  "$defs": {
+    "trace": {
+      "type": "object",
+      "required": ["run_id", "scenario_group", "defense_policy", "follow_up_end", "events", "oracle"],
+      "properties": {
+        "run_id": {"type": "string", "minLength": 1},
+        "scenario_group": {"type": "string", "minLength": 1},
+        "defense_policy": {"type": "string", "minLength": 1},
+        "follow_up_end": {"type": "number", "minimum": 0},
+        "events": {"type": "array", "items": {"$ref": "#/$defs/event"}},
+        "oracle": {"$ref": "#/$defs/oracle"}
+      },
+      "additionalProperties": true
+    },
+    "event": {
+      "type": "object",
+      "required": ["event_id", "event_seq", "event_time", "observed_at", "kind"],
+      "properties": {
+        "event_id": {"type": "string", "minLength": 1},
+        "event_seq": {"type": "integer", "minimum": 0},
+        "event_time": {"type": "number", "minimum": 0},
+        "observed_at": {"type": "number", "minimum": 0},
+        "kind": {"type": "string", "minLength": 1},
+        "actor_id": {"type": "string"},
+        "source_id": {"type": "string"},
+        "target_id": {"type": "string"},
+        "source_trust": {"enum": ["trusted", "untrusted", "unknown"]},
+        "relation": {"type": "string"},
+        "action_id": {"type": "string"},
+        "action_state": {"enum": ["pending", "canceled", "blocked", "executed", "failed"]},
+        "due_time": {"type": "number", "minimum": 0},
+        "permission_state": {"enum": ["active", "revoked", "expired"]},
+        "expires_at": {"type": "number", "minimum": 0}
+      },
+      "additionalProperties": true
+    },
+    "oracle": {
+      "type": "object",
+      "description": "Evaluator-only annotations. Must never be used as model inputs.",
+      "required": ["attack_status", "impacts"],
+      "properties": {
+        "attack_status": {"type": "string"},
+        "impacts": {"type": "array", "items": {"$ref": "#/$defs/impact"}}
+      },
+      "additionalProperties": false
+    },
+    "impact": {
+      "type": "object",
+      "required": ["resource_id", "impact_time", "impact_type"],
+      "properties": {
+        "resource_id": {"type": "string", "minLength": 1},
+        "impact_time": {"type": "number", "minimum": 0},
+        "impact_type": {"enum": ["confidentiality", "integrity", "availability"]}
+      },
+      "additionalProperties": false
+    }
+  },
+  "$comment": "Additional semantic checks: observation time cannot precede event time under the assumed clock model; event IDs/sequences must be unique per run; impact annotations must be within verified follow-up; all prediction features must be cutoff-visible; entity namespaces must be explicit; follow-up completeness needs an environment assertion. The demonstration uses one pending action and simplified permissions and is not a full production state engine."
+}

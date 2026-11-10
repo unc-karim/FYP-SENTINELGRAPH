@@ -13,7 +13,9 @@ from test_normalization import EVIDENCE
 
 class PipelineTests(unittest.TestCase):
     def test_all_existing_runtime_prefixes(self):
-        for path in EVIDENCE.glob('**/*events*.jsonl'):
+        paths = list(EVIDENCE.glob('**/*events*.jsonl'))
+        self.assertEqual(len(paths), 4, 'The four runtime fixtures must be present.')
+        for path in paths:
             rows, lines = load_records(path)
             for k in range(len(rows) + 1):
                 full = run_pipeline(rows, cutoff=k, source=str(path), lines=lines, artifact_root=path.parent)

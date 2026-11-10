@@ -1,0 +1,98 @@
+# Proposed cross-team handoff contract
+
+**Status: proposal for team review, not a frozen team standard or a claim of
+existing interoperability.** The forecasting notebook already consumes
+`sentinelgraph.forecasting.v1`; its exact field-level consumer contract is in
+[Karim's implementation document](../../notebooks/forecasting/IMPLEMENTATION.md#5-canonical-verified-data-contract).
+The team's internal event, graph and checker formats may differ. An explicit
+integration adapter should map them to the consumer contract, record source
+revisions and fail with actionable errors when required evidence is missing.
+Do not relabel unverified data as verified to make the notebook accept it.
+
+## Shared identity and run metadata
+
+Each handoff must preserve stable `run_id`, `scenario_group`, protected
+`resource_id`, operation/action identity, record/edge evidence references and
+the appropriate schema or producer revision. Every team should agree on the
+same identifiers before generating shared fixtures. A scenario group includes
+matched controls, paraphrase/template variants and repeated state lineages that
+must stay in one evaluation partition. Names and IDs are join/audit keys, not
+model features.
+
+Document the source, family, policies and configuration versions, initial state,
+termination reason and whether the run is synthetic. Distinguish an artificial
+fixture oracle from an actual independently implemented policy/effect checker.
+
+## 1. Runtime → normalization
+
+The runtime supplies raw JSONL events, operation correlation IDs, run metadata,
+and references to request/result, policy and effect artifacts. One physical
+operation can emit several records. Leen's normalizer must state how it derives
+one authoritative completed-action index and each record's first visible cutoff,
+including pending, denied, failed and delayed records. Do not guess causality,
+actual receipt time, or successful effects from timestamp or file order alone.
+If the source cannot support an ordering or observation claim, mark that fact
+unavailable and exclude it from the primary comparison until resolved.
+
+The existing runtime's `events.jsonl` is canonical; `events.pretty.json` and
+`execution.log` are views, not additional events. Its current
+[logging schema](../../docs/logging-schema.md) does not by
+itself establish independent compromise labels or the new action clock.
+
+## 2. Normalization and memory → graph
+
+Supply action identity/completion order, `visible_step`, event IDs, agents,
+resource references, immutable input/output version IDs and explicit missingness.
+The graph builder must preserve the supporting event IDs and first availability
+of every node/edge and configuration observation. Existing versions are not
+overwritten. Relations must distinguish observed use/generation/read/write/send
+from mere targeting, order and configured capability.
+
+Graph prefixes are reconstructed from evidence available at the requested
+cutoff. A graph snapshot must not contain later-discovered relations or attributes.
+Agree whether a producer hands off append-only graph records or explicit snapshots;
+the notebook's current consumer contract uses the former and selects by
+`visible_step`. The adapter must not infer a verified flow from a routing field.
+
+## 3. Scenario and evidence → independent outcome checker
+
+Hassan's checker receives resource identity, applicable policy/version,
+trusted effect and receipt evidence, ordered actions and content lineage. It
+produces, per protected resource and impact type, a first verified compromise
+action when known, contiguous independently verified coverage, evidence
+references, termination/absorption status and explicit unknowns. A blocked or
+requested send is not a delivered disclosure; an authorized read is not a
+violation merely because it accessed protected data.
+
+Absorbing completion requires resolved pending operations and scheduled work;
+a crash or arbitrary end of logs does not establish it. If an earlier operation
+could hide an impact, later absence claims cannot be considered verified.
+Independence is a property of the actual implementation and evidence review,
+not a Boolean flag supplied to the notebook.
+
+## 4. Integration → forecasting
+
+Join the observable resource registry, event records, graph records and separate
+checker outcomes by shared identifiers. Include monitor-visible compromise
+confirmations separately from retrospectively verified outcome times. Preserve
+missing/censored windows and retain the checker evidence references. The
+notebook's `verified_json` mode currently expects one JSON document with a
+`runs` array; the detailed required fields and semantics are documented in its
+implementation file. Source data and schema differences require explicit adapters.
+
+The output contract is resource/cutoff/horizon score and warning, together with
+model version, split, thresholds and evaluation provenance. Scores are advisory;
+they do not perform authorization or independently establish ground truth.
+
+## Agreement checklist before implementation is considered integrated
+
+1. Producers and consumers agree on IDs, action grouping, visibility and
+   coverage semantics; version the agreement and examples.
+2. Agree on resource/policy and immutable version formats and edge direction.
+3. Obtain one source-matched attack run and its authorized and blocked controls.
+4. Check event evidence, graph prefix invariance and independent outcomes for
+   all variants. Record unknowns and coverage, rather than manufacturing labels.
+5. Implement and review the adapters, record exact versions and mappings, then
+   pass the end-to-end G1 acceptance described in the midterm.
+6. Only after suitable independent labeled runs and group partitions exist,
+   execute forecasting experiments and interpret held-out results.

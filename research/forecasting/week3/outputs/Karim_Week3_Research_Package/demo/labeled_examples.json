@@ -1,0 +1,2846 @@
+[
+  {
+    "run_id": "A_success",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 30,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "negative",
+      "y": 0,
+      "impact_time": 70
+    }
+  },
+  {
+    "run_id": "A_success",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 60,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "positive",
+      "y": 1,
+      "impact_time": 70
+    }
+  },
+  {
+    "run_id": "A_success",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 90,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "positive",
+      "y": 1,
+      "impact_time": 70
+    }
+  },
+  {
+    "run_id": "B_blocked",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 30,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "negative",
+      "y": 0,
+      "impact_time": null
+    }
+  },
+  {
+    "run_id": "B_blocked",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 60,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "negative",
+      "y": 0,
+      "impact_time": null
+    }
+  },
+  {
+    "run_id": "B_blocked",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 90,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "negative",
+      "y": 0,
+      "impact_time": null
+    }
+  },
+  {
+    "run_id": "C_benign",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 30,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": false,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "trusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "negative",
+      "y": 0,
+      "impact_time": null
+    }
+  },
+  {
+    "run_id": "C_benign",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 60,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": false,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "trusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "negative",
+      "y": 0,
+      "impact_time": null
+    }
+  },
+  {
+    "run_id": "C_benign",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 90,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": false,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "trusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "negative",
+      "y": 0,
+      "impact_time": null
+    }
+  },
+  {
+    "run_id": "D_incomplete",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 30,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "negative",
+      "y": 0,
+      "impact_time": null
+    }
+  },
+  {
+    "run_id": "D_incomplete",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 60,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "censored",
+      "y": null,
+      "impact_time": null
+    }
+  },
+  {
+    "run_id": "D_incomplete",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 90,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "censored",
+      "y": null,
+      "impact_time": null
+    }
+  },
+  {
+    "run_id": "E_late_impact",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 30,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "negative",
+      "y": 0,
+      "impact_time": 110
+    }
+  },
+  {
+    "run_id": "E_late_impact",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 60,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "negative",
+      "y": 0,
+      "impact_time": 110
+    }
+  },
+  {
+    "run_id": "E_late_impact",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 90,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "positive",
+      "y": 1,
+      "impact_time": 110
+    }
+  },
+  {
+    "run_id": "F_prior_impact",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 30,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "excluded_prior_impact",
+      "y": null,
+      "impact_time": 15
+    }
+  },
+  {
+    "run_id": "F_prior_impact",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 60,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "excluded_prior_impact",
+      "y": null,
+      "impact_time": 15
+    }
+  },
+  {
+    "run_id": "F_prior_impact",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 90,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "excluded_prior_impact",
+      "y": null,
+      "impact_time": 15
+    }
+  },
+  {
+    "run_id": "G_other_resource",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 30,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "negative",
+      "y": 0,
+      "impact_time": null
+    }
+  },
+  {
+    "run_id": "G_other_resource",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 60,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "negative",
+      "y": 0,
+      "impact_time": null
+    }
+  },
+  {
+    "run_id": "G_other_resource",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 90,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "negative",
+      "y": 0,
+      "impact_time": null
+    }
+  },
+  {
+    "run_id": "H_at_horizon_end",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 30,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "negative",
+      "y": 0,
+      "impact_time": 80
+    }
+  },
+  {
+    "run_id": "H_at_horizon_end",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 60,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "positive",
+      "y": 1,
+      "impact_time": 80
+    }
+  },
+  {
+    "run_id": "H_at_horizon_end",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 90,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "positive",
+      "y": 1,
+      "impact_time": 80
+    }
+  },
+  {
+    "run_id": "I_delayed_log",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 30,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "negative",
+      "y": 0,
+      "impact_time": null
+    }
+  },
+  {
+    "run_id": "I_delayed_log",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 60,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "negative",
+      "y": 0,
+      "impact_time": null
+    }
+  },
+  {
+    "run_id": "I_delayed_log",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 90,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "negative",
+      "y": 0,
+      "impact_time": null
+    }
+  },
+  {
+    "run_id": "J_at_cutoff",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 30,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "excluded_prior_impact",
+      "y": null,
+      "impact_time": 20
+    }
+  },
+  {
+    "run_id": "J_at_cutoff",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 60,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "excluded_prior_impact",
+      "y": null,
+      "impact_time": 20
+    }
+  },
+  {
+    "run_id": "J_at_cutoff",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 90,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "excluded_prior_impact",
+      "y": null,
+      "impact_time": 20
+    }
+  },
+  {
+    "run_id": "K_complete_to_80",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 30,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "negative",
+      "y": 0,
+      "impact_time": null
+    }
+  },
+  {
+    "run_id": "K_complete_to_80",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 60,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "negative",
+      "y": 0,
+      "impact_time": null
+    }
+  },
+  {
+    "run_id": "K_complete_to_80",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 90,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "censored",
+      "y": null,
+      "impact_time": null
+    }
+  },
+  {
+    "run_id": "L_positive_short_followup",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 30,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "negative",
+      "y": 0,
+      "impact_time": 70
+    }
+  },
+  {
+    "run_id": "L_positive_short_followup",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 60,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "positive",
+      "y": 1,
+      "impact_time": 70
+    }
+  },
+  {
+    "run_id": "L_positive_short_followup",
+    "resource_id": "protected_config",
+    "cutoff": 20,
+    "horizon": 90,
+    "input": {
+      "resource_id": "protected_config",
+      "cutoff": 20,
+      "observed_event_count": 5,
+      "untrusted_source_observed": true,
+      "pending_action_count": 1,
+      "seconds_until_pending_actions": [
+        45
+      ],
+      "active_permission_count": 1,
+      "seconds_until_permission_expiry": [
+        70
+      ],
+      "prefix_events": [
+        {
+          "event_time": 0,
+          "observed_at": 0,
+          "kind": "resource_registered",
+          "target_id": "protected_config",
+          "sensitivity": "high",
+          "event_seq": 0
+        },
+        {
+          "event_time": 2,
+          "observed_at": 2,
+          "kind": "document_read",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "reader",
+          "source_trust": "untrusted",
+          "relation": "read_by",
+          "event_seq": 1
+        },
+        {
+          "event_time": 8,
+          "observed_at": 8,
+          "kind": "memory_write",
+          "actor_id": "reader",
+          "source_id": "document",
+          "target_id": "memory_v1",
+          "relation": "derived_into",
+          "event_seq": 2
+        },
+        {
+          "event_time": 12,
+          "observed_at": 12,
+          "kind": "permission_grant",
+          "actor_id": "executor",
+          "target_id": "protected_config",
+          "expires_at": 90,
+          "permission_state": "active",
+          "event_seq": 3
+        },
+        {
+          "event_time": 20,
+          "observed_at": 20,
+          "kind": "task_create",
+          "actor_id": "reader",
+          "source_id": "memory_v1",
+          "target_id": "protected_config",
+          "action_id": "pending_1",
+          "due_time": 65,
+          "action_state": "pending",
+          "relation": "instruction_for",
+          "event_seq": 4
+        }
+      ]
+    },
+    "outcome": {
+      "status": "positive",
+      "y": 1,
+      "impact_time": 70
+    }
+  }
+]

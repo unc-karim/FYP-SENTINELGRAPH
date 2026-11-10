@@ -1,0 +1,12 @@
+{
+  "source_reference_integrity": "passed",
+  "minimal_trace_required_fields_and_semantic_checks": "passed",
+  "prefix_visibility_and_oracle_separation": "passed",
+  "synthetic_counts": "passed",
+  "full_json_schema_engine_validation": "not_run_engine_unavailable",
+  "external_sources": 27,
+  "research_works": 21,
+  "supplied_inputs": 8,
+  "synthetic_rows": 36,
+  "predictive_models_trained": 0
+}

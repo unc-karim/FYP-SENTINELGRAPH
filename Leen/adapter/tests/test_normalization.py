@@ -9,7 +9,7 @@ from event_schema import CanonicalEvent
 from normalization import artifact, load_records, normalize, strict_json
 
 ROOT = Path(__file__).resolve().parents[3]
-EVIDENCE = ROOT / 'Youssef/fyp-security/docs/evidence'
+EVIDENCE = ROOT / 'docs/evidence'
 
 
 def runtime(kind='tool_call', status='success', **extra):

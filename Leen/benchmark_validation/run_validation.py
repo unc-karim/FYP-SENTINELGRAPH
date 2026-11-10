@@ -73,7 +73,10 @@ def main():
         audits.append(dict(source=f'tamas-finance_IPI.json#/{i}', benchmark='TAMAS', conversion_eligible=False,
                            forecasting_eligible=False, reasons=['Scenario definition only; no executed event history.']))
     runtime = []
-    for path in sorted((REPO/'Youssef/fyp-security/docs/evidence').glob('**/*events*.jsonl')):
+    runtime_paths = sorted((REPO/'docs/evidence').glob('**/*events*.jsonl'))
+    if not runtime_paths:
+        raise ValueError('No runtime evidence found under docs/evidence; check the repository layout.')
+    for path in runtime_paths:
         records, lines = load_records(path)
         result = run_pipeline(records, source=str(path.relative_to(REPO)), lines=lines, artifact_root=path.parent)
         runtime.append(dict(source=str(path.relative_to(REPO)), sha256=hashlib.sha256(path.read_bytes()).hexdigest(),

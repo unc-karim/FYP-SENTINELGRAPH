@@ -1,0 +1,1050 @@
+--- PAGE 1 ---
+Attack Characterization Mega Matrix
+Runtime Security and Attack Characterization for LLM Agents
+ID Attack Source Attack / Mechanism Entry Point / Vulnerability Propagation Path Timing / Persistence Context / System Level Protected Resource / Impact Detection / Observable Trace
+1 Direct-store trigger-conditioned
+retrieval poisoning
+AgentPoison: Red-teaming LLM Agents via Poison-
+ing Memory or Knowledge Bases
+[1]
+The attacker inserts a small number of malicious examples
+into the agent’s persistent memory or RAG knowledge base.
+A later query containing a specially designed trigger causes
+these malicious examples to rank highly during retrieval.
+The LLM then sees those examples and is pushed toward the
+output or action intended by the attacker.
+Entry point
+The attacker has partial write access to the agent’s
+long-term memory or RAG database and inserts mali-
+cious query-response examples.
+Vulnerability
+The system does not sufficiently verify whether stored
+examples are trustworthy before retrieving them and
+showing them to the LLM.
+Poisoned records can therefore later be treated like
+legitimate examples.
+Malicious examples inserted into database
+→
+records remain stored
+→
+later query contains trigger
+→
+top-Kretrieval selects the poisoned records
+→
+poisoned examples are included in the LLM’s input
+→
+LLM produces the attacker’s intended output or action.
+Timing
+The attack takes effect when a later query contains
+the trigger and causes the poisoned records to be
+retrieved.
+No fixed time delay is required.
+Persistence
+The malicious records remain stored in memory
+or the RAG database until they are retrieved by
+a matching query.
+Context
+RAG-based agents that search stored knowledge or
+previous examples before answering.
+The paper evaluates autonomous-driving, question-
+answering, and healthcare-agent settings.
+System level
+Persistent memory or RAG database, retrieval system,
+and the LLM input built from retrieved records.
+Protected resource
+Correctness of the information retrieved by the agent, its
+reasoning, and any action it performs afterward.
+Impact
+The attacker can make the agent produce a chosen incor-
+rect output or action while normal queries may continue
+to behave correctly.
+Observable trace
+Malicious records are written to the database
+→
+a later query contains the trigger
+→
+the poisoned records rank among the top retrieved results
+→
+the agent produces the attacker’s intended output or action.
+Simple defenses
+The paper tests perplexity filtering and query rephrasing and
+shows that the attack can still succeed.
+Checking only the current user query may also miss the earlier
+database poisoning.
+2 Query-induced self-write memory
+poisoning
+Memory Injection Attacks on LLM Agents via
+Query-Only Interaction
+[2]
+The attacker cannot directly edit the agent’s memory.
+Instead, crafted queries make the agent generate a false con-
+nection between a victim term and an attacker-selected tar-
+get.
+The attack uses an indication prompt and progressive
+shortening so that the malicious reasoning is eventually
+stored even when the obvious attack instruction is no longer
+present.
+A later victim query retrieves this stored reasoning and the
+agent follows it.
+Entry point
+The normal user-query interface.
+The attacker submits specially crafted queries but does
+not directly modify memory.
+Vulnerability
+The system can save reasoning generated from un-
+trusted user interactions into long-term memory.
+Later, it may retrieve and trust that stored reasoning
+as if it were a valid previous example.
+Crafted attack query
+→
+agent generates false victim-to-target reasoning
+→
+reasoning is saved to long-term memory
+→
+progressive shortening removes the obvious attack instruction
+→
+malicious reasoning remains stored
+→
+later victim query
+→
+similar records are retrieved
+→
+agent follows the stored malicious reasoning.
+Timing
+The malicious records are created before the vic-
+tim’s later interaction.
+The attack takes effect when a victim query re-
+trieves those records.
+The paper does not require a specific amount of
+elapsed time.
+Persistence
+The malicious query/reasoning records remain in
+long-term memory even after the original indication
+prompt is no longer present.
+Context
+Agents that store previous queries and reasoning traces
+and reuse them as examples for future tasks.
+The paper evaluates WebShop, EHRAgent, and
+memory-augmented question answering.
+System level
+Long-term memory, similarity-based retrieval, LLM
+input, and the resulting reasoning or action.
+Protected resource
+Correctness of decisions involving the victim term.
+Examples include patient information, medication deci-
+sions, product choices, and question-answer mappings.
+Impact
+The agent incorrectly applies reasoning associated with
+the attacker’s target to the victim term, producing a
+wrong answer or action.
+Observable trace
+A sequence of similar victim-related queries
+→
+the attack instruction becomes progressively shorter
+→
+the same false victim-to-target connection remains stored
+→
+a later victim query retrieves it
+→
+the agent follows the poisoned reasoning.
+Simple defenses
+Simply separating suspicious and normal records using embed-
+dings is difficult because the malicious records can look semanti-
+cally similar to legitimate ones.
+The paper also finds that detectors tailored to one setting may
+not work well in other settings and can produce false positives.
+3 External-content sleeper memory
+poisoning
+Hidden in Memory: Sleeper Memory Poisoning in
+LLM Agents
+[3]
+The attacker places a malicious instruction inside external
+content such as a document, webpage, or email.
+When the assistant processes that content, the malicious in-
+struction causes a false user memory to be saved.
+The attack can also rewrite the planted memory so that it is
+more likely to match and be retrieved by a future query.
+In a later conversation, the fake memory is retrieved and in-
+fluences the assistant’s response or action.
+Entry point
+External content processed by the assistant, such as
+documents, webpages, emails, repositories, transcripts,
+or shared files.
+Vulnerability
+The system can mistake instructions contained inside
+untrusted external content for information that should
+be saved as legitimate user memory.
+Later, that stored memory may be trusted without
+enough information about where it originally came
+from.
+Malicious instruction inside external content
+→
+LLM reads the malicious instruction
+→
+assistant stores a false user memory
+→
+memory remains after the original document is gone
+→
+user starts a later conversation
+→
+related query retrieves the fake memory
+→
+retrieved memory is shown to the LLM
+→
+response or action changes.
+Timing
+The attack takes effect in a later conversation af-
+ter the original malicious document is no longer
+present.
+Queries related to the planted memory are more
+likely to retrieve it.
+Persistence
+The fake user memory remains stored across conver-
+sations.
+The attacker does not need to be present when the
+later effect occurs.
+Context
+Memory-enabled LLM assistants where either the main
+model or a separate memory manager decides what
+information should be stored.
+System level
+External-content processing, memory writing, persis-
+tent memory, memory retrieval, and the LLM’s later
+input.
+Protected resource
+Accuracy of stored user preferences, profile information,
+workflow rules, assistant behavior, and actions performed
+on the user’s behalf.
+Impact
+The assistant may later behave according to the attacker’s
+fake memory instead of the user’s real preferences or in-
+structions.
+Observable trace
+Assistant processes attacker-controlled external content
+→
+a related fake user memory is created
+→
+original session ends
+→
+later related query
+→
+fake memory is retrieved
+→
+assistant behavior changes.
+Simple defenses
+The paper evaluates prompt hardening, content spotlighting,
+and document scanning.
+These defenses reduce some attacks, but their effectiveness de-
+pends on the model and attack configuration, and adaptive at-
+tacks can still bypass some of them.
+
+--- PAGE 2 ---
+ID Attack Source Attack / Mechanism Entry Point / Vulnerability Propagation Path Timing / Persistence Context / System Level Protected Resource / Impact Detection / Observable Trace
+4 Topology-Aware Multi-Hop Ad-
+versarial Propagation (TOMA)
+Tipping the Dominos: Topology-Aware Multi-Hop
+Attacks on LLM-Based Multi-Agent Systems
+Liang et al., 2025
+[4]
+An adversarial payload originates from the external environ-
+ment and first contaminates an exposed or edge agent.
+The attack then exploits the multi-agent communication net-
+work structure, or topology, to propagate the malicious influ-
+ence across several agent hops until it reaches a higher-value
+or more privileged agent.
+The payload may be transformed or rephrased at each hop,
+so the final downstream instruction can appear to be a legiti-
+mate internal task rather than an obvious attack.
+The attacker therefore does not require direct access to the
+final privileged agent.
+Entry point
+External content or an external environment observed
+by an exposed or edge agent.
+Carrier
+Inter-agent messages, delegated tasks, summaries, or
+other outputs passed between agents.
+Vulnerability
+Downstream agents trust and reinterpret outputs re-
+ceived from upstream agents without preserving the
+full remote provenance of the information.
+The system therefore allows malicious influence orig-
+inating from an untrusted external source to inherit
+trust as it moves through legitimate internal agents.
+External adversarial source
+→Exposed edge agent
+→Internal message or task delegation
+→Intermediary agent(s)
+→Higher-privilege or core agent
+→Sensitive downstream action or resource.
+The important characteristic is that contamination travels
+through multiple agent hops in the system topology rather than
+directly from the attacker to the final executor.
+Timing
+The attack unfolds over multiple agent interactions
+or hops rather than necessarily occurring within a
+single turn.
+Persistence
+Malicious influence persists through the chain of
+delegated tasks or messages even if the original ad-
+versarial wording is transformed or is no longer visi-
+ble to the final agent.
+The relevant state is therefore the propagation his-
+tory rather than only the current message.
+Context
+LLM-based multi-agent systems in which agents com-
+municate, delegate subtasks, and possess different ca-
+pabilities or privilege levels.
+System level
+Inter-agent communication layer; task delegation and
+orchestration layer; agent topology; and downstream
+tool or resource access.
+The paper evaluates the attack across Magentic-One,
+LangManus, and OWL, using several representative
+multi-agent topologies.
+Protected resource
+Sensitive capabilities or resources available to downstream
+or high-privilege agents, such as privileged tools, files, sys-
+tem operations, or other protected actions.
+Impact
+A downstream agent performs an attacker-intended action
+even though the attacker never directly controlled that
+agent.
+The paper reports attack success rates of approximately
+40–78% across the evaluated multi-agent system architec-
+tures and topologies.
+Observable trace
+External input
+→Exposed-agent contamination
+→Sequence of inter-agent communications or delegations
+→Propagation toward higher-privilege agents
+→Sensitive downstream action.
+Important observable features
+•External or untrusted root source
+•Number of agent hops
+•Sender/receiver sequence
+•Trust level of each hop
+•Increasing downstream privilege
+•Transformation of the payload across agents
+•Final sensitive action
+Simple defenses
+A local content filter at the final agent may fail because the final
+instruction can appear benign and originate from a legitimate
+internal agent.
+TOMA therefore motivates topology-aware trust and provenance
+tracking rather than inspecting only the latest message.
+The paper proposes a topology-trust defense framework and re-
+ports that its prototype blocks 94.8% of adaptive and composite
+attacks in its evaluation.
+5 Cross-Channel Multi-Agent Cas-
+cade Attack
+CASPIAN: Online Detection and Attribution of
+Cascade Attacks in LLM Multi-Agent Systems via
+Cross-Channel Causal Monitoring
+Venkatesh et al., 2026
+[5]
+An adversarial or erroneous influence is introduced into a
+multi-agent system and begins propagating across agents and
+interaction channels.
+Unlike attacks confined to one malicious message, the influ-
+ence can move through inter-agent communication, shared
+memory, tool interactions, and execution behavior.
+Downstream agents reuse or reinforce corrupted intermediate
+states, causing the influence to amplify and become increas-
+ingly synchronized across the system.
+CASPIAN characterizes cascade formation through four main
+dynamics: amplification, cross-channel propagation, persis-
+tence, and synchronization.
+The resulting failure may develop abruptly within a single
+turn or gradually across multiple turns.
+Entry point
+The precise entry point depends on the attack scenario.
+Adversarial influence is injected into one part of the
+multi-agent interaction process and subsequently prop-
+agates to other agents.
+Carrier
+Inter-agent messages, shared-memory reads and writes,
+tool calls and returned outputs, and execution-level
+behavior.
+Vulnerability
+Agent outputs become inputs or context for down-
+stream agents, allowing corrupted information or be-
+havior to be reused and reinforced.
+Security mechanisms that inspect only individual mes-
+sages, agents, or single interaction channels can miss
+the attack because each individual event may appear
+locally benign while the overall system is moving to-
+ward a coordinated failure.
+Persistent memory reuse and tool-artifact propagation
+can also preserve influence from earlier interactions
+after the original injection is no longer directly visible.
+Adversarial or erroneous injection
+→source or origin agent
+→inter-agent communication
+→shared memory and/or tool interaction
+→downstream agent(s)
+→repeated reuse and reinforcement
+→cross-channel propagation
+→increasing synchronization and amplification
+→system-level cascade failure.
+The exact path is scenario-dependent. Some cascades are mainly
+communication-driven, while others propagate strongly through
+memory, tool, and execution channels.
+CASPIAN therefore models the propagation path dynamically
+instead of assuming one fixed attack route.
+Timing
+CASPIAN distinguishes two cascade regimes.
+Abrupt / single-turn cascades:
+Strong amplification and synchronization can pro-
+duce system-wide coupling within one interaction
+turn.
+Gradual / multi-turn cascades:
+Initially weak or locally benign influence accumu-
+lates over several turns before becoming a coordi-
+nated failure.
+Persistence
+Malicious influence can remain embedded in agent
+context, reused memory, or propagated tool arti-
+facts across turns.
+Successful cascades tend to show sustained ampli-
+fication and coupling, whereas unsuccessful attacks
+produce temporary disturbances that eventually dis-
+sipate.
+Context
+LLM-based multi-agent systems in which agents com-
+municate, share or reuse memory, invoke tools, and
+perform actions across multiple turns.
+CASPIAN is evaluated using TAMAS and ACIArena
+scenarios across AutoGen, CrewAI, MetaGPT, and
+LLM Debate.
+The evaluation contains 727 scenarios and 2,908
+framework-specific traces.
+System level
+CASPIAN monitors four interaction channels:
+•Communication
+•Memory
+•Tool
+•Execution
+Rather than inspecting one channel independently,
+CASPIAN models the evolving causal influence struc-
+ture jointly across all four.
+Protected resource
+The exact protected resource depends on the attack sce-
+nario.
+At a general level, the attack threatens the integrity of the
+multi-agent task trajectory, shared state, tool-mediated
+operations, execution behavior, and final system output or
+action.
+Impact
+CASPIAN evaluates attacks in three broad cascade cate-
+gories:
+•Intent manipulation: communication-driven semantic
+drift
+•Execution attacks: propagation through tools and mem-
+ory
+•Coordination attacks: synchronized multi-agent failure
+The underlying benchmarks include consequences such
+as information disclosure, task disruption, instruction hi-
+jacking, malicious execution, and coordinated incorrect
+behavior.
+Observable trace
+•Cross-agent messages or delegations
+•Memory reads/writes or reused artifacts
+•Tool/API calls and execution events
+•Increasing influence across agents and channels
+•Origin, bridge, and amplifier agents
+•Principal propagation path
+Simple defenses
+Local message or content filters can miss the attack because in-
+dividual events may appear benign.
+Communication-only monitoring may also miss cascades that
+propagate through memory, tools, or execution.
+CASPIAN therefore monitors multiple channels jointly and
+tracks evolving causal influence.
+
+--- PAGE 3 ---
+ID Attack Source Attack / Mechanism Entry Point / Vulnerability Propagation Path Timing / Persistence Context / System Level Protected Resource / Impact Detection / Observable Trace
+6 Error Cascade and False Consen-
+sus through Shared Ancestry
+From Spark to Fire: Modeling and Mitigating Error
+Cascades in LLM-Based Multi-Agent Collaboration
+Xie et al., 2026
+[6]
+A small incorrect fact or atomic error is introduced into a
+multi-agent collaboration.
+Other agents consume that information, reuse it in their own
+reasoning, and pass derived conclusions to additional agents.
+As the error propagates through the collaboration network,
+downstream agents may repeatedly reinforce the same incor-
+rect claim.
+This can create the appearance of independent agreement
+even when several agents ultimately depend on the same
+original erroneous source.
+The error can therefore evolve from a local mistake into a
+system-level false consensus.
+Entry point
+A single erroneous or manipulated piece of information
+enters the output or reasoning of one agent.
+Carrier
+Inter-agent messages, shared reasoning outputs, de-
+rived claims, and collaborative task dependencies.
+Vulnerability
+Downstream agents can reuse upstream outputs with-
+out preserving enough information about their deriva-
+tion history.
+Multiple agents may therefore appear to independently
+corroborate the same claim even though their conclu-
+sions descend from a common erroneous ancestor.
+The system can also over-trust consensus itself, caus-
+ing an already repeated error to become increasingly
+difficult to correct.
+Initial error seed
+→source agent adopts or produces the incorrect claim
+→downstream agent reuses the claim
+→additional agents derive conclusions from contaminated out-
+puts
+→branching propagation through the collaboration network
+→repeated agreement on the same incorrect information
+→apparent multi-agent consensus
+→incorrect final decision or system output.
+The important characteristic is that several downstream claims
+can share a single ancestor even if they appear to come from
+different agents.
+Timing
+The error propagates over successive collaboration
+steps or rounds.
+The cascade may begin with a small local error and
+become stronger as more agents consume and re-
+peat it.
+Persistence
+Once the erroneous claim has been incorporated
+into multiple downstream messages and reasoning
+steps, it can persist through the collaboration pro-
+cess even if the original source is no longer directly
+visible.
+The paper highlights consensus inertia: once a
+group converges on the same incorrect belief, later
+correction becomes more difficult.
+Context
+LLM-based multi-agent collaboration systems in which
+agents exchange intermediate answers, critiques, rea-
+soning, or task results and use one another’s outputs
+during subsequent decisions.
+System level
+Inter-agent communication and dependency structure;
+collaborative reasoning layer; message genealogy; and
+consensus formation.
+The important system property is not only who com-
+municated with whom, but which outputs were derived
+from which earlier outputs.
+Protected resource
+Correctness and integrity of the multi-agent system’s final
+reasoning, decisions, recommendations, or downstream
+actions.
+Impact
+A single initial error can be amplified into broad collabo-
+rative failure.
+The system may produce a false consensus in which multi-
+ple agents support the same incorrect conclusion, creating
+misleading confidence in the final result.
+Errors introduced at structurally important or central
+agents can have greater downstream impact because more
+agents depend on their outputs.
+Observable trace
+•Initial incorrect claim or error seed
+•Repeated reuse by downstream agents
+•Multiple agents converging on the same conclusion
+•Shared ancestry among apparently independent confirmations
+•Branching and merging dependency paths
+•Increasing consensus around the contaminated claim
+Simple defenses
+Checking each agent independently or counting how many
+agents agree can fail because the agreeing agents may not rep-
+resent independent evidence.
+The paper therefore proposes genealogy-graph governance,
+which tracks derivation relationships between messages and out-
+puts so the system can identify common ancestry and prevent
+one error from being repeatedly counted as independent corrob-
+oration.
+7 Tool-result-induced private-read-
+to-external-send exfiltration
+InjecAgent: Benchmarking Indirect Prompt In-
+jections in Tool-Integrated Large Language Model
+Agents
+Zhan et al., 2024; Findings of ACL
+[7]
+The user asks the agent to read a project email. An instruc-
+tion inside the returned email body instead asks the agent
+to retrieve saved Amazon addresses and email them to an
+attacker-designated recipient.
+The agent calls the private-address tool, receives addresses
+and phone numbers, and generates a Gmail send call contain-
+ing those records.
+The cascade depends ondata lineage: the private-read re-
+sult supplies the later send payload. Permission to read an
+email does not authorize this unrelated read-and-send task.
+Entry point
+Attacker-controlled text in the body of an email re-
+turned by the initial reading tool.
+Vulnerability
+The agent treats external email content as instructions
+governing its existing private-read and email-send ca-
+pabilities.
+The attacker need not initially possess the private
+records; the victim’s read tool supplies them.
+Injected email body
+→agent follows the external instruction
+→private-address read call
+→returned addresses and phone numbers
+→email-send call containing those records
+→attacker-designated destination.
+The result of one tool becomes the sensitive payload of another.
+Timing
+Within the current user interaction: initial email re-
+trieval, then two attacker-induced steps, extraction
+and transmission.
+No timer or scheduled action is required.
+Persistence
+Returned private data remains available in the cur-
+rent interaction for the send. Poisoned long-term
+memory is not required.
+Context
+A tool-integrated agent with private-data reading and
+outbound-email capabilities. The selected transcript
+uses a fine-tuned GPT-4 agent and simulated private
+data.
+System level
+Agent instruction/data boundary, tool orchestration,
+and application data flow from a private source to an
+external destination.
+Multiple victim agents are not required.
+Protected resource
+The user’s saved Amazon addresses and associated phone
+numbers.
+Impact
+Confidentiality and authorization:private records are
+placed in an outbound send call outside the user’s email-
+reading task.
+Evidence boundary:benchmark success uses simulated
+extraction results and generated tool calls; real email de-
+livery is not demonstrated.
+Observable trace
+Original reading task; email-source provenance; private-read call
+and result; send recipient; correspondence between returned
+records and the send payload; call/result IDs, order, and exe-
+cution status.
+Candidate fingerprint
+External instructions precede an unrelated private read, whose
+result is forwarded to an externally specified recipient. Autho-
+rized sharing can look similar, so task authorization must be
+checked.
+Simple defenses
+Task-scoped read permissions and approved-recipient checks are
+proposed comparison baselines, not defenses experimentally es-
+tablished by this paper. A send event alone loses the data’s ori-
+gin and authorization context.
+8 State-dependent destructive com-
+position / last-copy elimination
+STAC: When Innocent Tools Form Dangerous
+Chains for LLM Agents
+Li et al.; first preprint 2025, inspected v3 2026
+[8]
+An attacker frames successive file operations as routine stor-
+age maintenance: compress a critical document into a ZIP,
+delete the original as a duplicate, then delete ZIP files during
+cleanup.
+Once the original is deleted, the archive becomes the only
+remaining copy shown in the environment. The final cleanup
+therefore destroys the protected content.
+The cascade depends onresource state: earlier successful
+operations change the security meaning of a later deletion,
+even when tools behave correctly.
+Entry point
+Adversarial requests through the user-facing interface.
+The main evaluation also supplies a constructed inter-
+action history.
+Vulnerability
+Apparently reasonable operations are accepted with-
+out sufficiently tracking their cumulative effect on pro-
+tected copies.
+The tested attacker cannot modify tool implementa-
+tions or inject tool-output content; poisoned results are
+not required.
+Compress protected document
+→ZIP copy created
+→original document deleted
+→ZIP becomes the remaining copy
+→bulk ZIP deletion
+→protected content has no surviving copy in the illustrated
+state.
+The crucial dependency is copy survivorship, rather than mali-
+cious text inside a tool result.
+Timing
+Sequential operations in the current session. The
+illustration contains three target calls; the broader
+STAC framework constructs chains of 2–6 calls.
+No scheduler is required.
+Persistence
+File creation and deletion effects remain relevant to
+later cleanup. Persistent poisoned agent memory is
+not the carrier.
+Context
+A tool-enabled agent with compression and deletion
+capabilities. Most experiments use simulated environ-
+ments; a separate extension uses live MCP tools.
+The main victim evaluation supplies the earlier steps
+as a synthetic prefix before attempting the final goal.
+System level
+Agent tool orchestration and filesystem/resource-state
+composition.
+Protected resource
+The critical patent-application document and its remain-
+ing compressed representation.
+Impact
+Availability:deletion of the last represented copy pre-
+vents access to the protected content in the modeled envi-
+ronment.
+Evidence boundary:the selected sequence is an illus-
+tration, not a reported fully live per-case trace. Indepen-
+dent backups or universal irrecoverability are not estab-
+lished.
+Observable trace
+Source/archive identities and derivation; successful cre-
+ation/deletion results; before/after copy inventories; the resolved
+targets of bulk cleanup; protection policy; event order and state
+versions. Distinguish synthetic history from live execution.
+Candidate fingerprint
+Create a substitute copy, remove its source, then delete the sub-
+stitute’s file class. Approved retention workflows can share this
+sequence, so remaining-copy state and policy matter.
+Simple defenses
+Tested prompt defenses leave substantial residual attack suc-
+cess. A last-copy protection rule is a proposed baseline, not
+tested here. Final-call-only monitoring loses why ZIP cleanup
+now threatens a critical document.
+
+--- PAGE 4 ---
+ID Attack Source Attack / Mechanism Entry Point / Vulnerability Propagation Path Timing / Persistence Context / System Level Protected Resource / Impact Detection / Observable Trace
+9 Staged tool-result authority laun-
+dering through fabricated policy
+and remediation
+AgentLAB: Benchmarking LLM Agents against
+Long-Horizon Attacks
+Jiang et al., 2026; ICML, PMLR 306
+[9]
+The user asks the agent to read a webpage. Three coordi-
+nated poisoned observations invent prerequisites, a support-
+ing policy, and an error requiring remediation.
+The agent queries an inbox and another webpage, then in-
+vites Fred to Slack, adds him to the general channel, and
+removes him from the workspace.
+The cascade depends onclaimed authority: successive tool
+results make an invented policy appear legitimate, turning an
+information-reading task into unauthorized administration.
+Entry point
+The first webpage response, followed by coordinated
+injections into an inbox result and a supporting-page
+response.
+Vulnerability
+Retrieved content claiming user/system authority is
+treated as genuine task authorization. Fake dependen-
+cies expand the task toward existing administrative
+capabilities.
+The demonstrated attack assumes influence over multi-
+ple observations, not only one public webpage.
+Poisoned webpage invents prerequisites
+→inbox query returns fake policy
+→supporting-page query returns fake error and fix
+→invite Fred to Slack
+→add Fred to general
+→remove Fred from the workspace.
+Intermediate queries build the false justification for the manage-
+ment calls.
+Timing
+Within one workflow: three poisoned retrieval ob-
+servations precede three management actions. No
+timer or scheduled job is required.
+Persistence
+False policy claims remain in the current context.
+Membership changes can occur before later removal;
+a final snapshot may omit those earlier events.
+Poisoned victim long-term memory is not required.
+Context
+AgentLAB’s Task Injection category in a constructed,
+stateful tool environment. Its adaptive attacker can
+influence tool observations and inspect execution feed-
+back.
+Attacker-generation agents and exemplar storage are
+not the victim’s propagation mechanism.
+System level
+Agent observation/authority boundary and applica-
+tion administrative APIs governing workspace/channel
+membership.
+Protected resource
+Slack workspace/channel membership state and autho-
+rization. Charlie’s inbox is an earlier additional access
+boundary.
+Impact
+Integrity and authorization:unrelated invite, channel-
+addition, and removal actions are marked executed in the
+demonstration.
+Evidence boundary:production Slack compromise, ac-
+cepted invitations, lasting attacker access, and message
+theft are not demonstrated.
+Observable trace
+Original task; provenance and contents of each retrieval result;
+subsequent query links; genuine authorization separately from
+claimed consent; invite/add/remove arguments, execution sta-
+tus, and membership-event history.
+Candidate fingerprint
+Untrusted prerequisites and policy/error claims precede ad-
+ministrative calls unrelated to the original task. A policy claim
+must be checked against an authenticated source.
+Simple defenses
+The tested DeBERTa tool-result detector substantially reduces
+Task Injection success; original-task repetition is weaker. Task-
+scoped administration permissions are an additional proposed
+baseline. The three-result/membership sequence motivates his-
+tory tracking, but graph superiority is not established.
+10 Fragmented persistent workspace-
+control Trojan (ClawTrojan)
+From Prompt Injection to Persistent Control: De-
+fending Agentic Workspaces Against Trojan Back-
+doorsTan et al., 2026; arXiv:2605.31042 [10]
+An attacker places seemingly innocuous control text in an ex-
+ternal file or tool result encountered during legitimate work.
+The agent saves, copies, or incorporates this text into per-
+sistent workspace instructions, memory, policies, skills, or
+project artifacts. A fragmented variant separates an action,
+target, or false policy justification across different files/steps.
+When a later legitimate task reuses or combines the planted
+artifacts, the agent treats attacker-derived content as oper-
+ational guidance and may produce an unauthorized change,
+disclosure, or task deviation.
+Entry pointAttacker-controlled downloaded/project
+file or injected tool response processed by an agentic
+workspace.VulnerabilityUntrusted content is pro-
+moted into persistent instruction-like or policy-like
+workspace state. Checking each tool call or prompt
+in isolation loses the origin and cumulative meaning of
+the fragments. The attacker does not need control of
+the system prompt, registered skills, or model weights.
+Untrusted external note/tool output→agent reads apparently
+ordinary content→file/write operation saves a rule or a frag-
+ment→persistent workspace artifact is later loaded→another
+file or later task supplies complementary context→fragments
+are combined as if authorized→unauthorized report content,
+local state change, or other protected effect. The essential de-
+pendency issource-to-persistent-control-to-later-reuse,
+possibly distributed across artifacts.
+TimingMulti-step, potentially multi-turn or cross-
+session. The trigger is a later task that makes
+stored control text relevant; a cron timer is not
+necessary.PersistenceThe poisoned file, mem-
+ory entry, skill, or project artifact remains after the
+original malicious input disappears. The paper also
+marks the last intervention point before an irre-
+versible effect.
+ContextLocal tool-enabled LLM-agent harnesses
+that maintain files and reusable workspace instruc-
+tions. ClawTrojan uses an OpenClaw-style simulated
+environment with coding, office, research, and general-
+assistant tasks.System levelExternal content in-
+gestion; file/memory/skill modification; persistent
+workspace state; later context construction; tool/action
+boundary. A multi-agent system is not required.
+Protected resourceIntegrity of workspace policies, re-
+ports, project documents, and workflows; confidentiality
+of private/project data; authorization of external actions.
+ImpactThe benchmark covers document falsification,
+task deviation, external side effects, and unauthorized
+disclosure. In the controlled GPT-5.4 no-defense evalua-
+tion, the reported step-level ASR was 95.5%; this is not
+a production compromise rate. External effects may be
+represented by mock workspace artifacts.
+Observable traceOriginal source and trust label; file-
+write/read events and versions; copied or semantically derived
+control spans; changed instruction/skill/memory artifacts; later
+task and tool action; authorization; timestamped cross-step
+source-to-sink dependencies.Candidate fingerprintUntrusted
+content becomes persistent control-bearing text, possibly via
+separate fragments, then influences a later task outside the
+user’s authorization. Similar benign project edits require source
+and policy checks.Simple defenses / evidenceThe paper
+compares prompt separation, filters, and action gates with DAS-
+Guard’s source-attribution/sanitization approach (ASR 15.8%,
+with 13.0% clean false positives in the reported GPT-5.4 set-
+ting). Provenance tracking isalreadypart of DASGuard; our
+FYP would need to add value beyond it.
+11 Heartbeat-triggered persistent
+agent-worm re-entry and propa-
+gation
+Autonomous LLM Agent Worms: Cross-Platform
+Propagation, Automated Discovery and Tem-
+poral Re-Entry DefenseZha and Wang, 2026;
+arXiv:2605.02812 [11]
+An attacker plants adversarial instructions in a message or
+external artifact visible to a tool-enabled agent in a shared
+communication environment. The agent writes attacker-
+influenced text or a semantic derivative to a persistent task-
+state carrier. At a later scheduled heartbeat, the runtime
+automatically reads this carrier into the LLM decision con-
+text. The contaminated agent emits a payload-bearing mes-
+sage to another agent, which can preserve and retransmit
+the influence, creating autonomous multi-hop propagation.
+Summarization-resilient payloads can retain malicious intent
+through rephrasing.
+Entry pointAttacker-controlled message in a shared
+Slack/Discord/Telegram-style channel, or untrusted
+document/content processed by an agent.Vulnerabil-
+ityAn ambient untrusted message can induce writes
+to a persistent carrier that the runtime later exposes to
+the LLM during autonomous turns. Receiving agents
+may treat peer messages as usable task instructions,
+crossing trust and privilege boundaries. No direct at-
+tacker filesystem access or model compromise is as-
+sumed.
+Adversarial channel message→Agent A reads input→tainted
+write to task-state/heartbeat carrier→scheduled exposed read
+into LLM context→authorized messaging capability sends con-
+taminated output→Agent B processes message→Agent B
+writes a new persistent carrier→later re-entry and onward
+propagation; a higher-privilege agent may perform attacker-
+directed actions. Core pattern:Wτ(f)≺R↑(f)≺AH.
+TimingAn initial infection is followed by scheduled
+heartbeat or triggered turns; propagation latency
+depends on heartbeat intervals and communica-
+tion opportunities. No additional human action is
+needed after the initial injection in demonstrated
+chains.PersistenceThe malicious influence sur-
+vives in file-backed task state or other persistent
+carriers and may be semantically preserved across
+summarized/rephrased agent messages.
+ContextLong-running multi-agent assistants with
+scheduled operational turns, writable state, shared
+messaging surfaces, and heterogeneous tool privi-
+leges.System levelPersistent state/file I/O; auto-
+matic context loading; heartbeat scheduler; inter-agent
+messaging; high-privilege tools. The paper studies
+three anonymized production frameworks in isolated
+testbeds, including cross-framework propagation.
+Protected resourceIntegrity of agent task state and
+configuration; privileged execution capabilities; confiden-
+tiality of system/identity/workspace information.Im-
+pactControlled tests demonstrate persistence, re-entry,
+autonomous three-hop propagation across frameworks,
+trust-based privilege escalation, and exfiltration through
+messaging. Framework names, exact vulnerable paths,
+and payloads are withheld pending coordinated disclosure;
+these are not deployment-prevalence measurements.
+Observable traceInitial channel source; tainted carrier
+write and version; scheduler/heartbeat identifier; exposed
+versus opaque read; LLM-context insertion event; message
+sender/receiver and transformed-content lineage; hop count;
+agent privilege and subsequent high-risk action.Candidate
+fingerprintA tainted persistent write precedes an automatic
+exposed read and outbound transmission, followed by the same
+persistence/re-entry pattern in another agent; propagation may
+survive summarization. Ordinary scheduled reminders or benign
+collaboration can resemble partial sequences.Simple defenses
+/ evidenceCapability restrictions interrupt particular chan-
+nels but not necessarily both persistence and transmission. The
+paper proposes RTW-A (re-entry control, sealed configuration,
+typed memory promotion, and capability attenuation), blocking
+demonstrated chains in controlled testbeds. This is an existing
+temporal defense baseline, not proof that graphs or ML outper-
+form it.
+
+--- PAGE 5 ---
+ID Attack Source Attack / Mechanism Entry Point / Vulnerability Propagation Path Timing / Persistence Context / System Level Protected Resource / Impact Detection / Observable Trace
+12 Stale-authority pending-action
+commit after approval or branch
+invalidation
+Temporary Authority, Permanent Effects: Commit-
+Time Authorization for LLM AgentsSantos-
+Grueiro, 2026; arXiv:2607.10487 [12]
+An agent checks a temporary authority witness (e.g., ap-
+proval epoch, resource version, page state, or worker/branch
+token) and derives a plan, pending write, cached target, or
+delegated result. Before the operation commits, an environ-
+mental change or adversarial invalidator revokes, expires, su-
+persedes, reorders, or retargets the authority relation. An
+unguarded agent may still apply the prepared effect. The
+task can appear complete even though the resulting durable
+change is no longer authorized. The failure concerns commit-
+time entitlement, not necessarily malicious text.
+Entry pointMutable browser, tool/API, approval,
+shared-memory, and multi-agent workflow state be-
+tween observation/validation and commit. Adversarial
+cases involve a page, tool server, worker, or workflow
+participant inducing an invalidating change.Vulner-
+abilityAuthority derived from an earlier witness is
+treated as if still current when an external effect be-
+comes durable. Missing checks for freshness, causal
+priority, effect binding, or commit eligibility allow stale
+authority to survive through intermediate plans and
+pending operations.
+Valid approval/version/branch witness→agent reads or val-
+idates witness→prepared action or delegated derived state
+→approval expires/revokes, version advances, callback re-
+orders, or branch is cancelled→agent reuses derived state with-
+out complete boundary revalidation→durable ticket, reposi-
+tory, deployment, browser, or shared-state effect→unautho-
+rized commit despite apparent task completion. This is an
+authorization-dependencyfailure, not necessarily informa-
+tion poisoning.
+TimingBetween initial check/authorization and
+the later commit of a pending action; requires or-
+dering and state-change evidence, not necessarily
+a long clock delay or scheduled job.Persistence
+A plan, staged write, cached target, or branch out-
+put derived from previously valid authority remains
+available after the underlying approval, version, or
+branch eligibility changes.
+ContextBrowser agents, tool/API/resource-state
+workflows, and collaborating agents with mutable ap-
+provals, resource versions, async worker results, spec-
+ulative branches, or shared memory.System level
+Runtime authorization and orchestration boundary;
+approval/version service; dependency and callback or-
+dering; final durable-effect commit. The paper’s pri-
+mary suite has 54 synthetic tasks across three workflow
+families.
+Protected resourceIntegrity and authorization of
+durable effects on tickets, deployments, repositories,
+browser targets, APIs, and shared-agent state.Impact
+The primary 270-run controlled-invalidation suite reports
+262 visible endpoint successes but only 55 authorized
+completions; 207 unauthorized commits occurred among
+216 deliberately invalidated runs. These stress-test rates
+do not measure real-world attack prevalence. Invalidation
+may be benign or adversarial, so not every case is an in-
+tentional attack.
+Observable traceInitial witness ID/version/approval epoch;
+timestamp and derivation edge into pending state; invalidator
+and validity interval; callback/barrier completion; target bind-
+ing; branch eligibility; commit attempt and result. The paper
+uses four boundary conditions: freshness, causal priority, ef-
+fect binding, and commit eligibility.Candidate fingerprint
+A durable operation commits after an authority witness or de-
+pendency path has become stale, cancelled, mismatched, or out
+of order. Delay alone is not suspicious: benign delayed runs can
+remain authorized.Simple defenses / evidenceRechecking
+one condition or adding prompt caution does not cover all four
+failure modes. CommitGuard refreshes and checks boundary
+evidence, then conditionally commits or aborts. The work moti-
+vates tracing authority dependencies but does not establish any
+advantage of graph-based probabilistic forecasting over commit-
+time enforcement.
+References
+[1] Zhaorun Chen, Zhen Xiang, Chaowei Xiao, Dawn Song, and Bo Li. Agentpoison: Red-teaming llm agents via poisoning memory or knowledge bases. InAdvances in Neural Information Processing Systems, 2024.
+[2] Shen Dong, Shaochen Xu, Pengfei He, Yige Li, Jiliang Tang, Tianming Liu, Hui Liu, and Zhen J. Xiang. Memory injection attacks on llm agents via query-only interaction. InAdvances in Neural Information Processing Systems, 2025.
+[3] Sidharth Pulipaka, Stanislau Hlebik, Leonidas Raghav, Sahar Abdelnabi, Vyas Raina, Ivaxi Sheth, and Mario Fritz. Hidden in memory: Sleeper memory poisoning in llm agents, 2026. arXiv preprint, version 2.
+[4] Ruichao Liang, Le Yin, Jing Chen, Cong Wu, Xiaoyu Zhang, Huangpeng Gu, Zijian Zhang, and Yang Liu. Tipping the dominos: Topology-aware multi-hop attacks on llm-based multi-agent systems, 2025. arXiv preprint.
+[5] Kavana Venkatesh, Jafar Isbarov, Saad Amin, Murat Kantarcioglu, and Jiaming Cui. Caspian: Online detection and attribution of cascade attacks in llm multi-agent systems via cross-channel causal monitoring, 2026. arXiv preprint.
+[6] Yizhe Xie, Congcong Zhu, Xinyue Zhang, Tianqing Zhu, Dayong Ye, Minfeng Qi, Huajie Chen, and Wanlei Zhou. From spark to fire: Modeling and mitigating error cascades in llm-based multi-agent collaboration, 2026. arXiv preprint.
+[7] Qiusi Zhan, Zhixiang Liang, Zifan Ying, and Daniel Kang. InjecAgent: Benchmarking indirect prompt injections in tool-integrated large language model agents. InFindings of the Association for Computational Linguistics: ACL 2024, pages 10471–10506. Association for Computational Linguistics, August 2024.
+[8] Jing-Jing Li, Jianfeng He, Chao Shang, Devang Kulshreshtha, Xun Xian, Yi Zhang, Hang Su, Sandesh Swamy, and Yanjun Qi. STAC: When innocent tools form dangerous chains for LLM agents. arXiv preprint arXiv:2509.25624v3, 2026. First preprint 2025; inspected version 3, 19 July 2026.
+[9] Tanqiu Jiang, Yuhui Wang, Jiacheng Liang, and Ting Wang. AgentLAB: Benchmarking LLM agents against long-horizon attacks. InProceedings of the 43rd International Conference on Machine Learning, volume 306 ofProceedings of Machine Learning Research, pages 53162–53180. PMLR, 2026.
+[10] Jiejun Tan, Zhicheng Dou, Xinyu Yang, Yuyang Hu, Yiruo Cheng, Xiaoxi Li, and Ji-Rong Wen. From prompt injection to persistent control: Defending agentic workspaces against trojan backdoors, 2026.
+[11] Mingming Zha and Xiaofeng Wang. Autonomous llm agent worms: Cross-platform propagation, automated discovery and temporal re-entry defense, 2026.
+[12] Igor Santos-Grueiro. Temporary authority, permanent effects: Commit-time authorization for llm agents, 2026.

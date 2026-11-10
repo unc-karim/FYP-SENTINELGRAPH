@@ -26,7 +26,7 @@ consuming the output. Schema versions and relation directions are explicit there
 
 Share the updated repository working tree, including new files, rather than only
 screenshots or generated JSON. The viewer's runtime examples also require
-`Youssef/fyp-security/docs/evidence/` and its run-local artifacts. Keep the repository
+`docs/evidence/` and its run-local artifacts. Keep the repository
 layout. Bundled benchmark sources and licenses are under `Leen/benchmark_validation/`.
 Do not share virtual environments, caches, credentials, or `.DS_Store` files.
 
@@ -97,9 +97,9 @@ fresh operating-system or teammate-machine installation. The 6 HTTP tests were
 also rerun successfully on the current working tree. The integration contract
 still needs acceptance by the downstream owners.
 
-At preparation time the implementation includes untracked files and is not
-committed or pushed. A teammate cloning the currently published branch will not
-receive these local additions until they are included in a commit and shared.
+Share the committed integration revision, including the repository-layout fixes.
+Check `git status` and `git log -1` before handing over a revision; a clean working
+tree alone does not mean the commit has been pushed to GitHub.
 
 For detailed behavior, source audits, and individual test commands, read
 [Pipeline Implementation](Pipeline_Implementation.md).

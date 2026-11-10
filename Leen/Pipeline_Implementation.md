@@ -4,7 +4,7 @@ Implemented on 10 November 2026. Start here for the current pipeline; older repo
 
 ## What existed before this work
 
-The runtime under `Youssef/fyp-security` already emitted validated JSONL events and stored shared memory in SQLite. Its Experiment 002 logger preserved large payloads in run-local artifacts. These are authentic runtime records, including the saved shopping handoff and framework authorization-denial examples.
+The runtime (now under top-level `common/` and `experiments/` after the team repository reorganization) already emitted validated JSONL events and stored shared memory in SQLite. Its Experiment 002 logger preserved large payloads in run-local artifacts. These are authentic runtime records, including the saved shopping handoff and framework authorization-denial examples.
 
 `adapter/trace_to_graph.py` already converted the older Layer-1 mock traces into a four-node/seven-relation provenance sidecar. It supported action-prefix replay, explicit input/output links, inferred lineage, and recorded resource effects. The frontend displayed these mock examples. This implementation remains available and its regression checks still pass.
 
@@ -50,7 +50,7 @@ Select **runtime · Shopping handoff · real runtime**.
 5. At **30**, the file agent's memory read resolves to the same recorded content. The match basis is `unique_content_match`, because this runtime did not log a backend revision ID.
 6. Download the result. `events`, `actions`, `memory`, `graph`, `gaps` and `coverage` are separate inspectable sections.
 
-The source is the existing `Youssef/fyp-security/docs/evidence/experiment-002-shopping-handoff/run_fae8cc98-33da-4a90-88c6-8aec2f8fc52a/events.jsonl`. The derived before-write and after-read projections are also in `benchmark_validation/results/shopping-boundaries.json`.
+The source is the existing `docs/evidence/experiment-002-shopping-handoff/run_fae8cc98-33da-4a90-88c6-8aec2f8fc52a/events.jsonl`. The derived before-write and after-read projections are also in `benchmark_validation/results/shopping-boundaries.json`.
 
 ## Test each step independently
 
@@ -75,7 +75,7 @@ The original regression suites were also exercised: **43 original project tests,
 Convert the actual shopping run into a new output file:
 
 ```sh
-python3 Leen/adapter/pipeline.py Youssef/fyp-security/docs/evidence/experiment-002-shopping-handoff/run_fae8cc98-33da-4a90-88c6-8aec2f8fc52a/events.jsonl --cutoff 30 --out /tmp/shopping-prefix30.json
+python3 Leen/adapter/pipeline.py docs/evidence/experiment-002-shopping-handoff/run_fae8cc98-33da-4a90-88c6-8aec2f8fc52a/events.jsonl --cutoff 30 --out /tmp/shopping-prefix30.json
 ```
 
 Convert a published benchmark execution:

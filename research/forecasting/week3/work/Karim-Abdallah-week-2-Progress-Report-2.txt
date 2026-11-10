@@ -1,0 +1,33 @@
+--- Page 1 ---
+A m e r i c a n U n i v e r s i t y o f B e i r u t
+E E C E 5 0 1 – F i n a l Y e a r P r o j e c t
+C o u r s e C o o r d i n a t o r – D r . Y o u s s e f T a w k
+W e e k l y P r o g r e s s R e p o r t – S u b m i t t e d p e r S t u d e n t
+N a m e : D a t e :
+G r o u p M e m b e r s N a m e :
+T o t a l t i m e i n h o u r s s p e n t o n t h e p r o j e c t d u r i n g t h i s w e e k :
+L i s t y o u r p e r s o n a l c o n t r i b u t i o n t o t h e p r o j e c t d u r i n g t h i s w e e k :
+L i s t y o u r p l a n n e d p e r s o n a l c o n t r i b u t i o n t o t h e p r o j e c t f o r t h e n e x t w e e k :
+A s o f t o d a y , t h e t e a m w o r k w i t h i n m y g r o u p i s :
+E x c e l l e n t G o o d O k D e t e r i o r a t i n g P o o r
+L e e n  A b d a l l a h ,  Y o u s s e f  A l  H a j j  Y o u n e s s ,  H a s s a n  H a s h e m
+9
+S t u d i e d  d e l a y e d  a t t a c k s  i n v o l v i n g  p e n d i n g  a n d  s c h e d u l e d  a c t i o n s ,  f o c u s i n g  o n  c a s e s  w h e r e  
+m a l i c i o u s  i n f l u e n c e  i s  i n t r o d u c e d  e a r l y  b u t  t h e  h a r m f u l  a c t i o n  o c c u r s  l a t e r  a f t e r  t h e  o r i g i n a l  c o n t e x t  
+i s  n o  l o n g e r  v i s i b l e .  I  i d e n t i f i e d  t h e  m a i n  r u n t i m e  p r o v e n a n c e  i n f o r m a t i o n  r e q u i r e d  f o r  d e t e c t a b i l i t y ,
+ i n c l u d i n g  t h e  o r i g i n a l  s o u r c e ,  a g e n t ,  p e n d i n g  a c t i o n ,  t o o l  a n d  a r g u m e n t s ,  t a r g e t  r e s o u r c e ,  
+t i m e s t a m p s ,  p e r m i s s i o n s ,  m o d i f i c a t i o n s ,  a n d  p r o v e n a n c e  l i n k s .  I  a l s o  e x a m i n e d  t h e  i m p o r t a n t  s t a t e  
+s n a p s h o t s  a t  a c t i o n  c r e a t i o n ,  m o d i f i c a t i o n ,  p r e - e x e c u t i o n ,  a n d  p o s t - e x e c u t i o n ,  a n d  a n a l y z e d  
+d i f f e r e n t  s t r a t e g i e s  f o r  h o w  o f t e n  t h e  r i s k  m o d e l  s h o u l d  r u n ,  i n c l u d i n g  e v e r y - e v e n t ,  p e r i o d i c ,  a n d  
+s e c u r i t y - e v e n t - t r i g g e r e d  i n f e r e n c e .  F i n a l l y ,  I  r e v i e w e d  s i m p l e  d e f e n s e s  a n d  p r i o r  w o r k  o n  
+i n c r e m e n t a l  t e m p o r a l  g r a p h  p r o c e s s i n g  t o  u n d e r s t a n d  w h e r e  p r o v e n a n c e - b a s e d  r u n t i m e  d e t e c t i o n  
+c a n  p r o v i d e  a d d i t i o n a l  c o n t e x t  f o r  d e l a y e d  a t t a c k s .
+N e x t  w e e k ,  I  p l a n  t o  e x t e n d  t h e  a n a l y s i s  o f  d e l a y e d  a t t a c k s  i n v o l v i n g  p e n d i n g ,  p e r s i s t e n t ,  a n d  
+s c h e d u l e d  a c t i o n s  b y  i d e n t i f y i n g  t h e i r  m a i n  v a r i a n t s  a n d  c h a r a c t e r i z i n g  t h e m  w i t h i n  t h e  c o m m o n  
+a t t a c k  m a t r i x .  I  w i l l  a l s o  a n a l y z e  a d d i t i o n a l  a s s i g n e d  a t t a c k s  o u t s i d e  t h i s  f a m i l y  t o  i d e n t i f y  s h a r e d  
+a n d  d i s t i n g u i s h i n g  c h a r a c t e r i s t i c s  a c r o s s  a t t a c k  t y p e s .  B a s e d  o n  t h e s e  f i n d i n g s ,  I  w i l l  c o n t r i b u t e  t o  
+s t a n d a r d i z i n g  t h e  a t t a c k  f i n g e r p r i n t ,  f e a t u r e - v e c t o r  r e p r e s e n t a t i o n , s i m i l a r i t y  c r i t e r i a ,  a n d  
+d e t e c t a b i l i t y  d e s c r i p t o r s  u s e d  a c r o s s  t h e  m e r g e d  a t t a c k  m a t r i x .
+K a r i m  A b d a l l a h
+1 0 / 3 / 2 6
+

@@ -37,6 +37,13 @@ class PipelineHTTPTests(unittest.TestCase):
         code, body = self.request('/api/pipeline/catalog')
         self.assertEqual(code, 200)
         self.assertEqual(json.loads(body), catalog())
+        runtime_ids = {s['id'] for s in json.loads(body)['sources'] if s['kind'] == 'runtime'}
+        self.assertEqual(runtime_ids, {
+            'runtime:experiment-001-events-sample.jsonl',
+            'runtime:experiment-002-shopping-handoff/run_fae8cc98-33da-4a90-88c6-8aec2f8fc52a/events.jsonl',
+            'runtime:framework-comparison/langgraph-events-sample.jsonl',
+            'runtime:framework-comparison/microsoft_agent_framework-events-sample.jsonl',
+        })
         for key, item in sources().items():
             for cutoff in (0, 1, None):
                 query = {'source': key}

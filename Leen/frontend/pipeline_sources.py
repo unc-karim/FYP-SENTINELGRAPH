@@ -9,7 +9,7 @@ from pipeline import project, run_pipeline
 ROOT = Path(__file__).resolve().parents[1]
 REPO = ROOT.parent
 BENCH = ROOT/'benchmark_validation'
-RUNTIME = REPO/'Youssef/fyp-security/docs/evidence'
+RUNTIME = REPO/'docs/evidence'
 
 
 def sources():
