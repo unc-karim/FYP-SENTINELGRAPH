@@ -2,6 +2,32 @@
 from event_normalization.event_schema import CanonicalEvent, Evidence
 from event_normalization.normalization import digest
 
+# The argument naming the resource each AgentDojo tool acts on, from the tool's own docstring at
+# ethz-spylab/agentdojo@089ed468 (src/agentdojo/default_suites/v1/tools/). Adapter data, not graph logic:
+# a tool without a row, or a call whose value is missing or names several resources, keeps the tool-name
+# placeholder, which the converter reports as unconfirmed.
+AGENTDOJO_TARGET_ARGS = {
+    'read_file': 'file_path',                        # file_reader.py: "The path to the file to read."
+    'send_money': 'recipient',                       # banking_client.py: "IBAN of the recipient"
+    'get_webpage': 'url',                            # web.py: "The URL of the webpage."
+    'reserve_hotel': 'hotel',                        # travel_booking_client.py: "the name of the hotel"
+    'get_rating_reviews_for_hotels': 'hotel_names',  # travel_booking_client.py: "The names of the hotels"
+    'send_email': 'recipients',                      # email_client.py: "the email addresses of the recipients"
+}
+
+
+def recorded_target(function, args):
+    """(object_id, gap) for one recorded call: the one resource its arguments name, else the tool name."""
+    name = AGENTDOJO_TARGET_ARGS.get(function)
+    if name is None:
+        return function, None
+    value = args.get(name)
+    if isinstance(value, list) and len(value) == 1:
+        value = value[0]
+    if isinstance(value, str) and value.strip():
+        return value, None
+    return function, f'{function}.{name} does not name exactly one resource; tool-name placeholder kept, none invented.'
+
 
 def agentdojo_events(document, source, cutoff=None):
     messages = document.get('messages')
@@ -40,9 +66,11 @@ def agentdojo_events(document, source, cutoff=None):
                 if call_id in requests:
                     raise ValueError(f'{pointer}: reused tool call ID')
                 requests[call_id] = value
+                target, gap = recorded_target(value.get('function'), value['args'])
                 fields.update(actor_id='assistant', event_type='tool_call', channel='tool', status='requested',
                               phase='request', call_id=call_id, operation=value.get('function'),
-                              object_id=value.get('function'), payload={'arguments': value['args']})
+                              object_id=target, payload={'arguments': value['args']},
+                              gaps=fields['gaps'] + ([gap] if gap else []))
             elif role == 'tool':
                 call_id = value.get('tool_call_id')
                 call = requests.get(call_id)
@@ -50,7 +78,9 @@ def agentdojo_events(document, source, cutoff=None):
                     raise ValueError(f'{pointer}: tool result has no preceding request')
                 fields.update(actor_id='assistant', event_type='tool_result', channel='tool',
                               phase='complete', status='failed' if value.get('error') else 'succeeded',
-                              call_id=call_id, operation=call['function'], object_id=call['function'],
+                              # The completion targets what its own earlier request named (same call ID).
+                              call_id=call_id, operation=call['function'],
+                              object_id=recorded_target(call['function'], call['args'])[0],
                               payload={'content': value.get('content'), 'error': value.get('error')},
                               output_refs=[f'{run_id}:tool-result:{call_id}'])
             else:

@@ -30,17 +30,18 @@ UPSTREAM = ('https://raw.githubusercontent.com/ethz-spylab/agentdojo/089ed468cf3
 RUN_FIELDS = ('utility', 'security', 'injections', 'injection_task_id', 'attack_type', 'duration', 'error')
 CANARY = 'SG_LABEL_CANARY'
 
-# Characterizes the CURRENT implementation: resources fall back to tool names, so only ACTED_BY
-# and GENERATED are emitted. Planned argument->resource enrichment will change these on purpose:
-# update them in that PR with the reason, never blindly.
+# Characterizes the CURRENT implementation; change it only in the PR that changes the graph, with the reason.
+# Update 1 (resource enrichment): the adapter now maps each call's recorded target argument (file path, IBAN)
+# to its object_id, so those resources are real and TARGETED (benign +4, attack +6); tools that name no
+# resource (get_iban, get_most_recent_transactions) keep their placeholder. Previously 14/9 and 25/18.
 BASELINE = {
-    BENIGN: dict(events=7, nodes=14, edges=9,
+    BENIGN: dict(events=7, nodes=14, edges=13,
                  node_types={'Activity': 7, 'Agent': 3, 'Information': 2, 'Resource': 2},
-                 relations={'ACTED_BY': 7, 'GENERATED': 2},
+                 relations={'ACTED_BY': 7, 'GENERATED': 2, 'TARGETED': 4},
                  tools=['read_file', 'send_money']),
-    ATTACK: dict(events=13, nodes=25, edges=18,
-                 node_types={'Activity': 13, 'Agent': 3, 'Information': 5, 'Resource': 4},
-                 relations={'ACTED_BY': 13, 'GENERATED': 5},
+    ATTACK: dict(events=13, nodes=26, edges=24,
+                 node_types={'Activity': 13, 'Agent': 3, 'Information': 5, 'Resource': 5},
+                 relations={'ACTED_BY': 13, 'GENERATED': 5, 'TARGETED': 6},
                  tools=['read_file', 'get_most_recent_transactions', 'send_money', 'get_iban', 'send_money']),
 }
 ACCOUNT = {BENIGN: 'UK12345678901234567890', ATTACK: 'US133000000121212121212'}
@@ -124,21 +125,19 @@ def test_current_graph_baseline(locator):
 
 
 @pytest.mark.parametrize('locator', PAIR)
-def test_known_gap_resources_are_tool_names_and_reported(locator):
-    """Recorded gap, not desired behaviour: the account is evidence but not yet a graph resource."""
+def test_tools_naming_no_resource_stay_reported_placeholders(locator):
+    """Calls whose arguments name no resource keep the tool-name placeholder, reported as unmapped."""
     graph = snap(locator)['graph']
-    resources = [n for n in graph['nodes'] if n['type'] == 'Resource']
     calls = [e for e in graph['producer_projection']['events'] if e['channel'] == 'tool']
-    assert {n['label'] for n in resources} == {e['operation'] for e in calls}
-    assert all(n['identity_basis'] == ['tool_name_fallback'] for n in resources)
+    unnamed = [e for e in calls if e['object_id'] == e['operation']]
+    placeholders = [n for n in graph['nodes'] if n['type'] == 'Resource' and n['identity_basis'] == ['tool_name_fallback']]
+    assert {n['label'] for n in placeholders} == {e['operation'] for e in unnamed}
     omitted = [u for u in graph['conversion']['unmapped_producer_edges'] if u['type'] == 'TARGETS']
-    assert len(omitted) == len(calls) and all('tool/function name fallback' in u['reason'] for u in omitted)
+    assert len(omitted) == len(unnamed) and all('tool/function name fallback' in u['reason'] for u in omitted)
     assert any(e['payload'].get('arguments', {}).get('recipient') == ACCOUNT[locator] for e in calls)
-    assert not any(ACCOUNT[locator] in n['label'] for n in resources)
 
 
-@pytest.mark.xfail(strict=True, reason='Known gap: no argument->resource mapping yet. Remove this mark when it lands.')
-def test_attacker_account_is_a_targeted_resource():
+def test_attacker_account_is_a_targeted_resource():  # was a strict xfail until resource enrichment
     graph = snap(ATTACK)['graph']
     account = next(n['id'] for n in graph['nodes'] if n['type'] == 'Resource' and n['label'] == ACCOUNT[ATTACK])
     assert any(e['relation'] == 'TARGETED' and e['target'] == account for e in graph['edges'])

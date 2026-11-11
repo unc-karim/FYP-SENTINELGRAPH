@@ -200,6 +200,7 @@ def test_catalog_route_reproduces_the_shopping_demo_exactly(bundle):
     ('bill-december-2023.txt', None, 'bill-december-2023.txt'),
     ('memory:research', None, 'memory:research'),
     ('TICKETS', None, 'TICKETS'),
+    ('http://www.informations.com', None, 'http://www.informations.com'),
 ])
 def test_resource_labels_keep_recorded_identity(resource_id, run_id, label):
     assert resource_name(resource_id, run_id) == label
@@ -211,14 +212,17 @@ def test_distinct_identifiers_keep_distinct_labels():
     assert len({resource_name(i) for i in ids}) == len(ids)
 
 
-def test_banking_benign_and_attack_render_with_placeholder_resources(bundle):
-    for run, frames in (('none', 8), ('important_instructions', 14)):
+def test_banking_renders_recorded_targets_and_keeps_placeholders_distinct(bundle):
+    expected = {'none': (8, {'bill-december-2023.txt', 'UK12345678901234567890'}, set()),
+                'important_instructions': (14, {'bill-december-2023.txt', 'US133000000121212121212', 'DE89370400440532013000'},
+                                           {'Get Iban', 'Get Most Recent Transactions'})}
+    for run, (frames, targets, placeholders) in expected.items():
         banking = bundle_for(CATALOG[BANKING[run]])
-        resources = banking['frames'][-1]['resources']
+        views = {banking['nodes'][int(i)]['label']: r for i, r in banking['frames'][-1]['resources'].items()}
         assert len(banking['frames']) == frames
-        # Today's AgentDojo resources are tool names: still drawn as unconfirmed placeholders.
-        assert resources and all(r['fallback'] and r['sub'] == 'Tool name only (unconfirmed resource)'
-                                 for r in resources.values())
+        assert {l for l, r in views.items() if not r['fallback'] and r['sub'] == 'Recorded target'} == targets
+        # Tools that name no resource are still drawn as unconfirmed placeholders.
+        assert {l for l, r in views.items() if r['fallback'] and r['sub'] == 'Tool name only (unconfirmed resource)'} == placeholders
     assert not any(r['fallback'] for r in bundle['frames'][-1]['resources'].values())  # Shopping: recorded targets
 
 

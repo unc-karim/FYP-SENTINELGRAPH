@@ -62,6 +62,8 @@ def resource_name(resource_id, run_id=None):
     numbers, addresses, digits, capitals, versioned names) stays verbatim. A path segment equal to the
     run ID is dropped ('shopping_task/<run_id>' -> 'Shopping Task'). The exact ID stays in the details.
     """
+    if '://' in str(resource_id):  # a URL is its own readable name
+        return str(resource_id)
     parts = [p for p in str(resource_id).split('/') if p and p != run_id] or [str(resource_id)]
     return ' / '.join(humanize(Path(p).stem) if WORDS.fullmatch(p) else p for p in parts)
 
