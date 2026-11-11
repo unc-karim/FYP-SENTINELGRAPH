@@ -1,5 +1,5 @@
-"""Leen's normalized sidecar graph projection (sg-tpg/0.3-normalized), moved unchanged from
-Leen/adapter/pipeline.py. Orchestration lives in integration.normalization_pipeline.
+"""Leen's normalized sidecar graph projection (sg-tpg/0.3-normalized).
+Orchestration and the CLI live in integration.normalization_pipeline.
 """
 from event_normalization.normalization import digest
 

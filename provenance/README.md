@@ -1,9 +1,12 @@
 # Temporal provenance graph and historical cutoffs
 
-Leen's separately developed [temporal provenance package](../Leen/README.MD)
-contains an existing graph sidecar and validation artifacts. Its sidecar format
-differs from the forecasting notebook's input contract; an adapter and team
-review are still required. That package is retained intact at its original path.
+Leen's temporal provenance work now lives here and in the shared component folders:
+the normalized sidecar projection ([sidecar_projection.py](sidecar_projection.py)), the legacy
+Layer-1 adapter ([trace_to_graph.py](trace_to_graph.py)), canonical validation
+([canonical_validation/](canonical_validation/README.md)) and her local viewer ([lab/](lab/server.py));
+research documents are in [research/temporal-provenance](../research/temporal-provenance/README.md).
+The sidecar format differs from the forecasting notebook's input contract; the
+audit graph ([conversion.py](conversion.py)) and snapshots ([snapshots.py](snapshots.py)) build on it.
 
 **Workspace for Youssef's Week 6 graph component.** Place new graph-construction
 code, producer-format documentation, adapter mappings and small focused examples

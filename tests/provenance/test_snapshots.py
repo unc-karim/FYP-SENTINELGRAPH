@@ -17,8 +17,8 @@ from provenance.conversion import build_audit_graph, dumps
 from provenance.snapshots import MODE, SNAPSHOT_SCHEMA, snapshot_benchmark, snapshot_jsonl
 from test_conversion import ROOT, RUNTIME_STREAMS, SHOPPING
 
-LAYER1 = sorted((ROOT / 'Leen/canonical_validation/inputs').glob('*/trace.jsonl'))
-BENCHMARKS = sorted((ROOT / 'Leen/benchmark_validation/sources').glob('agent*.json'))
+LAYER1 = sorted((ROOT / 'provenance/canonical_validation/inputs').glob('*/trace.jsonl'))
+BENCHMARKS = sorted((ROOT / 'event_normalization/benchmark_validation/sources').glob('agent*.json'))
 IMPLEMENTED = {'ACTED_BY', 'USED', 'GENERATED', 'READ_FROM', 'WROTE_TO', 'TARGETED', 'HAS_VERSION'}
 
 

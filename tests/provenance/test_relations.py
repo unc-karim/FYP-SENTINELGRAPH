@@ -14,8 +14,8 @@ from integration.normalization_pipeline import project, run_pipeline
 from provenance.conversion import RELATION_TYPES, build_audit_graph, dumps
 from test_conversion import ROOT, RUNTIME_STREAMS, SHOPPING, envelope, run_id
 
-LAYER1 = sorted((ROOT / 'Leen/canonical_validation/inputs').glob('*/trace.jsonl'))
-BENCHMARKS = sorted((ROOT / 'Leen/benchmark_validation/sources').glob('agent*.json'))
+LAYER1 = sorted((ROOT / 'provenance/canonical_validation/inputs').glob('*/trace.jsonl'))
+BENCHMARKS = sorted((ROOT / 'event_normalization/benchmark_validation/sources').glob('agent*.json'))
 BLOCKED = {'SENT_TO', 'DELETED', 'PRECEDES', 'CAN_REACH'}
 
 

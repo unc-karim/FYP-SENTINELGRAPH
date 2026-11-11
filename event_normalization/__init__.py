@@ -1,1 +1,1 @@
-"""event_normalization package (moved from Leen/adapter during the repository reorganization)."""
+"""Canonical event schema, normalization, logical action history and benchmark adapters."""

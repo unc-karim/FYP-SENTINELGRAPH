@@ -41,6 +41,6 @@ resources/experiment_002/shopping/.locks/
 # Preserve the existing research deliverable alongside its unpacked copy.
 !research/forecasting/week3/outputs/Karim_Week3_Research_Package.zip
 
-# The local provenance viewer ships its static source assets in this directory.
-!Leen/frontend/dist/
-!Leen/frontend/dist/**
+# The local provenance viewer (formerly Leen/frontend) ships its static source assets in this directory.
+!provenance/lab/dist/
+!provenance/lab/dist/**

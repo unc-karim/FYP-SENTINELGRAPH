@@ -1,1 +1,1 @@
-"""versioning package (moved from Leen/adapter during the repository reorganization)."""
+"""Immutable observed memory-version tracking."""
