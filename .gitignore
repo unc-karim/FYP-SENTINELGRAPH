@@ -15,10 +15,10 @@ __pycache__/
 *.zip
 *.partial
 .cache/
+.DS_Store
 .runtime/
 logs/*
 !logs/README.md
-!logs/.gitkeep
 experiments/*/outputs/*
 !experiments/*/outputs/.gitkeep
 experiments/framework_comparison/*/outputs/*
@@ -27,7 +27,6 @@ experiments/*/logs/*
 !experiments/*/logs/.gitkeep
 graphs/*
 !graphs/README.md
-!graphs/.gitkeep
 *.egg-info/
 build/
 dist/

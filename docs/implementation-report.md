@@ -45,8 +45,8 @@ fyp-security/
 |       |-- fixtures/      README.md
 |       |-- outputs/       .gitkeep, run_<UUID>/ (runs ignored)
 |       `-- logs/          .gitkeep
-|-- logs/                  README.md, .gitkeep
-|-- graphs/                README.md, .gitkeep
+|-- logs/                  README.md
+|-- graphs/                README.md
 |-- notebooks/             README.md
 |-- scripts/
 |   |-- setup/             README.md, constraints.txt, download_artifacts.py
