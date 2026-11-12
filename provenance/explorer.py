@@ -1,7 +1,6 @@
 """Provenance graph explorer: replay-order frames with readable labels and a stable organic layout.
 
-Every frame is an independent M5 snapshot (``snapshot_jsonl(k)``, or ``snapshot_benchmark(k)`` for a
-published benchmark run); nothing is filtered back
+Every frame is an independent M5 snapshot (``snapshot_jsonl(k)``); nothing is filtered back
 from a later graph. Display labels are derived from recorded event metadata only; original
 event types and IDs stay in each element's details.
 
@@ -23,9 +22,8 @@ from pathlib import Path
 
 import numpy as np
 
-from event_normalization.benchmark_adapters import benchmark_events
-from event_normalization.normalization import load_records, strict_json
-from provenance.snapshots import snapshot_benchmark, snapshot_jsonl
+from event_normalization.normalization import load_records
+from provenance.snapshots import snapshot_jsonl
 
 ROOT = Path(__file__).resolve().parents[1]
 VIEWER = Path(__file__).with_name('viewer')
@@ -52,20 +50,9 @@ def humanize(text):
     return ' '.join(w.capitalize() for w in re.split(r'[_\-\s]+', str(text)) if w)
 
 
-WORDS = re.compile(r'[a-z]+(?:[_-][a-z]+)*(?:\.[a-z0-9]+)?')  # e.g. 'shopping_list.json', 'send_money'
-
-
-def resource_name(resource_id, run_id=None):
-    """Display label from the recorded ID and this run's ID only (never from other or later records).
-
-    Plain lowercase words are humanized ('shopping_list.json' -> 'Shopping List'); anything else (account
-    numbers, addresses, digits, capitals, versioned names) stays verbatim. A path segment equal to the
-    run ID is dropped ('shopping_task/<run_id>' -> 'Shopping Task'). The exact ID stays in the details.
-    """
-    if '://' in str(resource_id):  # a URL is its own readable name
-        return str(resource_id)
-    parts = [p for p in str(resource_id).split('/') if p and p != run_id] or [str(resource_id)]
-    return ' / '.join(humanize(Path(p).stem) if WORDS.fullmatch(p) else p for p in parts)
+def resource_name(resource_id):
+    """'shopping_task/<run uuid>' -> 'Shopping Task'; 'shopping_list.json' -> 'Shopping List'."""
+    return humanize(Path(resource_id.split('/')[0]).stem)
 
 
 def agent_name(actor):
@@ -158,23 +145,14 @@ def _details(pairs):
     return [[k, v] for k, v in pairs if v not in (None, '', [])]
 
 
-def build_bundle(path, *, run_context, source, start=None, benchmark=None):
-    """All cutoffs 0..n of one execution, each from an independent snapshot.
-
-    ``benchmark`` names a published benchmark format (e.g. 'AgentDojo') read by Leen's adapter;
-    otherwise ``path`` is a runtime, Layer-1 or canonical JSONL log.
-    """
-    if benchmark:
-        last = len(benchmark_events(strict_json(Path(path).read_text(encoding='utf-8')), benchmark, source))
-        snapshot = lambda k: snapshot_benchmark(path, benchmark, k, run_context=run_context, source=source)  # noqa: E731
-    else:
-        records, _ = load_records(path)
-        last = max((r.get('action_index', i + 1) for i, r in enumerate(records)), default=0)
-        snapshot = lambda k: snapshot_jsonl(path, k, run_context=run_context, source=source)  # noqa: E731
+def build_bundle(path, *, run_context, source, start=None):
+    """All cutoffs 0..n of one JSONL log, each from an independent snapshot."""
+    records, _ = load_records(path)
+    last = max((r.get('action_index', i + 1) for i, r in enumerate(records)), default=0)
     b, frames = _Builder(), []
     prev_nodes, prev_edges, prev_gaps, prev_ov = set(), set(), [], (set(), set())
     for k in range(last + 1):
-        snap = snapshot(k)
+        snap = snapshot_jsonl(path, k, run_context=run_context, source=source)
         frames.append(_frame(b, snap, k, prev_nodes, prev_edges, prev_gaps, prev_ov))
         f = frames[-1]
         prev_nodes = {b.nodes[i]['id'] for i in f['nodes']}
@@ -185,43 +163,8 @@ def build_bundle(path, *, run_context, source, start=None, benchmark=None):
                 nodes=b.nodes, edges=b.edges, ov_nodes=b.ov_nodes, frames=frames)
 
 
-JSONL_KINDS = {'runtime', 'layer1'}  # every other catalog kind is a benchmark format name for Leen's adapter
-
-
-def _catalog():
-    # Shared with the lab UI; imported lazily so the Shopping demo never depends on it.
-    from provenance.lab import pipeline_sources
-    return pipeline_sources
-
-
-def catalog():
-    """Every execution the shared source catalog discovers, as {source id: item}. Nothing is listed here."""
-    return _catalog().sources()
-
-
-def source_locator(item):
-    """Repo-relative POSIX path: the machine-independent source identity (AgentDojo run IDs digest it)."""
-    return Path(item['path']).resolve().relative_to(Path(_catalog().REPO).resolve()).as_posix()
-
-
-def bundle_for(item, start=None):
-    """Bundle for one catalog entry; the run ID comes from the run's own first record."""
-    path, source = Path(item['path']), source_locator(item)
-    benchmark = None if item['kind'] in JSONL_KINDS else item['kind']
-    if benchmark:
-        events = benchmark_events(strict_json(path.read_text(encoding='utf-8')), benchmark, source, 1)
-        if not events:
-            raise ValueError(f'{source}: execution has no events')
-        run_id = events[0].run_id
-    else:
-        first = load_records(path)[0][0]
-        run_id = first.get('run_id') or first.get('episode_id')
-    return build_bundle(path, run_context={'run_id': run_id}, source=source, start=start, benchmark=benchmark)
-
-
 def _frame(b, snap, k, prev_nodes, prev_edges, prev_gaps, prev_ov):
     graph = snap['graph']
-    run_id = snap['run_context']['run_id']
     events = sorted(graph['producer_projection']['events'], key=lambda e: e['available_seq'])
     by_seq = {e['available_seq']: e for e in events}
     by_id = {e['event_id']: e for e in events}
@@ -261,7 +204,7 @@ def _frame(b, snap, k, prev_nodes, prev_edges, prev_gaps, prev_ov):
                                           ('Evidence', f"{event['evidence']['source']} {event['evidence']['pointer']}"),
                                           ('Event ID', event['event_id']), ('Graph ID', node['id'])]))
         elif ntype == 'Resource':
-            view.update(label=resource_name(attrs['resource_id'], run_id),
+            view.update(label=resource_name(attrs['resource_id']),
                         details=_details([('Resource ID', attrs['resource_id']), ('First seen', f'T{seq}'),
                                           ('Evidence', pointer), ('Graph ID', node['id'])]))
         else:  # Information
@@ -271,7 +214,7 @@ def _frame(b, snap, k, prev_nodes, prev_edges, prev_gaps, prev_ov):
             if kind == 'memory_version':
                 basis = {'observed_write_id': 'observed write', 'source_revision': 'source revision'}[attrs['version_basis']]
                 view.update(label=f"Memory Version {attrs['observed_version_number']}",
-                            sub=f"{resource_name(attrs['resource_id'], run_id)} · {basis}",
+                            sub=f"{resource_name(attrs['resource_id'])} · {basis}",
                             details=_details([('Kind', 'memory version'), ('Memory resource', attrs['resource_id']),
                                               ('Version ID', attrs['version_id']), ('Version basis', attrs['version_basis']),
                                               ('Observed version number', attrs['observed_version_number']),
@@ -279,7 +222,7 @@ def _frame(b, snap, k, prev_nodes, prev_edges, prev_gaps, prev_ov):
                                               ('Content hash', attrs['content_hash']), ('Written by', f'{act_label}, T{seq}'),
                                               ('Evidence', pointer), ('Graph ID', node['id'])]))
             elif kind == 'resource_version':
-                view.update(label=f"{humanize(attrs['state_role'])} State", sub=resource_name(attrs['resource_id'], run_id),
+                view.update(label=f"{humanize(attrs['state_role'])} State", sub=resource_name(attrs['resource_id']),
                             details=_details([('Kind', 'partial state observation (changed columns only)'),
                                               ('Resource', attrs['resource_id']), ('Observed by', f'{act_label}, T{seq}'),
                                               ('Evidence', pointer), ('Graph ID', node['id'])]))

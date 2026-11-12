@@ -97,17 +97,12 @@ def test_no_targeted_or_read_from_on_tool_name_fallback():
         for edge in edges(audit, 'TARGETED') + edges(audit, 'READ_FROM'):
             event = events[edge['supporting_event_ids'][0]]
             assert nodes[edge['target']]['attrs']['resource_id'] not in {event['tool_id'], event['operation']}
-    # AgentDojo: TARGETED only to resources a call's recorded arguments name; other calls stay placeholders.
     for path in BENCHMARKS:
         if 'agentdojo' in path.name:
-            env, audit = benchmark(path)
-            calls = [e for e in env['events'] if e['channel'] == 'tool']
-            named = {e['object_id'] for e in calls if e['object_id'] != e['operation']}
-            nodes = {n['id']: n for n in audit['nodes']}
-            assert {nodes[e['target']]['attrs']['resource_id'] for e in edges(audit, 'TARGETED')} == named
-            fallback = [n for n in audit['nodes'] if n['type'] == 'Resource' and n['attrs']['resource_id'] not in named]
-            assert all(n['identity_basis'] == ['tool_name_fallback'] for n in fallback)
-            assert not edges(audit, 'READ_FROM') and not edges(audit, 'WROTE_TO')  # no receipts in these runs
+            _, audit = benchmark(path)
+            assert not edges(audit, 'TARGETED')
+            fallback = [n for n in audit['nodes'] if n['type'] == 'Resource']
+            assert fallback and all(n['identity_basis'] == ['tool_name_fallback'] for n in fallback)
 
 
 # --- memory versions and historical reads -------------------------------------------

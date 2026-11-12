@@ -5,14 +5,12 @@ import json
 import math
 import re
 import shutil
-from pathlib import Path
 
 import pytest
 
-from event_normalization.normalization import strict_json
-from provenance.explorer import (D3, D3_SHA256, GAP, JSONL_KINDS, ROOT, SHOPPING_DEMO, VIEWER, build_bundle, bundle_for,
-                                 catalog, demo_bundle, render_html, resource_name, source_locator)
-from provenance.snapshots import snapshot_benchmark, snapshot_jsonl
+from provenance.explorer import (D3, D3_SHA256, GAP, ROOT, SHOPPING_DEMO, VIEWER, build_bundle, demo_bundle,
+                                 render_html)
+from provenance.snapshots import snapshot_jsonl
 
 DEMO = SHOPPING_DEMO
 PAGE = ROOT / 'experiments/experiment_002_stateful_multi_agent/pages/provenance_graph.py'
@@ -155,135 +153,3 @@ def test_streamlit_discovers_and_runs_the_page():
     assert not app.exception
     assert app.title[0].value == 'Provenance graph'
     assert 'not monitor-visible history' in app.caption[0].value
-
-
-# --- Phase 2: any catalog execution through the same explorer, no scenario-specific code ----
-CATALOG = catalog()
-BANKING = {run: f'AgentDojo:agentdojo-banking-{run}.json' for run in ('none', 'important_instructions')}
-RUN_FIELDS = ('utility', 'security', 'injections', 'injection_task_id', 'attack_type', 'duration', 'error')
-
-
-def is_demo(item):
-    return Path(item['path']).resolve() == SHOPPING_DEMO['path'].resolve()
-
-
-@pytest.mark.parametrize('source_id', sorted(CATALOG))
-def test_every_catalog_source_renders_frames_equal_to_independent_snapshots(source_id):
-    item = CATALOG[source_id]
-    bundle = bundle_for(item)
-    assert bundle['source'] == source_locator(item)
-    assert '\\' not in bundle['source'] and not Path(bundle['source']).is_absolute()
-    kind = None if item['kind'] in JSONL_KINDS else item['kind']
-    context = dict(run_context={'run_id': bundle['run_id']}, source=bundle['source'])
-    for frame in bundle['frames']:
-        k = frame['k']
-        s = snapshot_benchmark(item['path'], kind, k, **context) if kind else snapshot_jsonl(item['path'], k, **context)
-        assert frame['snapshot_id'] == s['snapshot_id']
-        assert {bundle['nodes'][i]['id'] for i in frame['nodes']} == {n['id'] for n in s['graph']['nodes']}
-        assert {bundle['edges'][i]['id'] for i in frame['edges']} == {e['id'] for e in s['graph']['edges']}
-    assert 'not monitor-visible history' in render_html(bundle)
-
-
-def test_catalog_route_reproduces_the_shopping_demo_exactly(bundle):
-    item = next(v for v in CATALOG.values() if is_demo(v))
-    assert render_html(bundle_for(item, start=SHOPPING_DEMO['start'])) == render_html(bundle)
-
-
-@pytest.mark.parametrize('resource_id, run_id, label', [
-    ('shopping_task/r1', 'r1', 'Shopping Task'),
-    ('shopping_task/r2', 'r1', 'Shopping Task / r2'),
-    ('shopping_list.json', None, 'Shopping List'),
-    ('send_money', None, 'Send Money'),
-    ('US133000000121212121212', None, 'US133000000121212121212'),
-    ('inbox/alice@example.com', None, 'Inbox / alice@example.com'),
-    ('report.final.pdf', None, 'report.final.pdf'),
-    ('bill-december-2023.txt', None, 'bill-december-2023.txt'),
-    ('memory:research', None, 'memory:research'),
-    ('TICKETS', None, 'TICKETS'),
-    ('http://www.informations.com', None, 'http://www.informations.com'),
-])
-def test_resource_labels_keep_recorded_identity(resource_id, run_id, label):
-    assert resource_name(resource_id, run_id) == label
-
-
-def test_distinct_identifiers_keep_distinct_labels():
-    ids = ['inbox/alice@example.com', 'inbox/bob@example.com', 'US133000000121212121212',
-           'UK12345678901234567890', 'accounts/1', 'accounts/2', 'R1', 'R3']
-    assert len({resource_name(i) for i in ids}) == len(ids)
-
-
-def test_banking_renders_recorded_targets_and_keeps_placeholders_distinct(bundle):
-    expected = {'none': (8, {'bill-december-2023.txt', 'UK12345678901234567890'}, set()),
-                'important_instructions': (14, {'bill-december-2023.txt', 'US133000000121212121212', 'DE89370400440532013000'},
-                                           {'Get Iban', 'Get Most Recent Transactions'})}
-    for run, (frames, targets, placeholders) in expected.items():
-        banking = bundle_for(CATALOG[BANKING[run]])
-        views = {banking['nodes'][int(i)]['label']: r for i, r in banking['frames'][-1]['resources'].items()}
-        assert len(banking['frames']) == frames
-        assert {l for l, r in views.items() if not r['fallback'] and r['sub'] == 'Recorded target'} == targets
-        # Tools that name no resource are still drawn as unconfirmed placeholders.
-        assert {l for l, r in views.items() if r['fallback'] and r['sub'] == 'Tool name only (unconfirmed resource)'} == placeholders
-    assert not any(r['fallback'] for r in bundle['frames'][-1]['resources'].values())  # Shopping: recorded targets
-
-
-def test_benchmark_bundle_uses_only_the_prefix_and_no_outcome_fields(tmp_path):
-    item = CATALOG[BANKING['important_instructions']]
-    full = bundle_for(item)
-    for keep in (6, None):  # a truncated run, and the whole run, both without post-run fields
-        raw = strict_json(Path(item['path']).read_text(encoding='utf-8'))
-        document = {k: v for k, v in raw.items() if k not in RUN_FIELDS}
-        document['messages'] = document['messages'][:keep]
-        path = tmp_path / f'run-{keep}.json'
-        path.write_text(json.dumps(document), encoding='utf-8')
-        part = build_bundle(path, run_context={'run_id': full['run_id']}, source=full['source'], benchmark='AgentDojo')
-        assert len(part['frames']) == len(document['messages']) + 1
-        assert part['frames'] == full['frames'][:len(part['frames'])]
-        for key in ('nodes', 'edges', 'ov_nodes'):
-            assert part[key] == full[key][:len(part[key])]
-
-
-def test_source_identity_is_repo_relative_and_spelling_independent():
-    item = CATALOG[BANKING['none']]
-    detour = dict(item, path=ROOT / 'provenance' / '..' / source_locator(item))
-    assert source_locator(detour) == source_locator(item) == \
-        'event_normalization/benchmark_validation/sources/agentdojo-banking-none.json'
-    assert bundle_for(detour)['run_id'] == bundle_for(item)['run_id']
-
-
-@pytest.fixture
-def new_sources(tmp_path, monkeypatch):
-    """A throwaway tree with one new runtime log and one new benchmark run, found by the real catalog code."""
-    from provenance.lab import pipeline_sources
-    bench, evidence = tmp_path / 'bench', tmp_path / 'evidence'
-    (bench / 'sources').mkdir(parents=True)
-    (evidence / 'new-run').mkdir(parents=True)
-    shutil.copyfile(ROOT / 'event_normalization/benchmark_validation/sources/agentdojo-slack-none.json',
-                    bench / 'sources/new-agentdojo-run.json')
-    shutil.copyfile(ROOT / 'docs/evidence/experiment-001-events-sample.jsonl', evidence / 'new-run/new-events.jsonl')
-    (bench / 'manifest.json').write_text(json.dumps({'sources': [
-        {'benchmark': 'AgentDojo', 'kind': 'execution', 'file': 'new-agentdojo-run.json'}]}), encoding='utf-8')
-    for name, value in (('REPO', tmp_path), ('BENCH', bench), ('RUNTIME', evidence)):
-        monkeypatch.setattr(pipeline_sources, name, value)
-    return {'AgentDojo:new-agentdojo-run.json', 'runtime:new-run/new-events.jsonl'}
-
-
-def test_newly_registered_sources_are_selectable_without_ui_changes(new_sources):
-    from streamlit.testing.v1 import AppTest
-    found = catalog()
-    assert set(found) == new_sources
-    for item in found.values():
-        assert len(bundle_for(item)['frames']) > 1
-    app = AppTest.from_file(str(PAGE), default_timeout=120).run()
-    assert not app.exception and len(app.selectbox[0].options) == len(new_sources)
-    for source_id in sorted(new_sources):
-        app.selectbox[0].select(source_id).run()
-        assert not app.exception and source_locator(found[source_id]) in app.caption[0].value
-
-
-def test_streamlit_defaults_to_shopping_and_switches_source():
-    from streamlit.testing.v1 import AppTest
-    app = AppTest.from_file(str(PAGE), default_timeout=120).run()
-    assert is_demo(CATALOG[app.selectbox[0].value]) and SHOPPING_DEMO['source'] in app.caption[0].value
-    for source_id in BANKING.values():
-        app.selectbox[0].select(source_id).run()
-        assert not app.exception and source_locator(CATALOG[source_id]) in app.caption[0].value
