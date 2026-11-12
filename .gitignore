@@ -43,3 +43,6 @@ resources/experiment_002/shopping/.locks/
 # The local provenance viewer (formerly Leen/frontend) ships its static source assets in this directory.
 !provenance/lab/dist/
 !provenance/lab/dist/**
+
+# Local runs of the forecasting proof-of-concept notebook
+notebooks/forecasting/sentinelgraph_poc_outputs/

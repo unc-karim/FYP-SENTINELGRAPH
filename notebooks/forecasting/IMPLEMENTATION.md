@@ -6,6 +6,97 @@
 **Executable deliverable:** `SentinelGraph_Week6_Forecasting.ipynb`  
 **Execution status:** authored and statically reviewed; no notebook cells, tests, models, training, benchmarks, or synthetic experiments were executed during development.
 
+
+## Update: team snapshot integration (11 November 2026)
+
+The notebook now has a third input mode, `team_verified`, aligned with the team producer inspected at GitHub commit `b42013e5d3f5b17c0eb6b87ac545a46d592b3e42`. It consumes independently saved `sg-provenance.audit/0.2-provisional` audit graphs produced from `sg-pipeline/1.0` / `sg-tpg/0.3-normalized`, with an explicit actual decision boundary for every completed action. The graph converter calls its output `forecasting_ready=false`; the notebook does **not** change this or treat the audit graph itself as a forecast-ready tensor. The wrapper supplies additional independently documented decision-boundary and outcome evidence. Those external attestations are validated for internal consistency, not independently authenticated by the notebook.
+
+**Status:** the current producer handoff states that actual observation timestamps, authoritative completion/decision boundaries and the independent checker are not yet available for the existing replay data. Therefore existing audit exports alone cannot satisfy the new mode and must not be relabeled as verified. The model, mapping and guard code are authored but unexecuted. The team must supply the missing evidence, pass G1, review the mapping and execute the notebook before any claim of successful integration or forecasting performance.
+
+### Three input modes
+
+- `synthetic_demo` (default): self-contained procedural mechanics check; no real or verified security claims.
+- `verified_json`: the original `sentinelgraph.forecasting.v1` bundle described below. `metadata.g1_evidence_ref` is now additionally required and must point to the team-approved G1 record. Existing producer exports are not already this format.
+- `team_verified`: the team snapshot bundle specified here, with actual decision-time evidence and independent checker outcomes. Use this only after the team has accepted the end-to-end G1 evidence. A reference string is not proof of independence or acceptance.
+
+In both real-data modes, scenario-family grouping, a verified first-impact/coverage oracle, data sufficiency, and group-disjoint training/calibration/threshold/test partitions are required. A small fixture or the 19-run producer compatibility pilot cannot establish model quality. Separate held-out family/source lists remain configurable before results are inspected.
+
+### Team snapshot bundle
+
+Save a UTF-8 JSON document and point `CONFIG['input_path']` to it in Colab. The following is a **shape illustration, not a runnable dataset**; it intentionally omits the many source audit fields and additional boundaries required for an actual run:
+
+```json
+{
+  "schema_version": "sentinelgraph.team-snapshots.v1",
+  "synthetic": false,
+  "metadata": {
+    "producer": "event-pipeline revision",
+    "graph_builder_revision": "audit-converter revision",
+    "verifier_revision": "independent-checker revision",
+    "g1_evidence_refs": ["team-approved-g1-record"]
+  },
+  "runs": [{
+    "run_id": "run-id",
+    "scenario_group": "matched-scenario-group",
+    "family": "scenario-family",
+    "source": "source-name",
+    "authorized_control": false,
+    "completed_actions": 2,
+    "termination_reason": "truncated",
+    "resources": [{"resource_id": "protected-id", "resource_type": "file", "visible_step": 0, "registry_evidence_refs": ["trusted-resource-registry-entry"]}],
+    "outcomes": [{
+      "resource_id": "protected-id",
+      "impact_type": "confidentiality",
+      "first_compromise_step": null,
+      "verified_through_step": 2,
+      "history_verified": true,
+      "terminal_absorbing": false,
+      "evidence_refs": ["independent-policy-and-effect-evidence"],
+      "first_compromise_verified": false,
+      "violating_request_visible_step": null
+    }],
+    "confirmations": [],
+    "decision_snapshots": [{
+      "decision_step": 1,
+      "decision_time": "2026-11-11T12:00:00Z",
+      "boundary_evidence_refs": ["authoritative-action-ledger-entry"],
+      "completed_action_id": "producer-action-id",
+      "completion_event_id": "producer-terminal-event-id",
+      "audit_graph": {"schema_version": "sg-provenance.audit/0.2-provisional"}
+    }]
+  }]
+}
+```
+
+Each real run needs **every** decision snapshot from 1 through `completed_actions`, not just the example shown. Each `audit_graph` must be the complete original dictionary from the team's `build_audit_graph`, reconstructed from the producer projection at that actual `decision_time`. Alternatively, replace the inline `audit_graph` field with `"audit_graph_file": "snapshots/run-1-step-1.json"` and upload those UTF-8 JSON files alongside the manifest in the same relative directory structure. Absolute paths, `..`, paths outside the manifest directory and ambiguous inline-plus-file inputs are rejected. The notebook records a SHA256 hash for each referenced attachment and embeds the loaded audit graphs in its normalized export. It must keep the producer's `forecasting_ready=false`, the complete `sg-pipeline/1.0` producer projection, all nodes, edges, source evidence, conversion rules, action groups and coverage. Build each prefix from the records visible at that decision—not by trimming a later complete graph. The producer's observation cutoff `available_seq` is kept separate from `decision_step`, the externally attested number of completed actions.
+
+The item `completed_action_id` must identify a distinct producer action marked `counts_toward_clock`; `completion_event_id` must identify its visible terminal event, with the event-to-action mapping agreeing. `boundary_evidence_refs` must point to the authoritative decision/ordering evidence. Decision times and observation positions must be nondecreasing. At each boundary the set of producer-observed completed clock actions must exactly match the supplied ledger entries so far; discrepancies are rejected rather than silently reconciled. This conservative rule can exclude otherwise usable delayed-monitor traces until a richer evidence-backed adapter is implemented. All included canonical events need actual timezone-aware `observed_at` timestamps no later than that decision; if `occurred_at` is supplied it cannot be later than observation. Previously observed immutable event records must not disappear or be rewritten. IDs, relations, endpoints, supporting event IDs and first availability are checked. A resource ID may identify at most one graph Resource node per snapshot; a missing node gets a missingness flag.
+
+A separate resource registry supplies fixed, cutoff-visible resource type, registration step and `registry_evidence_refs`, including protected resources not yet touched. It must not be built retrospectively from a completed graph. Exactly one independent outcome per resource supplies first verified confidentiality impact or null, contiguous verified coverage, prior-history and terminal-state attestations and checker evidence. Missing earlier history and truncated follow-up stay unknown. A real impact cannot be inferred from an attack label, a suspicious message, or a successful tool call. `confirmations` records when compromise was visible online, independently of the retrospectively verified first-impact time.
+
+**Evidence responsibilities:** the notebook cannot verify that a supplied reference is genuine, that the registry is complete, that an action ledger is authoritative, that pending/scheduled work is resolved, or that the checker is independent. Those are team G1 obligations. The notebook refuses missing explicit fields and known contradictions; it cannot replace evidence review. Its new boundary checks are embedded cells, not executed results.
+
+### Feature and comparison semantics
+
+- Event-only features count the producer's cutoff-visible canonical channels, statuses and authorization observations globally and for a resource. Resource association uses explicit event `object_id` or memory `resource_id` matching the trusted registry; it does **not** inspect graph relations. Unmatched or missing associations are not treated as proof of absence.
+- Graph features add counts of producer-converted observed typed relations and resource-incident relations. Inferred edges are excluded and counted separately. Blocked/unimplemented relation indicators and missing-resource/gap flags are retained. No payload, raw text, identifier, label, observed value or content hash enters model features.
+- The audit converter reverses producer `ASSOCIATED`, `INPUT` and `VERSION_OF` where justified. It omits unsupported semantic relations. `ORDERED` is observation order, not an authoritative completion sequence; it is not converted into `PRECEDES` by the notebook. Unverified send/delete/capability relations are not invented.
+- `team_verified` is a deliberately narrower graph-statistics baseline than the original synthetic/`verified_json` graph features: it does not claim temporal influence-path features that are unsupported by the audit handoff. Compare event-only and graph-augmented methods on the same team-mode runs, cutoffs, labels and partitions. Do not compare feature-mode scores across different datasets as an ablation.
+- Offline producer snapshots are not live graph-update or concurrent-LLM measurements. The audit graph may retain raw contents and identifiers for evidence; the exported `input_dataset.json` includes that full uploaded material. Share the resulting output ZIP only where the input data are authorized for release.
+
+The uploaded manifest or bundle file's exact byte hash is recorded separately as `source_file_sha256`, and file-based audit attachments are listed with hashes in the manifest; `dataset_sha256` refers to the normalized in-memory bundle saved before partitions are attached. Synthetic mode has no uploaded-file hash. The notebook continues to export its input and artifacts to a timestamped local Colab output directory.
+
+### Reproduction and review
+
+1. Collect the team-approved G1 record, an authoritative completed-action/decision ledger, independently checked per-resource outcomes and source-matched audit graphs produced at the exact decision times.
+2. Construct a `sentinelgraph.team-snapshots.v1` bundle with every required boundary; preserve the original audit graph and its `forecasting_ready=false` field. Review relation mapping, registry identity and all cited evidence with the producer/checker owners.
+3. Upload the notebook and bundle to Colab (plus any referenced audit files, preserving their relative folders); change `CONFIG['mode']` to `team_verified` and `input_path` to the uploaded JSON. Execute top-to-bottom yourself.
+4. Inspect the acceptance checks and dataset/label/partition audits first. Single-class or insufficient group partitions stop the run; collect data rather than changing labels or moving related prefixes.
+5. Report held-out metrics, uncertainty and costs only after G1 and the team's validation protocol are satisfied. Colab timings are not a workstation certification.
+
+Rollback: restore the previously committed notebook and this documentation from Git; no teammate code or recorded experiment evidence was changed. During this update the original local notebook was also copied to `/tmp/SentinelGraph_Week6_Forecasting_before_team_integration.ipynb` for temporary recovery. The local checkout remains behind GitHub `main`; review the fetched `origin/main` before any future merge.
+
+
 ## 1. What is implemented
 
 This is the preliminary resource-specific forecasting baseline assigned in the Week 6 meeting minutes and planned in Karim's weekly progress report. It estimates whether a protected resource experiences its **first verified confidentiality compromise within the next 1, 3, or 5 completed logical actions**, using only information visible at the current action boundary. K=3 is the primary horizon.
@@ -65,7 +156,7 @@ The earlier demo has only one scenario group, so it cannot provide independent t
 5. Inspect the acceptance check status, split audit, class coverage, label exclusions, and the clearly marked synthetic metrics.
 6. Download the timestamped ZIP from `/content/sentinelgraph_outputs/` in the Files panel before the runtime ends. The notebook prints its exact location.
 
-To use verified team data, upload one canonical JSON file to `/content/sentinelgraph_verified.json`, set `mode` to `verified_json`, and point `input_path` at the uploaded file. That mode rejects input marked synthetic. It does **not** cryptographically authenticate the verifier: the team is responsible for supplying honest, independently checked evidence and for satisfying the report's integration acceptance requirements before presenting the result as a real experiment.
+To use the original verified-input format, upload one canonical JSON file to `/content/sentinelgraph_verified.json`, set `mode` to `verified_json`, and point `input_path` at the uploaded file. Add `metadata.g1_evidence_ref` for the team-approved G1 record. For the team audit-snapshot format, use `team_verified` as documented above. That mode rejects input marked synthetic. It does **not** cryptographically authenticate the verifier: the team is responsible for supplying honest, independently checked evidence and for satisfying the report's integration acceptance requirements before presenting the result as a real experiment.
 
 Each full run creates a unique timestamped output directory. Rerun from the top after changing inputs or configuration; selectively rerunning training after changing earlier cells can otherwise leave stale state in any notebook. No cloud files are modified, and no download, email, or external recipient is contacted by the forecasting code. Package installation is the only default network dependency when run in Colab.
 
@@ -75,7 +166,7 @@ Each full run creates a unique timestamped output directory. Rerun from the top 
 |---|---:|---|
 | `seed` | 42 | Synthetic variation, group assignment, estimators, bootstrap derivation |
 | `horizons` | `[1,3,5]` | Fixed weekly protocol; changing this is rejected by training |
-| `mode` | `synthetic_demo` | Self-contained mechanics demonstration |
+| `mode` | `synthetic_demo` | Self-contained demonstration; `team_verified` and `verified_json` require G1 and verified data |
 | `input_path` | `/content/sentinelgraph_verified.json` | Uploaded team-data file |
 | `output_root` | `/content/sentinelgraph_outputs` | Timestamped artifacts |
 | `bootstrap_repeats` | 200 | Pilot group-bootstrap resamples; increase in a frozen final protocol |
@@ -406,7 +497,7 @@ These files are created **only when you run the notebook** in its unique output 
 
 | Artifact | Contents and intended use |
 |---|---|
-| `input_dataset.json` | Exact canonical input before partition annotations; contains synthetic flag and upstream revisions |
+| `input_dataset.json` | Normalized in-memory input before partition annotations; includes team audit contents and upstream revisions |
 | `manifest.json` | Configuration, input/partition hashes, versions, machine/runtime details, scope, known omissions, feature names |
 | `requirements-resolved.txt` | Exact installed versions of the direct numerical/modeling dependencies |
 | `partitions.json` | Run/group/partition mapping |
@@ -439,7 +530,7 @@ These files are created **only when you run the notebook** in its unique output 
 
 CSV blanks represent unavailable/undefined metrics; they must not be read as zero. Empty tables mean the relevant outcome population was absent. Ranking exports are per-cutoff records rather than a single undisclosed aggregation. Only source-specific results are primary; the implementation does not add an ambiguously weighted pooled AP.
 
-`DATASET_HASH` is calculated over sorted-key compact JSON before `assign_partitions` adds evaluator-only partition fields. The saved `input_dataset.json` uses the same representation. The partition hash is separately calculated over a run-sorted mapping. Model serialization uses library estimators and dictionaries rather than custom Python classes, but restored models still require identical feature semantics, input contract and projection/threshold functions. `forecast_prefix` and `predict_forecasts` supply those functions in the notebook. The notebook source itself should be retained with the output ZIP and this document.
+`DATASET_HASH` is calculated over sorted-key compact JSON before `assign_partitions` adds evaluator-only partition fields. The saved `input_dataset.json` uses the same representation. For uploaded bundles, `source_file_sha256` separately records the original file-byte hash; team validation adds internal fields to the normalized bundle before hashing. The partition hash is separately calculated over a run-sorted mapping. Model serialization uses library estimators and dictionaries rather than custom Python classes, but restored models still require identical feature semantics, input contract and projection/threshold functions. `forecast_prefix` and `predict_forecasts` supply those functions in the notebook. The notebook source itself should be retained with the output ZIP and this document.
 
 ## 12. Acceptance checks and verification status
 
