@@ -13,6 +13,9 @@ identifiers must join consistently with Leen's events, Youssef's graphs and
 Karim's evaluation partitions. Keep all operations in an authorized synthetic
 environment and record evidence of the actual completed effects.
 
+Current evidence: [AgentDojo banking benign vs attack comparison](agentdojo_banking/comparison.md),
+generated from the existing pipeline by [compare.py](agentdojo_banking/compare.py).
+
 Use the shared [G1 specification](../integration/fixtures/README.md) and coordinate
 with [outcome verification](../outcome_verification/README.md). An attack
 scenario flag is not a resource-compromise label.
