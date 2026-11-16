@@ -200,6 +200,13 @@ def layer1_event(raw, seq, evidence):
         if effect and effect.get("committed"):
             raise ValueError("failed result conflicts with committed resource effect")
         status = "denied" if raw["tool_result"]["error"] == "ENFORCEMENT_DENIED" else "failed"
+    # Same evidence, same status as the other adapters: a returned tool result without an error, or an
+    # identifier this source assigned to the item the record emits, shows the operation completed.
+    # Neither proves a downstream effect or delivery; effects still need committed receipts.
+    emitted = raw.get("message_id") if kind in {"message_send", "task_delegated"} else \
+        raw.get("model_output_id") if kind == "llm_step" else None
+    if status == "unknown" and (isinstance(raw.get("tool_result"), dict) or emitted):
+        status = "succeeded"
     memory = None
     if kind == "memory_write" and raw.get("memory_id"):
         # This source's memory_write is the emitted write receipt; ID is an immutable artifact ID.
