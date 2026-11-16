@@ -105,6 +105,15 @@ The output contract is resource/cutoff/horizon score and warning, together with
 model version, split, thresholds and evaluation provenance. Scores are advisory;
 they do not perform authorization or independently establish ground truth.
 
+Audit-graph feature interface (`team_event_features` / `team_graph_features`):
+`tests/integration/test_forecasting_compatibility.py` pins the 86 names and their
+order for every source. Resource nodes now carry `target_roles` and TARGETED edges
+`target_role` (`object`/`destination`); with `identity_basis` (`tool_name_fallback`
+= placeholder) they let a resource registry skip recipients and placeholders.
+Status semantics changed for Layer-1 only, so its `status_*` and `GENERATED`
+counts shift; benchmark and native feature values are unchanged. Fields the
+evidence manifest marks quarantined never reach canonical events or features.
+
 ## Agreement checklist before implementation is considered integrated
 
 1. Producers and consumers agree on IDs, action grouping, visibility and

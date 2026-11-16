@@ -93,7 +93,7 @@ def build_graph(events, history, memory, cutoff):
             if origin is not None:
                 edge('INPUT', origin, activity, event, 'explicit_input_reference')
             elif ref in refs:
-                continue
+                continue  # ambiguous: resolve() recorded the gap; never fall back to a guess
             elif ref.startswith('artifacts/'):
                 artifact = node('Entity', [event.session_id, ref], {'kind': 'input_artifact', 'content_ref': ref}, event, ref)
                 edge('INPUT', artifact, activity, event, 'recorded_input_artifact')

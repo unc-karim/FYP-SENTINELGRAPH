@@ -301,7 +301,10 @@ def verify_snapshot_evidence(snapshot, manifest, path):
     required, orphans = set(), []
     for event in snapshot['graph']['producer_projection']['events']:
         record = record_pointer(pointers, event['evidence']['pointer'])
-        orphans.append(event['evidence']['pointer']) if record is None else required.add(record)
+        if record is None:
+            orphans.append(event['evidence']['pointer'])
+        else:
+            required.add(record)
     problems = [f'no manifest record for {p}' for p in orphans] + verify_evidence(manifest, path, pointers=required)
     if problems:
         raise EvidenceIntegrityError(f'{len(problems)} evidence problem(s): ' + '; '.join(problems[:5]))
