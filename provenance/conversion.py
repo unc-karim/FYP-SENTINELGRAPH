@@ -49,7 +49,8 @@ RELATION_TYPES = {
 RELATION_RULES = {
     'ACTED_BY': ('implemented', 'reversed ASSOCIATED: recorded actor of the event'),
     'USED': ('implemented', 'reversed INPUT: recorded input artifact, explicit in-run reference, or resolved '
-                            'memory read (match_basis kept); call arguments excluded'),
+                            'memory read (match_basis kept); call arguments excluded. The item was available to '
+                            'the action as recorded input; not evidence of use or causation'),
     'GENERATED': ('implemented', 'OUTPUT on a succeeded event, or committed memory write / committed state delta'),
     'READ_FROM': ('implemented', 'succeeded completed memory read or resource_read receipt on its recorded, '
                                  'non-tool-name target'),
@@ -147,6 +148,7 @@ def build_audit_graph(envelope: dict, run_context: dict) -> dict:
                                  label=node['label'], attrs=node['attrs'], time=node['time'],
                                  evidence=node['evidence'])
     resource_basis = {nid: set() for nid, n in nodes.items() if n['type'] == 'Resource'}
+    target_roles = {nid: set() for nid in resource_basis}
 
     edges, omitted = {}, {}
 
@@ -212,7 +214,10 @@ def build_audit_graph(envelope: dict, run_context: dict) -> dict:
                 omit(origin, 'target is the tool/function name fallback, not a recorded resource')
                 continue
             resource_basis[dst].add('recorded_target')
-            emit('TARGETED', src, dst, [origin])
+            # A target the event also names as its destination is a recipient, not the object acted on.
+            role_kind = 'destination' if event.get('destination') == target else 'object'
+            target_roles[dst].add(role_kind)
+            emit('TARGETED', src, dst, [origin], target_role=role_kind)
             memory = event['memory'] or {}
             is_read = (memory.get('operation') == 'read' and memory.get('resource_id') == target) \
                 or event['event_type'] in RESOURCE_READ_TYPES
@@ -238,6 +243,7 @@ def build_audit_graph(envelope: dict, run_context: dict) -> dict:
 
     for nid, bases in resource_basis.items():
         nodes[nid]['identity_basis'] = sorted(bases)
+        nodes[nid]['target_roles'] = sorted(target_roles[nid])
 
     activity_action = {}
     for action in work['actions']:

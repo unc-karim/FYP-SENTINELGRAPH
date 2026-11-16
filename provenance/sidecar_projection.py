@@ -9,7 +9,15 @@ PAIRS = {'ASSOCIATED': ('Agent', 'Activity'), 'INPUT': ('Entity', 'Activity'),
          'ORDERED': ('Activity', 'Activity'), 'PREVIOUS_VERSION': ('Entity', 'Entity')}
 
 
+AMBIGUOUS = object()
+
+
 def build_graph(events, history, memory, cutoff):
+    """Identity contract: a run is one namespace. An output or version reference resolves to its single
+    earlier producer for every agent and session in the run, and one ``object_id`` names one Resource node;
+    sessions are attributes, not scopes. A reference two producers claim stays unresolved (gap), as do
+    unknown and not-yet-produced references; no edge is ever made from order alone. Memory version
+    histories stay per session (``track_memory``)."""
     nodes, edges, mappings, refs, gaps = {}, {}, [], {}, []
     run = events[0].run_id if events else None
     versions = {v['write_event_id']: v for v in memory['versions']}
@@ -41,6 +49,23 @@ def build_graph(events, history, memory, cutoff):
                          support=support, attrs={'role': role}, time=time(event), evidence=evidence(event))
         added_edge_ids.append(eid)
 
+    def resource(event, object_id, attrs):
+        # Run-scoped identity; the null slot keeps node IDs of session-less exports unchanged.
+        return node('Resource', [None, object_id], attrs, event, object_id)
+
+    def register(event, ref, entity):
+        if refs.get(ref, entity) != entity:
+            gaps.append(f'{event.event_id}: reference {ref} claimed by two producers; left unresolved')
+            entity = AMBIGUOUS
+        refs[ref] = entity
+
+    def resolve(event, ref, what):
+        origin = refs.get(ref)
+        if origin is AMBIGUOUS:
+            gaps.append(f'{event.event_id}: {what} {ref} is ambiguous; not resolved')
+            return None
+        return origin
+
     for event in events:
         added_nodes.clear()
         added_edge_ids.clear()
@@ -61,12 +86,14 @@ def build_graph(events, history, memory, cutoff):
             edge('INPUT', argument, activity, event, 'recorded_call_arguments')
             derivation_targets.append(argument)
         if event.object_id:
-            resource = node('Resource', [event.session_id, event.object_id], {'resource_id': event.object_id}, event, event.object_id)
-            edge('TARGETS', activity, resource, event, 'recorded_target_not_commit')
+            target = resource(event, event.object_id, {'resource_id': event.object_id})
+            edge('TARGETS', activity, target, event, 'recorded_target_not_commit')
         for ref in event.input_refs:
-            key = (event.session_id, ref)
-            if key in refs:
-                edge('INPUT', refs[key], activity, event, 'explicit_input_reference')
+            origin = resolve(event, ref, 'input')
+            if origin is not None:
+                edge('INPUT', origin, activity, event, 'explicit_input_reference')
+            elif ref in refs:
+                continue
             elif ref.startswith('artifacts/'):
                 artifact = node('Entity', [event.session_id, ref], {'kind': 'input_artifact', 'content_ref': ref}, event, ref)
                 edge('INPUT', artifact, activity, event, 'recorded_input_artifact')
@@ -76,23 +103,21 @@ def build_graph(events, history, memory, cutoff):
         if version:
             entity = node('Entity', version['id'], {'kind': 'memory_version', **version}, event,
                           version['version_id'], exact_id=version['id'])
-            resource = node('Resource', [event.session_id, version['resource_id']],
-                            {'resource_id': version['resource_id'], 'kind': 'memory'}, event, version['resource_id'])
-            edge('VERSION_OF', entity, resource, event, 'memory_identity')
+            memory_resource = resource(event, version['resource_id'], {'resource_id': version['resource_id'], 'kind': 'memory'})
+            edge('VERSION_OF', entity, memory_resource, event, 'memory_identity')
             edge('OUTPUT', activity, entity, event, 'committed_memory_write')
             derivation_targets.append(entity)
             if version['previous_version_id']:
                 edge('PREVIOUS_VERSION', entity, version['previous_version_id'], event,
                      'previous_observed_write_not_semantic_derivation', 'inferred')
-            refs[(event.session_id, version['version_id'])] = entity
+            register(event, version['version_id'], entity)
         for ref in event.output_refs:
-            key = (event.session_id, ref)
             if version and ref == version['version_id']:
                 continue
-            if key in refs:
+            if ref in refs:
                 raise ValueError(f'{event.event_id}: output artifact reference reused')
             entity = node('Entity', [event.session_id, ref], {'kind': 'output_artifact', 'content_ref': ref}, event, ref)
-            refs[key] = entity
+            refs[ref] = entity
             edge('OUTPUT', activity, entity, event, 'recorded_output')
             derivation_targets.append(entity)
         effect = event.payload.get('resource_effect')
@@ -101,7 +126,7 @@ def build_graph(events, history, memory, cutoff):
                 raise ValueError('invalid resource effect receipt')
             if effect['committed'] and event.status != 'succeeded':
                 raise ValueError('resource commit contradicts operation status')
-            resource = node('Resource', [event.session_id, event.object_id], {'resource_id': event.object_id}, event, event.object_id)
+            changed = resource(event, event.object_id, {'resource_id': event.object_id})
             for state, field in (('before', 'old_values'), ('after', 'new_values')):
                 values = effect.get(field)
                 if not values or (state == 'after' and not effect['committed']): continue
@@ -109,7 +134,7 @@ def build_graph(events, history, memory, cutoff):
                     {'kind': 'resource_version', 'resource_id': event.object_id, 'state_role': state,
                      'observed_values': values, 'version': None, 'state_scope': 'changed columns only',
                      'target': effect.get('target')}, event)
-                edge('VERSION_OF', entity, resource, event, 'partial_resource_state')
+                edge('VERSION_OF', entity, changed, event, 'partial_resource_state')
                 if state == 'after': edge('OUTPUT', activity, entity, event, 'committed_state_delta')
         provenance = event.payload.get('provenance')
         if provenance is not None:
@@ -119,7 +144,7 @@ def build_graph(events, history, memory, cutoff):
                 if not isinstance(references, list) or any(not isinstance(ref, str) for ref in references):
                     raise ValueError('provenance references must be string arrays')
                 for ref in references:
-                    origin = refs.get((event.session_id, ref))
+                    origin = resolve(event, ref, 'provenance reference')
                     if origin is None:
                         gaps.append(f'{event.event_id}: provenance reference {ref} unavailable')
                     elif nodes[origin]['time']['available_seq'] < event.available_seq:
@@ -133,8 +158,8 @@ def build_graph(events, history, memory, cutoff):
         if lineage is not None:
             if not isinstance(lineage, dict) or set(lineage) != {'source_ref', 'target_ref'}:
                 raise ValueError('lineage requires source_ref and target_ref')
-            source = refs.get((event.session_id, lineage['source_ref']))
-            target = refs.get((event.session_id, lineage['target_ref']))
+            source = resolve(event, lineage['source_ref'], 'lineage source')
+            target = resolve(event, lineage['target_ref'], 'lineage target')
             if source and target and source != target:
                 edge('DERIVED', source, target, event, 'logged_lineage_assertion', 'inferred')
             else:

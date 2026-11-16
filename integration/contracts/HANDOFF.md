@@ -54,6 +54,27 @@ Agree whether a producer hands off append-only graph records or explicit snapsho
 the notebook's current consumer contract uses the former and selects by
 `visible_step`. The adapter must not infer a verified flow from a routing field.
 
+### Evidence and reference contract (implemented)
+
+- **Raw evidence.** `integration/evidence_manifest.py` (`sg-evidence/0.1`) gives every source
+  record a pointer (the one canonical events cite) and a content digest, and classifies every raw
+  field as interpreted, preserved, unsupported, quarantined (evaluator labels: never canonical or
+  forecasting input) or unmapped (present, not understood, still recoverable). With a store, the
+  source and its artifacts are copied once by content hash; only the store recovers an old version.
+- **References.** `output_refs` name items an event produced; `input_refs` name earlier items the
+  source recorded as that event's input (context or argument). A reference resolves to its single
+  earlier producer anywhere in the run, across agents and sessions. Unknown, future and doubly
+  claimed references stay unresolved with a gap. Order or proximity never creates lineage.
+- **Meaning of `USED`.** The item was available to the action as recorded input. It is not
+  evidence that the item was used in a specific way, and never evidence of causation.
+- **Identity.** A run is one namespace: one `object_id` is one Resource node for every session.
+  Memory version histories remain per session. A target that the event also names as its
+  `destination` is typed `target_role: destination`, otherwise `object`.
+- **Status.** The invocation outcome as the source records it: a returned result without an error,
+  or a source-assigned ID for the emitted item, is `succeeded`; effects still need receipts.
+- **Snapshots.** `snapshot_*(..., evidence=manifest)` rejects a snapshot whose own records or
+  artifacts changed; later records are not required.
+
 ## 3. Scenario and evidence → independent outcome checker
 
 Hassan's checker receives resource identity, applicable policy/version,
