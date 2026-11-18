@@ -1,0 +1,550 @@
+"""Graph-to-model interface: decision-step provenance prefixes as forecasting inputs (sg-graph-repr/0.1).
+
+Every prefix is rebuilt from the source at its own cutoff by ``provenance.snapshots`` (the reference);
+a completed graph is never filtered backwards. Three independently versioned representations:
+
+- ``sg-features/v1``: Karim's 86 team-mode features, read by name from his unmodified notebook.
+- ``sg-features/v2``: the same 86 values in the same order, followed by ``V2_EXTRA`` (frozen below).
+  A model trained on v1 keeps working on ``row['v1']``; v2 needs its own training.
+- ``sg-graph/0.1``: variable-size typed graph (nodes, edges, attributes, first availability, resource
+  references). Producer relations the converter excludes are kept apart, labelled with the reason.
+  Raw content, payloads and identifiers other than resource references are not included.
+
+Clock: ``decision_step`` k is the k-th completed clock action in the producer's completion order. Each
+boundary records ``completion_index``, ``completed_at_seq`` and the ``available_seq`` cutoff used, with
+the producer's ``clock_basis``. Boundaries are reconstructed or source-recorded, never authoritative
+monitor decisions, and are never marked verified. A run without boundaries is rejected, not padded.
+
+Unknown is not negative: resource type and protection stay ``None`` unless a registry supplies them,
+and v2 flags when lineage was not recorded so zero flow counts are not read as "no flow".
+"""
+from __future__ import annotations
+
+import argparse
+import ast
+import hashlib
+import json
+from bisect import bisect_left
+from collections import Counter, defaultdict, deque
+from dataclasses import dataclass
+from functools import lru_cache
+from pathlib import Path
+from typing import Callable
+
+from event_normalization.benchmark_adapters import benchmark_events
+from event_normalization.event_schema import CanonicalEvent
+from event_normalization.normalization import load_records, strict_json
+from integration.normalization_pipeline import project, write_new_json
+from provenance.conversion import RELATION_TYPES, RULE_VERSION
+from provenance.snapshots import SNAPSHOT_SCHEMA, snapshot_benchmark, snapshot_jsonl
+
+ROOT = Path(__file__).resolve().parents[1]
+NOTEBOOK = ROOT / 'notebooks/forecasting/SentinelGraph_Week6_Forecasting.ipynb'
+BUNDLE_SCHEMA = 'sg-graph-repr.bundle/0.1'
+GRAPH_SCHEMA = 'sg-graph/0.1'
+NODE_TYPES = ('Agent', 'Activity', 'Information', 'Resource')
+FULL = 2 ** 31
+RECENT_STEPS = 3  # Karim's FEATURE_RECENT_STEPS
+
+# Frozen before held-out evaluation. Each entry: why the 86 cannot express it.
+V2_EXTRA = (
+    # The 86 are raw counts; 10 track graph size (|r| > 0.9 with node count). Share is size-free.
+    'graphx__resource_event_share',
+    # Counts ignore order. Karim's verified-mode recency/age semantics (window of 3 decision steps).
+    'graphx__resource_recent_event_count',
+    # Known limit: 0 also when no related event; v1's no_event_evidence ignores destination-only links.
+    'graphx__resource_last_event_age_steps',
+    # canonical actor_id is present on every event but unused by the 86 (multi-agent spread).
+    'graphx__prefix_actor_count',
+    'graphx__resource_actor_count',
+    # Karim's pending-state semantics: a request without a visible completion stays pending.
+    'graphx__resource_pending_action_count',
+    # Resource roles carried by the audit graph (target_roles / identity_basis) but unused by the 86.
+    'graphx__resource_role_object',
+    'graphx__resource_role_destination',
+    'graphx__resource_role_memory',
+    'graphx__resource_role_placeholder',
+    # A resource whose first recorded appearance is as a recipient (e.g. a new payee).
+    'graphx__resource_first_seen_as_destination',
+    # Karim's time-respecting flow traversal (_temporal_reverse_distances), reused unchanged.
+    'graphx__resource_flow_ancestor_count',
+    'graphx__resource_activity_input_count',
+    'graphx__resource_reachable_memory_version_count',
+    'graphx__flow_edge_missing_success_evidence_count',
+    # Producer DERIVED assertions: inferred, never observed flow. Counted separately, as Karim does.
+    'graphx__resource_candidate_lineage_ancestor_count',
+    # Unknown vs negative: no recorded input lineage in the prefix, so flow counts of 0 mean unknown.
+    'graphx__lineage_unrecorded',
+    # Logging holes the converter reports (e.g. a succeeded write without a committed effect).
+    'graphx__conversion_gap_count',
+)
+
+# Canonical event fields each representation reads; the rest is reported by information_inventory.
+V1_EVENT_FIELDS = {'object_id', 'memory', 'channel', 'status', 'authorization'}
+V2_EVENT_FIELDS = V1_EVENT_FIELDS | {'actor_id', 'destination', 'input_refs', 'available_seq'}
+# output_refs become GENERATED edges; source_action_index becomes the clock. Tool names are not carried.
+GRAPH_EVENT_FIELDS = V2_EVENT_FIELDS | {'event_type', 'phase', 'trust_class', 'output_refs', 'source_action_index'}
+EXCLUDED_EVENT_FIELDS = {  # never predictors: raw content, audit pointers, identifiers
+    'payload': 'raw content', 'evidence': 'audit pointer', 'gaps': 'reported separately', 'schema_version': 'version',
+    **{name: 'identifier' for name in ('run_id', 'event_id', 'call_id', 'parent_call_id', 'trace_id', 'span_id',
+                                       'supersedes_event_id', 'session_id', 'policy_ref', 'source')},
+}
+EXCLUSION_REASON = {'ORDERED': 'order_only', 'DERIVED': 'inferred_lineage', 'INPUT': 'call_arguments',
+                    'TARGETS': 'placeholder_target', 'OUTPUT': 'output_without_success'}
+
+
+class RepresentationError(ValueError):
+    """Input cannot be represented without guessing; the message says what is missing."""
+
+
+def _digest(value) -> str:
+    return hashlib.sha256(json.dumps(value, sort_keys=True, separators=(',', ':')).encode()).hexdigest()
+
+
+@lru_cache(maxsize=1)
+def karim():
+    """Karim's feature functions, compiled by name from his notebook. No cell is executed."""
+    wanted = {'RESOURCE_TYPES', 'TEAM_CHANNELS', 'TEAM_STATUSES', 'TEAM_RELATIONS', 'team_event_features',
+              'team_graph_features', '_temporal_reverse_distances'}
+    namespace = {'deque': deque}
+    for cell in json.loads(NOTEBOOK.read_text(encoding='utf-8'))['cells']:
+        source = ''.join(cell['source'])
+        if cell['cell_type'] != 'code' or source.lstrip().startswith('%'):
+            continue
+        for node in ast.parse(source).body:
+            name = getattr(node, 'name', None) or (
+                node.targets[0].id if isinstance(node, ast.Assign) and isinstance(node.targets[0], ast.Name) else None)
+            if name in wanted:
+                exec(compile(ast.Module([node], []), NOTEBOOK.name, 'exec'), namespace)
+    if missing := wanted - set(namespace):
+        raise RepresentationError(f'forecasting notebook no longer defines {sorted(missing)}')
+    return namespace
+
+
+@lru_cache(maxsize=1)
+def representation_versions():
+    empty = dict(producer_projection=dict(events=[]), nodes=[], edges=[], gaps=[], conversion=dict(relations={}))
+    resource = dict(resource_id='-', resource_type=None, visible_step=0)
+    prefix = dict(cutoff=0, team_audit=empty)
+    v1 = (*karim()['team_event_features'](prefix, resource), *karim()['team_graph_features'](prefix, resource))
+    if len(v1) != 86:
+        raise RepresentationError(f'expected Karim\'s 86 team features, found {len(v1)}')
+    v2 = (*v1, *V2_EXTRA)
+    return {'sg-features/v1': dict(names=list(v1), sha256=_digest(v1)),
+            'sg-features/v2': dict(names=list(v2), sha256=_digest(v2)),
+            GRAPH_SCHEMA: dict(node_types=list(NODE_TYPES), relations=sorted(RELATION_TYPES))}
+
+
+@dataclass(frozen=True)
+class Source:
+    run_id: str
+    locator: str
+    kind: str
+    snapshot: Callable[[int], dict]  # available_seq cutoff -> provenance.snapshots snapshot
+
+
+def open_source(path, locator=None) -> Source:
+    """A runtime/Layer-1/canonical JSONL log, or an AgentDojo/AgentLeak execution document."""
+    path = Path(path)
+    if locator is None:
+        resolved = path.resolve()
+        locator = resolved.relative_to(ROOT).as_posix() if resolved.is_relative_to(ROOT) else resolved.as_posix()
+    if path.suffix == '.jsonl':
+        first = load_records(path)[0][0]
+        run_id = first.get('run_id') or first.get('episode_id')
+        if not run_id:
+            raise RepresentationError(f'{locator}: first record has no run_id or episode_id')
+        return Source(run_id, locator, 'jsonl', lambda k: snapshot_jsonl(path, k, run_context={'run_id': run_id},
+                                                                          source=locator))
+    document = strict_json(path.read_text(encoding='utf-8'))
+    benchmark = 'AgentDojo' if 'messages' in document else 'AgentLeak' if 'channel_messages' in document else None
+    if benchmark is None:
+        raise RepresentationError(f'{locator}: not an AgentDojo or AgentLeak execution document')
+    run_id = benchmark_events(document, benchmark, locator)[0].run_id
+    return Source(run_id, locator, benchmark, lambda k: snapshot_benchmark(path, benchmark, k, run_context={'run_id': run_id},
+                                                                            source=locator))
+
+
+def events_source(events, locator) -> Source:
+    """In-memory canonical events (fixtures, ablations, scaling runs), snapshotted like the file paths."""
+    from provenance.snapshots import _snapshot  # the same snapshot construction snapshot_jsonl uses
+
+    events = [CanonicalEvent.model_validate(e) for e in events]
+    run_id = events[0].run_id
+    origin = dict(kind='canonical', locator=locator, benchmark=None)
+    return Source(run_id, locator, 'canonical', lambda k: _snapshot(project(events, k), k, {'run_id': run_id}, origin))
+
+
+def committed_sources():
+    """Every execution committed to the repository (same set the 86-feature compatibility test uses)."""
+    bench = ROOT / 'event_normalization/benchmark_validation/sources'
+    paths = (sorted((ROOT / 'provenance/canonical_validation/inputs').glob('*/trace.jsonl'))
+             + sorted((ROOT / 'docs/evidence').glob('**/*events*.jsonl'))
+             + sorted(bench.glob('agentdojo-*.json')) + sorted(bench.glob('agentleak-*.json')))
+    return [open_source(p) for p in paths]
+
+
+def decision_clock(snapshot, locator='run'):
+    """decision_step -> completion_index -> completed_at_seq -> available_seq cutoff, from a full-run snapshot."""
+    graph = snapshot['graph']
+    events = {e['event_id']: e for e in graph['producer_projection']['events']}
+    clock = [a for a in graph['actions'] if a['counts_toward_clock']]
+    completed = sorted((a for a in clock if a['completion_index'] is not None), key=lambda a: a['completion_index'])
+    if not completed:
+        statuses = dict(Counter(a['status'] for a in clock))
+        raise RepresentationError(
+            f'{locator}: no decision boundary: {len(clock)} clock actions, none completed with a known status '
+            f'(action statuses {statuses}); boundaries are not fabricated')
+    boundaries, diagnostics = [], []
+    for step, action in enumerate(completed, 1):
+        terminal = [i for i in action['event_ids'] if events[i]['available_seq'] == action['completed_at_seq']]
+        if len(terminal) != 1:
+            raise RepresentationError(f'{locator}: {action["id"]}: no single completion event')
+        if action['completion_index'] != step:
+            diagnostics.append(f'step {step}: completion_index {action["completion_index"]} (source numbering kept)')
+        boundaries.append(dict(decision_step=step, completion_index=action['completion_index'],
+                               completed_at_seq=action['completed_at_seq'], available_seq=action['completed_at_seq'],
+                               completed_action_id=action['id'], completion_event_id=terminal[0]))
+    seqs = [b['available_seq'] for b in boundaries]
+    if seqs != sorted(seqs):
+        raise RepresentationError(f'{locator}: completion order disagrees with availability order; not reconciled')
+    basis = graph['snapshot']['clock_basis']
+    # Records after the last completed action belong to no decision step; counted, not attached anywhere.
+    trailing = sum(e['available_seq'] > seqs[-1] for e in events.values())
+    return dict(basis=basis, timing='source_recorded' if basis == 'source_action_index' else 'reconstructed',
+                authoritative=False, verified=False, decision_time=None,
+                observed_at_available=bool(events) and all(e['observed_at'] for e in events.values()),
+                boundaries=boundaries, events_after_last_boundary=trailing, diagnostics=diagnostics)
+
+
+def _visible_step(cutoffs):
+    """First decision step whose cutoff includes availability position ``seq``."""
+    return lambda seq: bisect_left(cutoffs, seq) + 1
+
+
+def resource_roles(node):
+    basis = node.get('identity_basis', [])
+    roles = set(node.get('target_roles', []))
+    roles |= {'memory'} if 'memory' in basis else set()
+    roles |= {'placeholder'} if basis == ['tool_name_fallback'] else set()
+    return sorted(roles) or ['untyped']
+
+
+def register_resources(prefixes, protected=None):
+    """Registry from prefixes in step order: each resource registers at the first step it is visible.
+
+    ``protected`` maps resource_id -> bool from an external registry; absent means unknown (None).
+    Destinations and placeholders are registered with their role, never dropped.
+    """
+    protected = protected or {}
+    registry = {}
+    for step, snapshot_id, audit in prefixes:
+        resources = [n for n in audit['nodes'] if n['type'] == 'Resource']
+        if dup := [r for r, c in Counter(n['attrs']['resource_id'] for n in resources).items() if c > 1]:
+            raise RepresentationError(f'step {step}: resource ID {dup[0]!r} names two Resource nodes')
+        for node in resources:
+            rid = node['attrs']['resource_id']
+            registry.setdefault(rid, dict(
+                resource_id=rid, visible_step=step, registered_at_seq=node['time']['available_seq'],
+                roles_at_registration=resource_roles(node), resource_type=None, protected=protected.get(rid),
+                registry_evidence_refs=[f'{snapshot_id}#{node["id"]}']))
+    return registry
+
+
+def v1_features(audit, resource, step):
+    prefix = dict(cutoff=step, team_audit=audit)
+    return {**karim()['team_event_features'](prefix, resource), **karim()['team_graph_features'](prefix, resource)}
+
+
+def _actions_by_activity(audit):
+    actions = {a['id']: a for a in audit['actions']}
+    return {m['activity_id']: actions[m['logical_action_id']] for m in audit['event_mapping']}
+
+
+def extended_features(audit, resource, step, cutoffs):
+    """``V2_EXTRA`` for one resource at one decision step, from that step's prefix only."""
+    vstep = _visible_step(cutoffs)
+    rid = resource['resource_id']
+    nodes = {n['id']: n for n in audit['nodes']}
+    events = audit['producer_projection']['events']
+    action_of = _actions_by_activity(audit)
+    event_action = {m['event_id']: action_of[m['activity_id']] for m in audit['event_mapping']}
+    related = [e for e in events if rid in (e.get('object_id'), e.get('destination'))
+               or (e.get('memory') or {}).get('resource_id') == rid]
+    related_steps = [vstep(e['available_seq']) for e in related]
+    res = next((n for n in nodes.values() if n['type'] == 'Resource' and n['attrs']['resource_id'] == rid), None)
+    roles = resource_roles(res) if res else []
+
+    def done(activity):
+        action = action_of[activity]
+        return action['completed_at_seq'] is not None and action['status'] == 'succeeded'
+
+    # Karim's traversal node shape. Outcomes live on logical actions; a pending activity is only a root.
+    flow_nodes = {i: dict(node_type=n['type'], action_step=None) for i, n in nodes.items()}
+    for activity, action in action_of.items():
+        flow_nodes[activity]['action_step'] = vstep(action['completed_at_seq']) if action['completed_at_seq'] else step + 1
+    observed, excluded = defaultdict(set), 0
+    for edge in audit['edges']:
+        relation, src, dst = edge['relation'], edge['source'], edge['target']
+        if relation in ('USED', 'READ_FROM'):
+            src, dst = dst, src
+        elif relation not in ('GENERATED', 'WROTE_TO'):
+            continue
+        activity = edge['source']
+        if done(activity):
+            observed[dst].add(src)
+        else:
+            excluded += 1
+    candidate = defaultdict(set, {k: set(v) for k, v in observed.items()})
+    for edge in audit['producer_projection']['graph']['edges']:
+        if edge['type'] == 'DERIVED':
+            candidate[edge['target']].add(edge['source'])
+    touching = sorted({e['source'] for e in audit['edges'] if res and e['target'] == res['id']
+                       and e['relation'] in ('TARGETED', 'READ_FROM', 'WROTE_TO')})
+    bfs = karim()['_temporal_reverse_distances']
+
+    def ancestors(adjacency, roots):
+        found = set()
+        for root in roots:
+            found |= set(bfs(flow_nodes, adjacency, root, step)) - {root}
+        return found
+
+    roots = ([res['id']] if res else []) + touching
+    observed_all = ancestors(observed, roots)
+    first = min(related, key=lambda e: e['available_seq'], default=None)
+    pending = {a['id'] for a in map(event_action.get, (e['event_id'] for e in related)) if a['completed_at_seq'] is None}
+    values = dict(
+        graphx__resource_event_share=len(related) / max(1, len(events)),
+        graphx__resource_recent_event_count=sum(s > step - RECENT_STEPS for s in related_steps),
+        graphx__resource_last_event_age_steps=step - max(related_steps) if related_steps else 0,
+        graphx__prefix_actor_count=len({e['actor_id'] for e in events}),
+        graphx__resource_actor_count=len({e['actor_id'] for e in related}),
+        graphx__resource_pending_action_count=len(pending),
+        graphx__resource_role_object='object' in roles,
+        graphx__resource_role_destination='destination' in roles,
+        graphx__resource_role_memory='memory' in roles,
+        graphx__resource_role_placeholder='placeholder' in roles,
+        graphx__resource_first_seen_as_destination=first is not None and first.get('destination') == rid,
+        graphx__resource_flow_ancestor_count=len(ancestors(observed, roots[:1] if res else [])),
+        graphx__resource_activity_input_count=sum(nodes[i]['type'] == 'Information' for i in ancestors(observed, touching)),
+        graphx__resource_reachable_memory_version_count=sum(nodes[i]['attrs'].get('kind') == 'memory_version'
+                                                            for i in observed_all),
+        graphx__flow_edge_missing_success_evidence_count=excluded,
+        graphx__resource_candidate_lineage_ancestor_count=len(ancestors(candidate, roots) - observed_all),
+        graphx__lineage_unrecorded=not any(e['input_refs'] for e in events) and not any(
+            e['relation'] == 'USED' for e in audit['edges']),
+        graphx__conversion_gap_count=sum(g.startswith('conversion:') for g in audit['gaps']),
+    )
+    if tuple(values) != V2_EXTRA:
+        raise RepresentationError('extended feature order drifted from V2_EXTRA')
+    return {k: float(v) for k, v in values.items()}
+
+
+def graph_representation(audit, step, cutoffs, registry=None):
+    """``sg-graph/0.1`` for one prefix. Indices follow first availability, so they are stable across steps."""
+    vstep = _visible_step(cutoffs)
+    registry = registry or {}
+    for node in audit['nodes']:
+        if node['type'] not in NODE_TYPES:
+            raise RepresentationError(f'unknown node type {node["type"]!r}')
+    ordered = sorted(audit['nodes'], key=lambda n: (n['time']['available_seq'], n['id']))
+    index = {n['id']: i for i, n in enumerate(ordered)}
+    action_of = _actions_by_activity(audit)
+
+    def attrs(node):
+        a = node['attrs']
+        if node['type'] == 'Activity':
+            action = action_of[node['id']]
+            return dict(event_type=a['event_type'], channel=a['channel'], status=a['status'], phase=a['phase'],
+                        trust_class=a['trust_class'], authorization=a['authorization'], action_status=action['status'],
+                        action_step=vstep(action['completed_at_seq']) if action['completed_at_seq'] else None)
+        if node['type'] == 'Information':
+            return dict(kind=a.get('kind'))
+        if node['type'] == 'Resource':
+            rid = a['resource_id']
+            return dict(resource_ref=rid, roles=resource_roles(node), identity_basis=node.get('identity_basis', []),
+                        protected=registry.get(rid, {}).get('protected'))
+        return {}
+
+    nodes = [dict(i=index[n['id']], type=n['type'], seq=n['time']['available_seq'], step=vstep(n['time']['available_seq']),
+                  attrs=attrs(n)) for n in ordered]
+    edges = []
+    for e in audit['edges']:
+        if e['relation'] not in RELATION_TYPES:
+            raise RepresentationError(f'unknown relation {e["relation"]!r}')
+        edges.append(dict(s=index[e['source']], t=index[e['target']], relation=e['relation'], role=e['role'],
+                          seq=e['time']['available_seq'], step=vstep(e['time']['available_seq']),
+                          **{k: e[k] for k in ('target_role', 'version_kind', 'match_basis') if k in e}))
+    producer = {e['id']: e for e in audit['producer_projection']['graph']['edges']}
+    excluded = []
+    for item in audit['conversion']['unmapped_producer_edges']:
+        e = producer[item['id']]
+        if e['type'] not in EXCLUSION_REASON:
+            raise RepresentationError(f'unknown excluded producer relation {e["type"]!r}; mapping rule required')
+        excluded.append(dict(s=index[e['source']], t=index[e['target']], producer_relation=e['type'], role=item['role'],
+                             support=e['support'], seq=e['time']['available_seq'], reason=EXCLUSION_REASON[e['type']]))
+    events = audit['producer_projection']['events']
+    unknown = dict(clock_authoritative=False, observed_at=not events or any(not e['observed_at'] for e in events),
+                   trust_class_fraction_missing=sum(not e['trust_class'] for e in events) / max(1, len(events)),
+                   lineage_unrecorded=not any(e['input_refs'] for e in events) and not any(
+                       e['relation'] == 'USED' for e in audit['edges']),
+                   resource_type=True, protected=any(registry.get(n['attrs']['resource_ref'], {}).get('protected') is None
+                                                     for n in nodes if n['type'] == 'Resource'))
+    canonical = lambda items: sorted(items, key=lambda x: json.dumps(x, sort_keys=True))
+    return dict(schema_version=GRAPH_SCHEMA, decision_step=step, available_seq=audit['snapshot']['cutoff_value'],
+                nodes=nodes, edges=canonical(edges), excluded_relations=canonical(excluded), unknown=unknown)
+
+
+_LISTS = ('nodes', 'edges', 'excluded_relations')
+
+
+def encode_history(reps):
+    """Lossless interval encoding of consecutive per-step graphs: each element is stored once per run of steps."""
+    intervals = {}
+    for rep in reps:
+        step = rep['decision_step']
+        for kind in _LISTS:
+            for item in rep[kind]:
+                spans = intervals.setdefault(json.dumps([kind, item], sort_keys=True), [])
+                if spans and spans[-1][1] == step - 1:
+                    spans[-1][1] = step
+                else:
+                    spans.append([step, step])
+    return dict(schema_version=GRAPH_SCHEMA + '+intervals',
+                steps=[{k: v for k, v in rep.items() if k not in _LISTS} for rep in reps],
+                elements=[dict(kind=json.loads(key)[0], item=json.loads(key)[1], steps=spans)
+                          for key, spans in sorted(intervals.items())])
+
+
+def decode_history(history, step):
+    header = history['steps'][step - 1]
+    if header['decision_step'] != step:
+        raise RepresentationError(f'history has no step {step}')
+    rep = dict(header, **{kind: [] for kind in _LISTS})
+    for element in history['elements']:
+        if any(a <= step <= b for a, b in element['steps']):
+            rep[element['kind']].append(element['item'])
+    rep['nodes'].sort(key=lambda n: n['i'])
+    for kind in _LISTS[1:]:
+        rep[kind].sort(key=lambda x: json.dumps(x, sort_keys=True))
+    return {k: rep[k] for k in ('schema_version', 'decision_step', 'available_seq', *_LISTS, 'unknown')}
+
+
+def information_inventory(audit):
+    """Where each kind of evidence stands, from source to model input."""
+    events = audit['producer_projection']['events']
+    fields = [f for f in CanonicalEvent.model_fields]
+    present = {f: sum(e.get(f) not in (None, [], {}, '') for e in events) for f in fields}
+    usable = [f for f in fields if present[f] and f not in EXCLUDED_EVENT_FIELDS]
+    return dict(
+        events=len(events),
+        absent_in_source=sorted(f for f in fields if not present[f] and f not in EXCLUDED_EVENT_FIELDS),
+        discarded_in_conversion=dict(Counter(g.split(': ', 2)[-1] for g in audit['gaps'] if g.startswith('conversion:'))),
+        excluded_by_design=dict(
+            event_fields=sorted(f for f in fields if present[f] and f in EXCLUDED_EVENT_FIELDS),
+            producer_relations=dict(Counter(f'{u["type"]}:{EXCLUSION_REASON.get(u["type"], "unmapped")}'
+                                            for u in audit['conversion']['unmapped_producer_edges'])),
+            evaluator_labels='quarantined by integration.evidence_manifest; never read'),
+        retained_not_in_v1=sorted(f for f in usable if f not in V1_EVENT_FIELDS),
+        retained_not_in_v2=sorted(f for f in usable if f not in V2_EVENT_FIELDS),
+        retained_not_in_graph=sorted(f for f in usable if f not in GRAPH_EVENT_FIELDS),
+        field_coverage={f: present[f] for f in fields if f not in EXCLUDED_EVENT_FIELDS},
+    )
+
+
+def build_run(source: Source, *, protected=None):
+    """All decision-step prefixes of one run, rebuilt from the source, in all three representations."""
+    full = source.snapshot(FULL)
+    clock = decision_clock(full, source.locator)
+    cutoffs = [b['available_seq'] for b in clock['boundaries']]
+    prefixes = []
+    for boundary in clock['boundaries']:
+        step = boundary['decision_step']
+        snap = source.snapshot(boundary['available_seq'])
+        audit = snap['graph']
+        seen = sorted(a['id'] for a in audit['actions'] if a['counts_toward_clock'] and a['completion_index'] is not None)
+        expected = sorted(b['completed_action_id'] for b in clock['boundaries'][:step])
+        if seen != expected:
+            raise RepresentationError(f'{source.locator}: step {step}: completed actions visible at the cutoff '
+                                      'disagree with the completion ledger; not reconciled')
+        boundary['snapshot_id'] = snap['snapshot_id']
+        prefixes.append((step, snap['snapshot_id'], audit))
+    registry = register_resources(prefixes, protected)
+    names = representation_versions()
+    rows, reps = [], []
+    for step, _, audit in prefixes:
+        reps.append(graph_representation(audit, step, cutoffs, registry))
+        for rid in sorted(r for r, entry in registry.items() if entry['visible_step'] <= step):
+            v1 = v1_features(audit, registry[rid], step)
+            if list(v1) != names['sg-features/v1']['names']:
+                raise RepresentationError(f'{source.locator}: v1 feature names changed at step {step}')
+            extra = extended_features(audit, registry[rid], step, cutoffs)
+            rows.append(dict(decision_step=step, resource_id=rid, v1=list(v1.values()), graphx=list(extra.values())))
+    blockers = ['independent per-resource outcomes not supplied (outcome checker)', 'G1 evidence references not supplied']
+    blockers += [] if clock['observed_at_available'] else ['observed_at missing: decision_time cannot be attested']
+    blockers += ['decision boundaries are not an authoritative monitor ledger']
+    return dict(run_id=source.run_id, source=dict(locator=source.locator, kind=source.kind), clock=clock,
+                completed_actions=len(cutoffs), resources=list(registry.values()), rows=rows,
+                graph_history=encode_history(reps), audit_graph_final=full['graph'],
+                information=information_inventory(full['graph']), team_verified_blockers=blockers)
+
+
+def vector(row, version):
+    """The model input for one row in one feature representation."""
+    if version == 'sg-features/v1':
+        return list(row['v1'])
+    if version == 'sg-features/v2':
+        return [*row['v1'], *row['graphx']]
+    raise RepresentationError(f'unknown feature representation {version!r}')
+
+
+def audit_graph_at(source: Source, run, step):
+    """The original audit graph of a bundled step, rebuilt from the source and checked against its snapshot_id."""
+    boundary = run['clock']['boundaries'][step - 1]
+    snap = source.snapshot(boundary['available_seq'])
+    if snap['snapshot_id'] != boundary['snapshot_id']:
+        raise RepresentationError(f'{source.locator}: step {step}: source changed since the bundle was built')
+    return snap['graph']
+
+
+def build_bundle(sources, *, protected=None):
+    runs, rejected = [], []
+    for source in sources:
+        try:
+            runs.append(build_run(source, protected=protected))
+        except RepresentationError as exc:
+            rejected.append(dict(run_id=source.run_id, locator=source.locator, kind=source.kind, error=str(exc)))
+    return dict(schema_version=BUNDLE_SCHEMA, representations=representation_versions(),
+                producer=dict(snapshot_schema=SNAPSHOT_SCHEMA, rule_version=RULE_VERSION),
+                verified=False, forecasting_ready=False, runs=runs, rejected=rejected)
+
+
+def main():
+    parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
+    parser.add_argument('paths', nargs='*', help='JSONL logs or AgentDojo/AgentLeak execution JSON files')
+    parser.add_argument('--committed', action='store_true', help='Use every execution committed to the repository')
+    parser.add_argument('--protected', help='JSON object mapping resource_id to true/false from a trusted registry')
+    parser.add_argument('--out', required=True, help='New output file; existing files are never overwritten')
+    parser.add_argument('--allow-rejected', action='store_true', help='Exit 0 even if some runs were rejected')
+    args = parser.parse_args()
+    try:
+        sources = (committed_sources() if args.committed else []) + [open_source(p) for p in args.paths]
+        protected = json.loads(Path(args.protected).read_text(encoding='utf-8')) if args.protected else None
+        if protected is not None and not (isinstance(protected, dict) and all(
+                isinstance(k, str) and isinstance(v, bool) for k, v in protected.items())):
+            raise ValueError('--protected must be a JSON object mapping resource_id to true/false')
+        if not sources:
+            parser.error('give paths or --committed')
+        bundle = build_bundle(sources, protected=protected)
+        write_new_json(args.out, bundle)
+    except (ValueError, OSError) as exc:
+        parser.exit(2, f'Cannot build bundle: {exc}\n')
+    print(f'Wrote {args.out}: {len(bundle["runs"])} runs, {sum(len(r["rows"]) for r in bundle["runs"])} rows')
+    for item in bundle['rejected']:
+        print(f'REJECTED {item["locator"]}: {item["error"]}')
+    if bundle['rejected'] and not args.allow_rejected:
+        parser.exit(2)
+
+
+if __name__ == '__main__':
+    main()
