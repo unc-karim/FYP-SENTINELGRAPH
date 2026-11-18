@@ -228,11 +228,12 @@ def _features_legacy(item):
     from provenance.conversion import build_audit_graph
     if _CURRENT is None:  # loaded in the task, not a Pool initializer, so a failure raises instead of hanging
         _legacy_init()
-    run_id, events, steps, resources = item
+    run_id, events, steps, resources, *rest = item
+    cutoffs = rest[0] if rest else None  # decision-step cutoffs (isolation study); default: available_seq = t
     rows, cost = [], []
     for t in range(1, steps):
         start = time.perf_counter()
-        audit = build_audit_graph(project(events, t), {'run_id': events[0]['run_id']})
+        audit = build_audit_graph(project(events, cutoffs[t - 1] if cutoffs else t), {'run_id': events[0]['run_id']})
         rebuild = time.perf_counter() - start
         for r in resources:
             entry = dict(resource_id=r, resource_type=None, visible_step=0)
@@ -276,7 +277,8 @@ def legacy_worker(items_path, out_path):
         items = pickle.load(stream)
     import provenance.conversion as legacy
     print(f'legacy converter: {Path(legacy.__file__).parent.parent}', flush=True)
-    rows, cost = _pool_map(_features_legacy, items, 'A  features (origin/main, available_seq cut)')
+    cut = 'decision-step cut' if len(items[0]) > 4 else 'available_seq cut'
+    rows, cost = _pool_map(_features_legacy, items, f'origin/main features ({cut})')
     with open(out_path, 'wb') as stream:
         pickle.dump((rows, cost), stream)
 

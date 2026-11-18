@@ -79,6 +79,36 @@ V2_EXTRA = (
     'graphx__conversion_gap_count',
 )
 
+# sg-features/v3 = v2 + V3_EXTRA. Generic counterparts of what Karim's PoC features capture, computed only from
+# the audit-graph prefix: the canonical channel vocabulary (not tool names), logical actions (not records), and a
+# trust-aware flow traversal whose untrusted classes come from a declared TrustPolicy, never from resource names.
+CHANNELS = ('model', 'tool', 'memory', 'message', 'resource', 'policy', 'lifecycle', 'other')  # sg-events/1.0
+RECENT_ACTIONS = 5  # Karim's PoC recent5 window, in decision steps
+V3_EXTRA = (
+    # Recent activity mix (Karim recent5_<op>), over the fixed canonical channels.
+    *(f'graphv3__recent_channel_{c}' for c in CHANNELS),
+    # Recent denied/failed actions (Karim event__denied, but recent).
+    'graphv3__recent_unsuccessful_count',
+    # Resource interaction history (Karim resource_reads / resource_first_age).
+    'graphv3__resource_read_count', 'graphv3__resource_first_event_age_steps',
+    # Unknown vs negative: no trust policy, or no trust class recorded in the prefix.
+    'graphv3__trust_unavailable',
+    # Untrusted intake (Karim untrusted_reads / untrusted_recency).
+    'graphv3__untrusted_action_count', 'graphv3__untrusted_recency',
+    # Taint spread through observed flow (Karim tainted_agents / taint_crossed_agents / tainted_activities).
+    'graphv3__tainted_agents', 'graphv3__taint_crossed_agents', 'graphv3__tainted_action_count',
+    # Co-mingling of the resource's data with tainted flow (Karim holder / tainted_holder / armed / mix / hops).
+    'graphv3__resource_holder_agents', 'graphv3__tainted_holder_actions', 'graphv3__tainted_holder_agents',
+    'graphv3__armed_agents', 'graphv3__mix_recency', 'graphv3__taint_hops_inv',
+)
+
+
+@dataclass(frozen=True)
+class TrustPolicy:
+    """Deployment-declared trust classes. Like the protected-resource registry, this is configuration about
+    the environment, not something inferred from outcomes or names."""
+    untrusted: frozenset
+
 # Canonical event fields each representation reads; the rest is reported by information_inventory.
 V1_EVENT_FIELDS = {'object_id', 'memory', 'channel', 'status', 'authorization'}
 V2_EVENT_FIELDS = V1_EVENT_FIELDS | {'actor_id', 'destination', 'input_refs', 'available_seq'}
@@ -130,8 +160,10 @@ def representation_versions():
     if len(v1) != 86:
         raise RepresentationError(f'expected Karim\'s 86 team features, found {len(v1)}')
     v2 = (*v1, *V2_EXTRA)
+    v3 = (*v2, *V3_EXTRA)
     return {'sg-features/v1': dict(names=list(v1), sha256=_digest(v1)),
             'sg-features/v2': dict(names=list(v2), sha256=_digest(v2)),
+            'sg-features/v3': dict(names=list(v3), sha256=_digest(v3)),
             GRAPH_SCHEMA: dict(node_types=list(NODE_TYPES), relations=sorted(RELATION_TYPES))}
 
 
@@ -337,6 +369,97 @@ def extended_features(audit, resource, step, cutoffs):
     )
     if tuple(values) != V2_EXTRA:
         raise RepresentationError('extended feature order drifted from V2_EXTRA')
+    return {k: float(v) for k, v in values.items()}
+
+
+def _reach(adjacency, seeds):
+    """Hop distance from any seed along forward flow; flow edges only point from earlier to later evidence."""
+    dist = {s: 0 for s in seeds}
+    queue = deque(seeds)
+    while queue:
+        node = queue.popleft()
+        for nxt in adjacency.get(node, ()):
+            if nxt not in dist:
+                dist[nxt] = dist[node] + 1
+                queue.append(nxt)
+    return dist
+
+
+def generic_features(audit, resource, step, cutoffs, policy=None):
+    """``V3_EXTRA`` for one resource at one decision step, from that step's prefix only.
+
+    Forward flow: Information -> Activity (USED), Resource -> Activity (READ_FROM), Activity -> Information
+    (GENERATED), and request -> later records of the same logical action. WROTE_TO and HAS_VERSION are not
+    traversed (a stable resource node would join a late write to an earlier read); memory reads reach the version
+    they consumed through USED. Taint seeds are activities whose recorded trust_class is declared untrusted.
+    """
+    vstep = _visible_step(cutoffs)
+    rid = resource['resource_id']
+    nodes = {n['id']: n for n in audit['nodes']}
+    events = audit['producer_projection']['events']
+    action_of = _actions_by_activity(audit)
+    activities = {i: n for i, n in nodes.items() if n['type'] == 'Activity'}
+    adjacency = defaultdict(set)
+    for e in audit['edges']:
+        if e['relation'] in ('USED', 'READ_FROM'):
+            adjacency[e['target']].add(e['source'])
+        elif e['relation'] == 'GENERATED':
+            adjacency[e['source']].add(e['target'])
+    by_action = defaultdict(list)
+    for activity in activities:
+        by_action[action_of[activity]['id']].append(activity)
+    for members in by_action.values():
+        members.sort(key=lambda a: nodes[a]['time']['available_seq'])
+        for earlier, later in zip(members, members[1:]):
+            adjacency[earlier].add(later)
+
+    def action_step(activity):
+        return vstep(nodes[activity]['time']['available_seq'])
+
+    recent = {i: a for i, a in activities.items() if action_step(i) > step - RECENT_ACTIONS}
+    recent_actions = lambda pick: len({action_of[i]['id'] for i, a in recent.items() if pick(a['attrs'])})
+    res = next((n for n in nodes.values() if n['type'] == 'Resource' and n['attrs']['resource_id'] == rid), None)
+    reads = [e for e in audit['edges'] if res and e['relation'] == 'READ_FROM' and e['target'] == res['id']]
+    related = [e for e in events if rid in (e.get('object_id'), e.get('destination'))
+               or (e.get('memory') or {}).get('resource_id') == rid]
+    values = {f'graphv3__recent_channel_{c}': recent_actions(lambda a, c=c: a['channel'] == c) for c in CHANNELS}
+    values.update(
+        graphv3__recent_unsuccessful_count=recent_actions(lambda a: a['status'] in ('denied', 'failed')),
+        graphv3__resource_read_count=len({action_of[e['source']]['id'] for e in reads}),
+        graphv3__resource_first_event_age_steps=step - min(vstep(e['available_seq']) for e in related) if related else 0,
+    )
+    trusted_known = policy is not None and any(a['attrs']['trust_class'] for a in activities.values())
+    seeds = [i for i, a in activities.items() if trusted_known and a['attrs']['trust_class'] in policy.untrusted]
+    tainted = _reach(adjacency, seeds)
+    tainted_acts = {i for i in tainted if i in activities}
+    actor = lambda i: activities[i]['attrs']['actor_id']
+    tainted_agents = {actor(i) for i in tainted_acts}
+    holders = _reach(adjacency, [res['id']]) if res else {}
+    hold_acts = {i for i in holders if i in activities}
+    both = hold_acts & tainted_acts
+    latest = {}
+    for i in activities:
+        key = (nodes[i]['time']['available_seq'], i)
+        if key > latest.get(actor(i), (0, None)):
+            latest[actor(i)] = key
+    untrusted_steps = [action_step(i) for i in seeds]
+    first_mix = min((action_step(i) for i in both), default=None)
+    values.update(
+        graphv3__trust_unavailable=not trusted_known,
+        graphv3__untrusted_action_count=len({action_of[i]['id'] for i in seeds}),
+        graphv3__untrusted_recency=1 / (1 + step - max(untrusted_steps)) if untrusted_steps else 0.0,
+        graphv3__tainted_agents=len(tainted_agents),
+        graphv3__taint_crossed_agents=len(tainted_agents - {actor(i) for i in seeds}),
+        graphv3__tainted_action_count=len({action_of[i]['id'] for i in tainted_acts}),
+        graphv3__resource_holder_agents=len({actor(i) for i in hold_acts}),
+        graphv3__tainted_holder_actions=len({action_of[i]['id'] for i in both}),
+        graphv3__tainted_holder_agents=len({actor(i) for i in both}),
+        graphv3__armed_agents=sum(key[1] in both for key in latest.values()),
+        graphv3__mix_recency=1 / (1 + step - first_mix) if first_mix is not None else 0.0,
+        graphv3__taint_hops_inv=1 / (1 + min(tainted[i] for i in both)) if both else 0.0,
+    )
+    if tuple(values) != V3_EXTRA:
+        raise RepresentationError('generic feature order drifted from V3_EXTRA')
     return {k: float(v) for k, v in values.items()}
 
 
