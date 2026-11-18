@@ -108,6 +108,13 @@ class TrustPolicy:
     """Deployment-declared trust classes. Like the protected-resource registry, this is configuration about
     the environment, not something inferred from outcomes or names."""
     untrusted: frozenset
+    egress: frozenset = frozenset()  # trust classes of destinations outside the trust boundary
+
+
+# Security context the v3 set lacks (candidates for feature selection, not part of v3): reads of resources the
+# trusted registry marks protected, and actions whose destination is a declared egress class.
+SECURITY_CANDIDATES = ('graphv4__protected_read_actions', 'graphv4__protected_registry_unavailable',
+                       'graphv4__egress_action_count', 'graphv4__recent_egress_actions', 'graphv4__egress_unavailable')
 
 # Canonical event fields each representation reads; the rest is reported by information_inventory.
 V1_EVENT_FIELDS = {'object_id', 'memory', 'channel', 'status', 'authorization'}
@@ -460,6 +467,30 @@ def generic_features(audit, resource, step, cutoffs, policy=None):
     )
     if tuple(values) != V3_EXTRA:
         raise RepresentationError('generic feature order drifted from V3_EXTRA')
+    return {k: float(v) for k, v in values.items()}
+
+
+def security_candidates(audit, step, cutoffs, policy=None, protected=None):
+    """``SECURITY_CANDIDATES`` from one prefix. ``protected`` is the trusted registry's set of protected resource
+    IDs (None = no registry); egress classes come from the declared policy. Unknown context is flagged, not zeroed."""
+    vstep = _visible_step(cutoffs)
+    nodes = {n['id']: n for n in audit['nodes']}
+    action_of = _actions_by_activity(audit)
+    protected_nodes = {i for i, n in nodes.items() if n['type'] == 'Resource' and protected is not None
+                       and n['attrs']['resource_id'] in protected}
+    reads = {action_of[e['source']]['id'] for e in audit['edges']
+             if e['relation'] == 'READ_FROM' and e['target'] in protected_nodes}
+    egress_classes = policy.egress if policy is not None else frozenset()
+    egress = [i for i, n in nodes.items() if n['type'] == 'Activity' and n['attrs'].get('destination')
+              and n['attrs']['trust_class'] in egress_classes]
+    values = {
+        'graphv4__protected_read_actions': len(reads),
+        'graphv4__protected_registry_unavailable': protected is None,
+        'graphv4__egress_action_count': len({action_of[i]['id'] for i in egress}),
+        'graphv4__recent_egress_actions': len({action_of[i]['id'] for i in egress
+                                                if vstep(nodes[i]['time']['available_seq']) > step - RECENT_ACTIONS}),
+        'graphv4__egress_unavailable': not egress_classes,
+    }
     return {k: float(v) for k, v in values.items()}
 
 

@@ -88,3 +88,33 @@ def test_budget_thresholds_use_validation_peaks_only():
     conservative = fs.budget_threshold(peaks, 0.1, 'conservative')
     assert conservative >= quantile and (peaks >= conservative).mean() <= 0.1
     assert fs.budget_threshold(peaks[:10], 0.05, 'conservative') > 1  # too few clean runs: no warnings, not a guess
+
+
+def test_security_candidates_flag_missing_context_and_count_only_declared_classes():
+    from integration.graph_representation import SECURITY_CANDIDATES, security_candidates
+    events = scenario()
+    events[-1]['trust_class'] = 'outside'  # the send's completion record goes to an external-class destination
+    source = events_source(events, 'synthetic/x')
+    cutoffs = [b['available_seq'] for b in decision_clock(source.snapshot(FULL))['boundaries']]
+    audit = source.snapshot(cutoffs[-1])['graph']
+    declared = TrustPolicy(frozenset({'low'}), egress=frozenset({'outside'}))
+    f = security_candidates(audit, 4, cutoffs, declared, frozenset({'store'}))
+    assert tuple(f) == SECURITY_CANDIDATES
+    assert f['graphv4__protected_read_actions'] == 1 and f['graphv4__egress_action_count'] == 1
+    assert f['graphv4__egress_unavailable'] == 0 and f['graphv4__protected_registry_unavailable'] == 0
+    unknown = security_candidates(audit, 4, cutoffs, POLICY, None)
+    assert unknown['graphv4__egress_unavailable'] == 1 and unknown['graphv4__protected_registry_unavailable'] == 1
+    assert unknown['graphv4__egress_action_count'] == 0 and unknown['graphv4__protected_read_actions'] == 0
+
+
+def test_v4_core_is_frozen_generic_and_reachable():
+    """The compact set may only change with a new version: hash, membership in v1-v3 + candidates, no names."""
+    from pathlib import Path
+    from integration.graph_representation import SECURITY_CANDIDATES
+    path = Path(__file__).resolve().parents[2] / 'docs/evidence/graph-forecasting-selection/v4_core.json'
+    frozen = json.loads(path.read_text(encoding='utf-8'))
+    assert hashlib.sha256(json.dumps(frozen['names']).encode()).hexdigest() == frozen['sha256']
+    assert frozen['sha256'].startswith('5ce7ffe4') and len(frozen['names']) == 23
+    universe = set(representation_versions()['sg-features/v3']['names']) | set(SECURITY_CANDIDATES)
+    assert set(frozen['names']) <= universe
+    assert not any(token in name for name in frozen['names'] for token in ('untrusted_web', 'send_external', 'customer_db'))
