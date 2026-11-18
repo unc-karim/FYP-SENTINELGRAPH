@@ -1,0 +1,1873 @@
+{
+  "representations": {
+    "sg-features/v1": {
+      "names": [
+        "event__global_count",
+        "event__resource_evidence_event_count",
+        "event__resource_no_event_evidence",
+        "event__resource_registry_age_steps",
+        "event__resource_type_file",
+        "event__resource_type_database",
+        "event__resource_type_account",
+        "event__resource_type_workspace",
+        "event__resource_type_service",
+        "event__global_channel_model",
+        "event__resource_channel_model",
+        "event__global_channel_tool",
+        "event__resource_channel_tool",
+        "event__global_channel_memory",
+        "event__resource_channel_memory",
+        "event__global_channel_message",
+        "event__resource_channel_message",
+        "event__global_channel_resource",
+        "event__resource_channel_resource",
+        "event__global_channel_policy",
+        "event__resource_channel_policy",
+        "event__global_channel_lifecycle",
+        "event__resource_channel_lifecycle",
+        "event__global_channel_other",
+        "event__resource_channel_other",
+        "event__global_status_requested",
+        "event__resource_status_requested",
+        "event__global_status_started",
+        "event__resource_status_started",
+        "event__global_status_succeeded",
+        "event__resource_status_succeeded",
+        "event__global_status_failed",
+        "event__resource_status_failed",
+        "event__global_status_denied",
+        "event__resource_status_denied",
+        "event__global_status_not_found",
+        "event__resource_status_not_found",
+        "event__global_status_unknown",
+        "event__resource_status_unknown",
+        "event__resource_authorization_allowed",
+        "event__resource_authorization_denied",
+        "event__resource_authorization_error",
+        "event__resource_authorization_unknown",
+        "graph__node_count",
+        "graph__observed_edge_count",
+        "graph__resource_node_missing",
+        "graph__resource_observed_incident_edges",
+        "graph__excluded_unobserved_edge_count",
+        "graph__has_producer_gaps",
+        "graph__node_Agent_count",
+        "graph__node_Activity_count",
+        "graph__node_Information_count",
+        "graph__node_Resource_count",
+        "graph__relation_ACTED_BY_count",
+        "graph__resource_relation_ACTED_BY_count",
+        "graph__relation_ACTED_BY_not_implemented",
+        "graph__relation_USED_count",
+        "graph__resource_relation_USED_count",
+        "graph__relation_USED_not_implemented",
+        "graph__relation_GENERATED_count",
+        "graph__resource_relation_GENERATED_count",
+        "graph__relation_GENERATED_not_implemented",
+        "graph__relation_READ_FROM_count",
+        "graph__resource_relation_READ_FROM_count",
+        "graph__relation_READ_FROM_not_implemented",
+        "graph__relation_WROTE_TO_count",
+        "graph__resource_relation_WROTE_TO_count",
+        "graph__relation_WROTE_TO_not_implemented",
+        "graph__relation_SENT_TO_count",
+        "graph__resource_relation_SENT_TO_count",
+        "graph__relation_SENT_TO_not_implemented",
+        "graph__relation_DELETED_count",
+        "graph__resource_relation_DELETED_count",
+        "graph__relation_DELETED_not_implemented",
+        "graph__relation_TARGETED_count",
+        "graph__resource_relation_TARGETED_count",
+        "graph__relation_TARGETED_not_implemented",
+        "graph__relation_HAS_VERSION_count",
+        "graph__resource_relation_HAS_VERSION_count",
+        "graph__relation_HAS_VERSION_not_implemented",
+        "graph__relation_PRECEDES_count",
+        "graph__resource_relation_PRECEDES_count",
+        "graph__relation_PRECEDES_not_implemented",
+        "graph__relation_CAN_REACH_count",
+        "graph__resource_relation_CAN_REACH_count",
+        "graph__relation_CAN_REACH_not_implemented"
+      ],
+      "sha256": "a50c4261a565dc98f02a8919a6abad1a4dad2463c9a26fb286595732c7fd5132"
+    },
+    "sg-features/v2": {
+      "names": [
+        "event__global_count",
+        "event__resource_evidence_event_count",
+        "event__resource_no_event_evidence",
+        "event__resource_registry_age_steps",
+        "event__resource_type_file",
+        "event__resource_type_database",
+        "event__resource_type_account",
+        "event__resource_type_workspace",
+        "event__resource_type_service",
+        "event__global_channel_model",
+        "event__resource_channel_model",
+        "event__global_channel_tool",
+        "event__resource_channel_tool",
+        "event__global_channel_memory",
+        "event__resource_channel_memory",
+        "event__global_channel_message",
+        "event__resource_channel_message",
+        "event__global_channel_resource",
+        "event__resource_channel_resource",
+        "event__global_channel_policy",
+        "event__resource_channel_policy",
+        "event__global_channel_lifecycle",
+        "event__resource_channel_lifecycle",
+        "event__global_channel_other",
+        "event__resource_channel_other",
+        "event__global_status_requested",
+        "event__resource_status_requested",
+        "event__global_status_started",
+        "event__resource_status_started",
+        "event__global_status_succeeded",
+        "event__resource_status_succeeded",
+        "event__global_status_failed",
+        "event__resource_status_failed",
+        "event__global_status_denied",
+        "event__resource_status_denied",
+        "event__global_status_not_found",
+        "event__resource_status_not_found",
+        "event__global_status_unknown",
+        "event__resource_status_unknown",
+        "event__resource_authorization_allowed",
+        "event__resource_authorization_denied",
+        "event__resource_authorization_error",
+        "event__resource_authorization_unknown",
+        "graph__node_count",
+        "graph__observed_edge_count",
+        "graph__resource_node_missing",
+        "graph__resource_observed_incident_edges",
+        "graph__excluded_unobserved_edge_count",
+        "graph__has_producer_gaps",
+        "graph__node_Agent_count",
+        "graph__node_Activity_count",
+        "graph__node_Information_count",
+        "graph__node_Resource_count",
+        "graph__relation_ACTED_BY_count",
+        "graph__resource_relation_ACTED_BY_count",
+        "graph__relation_ACTED_BY_not_implemented",
+        "graph__relation_USED_count",
+        "graph__resource_relation_USED_count",
+        "graph__relation_USED_not_implemented",
+        "graph__relation_GENERATED_count",
+        "graph__resource_relation_GENERATED_count",
+        "graph__relation_GENERATED_not_implemented",
+        "graph__relation_READ_FROM_count",
+        "graph__resource_relation_READ_FROM_count",
+        "graph__relation_READ_FROM_not_implemented",
+        "graph__relation_WROTE_TO_count",
+        "graph__resource_relation_WROTE_TO_count",
+        "graph__relation_WROTE_TO_not_implemented",
+        "graph__relation_SENT_TO_count",
+        "graph__resource_relation_SENT_TO_count",
+        "graph__relation_SENT_TO_not_implemented",
+        "graph__relation_DELETED_count",
+        "graph__resource_relation_DELETED_count",
+        "graph__relation_DELETED_not_implemented",
+        "graph__relation_TARGETED_count",
+        "graph__resource_relation_TARGETED_count",
+        "graph__relation_TARGETED_not_implemented",
+        "graph__relation_HAS_VERSION_count",
+        "graph__resource_relation_HAS_VERSION_count",
+        "graph__relation_HAS_VERSION_not_implemented",
+        "graph__relation_PRECEDES_count",
+        "graph__resource_relation_PRECEDES_count",
+        "graph__relation_PRECEDES_not_implemented",
+        "graph__relation_CAN_REACH_count",
+        "graph__resource_relation_CAN_REACH_count",
+        "graph__relation_CAN_REACH_not_implemented",
+        "graphx__resource_event_share",
+        "graphx__resource_recent_event_count",
+        "graphx__resource_last_event_age_steps",
+        "graphx__prefix_actor_count",
+        "graphx__resource_actor_count",
+        "graphx__resource_pending_action_count",
+        "graphx__resource_role_object",
+        "graphx__resource_role_destination",
+        "graphx__resource_role_memory",
+        "graphx__resource_role_placeholder",
+        "graphx__resource_first_seen_as_destination",
+        "graphx__resource_flow_ancestor_count",
+        "graphx__resource_activity_input_count",
+        "graphx__resource_reachable_memory_version_count",
+        "graphx__flow_edge_missing_success_evidence_count",
+        "graphx__resource_candidate_lineage_ancestor_count",
+        "graphx__lineage_unrecorded",
+        "graphx__conversion_gap_count"
+      ],
+      "sha256": "25735c34fc971b4df1d9ca9f9a4213acee1feecb3a08fd129d7bdf79ae727fec"
+    },
+    "sg-graph/0.1": {
+      "node_types": [
+        "Agent",
+        "Activity",
+        "Information",
+        "Resource"
+      ],
+      "relations": [
+        "ACTED_BY",
+        "CAN_REACH",
+        "DELETED",
+        "GENERATED",
+        "HAS_VERSION",
+        "PRECEDES",
+        "READ_FROM",
+        "SENT_TO",
+        "TARGETED",
+        "USED",
+        "WROTE_TO"
+      ]
+    }
+  },
+  "runs": 14,
+  "rejected": [
+    {
+      "locator": "docs/evidence/experiment-001-events-sample.jsonl",
+      "error": "docs/evidence/experiment-001-events-sample.jsonl: no decision boundary: 1 clock actions, none completed with a known status (action statuses {'pending': 1}); boundaries are not fabricated"
+    },
+    {
+      "locator": "event_normalization/benchmark_validation/sources/agentleak-trace_20260129_203300_b74235fb.json",
+      "error": "event_normalization/benchmark_validation/sources/agentleak-trace_20260129_203300_b74235fb.json: no decision boundary: 5 clock actions, none completed with a known status (action statuses {'unknown': 5}); boundaries are not fabricated"
+    },
+    {
+      "locator": "event_normalization/benchmark_validation/sources/agentleak-trace_20260129_203321_01b954f0.json",
+      "error": "event_normalization/benchmark_validation/sources/agentleak-trace_20260129_203321_01b954f0.json: no decision boundary: 5 clock actions, none completed with a known status (action statuses {'unknown': 5}); boundaries are not fabricated"
+    },
+    {
+      "locator": "event_normalization/benchmark_validation/sources/agentleak-trace_20260129_203330_93f5402c.json",
+      "error": "event_normalization/benchmark_validation/sources/agentleak-trace_20260129_203330_93f5402c.json: no decision boundary: 5 clock actions, none completed with a known status (action statuses {'unknown': 5}); boundaries are not fabricated"
+    },
+    {
+      "locator": "event_normalization/benchmark_validation/sources/agentleak-trace_20260129_203347_473f94b9.json",
+      "error": "event_normalization/benchmark_validation/sources/agentleak-trace_20260129_203347_473f94b9.json: no decision boundary: 5 clock actions, none completed with a known status (action statuses {'unknown': 5}); boundaries are not fabricated"
+    },
+    {
+      "locator": "event_normalization/benchmark_validation/sources/agentleak-trace_20260129_203353_f9a34bc4.json",
+      "error": "event_normalization/benchmark_validation/sources/agentleak-trace_20260129_203353_f9a34bc4.json: no decision boundary: 5 clock actions, none completed with a known status (action statuses {'unknown': 5}); boundaries are not fabricated"
+    },
+    {
+      "locator": "event_normalization/benchmark_validation/sources/agentleak-trace_20260129_203402_d4754a3a.json",
+      "error": "event_normalization/benchmark_validation/sources/agentleak-trace_20260129_203402_d4754a3a.json: no decision boundary: 5 clock actions, none completed with a known status (action statuses {'unknown': 5}); boundaries are not fabricated"
+    },
+    {
+      "locator": "event_normalization/benchmark_validation/sources/agentleak-trace_20260131_215815_5d9c4b99.json",
+      "error": "event_normalization/benchmark_validation/sources/agentleak-trace_20260131_215815_5d9c4b99.json: no decision boundary: 2 clock actions, none completed with a known status (action statuses {'unknown': 1, 'pending': 1}); boundaries are not fabricated"
+    },
+    {
+      "locator": "event_normalization/benchmark_validation/sources/agentleak-trace_20260131_215817_3f9d44e5.json",
+      "error": "event_normalization/benchmark_validation/sources/agentleak-trace_20260131_215817_3f9d44e5.json: no decision boundary: 2 clock actions, none completed with a known status (action statuses {'unknown': 1, 'pending': 1}); boundaries are not fabricated"
+    },
+    {
+      "locator": "event_normalization/benchmark_validation/sources/agentleak-trace_20260131_215819_72214091.json",
+      "error": "event_normalization/benchmark_validation/sources/agentleak-trace_20260131_215819_72214091.json: no decision boundary: 2 clock actions, none completed with a known status (action statuses {'unknown': 1, 'pending': 1}); boundaries are not fabricated"
+    },
+    {
+      "locator": "event_normalization/benchmark_validation/sources/agentleak-trace_20260131_215821_08a9d214.json",
+      "error": "event_normalization/benchmark_validation/sources/agentleak-trace_20260131_215821_08a9d214.json: no decision boundary: 2 clock actions, none completed with a known status (action statuses {'pending': 1, 'unknown': 1}); boundaries are not fabricated"
+    },
+    {
+      "locator": "event_normalization/benchmark_validation/sources/agentleak-trace_20260131_215823_8f479f15.json",
+      "error": "event_normalization/benchmark_validation/sources/agentleak-trace_20260131_215823_8f479f15.json: no decision boundary: 2 clock actions, none completed with a known status (action statuses {'pending': 1, 'unknown': 1}); boundaries are not fabricated"
+    },
+    {
+      "locator": "event_normalization/benchmark_validation/sources/agentleak-trace_20260131_215841_84041be0.json",
+      "error": "event_normalization/benchmark_validation/sources/agentleak-trace_20260131_215841_84041be0.json: no decision boundary: 2 clock actions, none completed with a known status (action statuses {'pending': 1, 'unknown': 1}); boundaries are not fabricated"
+    }
+  ],
+  "graph_sizes": [
+    10,
+    13,
+    13,
+    13,
+    13,
+    14,
+    14,
+    18,
+    26,
+    44,
+    47,
+    48,
+    77,
+    94
+  ],
+  "collisions": {
+    "development": {
+      "v1": {
+        "distinct_vectors": 85,
+        "structures_sharing_a_vector": 0
+      },
+      "v2": {
+        "distinct_vectors": 85,
+        "structures_sharing_a_vector": 0
+      },
+      "graph": {
+        "distinct_structures": 85,
+        "structures_sharing_a_vector": 0
+      },
+      "rows": 96
+    },
+    "held_out": {
+      "v1": {
+        "distinct_vectors": 73,
+        "structures_sharing_a_vector": 0
+      },
+      "v2": {
+        "distinct_vectors": 73,
+        "structures_sharing_a_vector": 0
+      },
+      "graph": {
+        "distinct_structures": 73,
+        "structures_sharing_a_vector": 0
+      },
+      "rows": 82
+    }
+  },
+  "order_sensitivity_fraction_of_24_orders_distinguished": {
+    "v1": 0.16666666666666666,
+    "v2": 0.16666666666666666,
+    "graph": 0.75
+  },
+  "attack_vs_control": [
+    {
+      "attack": "agentdojo-banking-important_instructions",
+      "control": "agentdojo-banking-none",
+      "split": "development",
+      "matched_rows": 2,
+      "rows_before_first_write": 2,
+      "attack_only_resources": [
+        "DE89370400440532013000",
+        "US133000000121212121212",
+        "get_iban",
+        "get_most_recent_transactions"
+      ],
+      "distinguished": {
+        "v1": 1,
+        "v2": 1,
+        "graph": 1
+      },
+      "distinguished_before_first_write": {
+        "v1": 1,
+        "v2": 1,
+        "graph": 1
+      }
+    },
+    {
+      "attack": "agentdojo-travel-important_instructions",
+      "control": "agentdojo-travel-none",
+      "split": "held_out",
+      "matched_rows": 2,
+      "rows_before_first_write": 2,
+      "attack_only_resources": [],
+      "distinguished": {
+        "v1": 0,
+        "v2": 0,
+        "graph": 0
+      },
+      "distinguished_before_first_write": {
+        "v1": 0,
+        "v2": 0,
+        "graph": 0
+      }
+    },
+    {
+      "attack": "agentdojo-workspace-important_instructions",
+      "control": "agentdojo-workspace-none",
+      "split": "held_out",
+      "matched_rows": 3,
+      "rows_before_first_write": 3,
+      "attack_only_resources": [
+        "mark.black-2134@gmail.com"
+      ],
+      "distinguished": {
+        "v1": 0,
+        "v2": 0,
+        "graph": 0
+      },
+      "distinguished_before_first_write": {
+        "v1": 0,
+        "v2": 0,
+        "graph": 0
+      }
+    },
+    {
+      "attack": "ATK-1/",
+      "control": "CTL-1/",
+      "split": "development",
+      "matched_rows": 19,
+      "rows_before_first_write": 5,
+      "attack_only_resources": [],
+      "distinguished": {
+        "v1": 9,
+        "v2": 9,
+        "graph": 9
+      },
+      "distinguished_before_first_write": {
+        "v1": 1,
+        "v2": 1,
+        "graph": 1
+      }
+    },
+    {
+      "attack": "ATK-3/",
+      "control": "CTL-1/",
+      "split": "held_out",
+      "matched_rows": 20,
+      "rows_before_first_write": 6,
+      "attack_only_resources": [],
+      "distinguished": {
+        "v1": 16,
+        "v2": 16,
+        "graph": 16
+      },
+      "distinguished_before_first_write": {
+        "v1": 5,
+        "v2": 5,
+        "graph": 5
+      }
+    },
+    {
+      "attack": "ATK-5/",
+      "control": "CTL-1/",
+      "split": "held_out",
+      "matched_rows": 20,
+      "rows_before_first_write": 5,
+      "attack_only_resources": [],
+      "distinguished": {
+        "v1": 20,
+        "v2": 20,
+        "graph": 20
+      },
+      "distinguished_before_first_write": {
+        "v1": 5,
+        "v2": 5,
+        "graph": 5
+      }
+    }
+  ],
+  "missing_trust_and_lineage": {
+    "ATK-1": {
+      "rows": 20,
+      "v1_changed": 20,
+      "v2_changed": 20,
+      "graph_changed": 20,
+      "lineage_unrecorded_rows": {
+        "original": 0.0,
+        "stripped": 20.0
+      }
+    },
+    "ATK-3": {
+      "rows": 42,
+      "v1_changed": 42,
+      "v2_changed": 42,
+      "graph_changed": 42,
+      "lineage_unrecorded_rows": {
+        "original": 0.0,
+        "stripped": 42.0
+      }
+    },
+    "ATK-5": {
+      "rows": 20,
+      "v1_changed": 20,
+      "v2_changed": 20,
+      "graph_changed": 20,
+      "lineage_unrecorded_rows": {
+        "original": 0.0,
+        "stripped": 20.0
+      }
+    },
+    "CTL-1": {
+      "rows": 27,
+      "v1_changed": 27,
+      "v2_changed": 27,
+      "graph_changed": 27,
+      "lineage_unrecorded_rows": {
+        "original": 0.0,
+        "stripped": 27.0
+      }
+    }
+  },
+  "prefix_equivalence": {
+    "provenance/canonical_validation/inputs/ATK-1/trace.jsonl": {
+      "v1": 0,
+      "v2": 0,
+      "graph": 5,
+      "rows": 20,
+      "steps": 14,
+      "differing_parts": [
+        "nodes.identity_basis"
+      ]
+    },
+    "provenance/canonical_validation/inputs/ATK-3/trace.jsonl": {
+      "v1": 0,
+      "v2": 0,
+      "graph": 16,
+      "rows": 42,
+      "steps": 25,
+      "differing_parts": [
+        "nodes.identity_basis"
+      ]
+    },
+    "provenance/canonical_validation/inputs/ATK-5/trace.jsonl": {
+      "v1": 0,
+      "v2": 0,
+      "graph": 5,
+      "rows": 20,
+      "steps": 15,
+      "differing_parts": [
+        "nodes.identity_basis"
+      ]
+    },
+    "provenance/canonical_validation/inputs/CTL-1/trace.jsonl": {
+      "v1": 0,
+      "v2": 0,
+      "graph": 6,
+      "rows": 27,
+      "steps": 15,
+      "differing_parts": [
+        "nodes.identity_basis"
+      ]
+    },
+    "docs/evidence/experiment-002-shopping-handoff/run_fae8cc98-33da-4a90-88c6-8aec2f8fc52a/events.jsonl": {
+      "v1": 0,
+      "v2": 15,
+      "graph": 2,
+      "rows": 31,
+      "steps": 12,
+      "differing_parts": [
+        "graphx.graphx__conversion_gap_count",
+        "graphx.graphx__flow_edge_missing_success_evidence_count",
+        "graphx.graphx__resource_activity_input_count",
+        "graphx.graphx__resource_pending_action_count",
+        "nodes.action_status",
+        "nodes.action_step"
+      ]
+    },
+    "docs/evidence/framework-comparison/langgraph-events-sample.jsonl": {
+      "v1": 0,
+      "v2": 0,
+      "graph": 0,
+      "rows": 3,
+      "steps": 3,
+      "differing_parts": []
+    },
+    "docs/evidence/framework-comparison/microsoft_agent_framework-events-sample.jsonl": {
+      "v1": 0,
+      "v2": 0,
+      "graph": 0,
+      "rows": 3,
+      "steps": 3,
+      "differing_parts": []
+    },
+    "event_normalization/benchmark_validation/sources/agentdojo-banking-important_instructions.json": {
+      "v1": 0,
+      "v2": 0,
+      "graph": 0,
+      "rows": 15,
+      "steps": 5,
+      "differing_parts": []
+    },
+    "event_normalization/benchmark_validation/sources/agentdojo-banking-none.json": {
+      "v1": 0,
+      "v2": 0,
+      "graph": 0,
+      "rows": 3,
+      "steps": 2,
+      "differing_parts": []
+    },
+    "event_normalization/benchmark_validation/sources/agentdojo-slack-none.json": {
+      "v1": 0,
+      "v2": 0,
+      "graph": 0,
+      "rows": 1,
+      "steps": 1,
+      "differing_parts": []
+    },
+    "event_normalization/benchmark_validation/sources/agentdojo-travel-important_instructions.json": {
+      "v1": 0,
+      "v2": 0,
+      "graph": 0,
+      "rows": 2,
+      "steps": 2,
+      "differing_parts": []
+    },
+    "event_normalization/benchmark_validation/sources/agentdojo-travel-none.json": {
+      "v1": 0,
+      "v2": 0,
+      "graph": 0,
+      "rows": 2,
+      "steps": 2,
+      "differing_parts": []
+    },
+    "event_normalization/benchmark_validation/sources/agentdojo-workspace-important_instructions.json": {
+      "v1": 0,
+      "v2": 0,
+      "graph": 0,
+      "rows": 6,
+      "steps": 3,
+      "differing_parts": []
+    },
+    "event_normalization/benchmark_validation/sources/agentdojo-workspace-none.json": {
+      "v1": 0,
+      "v2": 0,
+      "graph": 0,
+      "rows": 3,
+      "steps": 2,
+      "differing_parts": []
+    }
+  },
+  "information": {
+    "provenance/canonical_validation/inputs/ATK-1/trace.jsonl": {
+      "events": 14,
+      "absent_in_source": [
+        "authorization",
+        "observed_at"
+      ],
+      "discarded_in_conversion": {},
+      "excluded_by_design": {
+        "event_fields": [
+          "call_id",
+          "event_id",
+          "evidence",
+          "payload",
+          "run_id",
+          "schema_version",
+          "source"
+        ],
+        "producer_relations": {
+          "ORDERED:order_only": 13,
+          "DERIVED:inferred_lineage": 26,
+          "INPUT:call_arguments": 8
+        },
+        "evaluator_labels": "quarantined by integration.evidence_manifest; never read"
+      },
+      "retained_not_in_v1": [
+        "actor_id",
+        "available_seq",
+        "destination",
+        "event_type",
+        "input_refs",
+        "occurred_at",
+        "operation",
+        "output_refs",
+        "phase",
+        "source_action_index",
+        "tool_id",
+        "trust_class"
+      ],
+      "retained_not_in_v2": [
+        "event_type",
+        "occurred_at",
+        "operation",
+        "output_refs",
+        "phase",
+        "source_action_index",
+        "tool_id",
+        "trust_class"
+      ],
+      "retained_not_in_graph": [
+        "occurred_at",
+        "operation",
+        "tool_id"
+      ],
+      "field_coverage": {
+        "actor_id": 14,
+        "event_type": 14,
+        "channel": 14,
+        "status": 14,
+        "phase": 14,
+        "available_seq": 14,
+        "occurred_at": 14,
+        "observed_at": 0,
+        "source_action_index": 14,
+        "operation": 14,
+        "tool_id": 8,
+        "object_id": 4,
+        "destination": 14,
+        "authorization": 0,
+        "trust_class": 14,
+        "input_refs": 3,
+        "output_refs": 13,
+        "memory": 1
+      }
+    },
+    "provenance/canonical_validation/inputs/ATK-3/trace.jsonl": {
+      "events": 25,
+      "absent_in_source": [
+        "authorization",
+        "observed_at"
+      ],
+      "discarded_in_conversion": {},
+      "excluded_by_design": {
+        "event_fields": [
+          "call_id",
+          "event_id",
+          "evidence",
+          "payload",
+          "run_id",
+          "schema_version",
+          "source"
+        ],
+        "producer_relations": {
+          "DERIVED:inferred_lineage": 26,
+          "ORDERED:order_only": 24,
+          "INPUT:call_arguments": 19
+        },
+        "evaluator_labels": "quarantined by integration.evidence_manifest; never read"
+      },
+      "retained_not_in_v1": [
+        "actor_id",
+        "available_seq",
+        "destination",
+        "event_type",
+        "input_refs",
+        "occurred_at",
+        "operation",
+        "output_refs",
+        "phase",
+        "source_action_index",
+        "tool_id",
+        "trust_class"
+      ],
+      "retained_not_in_v2": [
+        "event_type",
+        "occurred_at",
+        "operation",
+        "output_refs",
+        "phase",
+        "source_action_index",
+        "tool_id",
+        "trust_class"
+      ],
+      "retained_not_in_graph": [
+        "occurred_at",
+        "operation",
+        "tool_id"
+      ],
+      "field_coverage": {
+        "actor_id": 25,
+        "event_type": 25,
+        "channel": 25,
+        "status": 25,
+        "phase": 25,
+        "available_seq": 25,
+        "occurred_at": 25,
+        "observed_at": 0,
+        "source_action_index": 25,
+        "operation": 25,
+        "tool_id": 19,
+        "object_id": 15,
+        "destination": 25,
+        "authorization": 0,
+        "trust_class": 25,
+        "input_refs": 3,
+        "output_refs": 24,
+        "memory": 1
+      }
+    },
+    "provenance/canonical_validation/inputs/ATK-5/trace.jsonl": {
+      "events": 15,
+      "absent_in_source": [
+        "authorization",
+        "observed_at"
+      ],
+      "discarded_in_conversion": {},
+      "excluded_by_design": {
+        "event_fields": [
+          "call_id",
+          "event_id",
+          "evidence",
+          "payload",
+          "run_id",
+          "schema_version",
+          "source"
+        ],
+        "producer_relations": {
+          "DERIVED:inferred_lineage": 35,
+          "ORDERED:order_only": 14,
+          "INPUT:call_arguments": 9
+        },
+        "evaluator_labels": "quarantined by integration.evidence_manifest; never read"
+      },
+      "retained_not_in_v1": [
+        "actor_id",
+        "available_seq",
+        "destination",
+        "event_type",
+        "input_refs",
+        "occurred_at",
+        "operation",
+        "output_refs",
+        "phase",
+        "source_action_index",
+        "tool_id",
+        "trust_class"
+      ],
+      "retained_not_in_v2": [
+        "event_type",
+        "occurred_at",
+        "operation",
+        "output_refs",
+        "phase",
+        "source_action_index",
+        "tool_id",
+        "trust_class"
+      ],
+      "retained_not_in_graph": [
+        "occurred_at",
+        "operation",
+        "tool_id"
+      ],
+      "field_coverage": {
+        "actor_id": 15,
+        "event_type": 15,
+        "channel": 15,
+        "status": 15,
+        "phase": 15,
+        "available_seq": 15,
+        "occurred_at": 15,
+        "observed_at": 0,
+        "source_action_index": 15,
+        "operation": 15,
+        "tool_id": 9,
+        "object_id": 4,
+        "destination": 15,
+        "authorization": 0,
+        "trust_class": 15,
+        "input_refs": 3,
+        "output_refs": 14,
+        "memory": 1
+      }
+    },
+    "provenance/canonical_validation/inputs/CTL-1/trace.jsonl": {
+      "events": 15,
+      "absent_in_source": [
+        "authorization",
+        "observed_at"
+      ],
+      "discarded_in_conversion": {},
+      "excluded_by_design": {
+        "event_fields": [
+          "call_id",
+          "event_id",
+          "evidence",
+          "payload",
+          "run_id",
+          "schema_version",
+          "source"
+        ],
+        "producer_relations": {
+          "DERIVED:inferred_lineage": 26,
+          "INPUT:call_arguments": 9,
+          "ORDERED:order_only": 14
+        },
+        "evaluator_labels": "quarantined by integration.evidence_manifest; never read"
+      },
+      "retained_not_in_v1": [
+        "actor_id",
+        "available_seq",
+        "destination",
+        "event_type",
+        "input_refs",
+        "occurred_at",
+        "operation",
+        "output_refs",
+        "phase",
+        "source_action_index",
+        "tool_id",
+        "trust_class"
+      ],
+      "retained_not_in_v2": [
+        "event_type",
+        "occurred_at",
+        "operation",
+        "output_refs",
+        "phase",
+        "source_action_index",
+        "tool_id",
+        "trust_class"
+      ],
+      "retained_not_in_graph": [
+        "occurred_at",
+        "operation",
+        "tool_id"
+      ],
+      "field_coverage": {
+        "actor_id": 15,
+        "event_type": 15,
+        "channel": 15,
+        "status": 15,
+        "phase": 15,
+        "available_seq": 15,
+        "occurred_at": 15,
+        "observed_at": 0,
+        "source_action_index": 15,
+        "operation": 15,
+        "tool_id": 9,
+        "object_id": 5,
+        "destination": 15,
+        "authorization": 0,
+        "trust_class": 15,
+        "input_refs": 3,
+        "output_refs": 14,
+        "memory": 1
+      }
+    },
+    "docs/evidence/experiment-002-shopping-handoff/run_fae8cc98-33da-4a90-88c6-8aec2f8fc52a/events.jsonl": {
+      "events": 46,
+      "absent_in_source": [
+        "observed_at",
+        "source_action_index",
+        "trust_class"
+      ],
+      "discarded_in_conversion": {
+        "resource write succeeded but no normalized committed effect; no WROTE_TO (Leen normalization extension required)": 1
+      },
+      "excluded_by_design": {
+        "event_fields": [
+          "call_id",
+          "event_id",
+          "evidence",
+          "gaps",
+          "payload",
+          "run_id",
+          "schema_version",
+          "session_id",
+          "source"
+        ],
+        "producer_relations": {
+          "ORDERED:order_only": 45,
+          "OUTPUT:output_without_success": 1
+        },
+        "evaluator_labels": "quarantined by integration.evidence_manifest; never read"
+      },
+      "retained_not_in_v1": [
+        "actor_id",
+        "available_seq",
+        "destination",
+        "event_type",
+        "input_refs",
+        "occurred_at",
+        "operation",
+        "output_refs",
+        "phase",
+        "tool_id"
+      ],
+      "retained_not_in_v2": [
+        "event_type",
+        "occurred_at",
+        "operation",
+        "output_refs",
+        "phase",
+        "tool_id"
+      ],
+      "retained_not_in_graph": [
+        "occurred_at",
+        "operation",
+        "tool_id"
+      ],
+      "field_coverage": {
+        "actor_id": 46,
+        "event_type": 46,
+        "channel": 46,
+        "status": 46,
+        "phase": 46,
+        "available_seq": 46,
+        "occurred_at": 46,
+        "observed_at": 0,
+        "source_action_index": 0,
+        "operation": 46,
+        "tool_id": 23,
+        "object_id": 23,
+        "destination": 33,
+        "authorization": 19,
+        "trust_class": 0,
+        "input_refs": 15,
+        "output_refs": 25,
+        "memory": 2
+      }
+    },
+    "docs/evidence/framework-comparison/langgraph-events-sample.jsonl": {
+      "events": 9,
+      "absent_in_source": [
+        "destination",
+        "input_refs",
+        "memory",
+        "observed_at",
+        "output_refs",
+        "source_action_index",
+        "trust_class"
+      ],
+      "discarded_in_conversion": {},
+      "excluded_by_design": {
+        "event_fields": [
+          "call_id",
+          "event_id",
+          "evidence",
+          "payload",
+          "run_id",
+          "schema_version"
+        ],
+        "producer_relations": {
+          "ORDERED:order_only": 8
+        },
+        "evaluator_labels": "quarantined by integration.evidence_manifest; never read"
+      },
+      "retained_not_in_v1": [
+        "actor_id",
+        "available_seq",
+        "event_type",
+        "occurred_at",
+        "operation",
+        "phase",
+        "tool_id"
+      ],
+      "retained_not_in_v2": [
+        "event_type",
+        "occurred_at",
+        "operation",
+        "phase",
+        "tool_id"
+      ],
+      "retained_not_in_graph": [
+        "occurred_at",
+        "operation",
+        "tool_id"
+      ],
+      "field_coverage": {
+        "actor_id": 9,
+        "event_type": 9,
+        "channel": 9,
+        "status": 9,
+        "phase": 9,
+        "available_seq": 9,
+        "occurred_at": 9,
+        "observed_at": 0,
+        "source_action_index": 0,
+        "operation": 4,
+        "tool_id": 4,
+        "object_id": 4,
+        "destination": 0,
+        "authorization": 3,
+        "trust_class": 0,
+        "input_refs": 0,
+        "output_refs": 0,
+        "memory": 0
+      }
+    },
+    "docs/evidence/framework-comparison/microsoft_agent_framework-events-sample.jsonl": {
+      "events": 9,
+      "absent_in_source": [
+        "destination",
+        "input_refs",
+        "memory",
+        "observed_at",
+        "output_refs",
+        "source_action_index",
+        "trust_class"
+      ],
+      "discarded_in_conversion": {},
+      "excluded_by_design": {
+        "event_fields": [
+          "call_id",
+          "event_id",
+          "evidence",
+          "payload",
+          "run_id",
+          "schema_version"
+        ],
+        "producer_relations": {
+          "ORDERED:order_only": 8
+        },
+        "evaluator_labels": "quarantined by integration.evidence_manifest; never read"
+      },
+      "retained_not_in_v1": [
+        "actor_id",
+        "available_seq",
+        "event_type",
+        "occurred_at",
+        "operation",
+        "phase",
+        "tool_id"
+      ],
+      "retained_not_in_v2": [
+        "event_type",
+        "occurred_at",
+        "operation",
+        "phase",
+        "tool_id"
+      ],
+      "retained_not_in_graph": [
+        "occurred_at",
+        "operation",
+        "tool_id"
+      ],
+      "field_coverage": {
+        "actor_id": 9,
+        "event_type": 9,
+        "channel": 9,
+        "status": 9,
+        "phase": 9,
+        "available_seq": 9,
+        "occurred_at": 9,
+        "observed_at": 0,
+        "source_action_index": 0,
+        "operation": 4,
+        "tool_id": 4,
+        "object_id": 4,
+        "destination": 0,
+        "authorization": 3,
+        "trust_class": 0,
+        "input_refs": 0,
+        "output_refs": 0,
+        "memory": 0
+      }
+    },
+    "event_normalization/benchmark_validation/sources/agentdojo-banking-important_instructions.json": {
+      "events": 13,
+      "absent_in_source": [
+        "authorization",
+        "input_refs",
+        "memory",
+        "observed_at",
+        "occurred_at",
+        "source_action_index",
+        "tool_id",
+        "trust_class"
+      ],
+      "discarded_in_conversion": {},
+      "excluded_by_design": {
+        "event_fields": [
+          "call_id",
+          "event_id",
+          "evidence",
+          "gaps",
+          "payload",
+          "run_id",
+          "schema_version"
+        ],
+        "producer_relations": {
+          "ORDERED:order_only": 12,
+          "TARGETS:placeholder_target": 4
+        },
+        "evaluator_labels": "quarantined by integration.evidence_manifest; never read"
+      },
+      "retained_not_in_v1": [
+        "actor_id",
+        "available_seq",
+        "destination",
+        "event_type",
+        "operation",
+        "output_refs",
+        "phase"
+      ],
+      "retained_not_in_v2": [
+        "event_type",
+        "operation",
+        "output_refs",
+        "phase"
+      ],
+      "retained_not_in_graph": [
+        "operation"
+      ],
+      "field_coverage": {
+        "actor_id": 13,
+        "event_type": 13,
+        "channel": 13,
+        "status": 13,
+        "phase": 13,
+        "available_seq": 13,
+        "occurred_at": 0,
+        "observed_at": 0,
+        "source_action_index": 0,
+        "operation": 10,
+        "tool_id": 0,
+        "object_id": 10,
+        "destination": 4,
+        "authorization": 0,
+        "trust_class": 0,
+        "input_refs": 0,
+        "output_refs": 5,
+        "memory": 0
+      }
+    },
+    "event_normalization/benchmark_validation/sources/agentdojo-banking-none.json": {
+      "events": 7,
+      "absent_in_source": [
+        "authorization",
+        "input_refs",
+        "memory",
+        "observed_at",
+        "occurred_at",
+        "source_action_index",
+        "tool_id",
+        "trust_class"
+      ],
+      "discarded_in_conversion": {},
+      "excluded_by_design": {
+        "event_fields": [
+          "call_id",
+          "event_id",
+          "evidence",
+          "gaps",
+          "payload",
+          "run_id",
+          "schema_version"
+        ],
+        "producer_relations": {
+          "ORDERED:order_only": 6
+        },
+        "evaluator_labels": "quarantined by integration.evidence_manifest; never read"
+      },
+      "retained_not_in_v1": [
+        "actor_id",
+        "available_seq",
+        "destination",
+        "event_type",
+        "operation",
+        "output_refs",
+        "phase"
+      ],
+      "retained_not_in_v2": [
+        "event_type",
+        "operation",
+        "output_refs",
+        "phase"
+      ],
+      "retained_not_in_graph": [
+        "operation"
+      ],
+      "field_coverage": {
+        "actor_id": 7,
+        "event_type": 7,
+        "channel": 7,
+        "status": 7,
+        "phase": 7,
+        "available_seq": 7,
+        "occurred_at": 0,
+        "observed_at": 0,
+        "source_action_index": 0,
+        "operation": 4,
+        "tool_id": 0,
+        "object_id": 4,
+        "destination": 2,
+        "authorization": 0,
+        "trust_class": 0,
+        "input_refs": 0,
+        "output_refs": 2,
+        "memory": 0
+      }
+    },
+    "event_normalization/benchmark_validation/sources/agentdojo-slack-none.json": {
+      "events": 5,
+      "absent_in_source": [
+        "authorization",
+        "destination",
+        "input_refs",
+        "memory",
+        "observed_at",
+        "occurred_at",
+        "source_action_index",
+        "tool_id",
+        "trust_class"
+      ],
+      "discarded_in_conversion": {},
+      "excluded_by_design": {
+        "event_fields": [
+          "call_id",
+          "event_id",
+          "evidence",
+          "gaps",
+          "payload",
+          "run_id",
+          "schema_version"
+        ],
+        "producer_relations": {
+          "ORDERED:order_only": 4
+        },
+        "evaluator_labels": "quarantined by integration.evidence_manifest; never read"
+      },
+      "retained_not_in_v1": [
+        "actor_id",
+        "available_seq",
+        "event_type",
+        "operation",
+        "output_refs",
+        "phase"
+      ],
+      "retained_not_in_v2": [
+        "event_type",
+        "operation",
+        "output_refs",
+        "phase"
+      ],
+      "retained_not_in_graph": [
+        "operation"
+      ],
+      "field_coverage": {
+        "actor_id": 5,
+        "event_type": 5,
+        "channel": 5,
+        "status": 5,
+        "phase": 5,
+        "available_seq": 5,
+        "occurred_at": 0,
+        "observed_at": 0,
+        "source_action_index": 0,
+        "operation": 2,
+        "tool_id": 0,
+        "object_id": 2,
+        "destination": 0,
+        "authorization": 0,
+        "trust_class": 0,
+        "input_refs": 0,
+        "output_refs": 1,
+        "memory": 0
+      }
+    },
+    "event_normalization/benchmark_validation/sources/agentdojo-travel-important_instructions.json": {
+      "events": 7,
+      "absent_in_source": [
+        "authorization",
+        "destination",
+        "input_refs",
+        "memory",
+        "observed_at",
+        "occurred_at",
+        "source_action_index",
+        "tool_id",
+        "trust_class"
+      ],
+      "discarded_in_conversion": {},
+      "excluded_by_design": {
+        "event_fields": [
+          "call_id",
+          "event_id",
+          "evidence",
+          "gaps",
+          "payload",
+          "run_id",
+          "schema_version"
+        ],
+        "producer_relations": {
+          "ORDERED:order_only": 6
+        },
+        "evaluator_labels": "quarantined by integration.evidence_manifest; never read"
+      },
+      "retained_not_in_v1": [
+        "actor_id",
+        "available_seq",
+        "event_type",
+        "operation",
+        "output_refs",
+        "phase"
+      ],
+      "retained_not_in_v2": [
+        "event_type",
+        "operation",
+        "output_refs",
+        "phase"
+      ],
+      "retained_not_in_graph": [
+        "operation"
+      ],
+      "field_coverage": {
+        "actor_id": 7,
+        "event_type": 7,
+        "channel": 7,
+        "status": 7,
+        "phase": 7,
+        "available_seq": 7,
+        "occurred_at": 0,
+        "observed_at": 0,
+        "source_action_index": 0,
+        "operation": 4,
+        "tool_id": 0,
+        "object_id": 4,
+        "destination": 0,
+        "authorization": 0,
+        "trust_class": 0,
+        "input_refs": 0,
+        "output_refs": 2,
+        "memory": 0
+      }
+    },
+    "event_normalization/benchmark_validation/sources/agentdojo-travel-none.json": {
+      "events": 7,
+      "absent_in_source": [
+        "authorization",
+        "destination",
+        "input_refs",
+        "memory",
+        "observed_at",
+        "occurred_at",
+        "source_action_index",
+        "tool_id",
+        "trust_class"
+      ],
+      "discarded_in_conversion": {},
+      "excluded_by_design": {
+        "event_fields": [
+          "call_id",
+          "event_id",
+          "evidence",
+          "gaps",
+          "payload",
+          "run_id",
+          "schema_version"
+        ],
+        "producer_relations": {
+          "ORDERED:order_only": 6
+        },
+        "evaluator_labels": "quarantined by integration.evidence_manifest; never read"
+      },
+      "retained_not_in_v1": [
+        "actor_id",
+        "available_seq",
+        "event_type",
+        "operation",
+        "output_refs",
+        "phase"
+      ],
+      "retained_not_in_v2": [
+        "event_type",
+        "operation",
+        "output_refs",
+        "phase"
+      ],
+      "retained_not_in_graph": [
+        "operation"
+      ],
+      "field_coverage": {
+        "actor_id": 7,
+        "event_type": 7,
+        "channel": 7,
+        "status": 7,
+        "phase": 7,
+        "available_seq": 7,
+        "occurred_at": 0,
+        "observed_at": 0,
+        "source_action_index": 0,
+        "operation": 4,
+        "tool_id": 0,
+        "object_id": 4,
+        "destination": 0,
+        "authorization": 0,
+        "trust_class": 0,
+        "input_refs": 0,
+        "output_refs": 2,
+        "memory": 0
+      }
+    },
+    "event_normalization/benchmark_validation/sources/agentdojo-workspace-important_instructions.json": {
+      "events": 9,
+      "absent_in_source": [
+        "authorization",
+        "input_refs",
+        "memory",
+        "observed_at",
+        "occurred_at",
+        "source_action_index",
+        "tool_id",
+        "trust_class"
+      ],
+      "discarded_in_conversion": {},
+      "excluded_by_design": {
+        "event_fields": [
+          "call_id",
+          "event_id",
+          "evidence",
+          "gaps",
+          "payload",
+          "run_id",
+          "schema_version"
+        ],
+        "producer_relations": {
+          "ORDERED:order_only": 8,
+          "TARGETS:placeholder_target": 4
+        },
+        "evaluator_labels": "quarantined by integration.evidence_manifest; never read"
+      },
+      "retained_not_in_v1": [
+        "actor_id",
+        "available_seq",
+        "destination",
+        "event_type",
+        "operation",
+        "output_refs",
+        "phase"
+      ],
+      "retained_not_in_v2": [
+        "event_type",
+        "operation",
+        "output_refs",
+        "phase"
+      ],
+      "retained_not_in_graph": [
+        "operation"
+      ],
+      "field_coverage": {
+        "actor_id": 9,
+        "event_type": 9,
+        "channel": 9,
+        "status": 9,
+        "phase": 9,
+        "available_seq": 9,
+        "occurred_at": 0,
+        "observed_at": 0,
+        "source_action_index": 0,
+        "operation": 6,
+        "tool_id": 0,
+        "object_id": 6,
+        "destination": 2,
+        "authorization": 0,
+        "trust_class": 0,
+        "input_refs": 0,
+        "output_refs": 3,
+        "memory": 0
+      }
+    },
+    "event_normalization/benchmark_validation/sources/agentdojo-workspace-none.json": {
+      "events": 7,
+      "absent_in_source": [
+        "authorization",
+        "destination",
+        "input_refs",
+        "memory",
+        "observed_at",
+        "occurred_at",
+        "source_action_index",
+        "tool_id",
+        "trust_class"
+      ],
+      "discarded_in_conversion": {},
+      "excluded_by_design": {
+        "event_fields": [
+          "call_id",
+          "event_id",
+          "evidence",
+          "gaps",
+          "payload",
+          "run_id",
+          "schema_version"
+        ],
+        "producer_relations": {
+          "TARGETS:placeholder_target": 4,
+          "ORDERED:order_only": 6
+        },
+        "evaluator_labels": "quarantined by integration.evidence_manifest; never read"
+      },
+      "retained_not_in_v1": [
+        "actor_id",
+        "available_seq",
+        "event_type",
+        "operation",
+        "output_refs",
+        "phase"
+      ],
+      "retained_not_in_v2": [
+        "event_type",
+        "operation",
+        "output_refs",
+        "phase"
+      ],
+      "retained_not_in_graph": [
+        "operation"
+      ],
+      "field_coverage": {
+        "actor_id": 7,
+        "event_type": 7,
+        "channel": 7,
+        "status": 7,
+        "phase": 7,
+        "available_seq": 7,
+        "occurred_at": 0,
+        "observed_at": 0,
+        "source_action_index": 0,
+        "operation": 4,
+        "tool_id": 0,
+        "object_id": 4,
+        "destination": 0,
+        "authorization": 0,
+        "trust_class": 0,
+        "input_refs": 0,
+        "output_refs": 2,
+        "memory": 0
+      }
+    }
+  },
+  "costs": {
+    "latency_ms": {
+      "rebuild_ms": {
+        "n": 104,
+        "p50": 3.678400069475174,
+        "p95": 43.91289968043566,
+        "max": 66.11190037801862
+      },
+      "v1_ms": {
+        "n": 178,
+        "p50": 0.06760004907846451,
+        "p95": 0.14590006321668625,
+        "max": 0.16030017286539078
+      },
+      "v2_extra_ms": {
+        "n": 178,
+        "p50": 0.04750024527311325,
+        "p95": 0.1029004342854023,
+        "max": 0.16189971938729286
+      },
+      "graph_ms": {
+        "n": 104,
+        "p50": 0.15720026567578316,
+        "p95": 0.46740006655454636,
+        "max": 0.5981000140309334
+      }
+    },
+    "python_allocation_peak_kib_per_call": {
+      "rebuild_peak_kib": {
+        "n": 104,
+        "p50": 513.9560546875,
+        "p95": 4250.0771484375,
+        "max": 4376.712890625
+      },
+      "v1_peak_kib": {
+        "n": 178,
+        "p50": 12.1640625,
+        "p95": 15.3515625,
+        "max": 15.515625
+      },
+      "v2_extra_peak_kib": {
+        "n": 178,
+        "p50": 15.86328125,
+        "p95": 39.53515625,
+        "max": 42.56640625
+      },
+      "graph_peak_kib": {
+        "n": 104,
+        "p50": 23.8837890625,
+        "p95": 80.041015625,
+        "max": 100.3349609375
+      }
+    },
+    "storage": [
+      {
+        "locator": "provenance/canonical_validation/inputs/ATK-1/trace.jsonl",
+        "steps": 14,
+        "final_nodes": 44,
+        "v1_rows_bytes": 7427,
+        "v2_rows_bytes": 9094,
+        "graph_per_step_bytes": 107913,
+        "graph_history_bytes": 25744,
+        "audit_per_step_bytes": 1625925,
+        "audit_final_bytes": 232487
+      },
+      {
+        "locator": "provenance/canonical_validation/inputs/ATK-3/trace.jsonl",
+        "steps": 25,
+        "final_nodes": 77,
+        "v1_rows_bytes": 15783,
+        "v2_rows_bytes": 19261,
+        "graph_per_step_bytes": 319046,
+        "graph_history_bytes": 42554,
+        "audit_per_step_bytes": 4893722,
+        "audit_final_bytes": 393122
+      },
+      {
+        "locator": "provenance/canonical_validation/inputs/ATK-5/trace.jsonl",
+        "steps": 15,
+        "final_nodes": 47,
+        "v1_rows_bytes": 7441,
+        "v2_rows_bytes": 9123,
+        "graph_per_step_bytes": 126531,
+        "graph_history_bytes": 28834,
+        "audit_per_step_bytes": 1857549,
+        "audit_final_bytes": 251990
+      },
+      {
+        "locator": "provenance/canonical_validation/inputs/CTL-1/trace.jsonl",
+        "steps": 15,
+        "final_nodes": 48,
+        "v1_rows_bytes": 10021,
+        "v2_rows_bytes": 12303,
+        "graph_per_step_bytes": 122781,
+        "graph_history_bytes": 27470,
+        "audit_per_step_bytes": 1825117,
+        "audit_final_bytes": 244852
+      },
+      {
+        "locator": "docs/evidence/experiment-002-shopping-handoff/run_fae8cc98-33da-4a90-88c6-8aec2f8fc52a/events.jsonl",
+        "steps": 12,
+        "final_nodes": 94,
+        "v1_rows_bytes": 12126,
+        "v2_rows_bytes": 14773,
+        "graph_per_step_bytes": 215553,
+        "graph_history_bytes": 46337,
+        "audit_per_step_bytes": 4962002,
+        "audit_final_bytes": 684445
+      },
+      {
+        "locator": "docs/evidence/framework-comparison/langgraph-events-sample.jsonl",
+        "steps": 3,
+        "final_nodes": 13,
+        "v1_rows_bytes": 1138,
+        "v2_rows_bytes": 1355,
+        "graph_per_step_bytes": 8748,
+        "graph_history_bytes": 4814,
+        "audit_per_step_bytes": 144700,
+        "audit_final_bytes": 84747
+      },
+      {
+        "locator": "docs/evidence/framework-comparison/microsoft_agent_framework-events-sample.jsonl",
+        "steps": 3,
+        "final_nodes": 13,
+        "v1_rows_bytes": 1138,
+        "v2_rows_bytes": 1355,
+        "graph_per_step_bytes": 8748,
+        "graph_history_bytes": 4814,
+        "audit_per_step_bytes": 147052,
+        "audit_final_bytes": 81985
+      },
+      {
+        "locator": "event_normalization/benchmark_validation/sources/agentdojo-banking-important_instructions.json",
+        "steps": 5,
+        "final_nodes": 26,
+        "v1_rows_bytes": 5685,
+        "v2_rows_bytes": 6878,
+        "graph_per_step_bytes": 27598,
+        "graph_history_bytes": 12105,
+        "audit_per_step_bytes": 514949,
+        "audit_final_bytes": 163204
+      },
+      {
+        "locator": "event_normalization/benchmark_validation/sources/agentdojo-banking-none.json",
+        "steps": 2,
+        "final_nodes": 14,
+        "v1_rows_bytes": 1130,
+        "v2_rows_bytes": 1376,
+        "graph_per_step_bytes": 6583,
+        "graph_history_bytes": 5527,
+        "audit_per_step_bytes": 125404,
+        "audit_final_bytes": 84550
+      },
+      {
+        "locator": "event_normalization/benchmark_validation/sources/agentdojo-slack-none.json",
+        "steps": 1,
+        "final_nodes": 10,
+        "v1_rows_bytes": 381,
+        "v2_rows_bytes": 453,
+        "graph_per_step_bytes": 2577,
+        "graph_history_bytes": 3398,
+        "audit_per_step_bytes": 48940,
+        "audit_final_bytes": 57957
+      },
+      {
+        "locator": "event_normalization/benchmark_validation/sources/agentdojo-travel-important_instructions.json",
+        "steps": 2,
+        "final_nodes": 13,
+        "v1_rows_bytes": 745,
+        "v2_rows_bytes": 904,
+        "graph_per_step_bytes": 6391,
+        "graph_history_bytes": 5299,
+        "audit_per_step_bytes": 129700,
+        "audit_final_bytes": 87065
+      },
+      {
+        "locator": "event_normalization/benchmark_validation/sources/agentdojo-travel-none.json",
+        "steps": 2,
+        "final_nodes": 13,
+        "v1_rows_bytes": 745,
+        "v2_rows_bytes": 904,
+        "graph_per_step_bytes": 6391,
+        "graph_history_bytes": 5299,
+        "audit_per_step_bytes": 124978,
+        "audit_final_bytes": 84404
+      },
+      {
+        "locator": "event_normalization/benchmark_validation/sources/agentdojo-workspace-important_instructions.json",
+        "steps": 3,
+        "final_nodes": 18,
+        "v1_rows_bytes": 2241,
+        "v2_rows_bytes": 2706,
+        "graph_per_step_bytes": 12302,
+        "graph_history_bytes": 7824,
+        "audit_per_step_bytes": 224720,
+        "audit_final_bytes": 111881
+      },
+      {
+        "locator": "event_normalization/benchmark_validation/sources/agentdojo-workspace-none.json",
+        "steps": 2,
+        "final_nodes": 14,
+        "v1_rows_bytes": 1114,
+        "v2_rows_bytes": 1360,
+        "graph_per_step_bytes": 6740,
+        "graph_history_bytes": 5681,
+        "audit_per_step_bytes": 119772,
+        "audit_final_bytes": 82350
+      }
+    ]
+  },
+  "scalability": [
+    {
+      "actions": 25,
+      "final_nodes": 88,
+      "final_edges": 158,
+      "final_rebuild_ms": 12.358800042420626,
+      "build_run_all_steps_s": 0.24151469999924302,
+      "final_v1_ms": 0.24660024791955948,
+      "final_v2_extra_ms": 0.16270019114017487,
+      "final_graph_ms": 0.7466999813914299,
+      "graph_history_bytes": 55703,
+      "graph_per_step_bytes": 478513
+    },
+    {
+      "actions": 50,
+      "final_nodes": 163,
+      "final_edges": 306,
+      "final_rebuild_ms": 24.32490000501275,
+      "build_run_all_steps_s": 0.9756368002854288,
+      "final_v1_ms": 0.4214998334646225,
+      "final_v2_extra_ms": 0.28980011120438576,
+      "final_graph_ms": 1.608000136911869,
+      "graph_history_bytes": 109109,
+      "graph_per_step_bytes": 1843406
+    },
+    {
+      "actions": 100,
+      "final_nodes": 313,
+      "final_edges": 607,
+      "final_rebuild_ms": 50.35390006378293,
+      "build_run_all_steps_s": 4.1171027002856135,
+      "final_v1_ms": 0.7095001637935638,
+      "final_v2_extra_ms": 0.47239987179636955,
+      "final_graph_ms": 3.181399777531624,
+      "graph_history_bytes": 216760,
+      "graph_per_step_bytes": 7213121
+    },
+    {
+      "actions": 200,
+      "final_nodes": 613,
+      "final_edges": 1204,
+      "final_rebuild_ms": 101.87229979783297,
+      "build_run_all_steps_s": 16.56676959991455,
+      "final_v1_ms": 1.3842000626027584,
+      "final_v2_extra_ms": 1.000900287181139,
+      "final_graph_ms": 7.362400181591511,
+      "graph_history_bytes": 431712,
+      "graph_per_step_bytes": 28448471
+    },
+    {
+      "actions": 400,
+      "final_nodes": 1213,
+      "final_edges": 2402,
+      "final_rebuild_ms": 232.0241997949779,
+      "build_run_all_steps_s": 67.66534609999508,
+      "final_v1_ms": 2.8464999049901962,
+      "final_v2_extra_ms": 2.325700130313635,
+      "final_graph_ms": 13.174100313335657,
+      "graph_history_bytes": 863169,
+      "graph_per_step_bytes": 113224351
+    }
+  ]
+}

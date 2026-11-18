@@ -109,10 +109,25 @@ Audit-graph feature interface (`team_event_features` / `team_graph_features`):
 `tests/integration/test_forecasting_compatibility.py` pins the 86 names and their
 order for every source. Resource nodes now carry `target_roles` and TARGETED edges
 `target_role` (`object`/`destination`); with `identity_basis` (`tool_name_fallback`
-= placeholder) they let a resource registry skip recipients and placeholders.
+= placeholder) they let a resource registry tell recipients and placeholders apart.
 Status semantics changed for Layer-1 only, so its `status_*` and `GENERATED`
 counts shift; benchmark and native feature values are unchanged. Fields the
 evidence manifest marks quarantined never reach canonical events or features.
+
+Decision-step interface (`integration/graph_representation.py`, `sg-graph-repr.bundle/0.1`):
+- **Clock:** maps `decision_step` -> `completion_index` -> `completed_at_seq` -> `available_seq`
+  cutoff and records the producer `clock_basis`. Boundaries are never authoritative or verified;
+  a run without one is rejected, never padded.
+- **Prefixes:** every prefix is rebuilt from its source.
+- **Registry:** registers each resource at its first visible step with its role
+  (object/destination/memory/placeholder). `protected` and `resource_type` stay unknown unless a
+  registry supplies them.
+- **Representations:** each row carries `sg-features/v1` (the 86 above, unchanged) and the
+  `graphx__` columns that, appended, form `sg-features/v2`. The run's `sg-graph/0.1` history is
+  interval-encoded.
+- **Status:** the bundle is not a `team-snapshots.v1` input. It lists the missing evidence
+  (outcomes, G1, `observed_at`, an authoritative ledger). Comparison:
+  `docs/evidence/graph-representation/`.
 
 ## Agreement checklist before implementation is considered integrated
 
