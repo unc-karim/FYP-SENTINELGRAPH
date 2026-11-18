@@ -1,0 +1,108 @@
+{
+ "SentinelGraph_Additional_Baselines.ipynb": {
+  "seconds": 51.95995279960334,
+  "kernel": "Python 3.12.15 | scikit-learn 1.9.1"
+ },
+ "SentinelGraph_Week6_Forecasting.ipynb": {
+  "seconds": 312.82586639979854,
+  "kernel": "Python 3.12.15 | scikit-learn 1.9.1"
+ },
+ "poc_rf_auprc": [
+  {
+   "features": "event-only",
+   "horizon": 1,
+   "partition": "test",
+   "reproduced": 0.14,
+   "published": 0.14,
+   "difference": 0.0
+  },
+  {
+   "features": "event-only",
+   "horizon": 1,
+   "partition": "transfer",
+   "reproduced": 0.081,
+   "published": 0.09,
+   "difference": -0.009
+  },
+  {
+   "features": "event-only",
+   "horizon": 3,
+   "partition": "test",
+   "reproduced": 0.312,
+   "published": 0.31,
+   "difference": 0.002
+  },
+  {
+   "features": "event-only",
+   "horizon": 3,
+   "partition": "transfer",
+   "reproduced": 0.216,
+   "published": 0.22,
+   "difference": -0.004
+  },
+  {
+   "features": "event-only",
+   "horizon": 5,
+   "partition": "test",
+   "reproduced": 0.358,
+   "published": 0.36,
+   "difference": -0.002
+  },
+  {
+   "features": "event-only",
+   "horizon": 5,
+   "partition": "transfer",
+   "reproduced": 0.255,
+   "published": 0.26,
+   "difference": -0.005
+  },
+  {
+   "features": "event + provenance",
+   "horizon": 1,
+   "partition": "test",
+   "reproduced": 0.214,
+   "published": 0.2,
+   "difference": 0.014
+  },
+  {
+   "features": "event + provenance",
+   "horizon": 1,
+   "partition": "transfer",
+   "reproduced": 0.122,
+   "published": 0.14,
+   "difference": -0.018
+  },
+  {
+   "features": "event + provenance",
+   "horizon": 3,
+   "partition": "test",
+   "reproduced": 0.413,
+   "published": 0.42,
+   "difference": -0.007
+  },
+  {
+   "features": "event + provenance",
+   "horizon": 3,
+   "partition": "transfer",
+   "reproduced": 0.293,
+   "published": 0.3,
+   "difference": -0.007
+  },
+  {
+   "features": "event + provenance",
+   "horizon": 5,
+   "partition": "test",
+   "reproduced": 0.45,
+   "published": 0.44,
+   "difference": 0.01
+  },
+  {
+   "features": "event + provenance",
+   "horizon": 5,
+   "partition": "transfer",
+   "reproduced": 0.346,
+   "published": 0.36,
+   "difference": -0.014
+  }
+ ]
+}
