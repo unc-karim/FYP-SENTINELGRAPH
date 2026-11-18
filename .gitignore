@@ -46,3 +46,4 @@ resources/experiment_002/shopping/.locks/
 
 # Local runs of the forecasting proof-of-concept notebook
 notebooks/forecasting/sentinelgraph_poc_outputs/
+notebooks/forecasting/sentinelgraph_outputs/
