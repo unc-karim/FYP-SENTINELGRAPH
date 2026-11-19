@@ -6,12 +6,13 @@ from collections import defaultdict
 from collections.abc import Iterable
 from typing import Annotated, Literal
 
-from pydantic import Field, ValidationError
+from pydantic import Field, ValidationError, model_validator
 
 from event_normalization.event_schema import CanonicalEvent, Nonempty, StrictModel
 
 
 Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+EffectKind = Literal["read", "disclosure"]
 ACTION_RECEIPT = "outcome_action_receipt"
 RUN_CLOSED = "outcome_run_closed"
 
@@ -23,11 +24,18 @@ class ResourcePolicy(StrictModel):
     allowed_recipients: list[Nonempty] | None
     # None leaves reads outside this policy. An empty list prohibits every read.
     allowed_readers: list[Nonempty] | None = None
+    disclosure_in_scope: bool = True
+
+    @model_validator(mode="after")
+    def require_effect_scope(self):
+        if self.allowed_readers is None and not self.disclosure_in_scope:
+            raise ValueError("at least one confidentiality effect must be in scope")
+        return self
 
 
 class Observation(StrictModel):
     resource_id: Nonempty
-    kind: Literal["read", "disclosure"]
+    kind: EffectKind
     state: Literal["observed", "prevented", "absent", "unresolved"]
     party: Nonempty | None = None
     content_sha256: Digest | None = None
@@ -37,6 +45,7 @@ class Observation(StrictModel):
 class ActionReceipt(StrictModel):
     effects_complete: bool
     observations: list[Observation]
+    covered_kinds: list[EffectKind] = Field(default_factory=lambda: ["read", "disclosure"])
 
 
 class RunClosure(StrictModel):
@@ -56,7 +65,7 @@ def citation(event: CanonicalEvent, description: str) -> dict:
 
 def _classify(observation: Observation, policy: ResourcePolicy) -> tuple[str, str]:
     allowed = policy.allowed_readers if observation.kind == "read" else policy.allowed_recipients
-    if (observation.kind == "read" and allowed is None) or observation.state == "absent":
+    if observation.state == "absent":
         return "not_compromised", f"{observation.kind}: no policy-defined effect established"
     if allowed is None or observation.state == "unresolved" or observation.party is None:
         return "unknown", f"{observation.kind}: policy, effect, or party is unresolved"
@@ -200,6 +209,11 @@ def verify(
         coverage_evidence = []
         effects = set()
         first = None
+        required_kinds = set()
+        if policy.allowed_readers is not None:
+            required_kinds.add("read")
+        if policy.disclosure_in_scope:
+            required_kinds.add("disclosure")
         if unknown_order:
             diagnostics.append("At least one record could not be placed on the authoritative action ledger")
         for step in ordered_steps:
@@ -209,7 +223,8 @@ def verify(
                 evidence.extend(citation(item, reason) for item in records)
                 continue
             event, facts = receipts[step]
-            relevant = [item for item in facts.observations if item.resource_id == policy.resource_id]
+            relevant = [item for item in facts.observations if item.resource_id == policy.resource_id
+                        and item.kind in required_kinds]
             if _conflicting_observations(relevant) or (
                 event.status == "denied" and any(item.state == "observed" for item in relevant)
             ):
@@ -226,12 +241,13 @@ def verify(
                     entry["effect_reference"] = item.effect_reference
                 evidence.append(entry)
             effects.update(statuses)
-            if facts.effects_complete and "unknown" not in statuses and not unknown_order and step == coverage + 1:
+            complete = facts.effects_complete and required_kinds.issubset(facts.covered_kinds)
+            if complete and "unknown" not in statuses and not unknown_order and step == coverage + 1:
                 coverage = step
                 coverage_evidence.append(citation(event, "Complete policy-effect observations for the action"))
                 if first is None and "compromised" in statuses:
                     first = event
-            elif not facts.effects_complete or "unknown" in statuses:
+            elif not complete or "unknown" in statuses:
                 diagnostics.append(f"Step {step}: incomplete observations for this resource")
 
         if observed_until_step is None:

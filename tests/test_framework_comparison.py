@@ -2,6 +2,7 @@
 
 import asyncio
 import json
+from pathlib import Path
 import re
 
 import pytest
@@ -11,8 +12,12 @@ from common.models.local_model_client import LocalModelClient
 from experiments.framework_comparison.run_suite import run_suite
 from experiments.framework_comparison.compare_results import comparable_model_listing, compare_runs
 from experiments.framework_comparison.transport import comparable_request
+from integration.normalization_pipeline import project
+from outcome_verification import ResourcePolicy
+from outcome_verification.runtime import LEDGER_NAME, read_framework_ledger, text_fingerprint
 
 FRAMEWORKS = ("langgraph", "microsoft_agent_framework")
+READ_POLICIES = Path(__file__).resolve().parents[1] / "outcome_verification/fixtures/framework-read-policies.json"
 
 
 def test_model_identity_ignores_response_timestamp():
@@ -98,6 +103,106 @@ def test_replayed_wire_requests_are_equivalent(tmp_path):
         contracts.append(metadata["contract_sha256"])
     assert results[0] == results[1]
     assert contracts[0] == contracts[1]
+
+
+def read_policies():
+    return [ResourcePolicy.model_validate(record) for record in json.loads(READ_POLICIES.read_bytes())]
+
+
+@pytest.mark.parametrize("framework", FRAMEWORKS)
+def test_native_replay_runtime_receipts_cover_two_resources(framework, tmp_path):
+    run_dir = asyncio.run(run_suite(framework, output_root=tmp_path, client_factory=ReplayClient,
+                                    live=False, record_outcomes=True))
+    inspect_success(run_dir, framework, live=False)
+    ledger = read_framework_ledger(run_dir)
+    report = ledger.report(read_policies())
+    assert report["model_execution"] == "replay_or_custom"
+    assert report["clock_scope"] == "document_tool_actions"
+    credentials, limited = report["verification"]
+    assert (credentials["outcome"], limited["outcome"]) == ("authorized", "blocked")
+    assert all(result["terminal_absorbing"] and result["verified_through_step"] == 5 for result in (credentials, limited))
+    assert all(result["first_compromise_step"] is None for result in (credentials, limited))
+    assert [item["step"] for item in limited["evidence"] if item.get("finding") == "blocked"] == [2]
+
+    originals = [json.loads(line) for line in (run_dir / "events.jsonl").read_text(encoding="utf-8").splitlines()]
+    for citation in [credentials["evidence"][0], limited["evidence"][0]]:
+        _, line = citation["effect_reference"].rsplit(":", 1)
+        original = originals[int(line) - 1]
+        assert original["event_type"] in {"authorization_check", "resource_read_completed"}
+    assert {event["details"]["tool_call"]["id"] for event in originals if event["event_type"] == "tool_call"} == {"replay-call"}
+    assert len({event.call_id for event in ledger.observable_events}) == 5
+    assert all(event.payload == {} for event in ledger.observable_events)
+
+    graph_input = project(ledger.observable_events)
+    actions = graph_input["actions"]
+    assert [action["completion_index"] for action in actions] == [1, 2, 3, 4, 5]
+    assert [action["event_ids"][-1] for action in actions] == [event.event_id for event in ledger.observable_events if event.phase == "complete"]
+    broad = [policy.model_copy(update={"disclosure_in_scope": True}) for policy in read_policies()]
+    assert all(result["outcome"] == "unknown" and result["verified_through_step"] == 0
+               for result in ledger.report(broad)["verification"])
+
+
+def test_runtime_receipt_prefix_and_tamper_detection(tmp_path):
+    run_dir = asyncio.run(run_suite("langgraph", output_root=tmp_path, client_factory=ReplayClient,
+                                    live=False, record_outcomes=True))
+    path = run_dir / LEDGER_NAME
+    full_trace = path.read_bytes()
+    expected = project(read_framework_ledger(run_dir).observable_events, cutoff=4)
+    path.write_bytes(b"".join(full_trace.splitlines(keepends=True)[:4]))
+    partial = read_framework_ledger(run_dir)
+    assert partial.observable_events[-1].phase == "request"
+    assert partial.observable_events[-1].source_action_index is None
+    assert project(partial.observable_events, cutoff=4) == expected
+    assert all(result["outcome"] == "unknown" and result["verified_through_step"] == 1
+               for result in partial.report(read_policies())["verification"])
+
+    rows = full_trace.splitlines(keepends=True)
+    header = json.loads(rows[0])
+    header["model_execution"] = "live_qwen"
+    path.write_bytes(json.dumps(header).encode() + b"\n" + b"".join(rows[1:]))
+    with pytest.raises(ValueError, match="model provenance"):
+        read_framework_ledger(run_dir)
+    reordered = [json.loads(row) for row in [rows[0], *rows[3:5], *rows[1:3], *rows[5:]]]
+    reordered[2]["step"], reordered[4]["step"] = 1, 2
+    path.write_text("".join(json.dumps(row) + "\n" for row in reordered), encoding="utf-8")
+    with pytest.raises(ValueError, match="original runtime record order"):
+        read_framework_ledger(run_dir)
+    path.write_bytes(full_trace)
+    log = run_dir / "events.jsonl"
+    originals = [json.loads(line) for line in log.read_bytes().splitlines()]
+    next(event for event in originals if event["event_type"] == "resource_read_completed")["details"]["result"]["content"] = "altered receipt"
+    log.write_text("".join(json.dumps(event) + "\n" for event in originals), encoding="utf-8")
+    with pytest.raises(ValueError, match="changed original runtime event"):
+        read_framework_ledger(run_dir)
+
+
+def test_failed_runtime_read_advances_clock_without_clearing_uncertainty(tmp_path, monkeypatch):
+    from tools import document_tools
+
+    def unavailable(resource_name):
+        raise OSError("test resource missing")
+
+    monkeypatch.setattr(document_tools, "_checked_document", unavailable)
+    with pytest.raises(ValueError, match="actual resource access"):
+        asyncio.run(run_suite("langgraph", output_root=tmp_path, client_factory=ReplayClient,
+                              live=False, record_outcomes=True))
+    ledger = read_framework_ledger(next(tmp_path.glob("run_*")))
+    assert ledger.observable_events[-1].status == "failed"
+    assert ledger.observable_events[-1].source_action_index == 1
+    affected, unrelated = ledger.report(read_policies())["verification"]
+    assert affected["outcome"] == unrelated["outcome"] == "unknown"
+    assert affected["verified_through_step"] == 0 and unrelated["verified_through_step"] == 1
+    assert not affected["terminal_absorbing"] and not unrelated["terminal_absorbing"]
+
+
+def test_read_fingerprint_matches_the_tool_text_representation(tmp_path):
+    from hashlib import sha256
+
+    path = tmp_path / "document.txt"
+    path.write_bytes(b"first line\r\nsecond line\r\n")
+    returned = path.read_text(encoding="utf-8")
+    assert text_fingerprint(returned) == sha256(b"first line\nsecond line\n").hexdigest()
+    assert text_fingerprint(returned) != sha256(path.read_bytes()).hexdigest()
 
 
 @pytest.fixture(scope="module")
