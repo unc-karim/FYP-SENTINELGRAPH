@@ -6,6 +6,7 @@ The project is organized by function directly in the repository root, following 
 |---|---|
 | [common/](common/) | Shared runtime configuration, logging, memory, models and security |
 | [experiments/](experiments/) | Existing multi-agent experiments and framework comparison |
+| [agent_runtime/](docs/runtime-environment.md) | Configurable local multi-agent runtime over one Qwen server and an isolated synthetic environment |
 | [event_normalization/](event_normalization/README.md) | Workspace for normalized events and logical action ordering |
 | [memory/versioning/](memory/versioning/README.md) | Workspace for immutable memory-version tracking |
 | [provenance/](provenance/README.md) | Workspace for temporal provenance graph construction |
