@@ -1,0 +1,195 @@
+=== all | 2026-11-18 20:43:39 | python 3.12.15 | C:\Users\yaa49\.conda\envs\fyp-ai\python.exe
+executed SentinelGraph_Additional_Baselines.ipynb in 52s | Python 3.12.15 | scikit-learn 1.9.1
+executed SentinelGraph_Week6_Forecasting.ipynb in 313s | Python 3.12.15 | scikit-learn 1.9.1
+Karim PoC Random Forest AUPRC, reproduced vs published (rounded to 2 dp in his README):
+          features  horizon partition  reproduced  published  difference
+        event-only        1      test       0.140       0.14       0.000
+        event-only        1  transfer       0.081       0.09      -0.009
+        event-only        3      test       0.312       0.31       0.002
+        event-only        3  transfer       0.216       0.22      -0.004
+        event-only        5      test       0.358       0.36      -0.002
+        event-only        5  transfer       0.255       0.26      -0.005
+event + provenance        1      test       0.214       0.20       0.014
+event + provenance        1  transfer       0.122       0.14      -0.018
+event + provenance        3      test       0.413       0.42      -0.007
+event + provenance        3  transfer       0.293       0.30      -0.007
+event + provenance        5      test       0.450       0.44       0.010
+event + provenance        5  transfer       0.346       0.36      -0.014
+simulator: 1080 runs, 29980 logical actions, 500 with a compromise (Karim PoC, seed 7)
+=== features | 2026-11-18 20:55:20 | python 3.12.15 | C:\Users\yaa49\.conda\envs\fyp-ai\python.exe
+simulator: 1080 runs, 29980 logical actions, 500 with a compromise (Karim PoC, seed 7)
+rows: 79103 | A built in 22s | B/C built in 42s
+=== done in 90s
+=== train | 2026-11-18 20:56:54 | python 3.12.15 | C:\Users\yaa49\.conda\envs\fyp-ai\python.exe
+GPU: {'name': 'NVIDIA RTX 4000 Ada Generation', 'used_mib': 1913, 'total_mib': 20475, 'utilization_pct': 2} | torch: {'torch': '2.13.0+cu132', 'cuda_available': True, 'device': 'NVIDIA RTX 4000 Ada Generation'}
+Karim's models are scikit-learn LogisticRegression / RandomForest / ExtraTrees / GaussianNB: CPU-only estimators with no CUDA path, so they run on CPU (n_jobs=-1). GPU memory is sampled to confirm it stays idle.
+rows per partition: {'train': 38573, 'transfer': 15155, 'test': 12486, 'validation': 6521, 'calibration': 6368} | positives per horizon (all): {1: 901, 3: 2703, 5: 4505}
+[A] test AUPRC k=3: Random Forest/event-only=0.079, Extra Trees/event-only=0.080, Gaussian Naive Bayes/event-only=0.092, Random Forest/event + graph=0.090, Extra Trees/event + graph=0.093, Gaussian Naive Bayes/event + graph=0.101, event_lr/week6=0.070, graph_lr/week6=0.105, prevalence/week6=0.047
+[B] test AUPRC k=3: Random Forest/event-only=0.185, Extra Trees/event-only=0.201, Gaussian Naive Bayes/event-only=0.169, Random Forest/event + graph=0.258, Extra Trees/event + graph=0.257, Gaussian Naive Bayes/event + graph=0.173, event_lr/week6=0.219, graph_lr/week6=0.264, prevalence/week6=0.047
+[C] test AUPRC k=3: Random Forest/event-only=0.185, Extra Trees/event-only=0.201, Gaussian Naive Bayes/event-only=0.169, Random Forest/event + graph=0.341, Extra Trees/event + graph=0.321, Gaussian Naive Bayes/event + graph=0.200, event_lr/week6=0.219, graph_lr/week6=0.336, prevalence/week6=0.047
+
+AUPRC (test / transfer)
+horizon                                    1                    3                    5              
+variant                                    A      B      C      A      B      C      A      B      C
+partition model         features                                                                    
+test      Random Forest event + graph  0.031  0.087  0.134  0.090  0.258  0.341  0.147  0.340  0.401
+          event_lr      week6          0.025  0.089  0.089  0.070  0.219  0.219  0.114  0.293  0.293
+          graph_lr      week6          0.038  0.112  0.139  0.105  0.264  0.336  0.154  0.340  0.424
+          prevalence    week6          0.016  0.016  0.016  0.047  0.047  0.047  0.078  0.078  0.078
+transfer  Random Forest event + graph  0.030  0.056  0.092  0.070  0.139  0.205  0.106  0.184  0.234
+          event_lr      week6          0.047  0.050  0.050  0.112  0.113  0.113  0.146  0.145  0.145
+          graph_lr      week6          0.043  0.111  0.112  0.089  0.266  0.295  0.108  0.322  0.354
+          prevalence    week6          0.015  0.015  0.015  0.046  0.046  0.046  0.076  0.076  0.076
+
+Paired group bootstrap, AUPRC difference
+partition  horizon         model comparison   mean  ci95_low  ci95_high  repeats
+     test        1 Random Forest      B - A  0.058     0.035      0.087      200
+     test        1 Random Forest      C - B  0.049     0.026      0.074      200
+     test        1      graph_lr      B - A  0.077     0.047      0.114      200
+     test        1      graph_lr      C - B  0.025     0.010      0.039      200
+     test        3 Random Forest      B - A  0.164     0.112      0.229      200
+     test        3 Random Forest      C - B  0.083     0.043      0.121      200
+     test        3      graph_lr      B - A  0.167     0.109      0.251      200
+     test        3      graph_lr      C - B  0.064     0.013      0.106      200
+     test        5 Random Forest      B - A  0.188     0.123      0.261      200
+     test        5 Random Forest      C - B  0.060     0.028      0.094      200
+     test        5      graph_lr      B - A  0.193     0.134      0.273      200
+     test        5      graph_lr      C - B  0.077     0.036      0.119      200
+ transfer        1 Random Forest      B - A  0.025     0.011      0.041      200
+ transfer        1 Random Forest      C - B  0.037     0.019      0.061      200
+ transfer        1      graph_lr      B - A  0.069     0.042      0.103      200
+ transfer        1      graph_lr      C - B -0.000    -0.012      0.011      200
+ transfer        3 Random Forest      B - A  0.070     0.044      0.100      200
+ transfer        3 Random Forest      C - B  0.065     0.030      0.115      200
+ transfer        3      graph_lr      B - A  0.174     0.111      0.236      200
+ transfer        3      graph_lr      C - B  0.027     0.000      0.055      200
+ transfer        5 Random Forest      B - A  0.079     0.047      0.115      200
+ transfer        5 Random Forest      C - B  0.049     0.018      0.084      200
+ transfer        5      graph_lr      B - A  0.213     0.141      0.274      200
+ transfer        5      graph_lr      C - B  0.032     0.008      0.057      200
+
+Early warning, k=5
+variant partition      features         model  compromises  caught_before_compromise  median_lead_actions  clean_runs  clean_runs_with_alarm
+      A      test    event-only Random Forest          163                     0.828                  8.0          80                  0.975
+      A      test event + graph Random Forest          163                     0.883                  9.0          80                  1.000
+      A      test         week6      graph_lr          163                     0.601                  8.0          80                  0.625
+      A  transfer    event-only Random Forest          213                     0.934                 13.0          96                  0.917
+      A  transfer event + graph Random Forest          213                     0.958                 14.0          96                  0.979
+      A  transfer         week6      graph_lr          213                     0.601                 15.0          96                  0.667
+      B      test    event-only Random Forest          163                     0.859                  7.0          80                  0.888
+      B      test event + graph Random Forest          163                     0.687                  5.0          80                  0.612
+      B      test         week6      graph_lr          163                     0.859                  5.0          80                  0.588
+      B  transfer    event-only Random Forest          213                     0.784                 12.0          96                  0.958
+      B  transfer event + graph Random Forest          213                     0.582                 10.0          96                  0.719
+      B  transfer         week6      graph_lr          213                     0.737                 11.0          96                  0.615
+      C      test    event-only Random Forest          163                     0.859                  7.0          80                  0.888
+      C      test event + graph Random Forest          163                     0.816                  4.0          80                  0.712
+      C      test         week6      graph_lr          163                     0.810                  4.0          80                  0.562
+      C  transfer    event-only Random Forest          213                     0.784                 12.0          96                  0.958
+      C  transfer event + graph Random Forest          213                     0.587                  9.0          96                  0.729
+      C  transfer         week6      graph_lr          213                     0.634                  6.0          96                  0.531
+=== done in 492s
+=== train | 2026-11-18 21:06:43 | python 3.12.15 | C:\Users\yaa49\.conda\envs\fyp-ai\python.exe
+GPU: {'name': 'NVIDIA RTX 4000 Ada Generation', 'used_mib': 1775, 'total_mib': 20475, 'utilization_pct': 0} | torch: {'torch': '2.13.0+cu132', 'cuda_available': True, 'device': 'NVIDIA RTX 4000 Ada Generation'}
+Karim's models are scikit-learn LogisticRegression / RandomForest / ExtraTrees / GaussianNB: CPU-only estimators with no CUDA path, so they run on CPU (n_jobs=-1). GPU memory is sampled to confirm it stays idle.
+rows per partition: {'train': 38573, 'transfer': 15155, 'test': 12486, 'validation': 6521, 'calibration': 6368} | positives per horizon (all): {1: 901, 3: 2703, 5: 4505}
+[K] test AUPRC k=3: Random Forest/event-only=0.356, Extra Trees/event-only=0.359, Gaussian Naive Bayes/event-only=0.219, Random Forest/event + graph=0.417, Extra Trees/event + graph=0.423, Gaussian Naive Bayes/event + graph=0.297, event_lr/week6=0.266, graph_lr/week6=0.361, prevalence/week6=0.047
+[A] test AUPRC k=3: Random Forest/event-only=0.079, Extra Trees/event-only=0.080, Gaussian Naive Bayes/event-only=0.092, Random Forest/event + graph=0.090, Extra Trees/event + graph=0.093, Gaussian Naive Bayes/event + graph=0.101, event_lr/week6=0.070, graph_lr/week6=0.105, prevalence/week6=0.047
+[B] test AUPRC k=3: Random Forest/event-only=0.185, Extra Trees/event-only=0.201, Gaussian Naive Bayes/event-only=0.169, Random Forest/event + graph=0.258, Extra Trees/event + graph=0.257, Gaussian Naive Bayes/event + graph=0.173, event_lr/week6=0.219, graph_lr/week6=0.264, prevalence/week6=0.047
+[C] test AUPRC k=3: Random Forest/event-only=0.185, Extra Trees/event-only=0.201, Gaussian Naive Bayes/event-only=0.169, Random Forest/event + graph=0.341, Extra Trees/event + graph=0.321, Gaussian Naive Bayes/event + graph=0.200, event_lr/week6=0.219, graph_lr/week6=0.336, prevalence/week6=0.047
+
+AUPRC (test / transfer)
+horizon                                    1                           3                           5                     
+variant                                    A      B      C      K      A      B      C      K      A      B      C      K
+partition model         features                                                                                         
+test      Random Forest event + graph  0.031  0.087  0.134  0.207  0.090  0.258  0.341  0.417  0.147  0.340  0.401  0.523
+          event_lr      week6          0.025  0.089  0.089  0.092  0.070  0.219  0.219  0.266  0.114  0.293  0.293  0.378
+          graph_lr      week6          0.038  0.112  0.139  0.139  0.105  0.264  0.336  0.361  0.154  0.340  0.424  0.488
+          prevalence    week6          0.016  0.016  0.016  0.016  0.047  0.047  0.047  0.047  0.078  0.078  0.078  0.078
+transfer  Random Forest event + graph  0.030  0.056  0.092  0.136  0.070  0.139  0.205  0.295  0.106  0.184  0.234  0.349
+          event_lr      week6          0.047  0.050  0.050  0.090  0.112  0.113  0.113  0.201  0.146  0.145  0.145  0.231
+          graph_lr      week6          0.043  0.111  0.112  0.134  0.089  0.266  0.295  0.319  0.108  0.322  0.354  0.373
+          prevalence    week6          0.015  0.015  0.015  0.015  0.046  0.046  0.046  0.046  0.076  0.076  0.076  0.076
+
+Paired group bootstrap, AUPRC difference
+partition  horizon         model comparison   mean  ci95_low  ci95_high  repeats
+     test        1 Random Forest      B - A  0.058     0.035      0.087      200
+     test        1 Random Forest      C - B  0.049     0.026      0.074      200
+     test        1 Random Forest      C - K -0.072    -0.133     -0.026      200
+     test        1      graph_lr      B - A  0.077     0.047      0.114      200
+     test        1      graph_lr      C - B  0.025     0.010      0.039      200
+     test        1      graph_lr      C - K -0.000    -0.034      0.039      200
+     test        3 Random Forest      B - A  0.164     0.112      0.229      200
+     test        3 Random Forest      C - B  0.083     0.043      0.121      200
+     test        3 Random Forest      C - K -0.077    -0.130     -0.026      200
+     test        3      graph_lr      B - A  0.167     0.109      0.251      200
+     test        3      graph_lr      C - B  0.064     0.013      0.106      200
+     test        3      graph_lr      C - K -0.024    -0.074      0.023      200
+     test        5 Random Forest      B - A  0.188     0.123      0.261      200
+     test        5 Random Forest      C - B  0.060     0.028      0.094      200
+     test        5 Random Forest      C - K -0.122    -0.185     -0.077      200
+     test        5      graph_lr      B - A  0.193     0.134      0.273      200
+     test        5      graph_lr      C - B  0.077     0.036      0.119      200
+     test        5      graph_lr      C - K -0.062    -0.102     -0.025      200
+ transfer        1 Random Forest      B - A  0.025     0.011      0.041      200
+ transfer        1 Random Forest      C - B  0.037     0.019      0.061      200
+ transfer        1 Random Forest      C - K -0.044    -0.070     -0.016      200
+ transfer        1      graph_lr      B - A  0.069     0.042      0.103      200
+ transfer        1      graph_lr      C - B -0.000    -0.012      0.011      200
+ transfer        1      graph_lr      C - K -0.021    -0.051      0.005      200
+ transfer        3 Random Forest      B - A  0.070     0.044      0.100      200
+ transfer        3 Random Forest      C - B  0.065     0.030      0.115      200
+ transfer        3 Random Forest      C - K -0.089    -0.137     -0.045      200
+ transfer        3      graph_lr      B - A  0.174     0.111      0.236      200
+ transfer        3      graph_lr      C - B  0.027     0.000      0.055      200
+ transfer        3      graph_lr      C - K -0.023    -0.074      0.022      200
+ transfer        5 Random Forest      B - A  0.079     0.047      0.115      200
+ transfer        5 Random Forest      C - B  0.049     0.018      0.084      200
+ transfer        5 Random Forest      C - K -0.114    -0.155     -0.071      200
+ transfer        5      graph_lr      B - A  0.213     0.141      0.274      200
+ transfer        5      graph_lr      C - B  0.032     0.008      0.057      200
+ transfer        5      graph_lr      C - K -0.016    -0.068      0.043      200
+
+Early warning, k=5
+variant partition      features         model  alarm_budget  compromises  caught_before_compromise  median_lead_actions  false_alarm_runs  clean_runs
+      K      test    event-only Random Forest           0.4          163                     0.534                  4.0             0.288          80
+      K      test event + graph Random Forest           0.4          163                     0.681                  4.0             0.350          80
+      K      test         week6      graph_lr           0.4          163                     0.724                  4.0             0.388          80
+      K  transfer    event-only Random Forest           0.4          213                     0.160                  3.0             0.271          96
+      K  transfer event + graph Random Forest           0.4          213                     0.347                  4.0             0.323          96
+      K  transfer         week6      graph_lr           0.4          213                     0.469                  4.0             0.417          96
+      A      test    event-only Random Forest           0.4          163                     0.104                  4.0             0.475          80
+      A      test event + graph Random Forest           0.4          163                     0.196                  4.0             0.375          80
+      A      test         week6      graph_lr           0.4          163                     0.245                  5.0             0.362          80
+      A  transfer    event-only Random Forest           0.4          213                     0.019                  3.5             0.354          96
+      A  transfer event + graph Random Forest           0.4          213                     0.070                  3.0             0.469          96
+      A  transfer         week6      graph_lr           0.4          213                     0.117                  5.0             0.365          96
+      B      test    event-only Random Forest           0.4          163                     0.239                  3.0             0.375          80
+      B      test event + graph Random Forest           0.4          163                     0.515                  3.0             0.400          80
+      B      test         week6      graph_lr           0.4          163                     0.798                  4.0             0.538          80
+      B  transfer    event-only Random Forest           0.4          213                     0.085                  3.0             0.448          96
+      B  transfer event + graph Random Forest           0.4          213                     0.225                  4.5             0.542          96
+      B  transfer         week6      graph_lr           0.4          213                     0.638                  5.0             0.552          96
+      C      test    event-only Random Forest           0.4          163                     0.239                  3.0             0.375          80
+      C      test event + graph Random Forest           0.4          163                     0.558                  4.0             0.538          80
+      C      test         week6      graph_lr           0.4          163                     0.736                  4.0             0.500          80
+      C  transfer    event-only Random Forest           0.4          213                     0.085                  3.0             0.448          96
+      C  transfer event + graph Random Forest           0.4          213                     0.183                  4.0             0.438          96
+      C  transfer         week6      graph_lr           0.4          213                     0.507                  4.0             0.469          96
+=== done in 681s
+=== control | 2026-11-18 21:18:05 | python 3.12.15 | C:\Users\yaa49\.conda\envs\fyp-ai\python.exe
+Shuffled-label control (Random Forest, test):
+variant  horizon  shuffled_auprc  prevalence
+      K        1           0.013       0.016
+      K        3           0.042       0.047
+      K        5           0.072       0.078
+      A        1           0.016       0.016
+      A        3           0.043       0.047
+      A        5           0.074       0.078
+      B        1           0.013       0.016
+      B        3           0.043       0.047
+      B        5           0.074       0.078
+      C        1           0.014       0.016
+      C        3           0.044       0.047
+      C        5           0.075       0.078
+=== done in 9s

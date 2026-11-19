@@ -1,0 +1,28 @@
+=== select | 2026-11-19 06:43:51 | python 3.12.15 | gpu {'name': 'NVIDIA RTX 4000 Ada Generation', 'used_mib': 1845, 'total_mib': 20475, 'utilization_pct': 0}
+selection data: train + validation 45094 rows / 154 groups; 19 blocks, 53 features; removed 2 constant/duplicate members; live features outside blocks (|rho| >= 0.9 cluster mates of a block member, or unexercised): 27 ['event__resource_no_event_evidence', 'event__global_channel_resource', 'event__resource_channel_resource', 'event__global_status_requested', 'event__resource_status_requested', 'event__global_status_succeeded', 'event__resource_status_succeeded', 'event__resource_authorization_unknown', 'graph__node_count', 'graph__observed_edge_count', 'graph__resource_node_missing', 'graph__resource_observed_incident_edges', 'graph__node_Activity_count', 'graph__node_Information_count', 'graph__relation_ACTED_BY_count', 'graph__relation_USED_count', 'graph__relation_GENERATED_count', 'graph__relation_READ_FROM_count', 'graph__resource_relation_READ_FROM_count', 'graph__relation_TARGETED_count', 'graph__resource_relation_TARGETED_count', 'graph__relation_HAS_VERSION_count', 'graphx__resource_event_share', 'graphx__prefix_actor_count', 'graphx__resource_role_object', 'graphv3__resource_read_count', 'graphv3__resource_first_event_age_steps']
+  K (33)                        33 features  J=0.1730
+  V4 phase-3 adapter (23)       23 features  J=0.1545
+  V4 corrected adapter (23)     23 features  J=0.1639
+  all blocks                    53 features  J=0.1696
+round 1: drop 'hand-offs (v5)' -> J=0.1742 (18 blocks left)
+round 2: drop 'agents and resources in view' -> J=0.1772 (17 blocks left)
+round 3: drop 'channel mix (total)' -> J=0.1790 (16 blocks left)
+round 4: drop 'activity volume' -> J=0.1813 (15 blocks left)
+round 5: drop 'memory operations (v5)' -> J=0.1843 (14 blocks left)
+round 6: drop 'taint spread' -> J=0.1892 (13 blocks left)
+round 7: drop 'lineage into the resource' -> J=0.1939 (12 blocks left)
+round 8: drop 'current state (v5)' -> J=0.1977 (11 blocks left)
+round 9: drop 'untrusted intake' -> J=0.2007 (10 blocks left)
+round 10: drop 'channel mix (recent)' -> J=0.2102 (9 blocks left)
+round 11: drop 'failures' -> J=0.2109 (8 blocks left)
+round 12: drop 'conversion quality' -> J=0.2114 (7 blocks left)
+round 13: drop 'armed egress (v5)' -> J=0.2105 (6 blocks left)
+round 14: best removal -resource history J=0.2077 < best 0.2114 - 0.001: stop
+FROZEN sg-features/v5: 19 features in 6 blocks, sha256 6d3ace8a72db3133
+  resource history: event__resource_evidence_event_count, graphx__resource_actor_count, graphx__resource_recent_event_count, event__resource_registry_age_steps, graphx__resource_last_event_age_steps
+  resource recency (v5): graphv5__resource_touch_recency, graphv5__resource_untouched
+  co-mingling: graphv3__resource_holder_agents, graphv3__tainted_holder_actions, graphv3__tainted_holder_agents, graphv3__armed_agents, graphv3__mix_recency
+  security context: graphv4__protected_read_actions, graphv4__egress_action_count, graphv4__recent_egress_actions
+  deliveries (v5): graphv5__delivery_actions, graphv5__recent_delivery_actions
+  tainted access (v5): graphv5__tainted_read_actions, graphv5__tainted_read_recency
+=== done in 872s

@@ -16,7 +16,7 @@ from test_conversion import ROOT, RUNTIME_STREAMS, SHOPPING, envelope, run_id
 
 LAYER1 = sorted((ROOT / 'provenance/canonical_validation/inputs').glob('*/trace.jsonl'))
 BENCHMARKS = sorted((ROOT / 'event_normalization/benchmark_validation/sources').glob('agent*.json'))
-BLOCKED = {'SENT_TO', 'DELETED', 'PRECEDES', 'CAN_REACH'}
+BLOCKED = {'DELETED', 'PRECEDES', 'CAN_REACH'}  # SENT_TO implemented since m5/1 (D9)
 
 
 def shopping(k):
@@ -76,7 +76,8 @@ def test_every_relation_direction_and_evidence_across_all_fixtures():
             primary = origins[edge['origin_edge_ids'][0]]
             assert (edge['support'], edge['role'], edge['evidence']) == \
                 (primary['support'], primary['attrs']['role'], primary['evidence'])
-    assert seen == {'ACTED_BY', 'USED', 'GENERATED', 'READ_FROM', 'WROTE_TO', 'TARGETED', 'HAS_VERSION'}
+    # SENT_TO since m5/1 (D9): executed sends in the runtime, Layer-1 and AgentDojo fixtures.
+    assert seen == {'ACTED_BY', 'USED', 'GENERATED', 'READ_FROM', 'WROTE_TO', 'TARGETED', 'HAS_VERSION', 'SENT_TO'}
 
 
 def test_blocked_relations_and_inferred_producer_edges_never_emitted():

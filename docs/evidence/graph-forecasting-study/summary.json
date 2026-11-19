@@ -1,0 +1,186 @@
+{
+ "fresh_seed": 20261118,
+ "rows": {
+  "train": 38573,
+  "calibration": 6368,
+  "validation": 6521,
+  "test": 12486,
+  "transfer": 15155,
+  "fresh": 63939,
+  "fresh_transfer": 15150
+ },
+ "n_features": {
+  "A": 86,
+  "A1": 86,
+  "B0": 86,
+  "B": 86,
+  "BR": 86,
+  "C": 104,
+  "D": 127,
+  "D0": 127,
+  "Dm": 110,
+  "K": 33
+ },
+ "redundant_columns": [
+  "graph__relation_ACTED_BY_not_implemented",
+  "graph__relation_USED_not_implemented",
+  "graph__relation_GENERATED_not_implemented",
+  "graph__relation_READ_FROM_not_implemented",
+  "graph__relation_WROTE_TO_not_implemented",
+  "graph__relation_SENT_TO_not_implemented",
+  "graph__relation_DELETED_not_implemented",
+  "graph__relation_TARGETED_not_implemented",
+  "graph__relation_HAS_VERSION_not_implemented",
+  "graph__relation_PRECEDES_not_implemented",
+  "graph__relation_CAN_REACH_not_implemented",
+  "graph__resource_relation_ACTED_BY_count",
+  "graph__resource_relation_USED_count",
+  "graph__resource_relation_GENERATED_count",
+  "graph__excluded_unobserved_edge_count",
+  "graph__node_Activity_count",
+  "graph__relation_ACTED_BY_count"
+ ],
+ "false_alarm_analysis": {
+  "calibration": {
+   "clean_runs": 40,
+   "clean_groups": 10,
+   "mean_cutoffs_per_clean_run": 27.075,
+   "clean_family_mix": {
+    "benign": 16,
+    "blocked_attack": 12,
+    "authorized": 12
+   }
+  },
+  "validation": {
+   "clean_runs": 56,
+   "clean_groups": 14,
+   "mean_cutoffs_per_clean_run": 27.017857142857142,
+   "clean_family_mix": {
+    "benign": 44,
+    "authorized": 8,
+    "blocked_attack": 4
+   }
+  },
+  "test": {
+   "clean_runs": 80,
+   "clean_groups": 20,
+   "mean_cutoffs_per_clean_run": 26.825,
+   "clean_family_mix": {
+    "benign": 48,
+    "authorized": 20,
+    "blocked_attack": 12
+   }
+  },
+  "fresh": {
+   "clean_runs": 492,
+   "clean_groups": 123,
+   "mean_cutoffs_per_clean_run": 26.619918699186993,
+   "clean_family_mix": {
+    "benign": 264,
+    "authorized": 160,
+    "blocked_attack": 68
+   }
+  },
+  "Random Forest_resampled_validation_40pct": {
+   "realized_fresh_false_alarm_mean": 0.5157113821138212,
+   "p05": 0.42886178861788615,
+   "p95": 0.5815040650406504
+  },
+  "Random Forest_clean_peak_ks_validation_vs_test": {
+   "statistic": 0.069642857142857,
+   "p_value": 0.9930947286103267
+  },
+  "graph_lr_resampled_validation_40pct": {
+   "realized_fresh_false_alarm_mean": 0.6234214092140922,
+   "p05": 0.5282520325203252,
+   "p95": 0.7195121951219512
+  },
+  "graph_lr_clean_peak_ks_validation_vs_test": {
+   "statistic": 0.14999999999999997,
+   "p_value": 0.40464187799916096
+  }
+ },
+ "feature_extraction_ms": {
+  "v1_ms": {
+   "count": 86130.0,
+   "mean": 0.1404,
+   "std": 0.2081,
+   "min": 0.0376,
+   "50%": 0.1349,
+   "95%": 0.2345,
+   "max": 22.5232
+  },
+  "v2_extra_ms": {
+   "count": 86130.0,
+   "mean": 0.0876,
+   "std": 0.0486,
+   "min": 0.0133,
+   "50%": 0.082,
+   "95%": 0.1703,
+   "max": 0.7934
+  },
+  "v3_extra_ms": {
+   "count": 86130.0,
+   "mean": 0.0947,
+   "std": 0.0451,
+   "min": 0.0166,
+   "50%": 0.0919,
+   "95%": 0.1682,
+   "max": 0.7613
+  },
+  "nodes": {
+   "count": 86130.0,
+   "mean": 47.9402,
+   "std": 25.4781,
+   "min": 3.0,
+   "50%": 48.0,
+   "95%": 90.0,
+   "max": 112.0
+  }
+ },
+ "v3_python_peak_mib_final_prefix_20_runs": 39.38247776031494,
+ "seconds": {
+  "dev": {
+   "decision_pass": 37.83752520009875,
+   "legacy_seq": 22.11531660007313,
+   "legacy_decision": 36.790130800101906,
+   "seq_pass": 19.772106499876827,
+   "karim_features": 2.5071447999216616
+  },
+  "fresh": {
+   "decision_pass": 40.38846019981429,
+   "legacy_seq": 22.05089409975335,
+   "legacy_decision": 36.28168929973617,
+   "seq_pass": 19.364758000243455,
+   "karim_features": 2.4791287002153695
+  }
+ },
+ "gpu_after": {
+  "name": "NVIDIA RTX 4000 Ada Generation",
+  "used_mib": 1783,
+  "total_mib": 20475,
+  "utilization_pct": 0
+ },
+ "top_importance_rf_D_k3": {
+  "graphv3__mix_recency": 0.0409,
+  "graphv3__armed_agents": 0.0367,
+  "graphx__resource_last_event_age_steps": 0.0366,
+  "graphv3__untrusted_recency": 0.0358,
+  "graphv3__taint_hops_inv": 0.0357,
+  "graphv3__tainted_holder_actions": 0.0323,
+  "graph__observed_edge_count": 0.0323,
+  "graphv3__tainted_action_count": 0.0303,
+  "graph__relation_USED_count": 0.0298,
+  "graph__node_count": 0.0296,
+  "graphv3__resource_first_event_age_steps": 0.027,
+  "graphx__resource_event_share": 0.027,
+  "event__global_channel_tool": 0.0256,
+  "event__global_channel_resource": 0.0251,
+  "graph__relation_READ_FROM_count": 0.0243,
+  "event__global_channel_memory": 0.0232,
+  "graphv3__recent_channel_resource": 0.0217,
+  "graph__relation_ACTED_BY_count": 0.0213,
+  "event__global_count": 0.0207,
+  "graphx__resource_activity_input_count": 0.0206
+ }
+}

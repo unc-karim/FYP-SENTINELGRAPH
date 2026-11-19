@@ -24,6 +24,9 @@ def utc(value: str | None) -> str | None:
     return parsed.astimezone(timezone.utc).isoformat(timespec="microseconds").replace("+00:00", "Z")
 
 
+CANONICAL_VERSIONS = frozenset({"sg-events/1.0", "sg-events/1.1"})
+
+
 class StrictModel(BaseModel):
     model_config = ConfigDict(strict=True, extra="forbid", frozen=True, allow_inf_nan=False)
 
@@ -45,7 +48,24 @@ class MemoryObservation(StrictModel):
 
 
 class CanonicalEvent(StrictModel):
-    schema_version: Literal["sg-events/1.0"] = "sg-events/1.0"
+    """One source record. Orthogonal outcome dimensions, never collapsed into one another:
+
+    - ``phase``: lifecycle position (request -> start -> complete; ``instant`` = a terminal one-record observation).
+    - ``status``: the recorded operation outcome (``succeeded`` = the operation returned without error / emitted its
+      item; ``unknown`` = terminal, outcome not evidenced). A successful response is not an effect.
+    - ``effect``: a resource-effect receipt. ``committed`` / ``not_committed`` only from an explicit receipt;
+      ``None`` = no receipt recorded (unknown or not applicable), never "no effect".
+
+    ``object_namespace`` qualifies ``object_id`` when the adapter knows which identifier space it came from:
+    ``memory`` (a memory-store key), ``tool`` (the tool/function name used as a placeholder because no resource
+    was recorded) or a source-recorded backend/service scope. ``None`` = the run-wide default resource space.
+
+    ``extensions`` holds source fields the adapter recognises but does not interpret, verbatim and keyed by source
+    field name. They are unverified source assertions for audit; representations never read them. Fields the
+    adapter does not recognise are not copied (they may be evaluator labels); their paths are listed in ``gaps``
+    and their values stay recoverable from the evidence pointer.
+    """
+    schema_version: Literal["sg-events/1.0", "sg-events/1.1"] = "sg-events/1.1"
     run_id: Nonempty
     event_id: Nonempty
     actor_id: Nonempty
@@ -62,6 +82,7 @@ class CanonicalEvent(StrictModel):
     operation: Nonempty | None = None
     tool_id: Nonempty | None = None
     object_id: Nonempty | None = None
+    object_namespace: Nonempty | None = None
     destination: Nonempty | None = None
     session_id: Nonempty | None = None
     policy_ref: Nonempty | None = None
@@ -74,7 +95,9 @@ class CanonicalEvent(StrictModel):
     input_refs: list[Nonempty] = Field(default_factory=list)
     output_refs: list[Nonempty] = Field(default_factory=list)
     memory: MemoryObservation | None = None
+    effect: Literal["committed", "not_committed"] | None = None
     payload: dict[str, JsonValue] = Field(default_factory=dict)
+    extensions: dict[str, JsonValue] = Field(default_factory=dict)
     evidence: Evidence
     gaps: list[str] = Field(default_factory=list)
 
@@ -88,10 +111,20 @@ class CanonicalEvent(StrictModel):
         if self.memory and self.memory.committed:
             if self.memory.operation != "write" or self.status != "succeeded" or self.phase != "complete":
                 raise ValueError("a memory commit requires a successful completed write receipt")
+            if self.effect == "not_committed":
+                raise ValueError("a committed memory write contradicts a not_committed effect")
+        if self.effect == "committed" and (self.status != "succeeded" or self.phase != "complete"):
+            raise ValueError("a committed effect requires a successful completed receipt")
+        if self.effect is not None and self.schema_version == "sg-events/1.0":
+            raise ValueError("effect receipts require sg-events/1.1")
+        if (self.object_namespace or self.extensions) and self.schema_version == "sg-events/1.0":
+            raise ValueError("object_namespace and extensions require sg-events/1.1")
+        if self.object_namespace is not None and self.object_id is None:
+            raise ValueError("object_namespace qualifies object_id; no object_id recorded")
         if self.phase in {"request", "start"} and self.status not in {"requested", "started"}:
             raise ValueError("an unfinished operation cannot have a terminal status")
-        if self.phase == "complete" and self.status in {"requested", "started"}:
-            raise ValueError("a completion cannot have an unfinished status")
+        if self.phase in {"complete", "instant"} and self.status in {"requested", "started"}:
+            raise ValueError("a terminal record (completion or instant observation) cannot have an unfinished status")
         if self.source_action_index is not None and self.phase not in {"complete", "instant"}:
             raise ValueError("a pending request must not reveal its future completion index")
         if self.supersedes_event_id == self.event_id:

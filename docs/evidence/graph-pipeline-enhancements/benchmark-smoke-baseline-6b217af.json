@@ -1,0 +1,98 @@
+{
+  "schema_version": "sg-pipeline-benchmark/0.1",
+  "label": "baseline",
+  "incremental_available": false,
+  "machine": {
+    "platform": "Windows-11-10.0.26100-SP0",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "python": "3.12.15 | packaged by Anaconda, Inc. | (main, Oct  1 2026, 20:14:50) [MSC v.1942 64 bit (AMD64)]",
+    "cpu_count": 32
+  },
+  "workload": "representation_experiments.synthetic_run(scaled_actions(events // 2)), seed 7, sg-events/1.0 JSONL",
+  "results": [
+    {
+      "events": 50,
+      "label": "baseline",
+      "parse": {
+        "trials": 2,
+        "median_s": 0.00048615015111863613,
+        "min_s": 0.00047369999811053276,
+        "max_s": 0.0004986003041267395,
+        "stdev_s": 1.7607175237679974e-05
+      },
+      "normalize": {
+        "trials": 2,
+        "median_s": 0.0006527500227093697,
+        "min_s": 0.0006129001267254353,
+        "max_s": 0.0006925999186933041,
+        "stdev_s": 5.6356263359637165e-05
+      },
+      "graph_size": {
+        "nodes": 88,
+        "edges": 158,
+        "producer_nodes": 88,
+        "producer_edges": 207,
+        "snapshot_json_bytes": 535174
+      },
+      "decision_steps": 25,
+      "reference_all_cutoff_snapshots": {
+        "trials": 2,
+        "median_s": 0.20385730010457337,
+        "min_s": 0.19986960012465715,
+        "max_s": 0.20784500008448958,
+        "stdev_s": 0.00563945939427243
+      },
+      "build_run": {
+        "trials": 2,
+        "median_s": 0.28835445013828576,
+        "min_s": 0.27955220034345984,
+        "max_s": 0.29715669993311167,
+        "stdev_s": 0.012448261039238597
+      },
+      "build_run_peak_mib": 14.278693199157715,
+      "retained_reference_snapshots_peak_mib": 12.135404586791992
+    },
+    {
+      "events": 100,
+      "label": "baseline",
+      "parse": {
+        "trials": 2,
+        "median_s": 0.0007825999055057764,
+        "min_s": 0.0007432000711560249,
+        "max_s": 0.0008219997398555279,
+        "stdev_s": 5.571978009267187e-05
+      },
+      "normalize": {
+        "trials": 2,
+        "median_s": 0.0011151500511914492,
+        "min_s": 0.001079600304365158,
+        "max_s": 0.0011506997980177402,
+        "stdev_s": 5.027493410067074e-05
+      },
+      "graph_size": {
+        "nodes": 163,
+        "edges": 306,
+        "producer_nodes": 163,
+        "producer_edges": 405,
+        "snapshot_json_bytes": 1043453
+      },
+      "decision_steps": 50,
+      "reference_all_cutoff_snapshots": {
+        "trials": 2,
+        "median_s": 0.8178584000561386,
+        "min_s": 0.7882893001660705,
+        "max_s": 0.8474274999462068,
+        "stdev_s": 0.041817022091699206
+      },
+      "build_run": {
+        "trials": 2,
+        "median_s": 1.1371257998980582,
+        "min_s": 1.1179288998246193,
+        "max_s": 1.156322699971497,
+        "stdev_s": 0.027148516439378333
+      },
+      "build_run_peak_mib": 51.47010040283203,
+      "retained_reference_snapshots_peak_mib": 44.785329818725586
+    }
+  ]
+}

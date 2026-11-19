@@ -1,0 +1,14 @@
+=== benchmark | 2026-11-19 06:33:09 | python 3.12.15 | gpu {'name': 'NVIDIA RTX 4000 Ada Generation', 'used_mib': 1845, 'total_mib': 20475, 'utilization_pct': 0}
+feature extraction (12 runs)           CPU, 1 process                  9.417s {'snapshot_rebuild_share': 0.81, 'deepcopy_share': 0.742, 'feature_function_share': 0.068}
+Random Forest fit (45k x 33)           sklearn CPU n_jobs=1            3.091s 
+Random Forest fit (45k x 33)           sklearn CPU n_jobs=8            0.504s 
+Random Forest fit (45k x 33)           sklearn CPU n_jobs=-1           0.455s 
+logistic regression fit (45k x 33)     sklearn lbfgs CPU               0.071s 
+logistic regression fit (45k x 33)     torch L-BFGS cpu                0.295s {'max_abs_probability_diff': 0.010887369340599917, 'auprc_diff': -0.00027461239854181807}
+logistic regression fit (45k x 33)     torch L-BFGS cuda               0.610s {'max_abs_probability_diff': 0.01088737102771925, 'auprc_diff': -0.00027461239854181807}
+group bootstrap AUPRC diff (200)       sklearn loop CPU (reference)    1.497s {'mean': 0.6968217094988637, 'ci95_low': 0.6443842580701903, 'ci95_high': 0.7455751741806885, 'repeats': 200}
+group bootstrap AUPRC diff (200)       vectorized numpy CPU            0.371s {'max_abs_diff_vs_reference': 8.881784197001252e-16}
+group bootstrap AUPRC diff (200)       vectorized torch GPU            0.119s {'max_abs_diff_vs_reference': 4.440892098500626e-16}
+Spearman matrix (45094 x 64)           pandas rank + numpy CPU         0.181s 
+Spearman matrix (45094 x 64)           numpy rank + torch GPU corrcoef    0.004s {'max_abs_diff': 2.220446049250313e-16}
+=== done in 22s

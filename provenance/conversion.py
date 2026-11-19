@@ -24,10 +24,12 @@ import json
 
 from provenance.sidecar_projection import validate_graph
 
-SCHEMA_VERSION = 'sg-provenance.audit/0.2-provisional'
-RULE_VERSION = 'm4/1'
+# 0.3 / m5: SENT_TO implemented from executed transfers (D9); resources keyed by (namespace, identifier) (D4).
+SCHEMA_VERSION = 'sg-provenance.audit/0.3-provisional'
+RULE_VERSION = 'm5/1'
 PRODUCER_SCHEMA = 'sg-pipeline/1.0'
-PRODUCER_GRAPH_SCHEMA = 'sg-tpg/0.3-normalized'
+PRODUCER_GRAPH_SCHEMA = 'sg-tpg/0.4-normalized'
+TERMINAL = frozenset({'complete', 'instant'})
 
 NODE_TYPES = {'Agent': 'Agent', 'Activity': 'Activity', 'Entity': 'Information', 'Resource': 'Resource'}
 
@@ -49,7 +51,8 @@ RELATION_TYPES = {
 RELATION_RULES = {
     'ACTED_BY': ('implemented', 'reversed ASSOCIATED: recorded actor of the event'),
     'USED': ('implemented', 'reversed INPUT: recorded input artifact, explicit in-run reference, or resolved '
-                            'memory read (match_basis kept); call arguments excluded'),
+                            'memory read (match_basis kept); call arguments excluded. The item was available to '
+                            'the action as recorded input; not evidence of use or causation'),
     'GENERATED': ('implemented', 'OUTPUT on a succeeded event, or committed memory write / committed state delta'),
     'READ_FROM': ('implemented', 'succeeded completed memory read or resource_read receipt on its recorded, '
                                  'non-tool-name target'),
@@ -58,7 +61,11 @@ RELATION_RULES = {
     'TARGETED': ('implemented', 'TARGETS when the target is not the tool/function-name fallback; '
                                 'recorded targeting only, not use, commit or protection'),
     'HAS_VERSION': ('implemented', 'reversed VERSION_OF: version membership, not backend revision order'),
-    'SENT_TO': ('blocked', 'no normalized delivery receipt; destination/recipient strings are not delivery'),
+    'SENT_TO': ('implemented', 'executed transfer to a recorded recipient: a message to its ADDRESSED agent, or an '
+                               'operation whose target is its own recorded destination, on a terminal record whose '
+                               'status is succeeded. Requested, blocked, failed or unknown sends stay TARGETED / '
+                               'excluded. Not delivery (delivery=unconfirmed: no delivery receipt is normalized), '
+                               'not content proof, not a policy violation'),
     'DELETED': ('blocked', 'no normalized deletion receipt profile; absence is not deletion'),
     'PRECEDES': ('blocked', 'no authoritative completion ledger; ORDERED is observation order only'),
     'CAN_REACH': ('blocked', 'no normalized configuration/capability record; past access is not capability'),
@@ -123,6 +130,85 @@ def _check_envelope(envelope, run_context):
     validate_graph(graph)
 
 
+def executed(event):
+    """A terminal record whose recorded outcome is success (the evidence a transfer was executed)."""
+    return event['phase'] in TERMINAL and event['status'] == 'succeeded'
+
+
+def map_producer_edge(origin, event, nodes, reads, version_of, emit, omit, resource_basis, target_roles):
+    """The mapping rules for one producer edge of ``event`` (shared by the full-prefix and incremental converters).
+
+    ``version_of`` must hold the VERSION_OF edges of ``event`` (a committed output's membership edge comes from the
+    same event); ``emit`` / ``omit`` record a converted edge or the reason a producer edge is left out."""
+    kind, role = origin['type'], origin['attrs'].get('role')
+    src, dst = origin['source'], origin['target']
+    if kind == 'ASSOCIATED':
+        emit('ACTED_BY', dst, src, [origin])
+    elif kind == 'VERSION_OF':
+        entity = nodes[src]['attrs']
+        if entity.get('kind') == 'memory_version':
+            resource_basis[dst].add('memory')
+            emit('HAS_VERSION', dst, src, [origin], version_kind='memory', version_basis=entity['version_basis'])
+        else:
+            resource_basis[dst].add('resource_effect')
+            emit('HAS_VERSION', dst, src, [origin], version_kind='partial_state_observation', version_basis=None)
+    elif kind == 'INPUT':
+        if role in INPUT_USED_ROLES:
+            emit('USED', dst, src, [origin])
+        elif role.startswith('memory_read_'):
+            read = reads[event['event_id']]
+            _require(read['version_id'] == src, 'memory read edge disagrees with tracker')
+            emit('USED', dst, src, [origin], match_basis=read['match_basis'])
+        elif role == 'recorded_call_arguments':
+            omit(origin, 'event-local call arguments: audit only, not information flow')
+        else:
+            raise ValueError(f'unknown producer INPUT role {role!r}; mapping rule required')
+    elif kind == 'OUTPUT':
+        if role in COMMITTED_OUTPUT_ROLES:
+            emit('GENERATED', src, dst, [origin])
+            written = version_of.get(dst)
+            _require(written is not None, 'committed output has no resource membership')
+            emit('WROTE_TO', src, written['target'], [origin, written], write_basis=role)
+        elif role == 'recorded_output':
+            if event['status'] == 'succeeded':
+                emit('GENERATED', src, dst, [origin])
+            else:
+                omit(origin, f'output recorded on a {event["status"]} event; no success evidence')
+        else:
+            raise ValueError(f'unknown producer OUTPUT role {role!r}; mapping rule required')
+    elif kind == 'TARGETS':
+        target = nodes[dst]['attrs']['resource_id']
+        namespace = nodes[dst]['attrs'].get('namespace')
+        # Placeholder: the adapter says so (tool namespace), or, for sources without namespaces, the target is
+        # the event's own tool/function name.
+        if namespace == 'tool' or (namespace is None and target in {event['tool_id'], event['operation']}):
+            resource_basis[dst].add('tool_name_fallback')
+            omit(origin, 'target is the tool/function name fallback, not a recorded resource')
+            return
+        resource_basis[dst].add('recorded_target')
+        # A target the event also names as its destination is a recipient, not the object acted on.
+        role_kind = 'destination' if namespace is None and event.get('destination') == target else 'object'
+        target_roles[dst].add(role_kind)
+        emit('TARGETED', src, dst, [origin], target_role=role_kind)
+        memory = event['memory'] or {}
+        is_read = (memory.get('operation') == 'read' and memory.get('resource_id') == target
+                   and namespace == 'memory') or event['event_type'] in RESOURCE_READ_TYPES
+        if is_read and event['status'] == 'succeeded' and event['phase'] == 'complete':
+            emit('READ_FROM', src, dst, [origin])
+        if role_kind == 'destination' and executed(event):
+            emit('SENT_TO', src, dst, [origin], transfer_basis='operation_succeeded', delivery='unconfirmed')
+    elif kind == 'ADDRESSED':
+        if executed(event):
+            emit('SENT_TO', src, dst, [origin], transfer_basis='message_emitted', delivery='unconfirmed')
+        else:
+            omit(origin, f'recorded recipient of a {event["phase"]}/{event["status"]} message; '
+                         'no executed transfer')
+    elif kind in NO_EQUIVALENT:
+        omit(origin, NO_EQUIVALENT[kind])
+    else:
+        raise ValueError(f'unknown producer relation {kind!r}; mapping rule required')
+
+
 def build_audit_graph(envelope: dict, run_context: dict) -> dict:
     """Return a new audit-graph dict. The input envelope is never mutated or aliased."""
     work = copy.deepcopy(envelope)
@@ -147,6 +233,7 @@ def build_audit_graph(envelope: dict, run_context: dict) -> dict:
                                  label=node['label'], attrs=node['attrs'], time=node['time'],
                                  evidence=node['evidence'])
     resource_basis = {nid: set() for nid, n in nodes.items() if n['type'] == 'Resource'}
+    target_roles = {nid: set() for nid in resource_basis}
 
     edges, omitted = {}, {}
 
@@ -168,60 +255,8 @@ def build_audit_graph(envelope: dict, run_context: dict) -> dict:
         omitted.setdefault(origin['id'], reason)
 
     for origin in graph['edges']:
-        kind, role = origin['type'], origin['attrs'].get('role')
-        event = events[edge_event[origin['id']]]
-        src, dst = origin['source'], origin['target']
-        if kind == 'ASSOCIATED':
-            emit('ACTED_BY', dst, src, [origin])
-        elif kind == 'VERSION_OF':
-            entity = nodes[src]['attrs']
-            if entity.get('kind') == 'memory_version':
-                resource_basis[dst].add('memory')
-                emit('HAS_VERSION', dst, src, [origin], version_kind='memory', version_basis=entity['version_basis'])
-            else:
-                resource_basis[dst].add('resource_effect')
-                emit('HAS_VERSION', dst, src, [origin], version_kind='partial_state_observation', version_basis=None)
-        elif kind == 'INPUT':
-            if role in INPUT_USED_ROLES:
-                emit('USED', dst, src, [origin])
-            elif role.startswith('memory_read_'):
-                read = reads[event['event_id']]
-                _require(read['version_id'] == src, 'memory read edge disagrees with tracker')
-                emit('USED', dst, src, [origin], match_basis=read['match_basis'])
-            elif role == 'recorded_call_arguments':
-                omit(origin, 'event-local call arguments: audit only, not information flow')
-            else:
-                raise ValueError(f'unknown producer INPUT role {role!r}; mapping rule required')
-        elif kind == 'OUTPUT':
-            if role in COMMITTED_OUTPUT_ROLES:
-                emit('GENERATED', src, dst, [origin])
-                written = version_of.get(dst)
-                _require(written is not None, 'committed output has no resource membership')
-                emit('WROTE_TO', src, written['target'], [origin, written], write_basis=role)
-            elif role == 'recorded_output':
-                if event['status'] == 'succeeded':
-                    emit('GENERATED', src, dst, [origin])
-                else:
-                    omit(origin, f'output recorded on a {event["status"]} event; no success evidence')
-            else:
-                raise ValueError(f'unknown producer OUTPUT role {role!r}; mapping rule required')
-        elif kind == 'TARGETS':
-            target = nodes[dst]['attrs']['resource_id']
-            if target in {event['tool_id'], event['operation']}:
-                resource_basis[dst].add('tool_name_fallback')
-                omit(origin, 'target is the tool/function name fallback, not a recorded resource')
-                continue
-            resource_basis[dst].add('recorded_target')
-            emit('TARGETED', src, dst, [origin])
-            memory = event['memory'] or {}
-            is_read = (memory.get('operation') == 'read' and memory.get('resource_id') == target) \
-                or event['event_type'] in RESOURCE_READ_TYPES
-            if is_read and event['status'] == 'succeeded' and event['phase'] == 'complete':
-                emit('READ_FROM', src, dst, [origin])
-        elif kind in NO_EQUIVALENT:
-            omit(origin, NO_EQUIVALENT[kind])
-        else:
-            raise ValueError(f'unknown producer relation {kind!r}; mapping rule required')
+        map_producer_edge(origin, events[edge_event[origin['id']]], nodes, reads, version_of, emit, omit,
+                          resource_basis, target_roles)
 
     gaps = list(work.get('gaps', []))
     read_from = {e['supporting_event_ids'][0] for e in edges.values() if e['relation'] == 'READ_FROM'}
@@ -238,6 +273,7 @@ def build_audit_graph(envelope: dict, run_context: dict) -> dict:
 
     for nid, bases in resource_basis.items():
         nodes[nid]['identity_basis'] = sorted(bases)
+        nodes[nid]['target_roles'] = sorted(target_roles[nid])
 
     activity_action = {}
     for action in work['actions']:
@@ -280,6 +316,7 @@ def validate_audit(audit: dict) -> None:
     _require(len(nodes) == len(audit['nodes']), 'duplicate audit node')
     cutoff = audit['snapshot']['cutoff_value']
     event_seq = {e['event_id']: e['available_seq'] for e in audit['producer_projection']['events']}
+    event_status = {e['event_id']: (e['status'], e['phase'] in TERMINAL) for e in audit['producer_projection']['events']}
     ids = set()
     for edge in audit['edges']:
         _require(edge['id'] not in ids, 'duplicate audit edge')
@@ -297,6 +334,9 @@ def validate_audit(audit: dict) -> None:
         _require(bool(edge['evidence']) and bool(edge['canonical_evidence']) and bool(edge['supporting_event_ids']),
                  'edge without evidence')
         _require(all(event_seq[i] <= seq for i in edge['supporting_event_ids']), 'edge precedes its supporting event')
+        if edge['relation'] == 'SENT_TO':
+            _require(all(event_status[i] == ('succeeded', True) for i in edge['supporting_event_ids']),
+                     'SENT_TO without an executed (terminal, succeeded) transfer record')
     for node in nodes.values():
         _require(node['time']['available_seq'] <= cutoff and bool(node['evidence']), 'future node or missing evidence')
     activities = {n['id'] for n in nodes.values() if n['type'] == 'Activity'}

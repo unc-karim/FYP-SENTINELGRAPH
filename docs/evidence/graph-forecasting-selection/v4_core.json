@@ -1,0 +1,40 @@
+{
+ "version": "sg-features/v4-core",
+ "chosen_set": "selected (permutation)",
+ "names": [
+  "event__global_count",
+  "event__global_channel_tool",
+  "event__global_channel_memory",
+  "graph__node_Agent_count",
+  "graph__node_Resource_count",
+  "graph__relation_WROTE_TO_count",
+  "graphx__resource_recent_event_count",
+  "graphx__resource_last_event_age_steps",
+  "graphx__resource_activity_input_count",
+  "graphx__resource_reachable_memory_version_count",
+  "graphx__lineage_unrecorded",
+  "graphv3__recent_channel_tool",
+  "graphv3__recent_channel_memory",
+  "graphv3__recent_channel_message",
+  "graphv3__recent_channel_resource",
+  "graphv3__recent_unsuccessful_count",
+  "graphv3__untrusted_action_count",
+  "graphv3__untrusted_recency",
+  "graphv3__tainted_action_count",
+  "graphv3__armed_agents",
+  "graphv3__mix_recency",
+  "graphv4__protected_read_actions",
+  "graphv4__egress_action_count"
+ ],
+ "sha256": "5ce7ffe4c7e78472d4179deb389220dbbac97045d3d507865f6b10c5223610ab",
+ "rule": "smallest interpretable set within 0.01 of the best mean grouped-CV AUPRC (Random Forest and graph_lr, k=3 and 5) on train+validation",
+ "frozen_at": "2026-11-19 00:44:27",
+ "policy": {
+  "untrusted": [
+   "untrusted"
+  ],
+  "egress": [
+   "external"
+  ]
+ }
+}

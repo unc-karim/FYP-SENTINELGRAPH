@@ -1,0 +1,148 @@
+{
+ "labels": "Karim PoC simulator hidden ground truth (synthetic); not independently verified outcomes",
+ "split": "Week 6 split_groups 60/10/10/20 (seed 42) over 220 development groups; 50 relay-attack groups = transfer",
+ "rows": 79103,
+ "constant_feature_columns": {
+  "K": 0,
+  "A": 54,
+  "B": 54,
+  "C": 61
+ },
+ "gpu": {
+  "before": {
+   "name": "NVIDIA RTX 4000 Ada Generation",
+   "used_mib": 1775,
+   "total_mib": 20475,
+   "utilization_pct": 0
+  },
+  "samples": [
+   {
+    "name": "NVIDIA RTX 4000 Ada Generation",
+    "used_mib": 1775,
+    "total_mib": 20475,
+    "utilization_pct": 0
+   },
+   {
+    "name": "NVIDIA RTX 4000 Ada Generation",
+    "used_mib": 1775,
+    "total_mib": 20475,
+    "utilization_pct": 0
+   },
+   {
+    "name": "NVIDIA RTX 4000 Ada Generation",
+    "used_mib": 1775,
+    "total_mib": 20475,
+    "utilization_pct": 0
+   },
+   {
+    "name": "NVIDIA RTX 4000 Ada Generation",
+    "used_mib": 1775,
+    "total_mib": 20475,
+    "utilization_pct": 0
+   },
+   {
+    "name": "NVIDIA RTX 4000 Ada Generation",
+    "used_mib": 1777,
+    "total_mib": 20475,
+    "utilization_pct": 0
+   }
+  ],
+  "torch": {
+   "torch": "2.13.0+cu132",
+   "cuda_available": true,
+   "device": "NVIDIA RTX 4000 Ada Generation"
+  }
+ },
+ "rss_mib": [
+  479.40234375,
+  1299.171875,
+  2007.90234375,
+  2601.22265625,
+  3100.93359375
+ ],
+ "feature_costs": {
+  "A": {
+   "seconds": 21.55598279973492,
+   "rebuild_ms_50": 1.4697499573230743,
+   "rebuild_ms_95": 3.1411883033191175,
+   "v1_ms_50": 0.09670015424489975,
+   "v1_ms_95": 0.15490036457777023,
+   "nodes_50": 28.0,
+   "nodes_95": 52.0,
+   "nodes_max": 64,
+   "rows": 86700
+  },
+  "BC": {
+   "seconds": 42.19116370007396,
+   "python_peak_mib_20_runs": 8.425792694091797,
+   "rebuild_ms_50": 3.0209667359789214,
+   "rebuild_ms_95": 7.087724950785446,
+   "v1_ms_50": 0.14529982581734657,
+   "v1_ms_95": 0.26609981432557106,
+   "v2_extra_ms_50": 0.09569991379976273,
+   "v2_extra_ms_95": 0.20099992398172617,
+   "nodes_50": 48.0,
+   "nodes_95": 90.0,
+   "nodes_max": 113,
+   "rows": 86700
+  },
+  "K": {
+   "seconds": 2.3788511999882758,
+   "rows": 79103,
+   "note": "Karim build_rows over the simulator edge log"
+  }
+ },
+ "model_artifacts": {
+  "variant_A.joblib": {
+   "bytes": 179493679,
+   "sha256": "9ffaacd110bc638971ae91d14cc3a9daa305784418e21a9e6b4699c387ec2da2"
+  },
+  "variant_B.joblib": {
+   "bytes": 153117475,
+   "sha256": "ba20ace531ac0a67912a4ab99b75e93f05ed7657fdddb1067c2f046a49b886c2"
+  },
+  "variant_C.joblib": {
+   "bytes": 154711027,
+   "sha256": "9af092707cc33c05d597af66ecfb4322235bfc5842023d820fb0b8bd3adc0b4f"
+  },
+  "variant_K.joblib": {
+   "bytes": 166088963,
+   "sha256": "2673bae12cf236576bf0c702890f20fb5f7d261ed7083e541ebc26cd3396356a"
+  }
+ },
+ "variable_size_graph": "not consumable: every Karim model takes one fixed-length numeric vector per row",
+ "top_importance_rf_C_k3": {
+  "graphx__resource_last_event_age_steps": 0.0636,
+  "graph__relation_USED_count": 0.0572,
+  "graph__observed_edge_count": 0.0518,
+  "graphx__resource_activity_input_count": 0.0454,
+  "event__global_channel_resource": 0.0438,
+  "graphx__resource_event_share": 0.0401,
+  "graph__node_count": 0.0395,
+  "event__global_channel_memory": 0.0389,
+  "event__global_channel_tool": 0.0387,
+  "graph__relation_READ_FROM_count": 0.0385,
+  "graph__node_Resource_count": 0.0336,
+  "event__global_channel_message": 0.032,
+  "graphx__resource_recent_event_count": 0.0301,
+  "graph__relation_ACTED_BY_count": 0.0285,
+  "event__global_count": 0.0277
+ },
+ "top_coef_graph_lr_C_k3": {
+  "graph__relation_USED_count": 2.6332,
+  "graph__x_lineage_unrecorded": 0.9449,
+  "graph__x_resource_event_share": 0.9315,
+  "graph__node_Resource_count": 0.781,
+  "event__global_channel_message": 0.7012,
+  "event__global_channel_tool": 0.6544,
+  "event__global_channel_memory": 0.6022,
+  "event__resource_no_event_evidence": 0.5163,
+  "graph__resource_node_missing": 0.5163,
+  "graph__x_resource_role_object": 0.5163,
+  "graph__x_resource_last_event_age_steps": 0.4466,
+  "event__resource_registry_age_steps": 0.3615,
+  "event__global_status_succeeded": 0.3596,
+  "graph__relation_GENERATED_count": 0.3596,
+  "graph__node_Information_count": 0.3596
+ }
+}

@@ -1,0 +1,166 @@
+{
+  "schema_version": "sg-pipeline-benchmark/0.1",
+  "label": "current",
+  "incremental_available": true,
+  "machine": {
+    "platform": "Windows-11-10.0.26100-SP0",
+    "processor": "Intel64 Family 6 Model 183 Stepping 1, GenuineIntel",
+    "python": "3.12.15 | packaged by Anaconda, Inc. | (main, Oct  1 2026, 20:14:50) [MSC v.1942 64 bit (AMD64)]",
+    "cpu_count": 32
+  },
+  "workload": "representation_experiments.synthetic_run(scaled_actions(events // 2)), seed 7, sg-events/1.0 JSONL",
+  "results": [
+    {
+      "events": 100,
+      "label": "current",
+      "parse": {
+        "trials": 2,
+        "median_s": 0.0008035500068217516,
+        "min_s": 0.0007644002325832844,
+        "max_s": 0.0008426997810602188,
+        "stdev_s": 5.5366141691885145e-05
+      },
+      "normalize": {
+        "trials": 2,
+        "median_s": 0.001323099946603179,
+        "min_s": 0.0012852996587753296,
+        "max_s": 0.0013609002344310284,
+        "stdev_s": 5.3457679707751224e-05
+      },
+      "graph_size": {
+        "nodes": 163,
+        "edges": 320,
+        "producer_nodes": 163,
+        "producer_edges": 405,
+        "snapshot_json_bytes": 1072363
+      },
+      "decision_steps": 50,
+      "reference_all_cutoff_snapshots": {
+        "trials": 2,
+        "median_s": 0.8654366000555456,
+        "min_s": 0.8412486002780497,
+        "max_s": 0.8896245998330414,
+        "stdev_s": 0.03420699733201205
+      },
+      "graph_construction": {
+        "trials": 2,
+        "median_s": 0.023958451813086867,
+        "min_s": 0.02376010036095977,
+        "max_s": 0.024156803265213966,
+        "stdev_s": 0.00028051131371454116
+      },
+      "snapshot_materialization": {
+        "trials": 2,
+        "median_s": 0.001167899463325739,
+        "min_s": 0.0011636009439826012,
+        "max_s": 0.0011721979826688766,
+        "stdev_s": 6.079024353188481e-06
+      },
+      "feature_extraction_v1_v2": {
+        "trials": 2,
+        "median_s": 0.1410140509251505,
+        "min_s": 0.1328920996747911,
+        "max_s": 0.14913600217550993,
+        "stdev_s": 0.011486173611191404
+      },
+      "sg_graph_history": {
+        "trials": 2,
+        "median_s": 0.01957070012576878,
+        "min_s": 0.019544499460607767,
+        "max_s": 0.019596900790929794,
+        "stdev_s": 3.705333601390169e-05
+      },
+      "per_event_update_us": {
+        "median": 228.1500492244959,
+        "p95": 287.99986466765404,
+        "max": 349.00009632110596,
+        "first_tenth_median": 223.70018996298313,
+        "last_tenth_median": 235.7501070946455
+      },
+      "incremental_all_cutoff_snapshots": {
+        "trials": 2,
+        "median_s": 0.02406119997613132,
+        "min_s": 0.023662699852138758,
+        "max_s": 0.024459700100123882,
+        "stdev_s": 0.0005635642799576416
+      },
+      "build_run": {
+        "trials": 2,
+        "median_s": 0.18576899985782802,
+        "min_s": 0.18547459971159697,
+        "max_s": 0.18606340000405908,
+        "stdev_s": 0.0004163446795645808
+      },
+      "build_run_peak_mib": 4.219745635986328,
+      "build_run_reference_mode": {
+        "trials": 2,
+        "median_s": 1.1823493998963386,
+        "min_s": 1.1750485999509692,
+        "max_s": 1.189650199841708,
+        "stdev_s": 0.010324890298914105
+      },
+      "build_run_reference_mode_peak_mib": 52.09864616394043,
+      "graph_streaming_peak_mib": 1.7292709350585938,
+      "retained_reference_snapshots_peak_mib": 45.24305057525635,
+      "retained_incremental_snapshots_peak_mib": 2.416937828063965,
+      "ablations": {
+        "snapshots_shared": {
+          "trials": 2,
+          "median_s": 0.023975249845534563,
+          "min_s": 0.02369869966059923,
+          "max_s": 0.024251800030469894,
+          "stdev_s": 0.0003911010222123332
+        },
+        "snapshots_deep_copied": {
+          "trials": 2,
+          "median_s": 0.25955080008134246,
+          "min_s": 0.25100670009851456,
+          "max_s": 0.26809490006417036,
+          "stdev_s": 0.012083182073986948
+        },
+        "snapshot_ids_full_event_hash": {
+          "trials": 2,
+          "median_s": 0.015125699806958437,
+          "min_s": 0.014982599765062332,
+          "max_s": 0.015268799848854542,
+          "stdev_s": 0.00020237402002562955
+        },
+        "v2_features_shared_step_context": {
+          "trials": 2,
+          "median_s": 0.024835149757564068,
+          "min_s": 0.024822999723255634,
+          "max_s": 0.0248472997918725,
+          "stdev_s": 1.7182743302285112e-05
+        },
+        "v2_features_per_resource_context": {
+          "trials": 2,
+          "median_s": 0.06295819999650121,
+          "min_s": 0.062395500019192696,
+          "max_s": 0.06352089997380972,
+          "stdev_s": 0.0007957779394567301
+        },
+        "sg_graph_history_cached": {
+          "trials": 2,
+          "median_s": 0.020474349847063422,
+          "min_s": 0.020275999791920185,
+          "max_s": 0.02067269990220666,
+          "stdev_s": 0.0002805093380810172
+        },
+        "sg_graph_history_uncached": {
+          "trials": 2,
+          "median_s": 0.14116529980674386,
+          "min_s": 0.14114429987967014,
+          "max_s": 0.14118629973381758,
+          "stdev_s": 2.969838167649669e-05
+        },
+        "sg_graph_history_identical": true,
+        "reference_profile_share": {
+          "deepcopy": 0.771092010107912,
+          "normalize": 0.02324486318689627,
+          "build_audit_graph": 0.8402488901901751,
+          "project": 0.09922835845321597
+        }
+      }
+    }
+  ]
+}

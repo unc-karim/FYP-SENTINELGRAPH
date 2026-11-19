@@ -1,0 +1,13 @@
+{
+ "gpu": {
+  "name": "NVIDIA RTX 4000 Ada Generation",
+  "used_mib": 2490,
+  "total_mib": 20475,
+  "utilization_pct": 26
+ },
+ "torch": "2.13.0+cu132",
+ "cuda": true,
+ "cpu_count": 32,
+ "cuml": "not installable on native Windows (RAPIDS supports Linux/WSL2 only)",
+ "cupy": "not installed; torch covers the array operations"
+}

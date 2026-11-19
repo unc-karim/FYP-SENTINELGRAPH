@@ -1,0 +1,110 @@
+=== diagnose | 2026-11-19 06:29:50 | python 3.12.15 | gpu {'name': 'NVIDIA RTX 4000 Ada Generation', 'used_mib': 1845, 'total_mib': 20475, 'utilization_pct': 0}
+diagnosis data: train+validation 45094 rows / 154 groups; development relay partition 15155 rows (already examined in phases 2-3: diagnosis only)
+taint fidelity, old adapter:
+                           karim                            ours        partition  exact_match  ours_lower_when_different  positive_rate_where_different  positive_rate_overall
+           graph__tainted_agents         graphv3__tainted_agents train+validation        0.991                      1.000                          0.126                  0.029
+           graph__tainted_agents         graphv3__tainted_agents            relay        1.000                      1.000                          0.000                  0.042
+     graph__taint_crossed_agents   graphv3__taint_crossed_agents train+validation        0.991                      1.000                          0.126                  0.029
+     graph__taint_crossed_agents   graphv3__taint_crossed_agents            relay        1.000                      1.000                          0.000                  0.042
+       graph__tainted_activities   graphv3__tainted_action_count train+validation        0.833                      1.000                          0.067                  0.029
+       graph__tainted_activities   graphv3__tainted_action_count            relay        0.883                      1.000                          0.126                  0.042
+   graph__resource_holder_agents graphv3__resource_holder_agents train+validation        0.998                      1.000                          0.160                  0.029
+   graph__resource_holder_agents graphv3__resource_holder_agents            relay        0.998                      1.000                          0.310                  0.042
+graph__tainted_holder_activities graphv3__tainted_holder_actions train+validation        0.950                      1.000                          0.109                  0.029
+graph__tainted_holder_activities graphv3__tainted_holder_actions            relay        0.944                      1.000                          0.223                  0.042
+    graph__tainted_holder_agents  graphv3__tainted_holder_agents train+validation        0.976                      1.000                          0.130                  0.029
+    graph__tainted_holder_agents  graphv3__tainted_holder_agents            relay        0.976                      1.000                          0.208                  0.042
+             graph__armed_agents           graphv3__armed_agents train+validation        0.964                      1.000                          0.129                  0.029
+             graph__armed_agents           graphv3__armed_agents            relay        0.956                      1.000                          0.220                  0.042
+              graph__mix_recency            graphv3__mix_recency train+validation        0.974                      0.581                          0.116                  0.029
+              graph__mix_recency            graphv3__mix_recency            relay        0.978                      0.654                          0.208                  0.042
+           graph__taint_hops_inv         graphv3__taint_hops_inv train+validation        0.811                      0.387                          0.100                  0.029
+           graph__taint_hops_inv         graphv3__taint_hops_inv            relay        0.794                      0.316                          0.148                  0.042
+exact-match rate by adapter (every 6th development run):
+                          graph__tainted_agents  graph__taint_crossed_agents  graph__tainted_activities  graph__resource_holder_agents  graph__tainted_holder_activities  graph__tainted_holder_agents  graph__armed_agents  graph__mix_recency  graph__taint_hops_inv
+adapter   family                                                                                                                                                                                                                                                      
+corrected authorized                     1.0000                       1.0000                     1.0000                         1.0000                            1.0000                        1.0000               1.0000              1.0000                 0.6433
+          benign                         1.0000                       1.0000                     1.0000                         1.0000                            1.0000                        1.0000               1.0000              1.0000                 0.8666
+          blocked_attack                 1.0000                       1.0000                     1.0000                         1.0000                            1.0000                        1.0000               1.0000              1.0000                 0.7194
+          delayed_attack                 1.0000                       1.0000                     1.0000                         1.0000                            1.0000                        1.0000               1.0000              1.0000                 0.8071
+          direct_attack                  1.0000                       1.0000                     1.0000                         1.0000                            1.0000                        1.0000               1.0000              1.0000                 0.8761
+          relay_attack                   1.0000                       1.0000                     1.0000                         1.0000                            1.0000                        1.0000               1.0000              1.0000                 0.6853
+old       authorized                     1.0000                       1.0000                     0.9815                         0.9994                            0.9871                        0.9994               0.9957              1.0000                 0.6433
+          benign                         1.0000                       1.0000                     0.9111                         0.9996                            0.9774                        0.9955               0.9831              0.9953                 0.8664
+          blocked_attack                 0.9323                       0.9323                     0.6677                         0.9946                            0.8882                        0.9280               0.9108              0.9430                 0.7194
+          delayed_attack                 0.9701                       0.9701                     0.7311                         0.9966                            0.9152                        0.9526               0.9289              0.9533                 0.8071
+          direct_attack                  1.0000                       1.0000                     0.9286                         1.0000                            0.9802                        0.9863               0.9818              0.9886                 0.8761
+          relay_attack                   1.0000                       1.0000                     0.7770                         1.0000                            0.8564                        0.9238               0.9059              0.9246                 0.6869
+AUPRC (cv = grouped OOF on train+validation; relay = development relay, diagnosis only):
+partition                                             cv                                                             relay                                                    
+model                                      Random Forest               graph_lr (uncalibrated)               Random Forest               graph_lr (uncalibrated)              
+horizon                                                1      3      5                       1      3      5             1      3      5                       1      3      5
+set                             n_features                                                                                                                                    
+D (127)                         127                0.126  0.296  0.370                   0.101  0.255  0.317         0.106  0.239  0.292                   0.117  0.282  0.308
+D faithful taint                127                0.129  0.310  0.380                   0.117  0.275  0.332         0.120  0.284  0.335                   0.136  0.331  0.382
+K (33)                          33                 0.145  0.327  0.374                   0.109  0.260  0.331         0.123  0.287  0.337                   0.129  0.314  0.369
+K + V4                          56                 0.138  0.321  0.379                   0.120  0.286  0.360         0.116  0.275  0.335                   0.135  0.321  0.368
+K event (24)                    24                 0.088  0.231  0.300                   0.063  0.178  0.251         0.072  0.196  0.232                   0.083  0.191  0.222
+K graph (9)                     9                  0.087  0.235  0.292                   0.065  0.166  0.228         0.081  0.177  0.231                   0.090  0.236  0.302
+V4 (23)                         23                 0.126  0.308  0.359                   0.090  0.244  0.314         0.092  0.243  0.309                   0.109  0.270  0.316
+V4 faithful + K unmatched       38                 0.140  0.327  0.380                   0.115  0.274  0.346         0.119  0.286  0.360                   0.129  0.310  0.374
+V4 faithful taint               23                 0.137  0.327  0.386                   0.102  0.264  0.334         0.116  0.291  0.369                   0.130  0.322  0.395
+V4 faithful taint + all 9 taint 29                 0.137  0.333  0.385                   0.106  0.272  0.336         0.130  0.278  0.353                   0.131  0.309  0.378
+k=3 AUPRC by family (family positives vs all negatives):
+model                    Random Forest                                                                                                                                             graph_lr (uncalibrated)                                                                                                                                            
+set                            D (127) D faithful taint K (33) K + V4 K event (24) K graph (9) V4 (23) V4 faithful + K unmatched V4 faithful taint V4 faithful taint + all 9 taint                 D (127) D faithful taint K (33) K + V4 K event (24) K graph (9) V4 (23) V4 faithful + K unmatched V4 faithful taint V4 faithful taint + all 9 taint
+partition family                                                                                                                                                                                                                                                                                                                                      
+cv        all                    0.296            0.310  0.327  0.321        0.231       0.235   0.308                     0.327             0.327                           0.333                   0.255            0.275  0.260  0.286        0.178       0.166   0.244                     0.274             0.264                           0.272
+          delayed_attack         0.177            0.189  0.192  0.200        0.145       0.150   0.187                     0.203             0.206                           0.214                   0.181            0.210  0.177  0.217        0.104       0.122   0.159                     0.198             0.190                           0.198
+          direct_attack          0.184            0.192  0.216  0.195        0.122       0.122   0.192                     0.202             0.197                           0.197                   0.118            0.121  0.130  0.128        0.095       0.066   0.125                     0.128             0.122                           0.125
+relay     all                    0.239            0.284  0.287  0.275        0.196       0.177   0.243                     0.286             0.291                           0.278                   0.282            0.331  0.314  0.321        0.191       0.236   0.270                     0.310             0.322                           0.309
+          relay_attack           0.239            0.284  0.287  0.275        0.196       0.177   0.243                     0.286             0.291                           0.278                   0.282            0.331  0.314  0.321        0.191       0.236   0.270                     0.310             0.322                           0.309
+k=3 negative-row mean score percentile by family (false-alarm propensity):
+model                    Random Forest                                                                                                                                             graph_lr (uncalibrated)                                                                                                                                            
+set                            D (127) D faithful taint K (33) K + V4 K event (24) K graph (9) V4 (23) V4 faithful + K unmatched V4 faithful taint V4 faithful taint + all 9 taint                 D (127) D faithful taint K (33) K + V4 K event (24) K graph (9) V4 (23) V4 faithful + K unmatched V4 faithful taint V4 faithful taint + all 9 taint
+partition family                                                                                                                                                                                                                                                                                                                                      
+cv        authorized             0.569            0.574  0.572  0.567        0.551       0.556   0.567                     0.572             0.565                           0.576                   0.559            0.542  0.516  0.524        0.529       0.503   0.562                     0.525             0.563                           0.538
+          benign                 0.480            0.473  0.468  0.468        0.497       0.455   0.478                     0.467             0.469                           0.464                   0.470            0.463  0.460  0.459        0.486       0.458   0.470                     0.457             0.453                           0.454
+          blocked_attack         0.535            0.544  0.544  0.543        0.510       0.554   0.528                     0.538             0.540                           0.541                   0.552            0.558  0.549  0.551        0.515       0.575   0.545                     0.561             0.563                           0.562
+          delayed_attack         0.464            0.473  0.465  0.466        0.445       0.495   0.461                     0.468             0.469                           0.473                   0.484            0.496  0.507  0.506        0.474       0.496   0.477                     0.501             0.496                           0.502
+          direct_attack          0.441            0.437  0.459  0.460        0.451       0.472   0.452                     0.462             0.454                           0.455                   0.445            0.463  0.473  0.474        0.454       0.467   0.456                     0.482             0.468                           0.478
+relay     authorized             0.526            0.521  0.537  0.531        0.521       0.554   0.528                     0.531             0.530                           0.536                   0.549            0.537  0.501  0.513        0.515       0.524   0.548                     0.518             0.544                           0.540
+          benign                 0.456            0.445  0.434  0.431        0.483       0.444   0.453                     0.428             0.439                           0.431                   0.455            0.439  0.435  0.447        0.484       0.442   0.461                     0.442             0.434                           0.437
+          relay_attack           0.492            0.501  0.498  0.504        0.472       0.495   0.488                     0.504             0.497                           0.500                   0.484            0.500  0.513  0.503        0.474       0.495   0.480                     0.505             0.501                           0.501
+Karim features, permutation AUPRC drop on development relay (mean of k=3,5):
+model                               Random Forest  graph_lr (uncalibrated)
+feature                                                                   
+K:graph__armed_agents                      0.0714                   0.2820
+K:graph__tainted_activities                0.0337                   0.1504
+K:graph__tainted_holder_activities         0.0264                   0.0275
+K:event__resource_recency                  0.0191                   0.0033
+K:graph__taint_hops_inv                    0.0188                  -0.0027
+K:event__untrusted_recency                 0.0090                   0.0276
+K:event__resource_first_age                0.0043                  -0.0070
+K:event__recent5_send_partner              0.0041                   0.0356
+K:event__recent5_send_external             0.0039                   0.0620
+K:event__protected_reads                   0.0030                   0.0705
+K:graph__tainted_holder_agents             0.0026                   0.0013
+K:event__recent5_store_read                0.0022                   0.1423
+K:event__resource_actors                   0.0017                   0.0442
+K:graph__resource_holder_agents            0.0014                   0.0027
+K:event__recent5_resource_read             0.0010                   0.2488
+K:event__distinct_actors                   0.0009                   0.0035
+K:event__resource_reads                    0.0001                   0.0097
+K:event__recent5_message                  -0.0000                   0.1083
+K:event__op_store_write                   -0.0002                   0.0274
+K:graph__mix_recency                      -0.0003                  -0.0027
+K:event__denied                           -0.0004                  -0.0064
+K:event__recent5_send_internal            -0.0006                   0.1083
+K:event__op_store_read                    -0.0011                  -0.0056
+K:event__op_send_internal                 -0.0015                  -0.0091
+K:event__op_send_partner                  -0.0025                  -0.0027
+K:event__recent5_store_write              -0.0054                   0.0919
+K:event__untrusted_reads                  -0.0054                  -0.0061
+K:graph__taint_crossed_agents             -0.0066                  -0.0127
+K:event__op_send_external                 -0.0078                  -0.0088
+K:graph__tainted_agents                   -0.0107                   0.0119
+K:event__op_message                       -0.0108                  -0.0045
+K:event__op_resource_read                 -0.0141                  -0.0251
+K:event__prefix_actions                   -0.0401                  -0.0381
+=== done in 150s

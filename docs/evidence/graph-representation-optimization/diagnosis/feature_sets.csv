@@ -1,0 +1,121 @@
+set,n_features,model,horizon,partition,auprc
+K (33),33,Random Forest,1,cv,0.1446442654904145
+K (33),33,Random Forest,1,relay,0.12269872812996258
+K (33),33,Random Forest,3,cv,0.32669881831612835
+K (33),33,Random Forest,3,relay,0.2867184631522794
+K (33),33,Random Forest,5,cv,0.37428678301040014
+K (33),33,Random Forest,5,relay,0.3370843703350469
+K (33),33,graph_lr (uncalibrated),1,cv,0.10910157351913906
+K (33),33,graph_lr (uncalibrated),1,relay,0.12913781171704045
+K (33),33,graph_lr (uncalibrated),3,cv,0.2598810493753454
+K (33),33,graph_lr (uncalibrated),3,relay,0.3137359755010954
+K (33),33,graph_lr (uncalibrated),5,cv,0.3314443229694689
+K (33),33,graph_lr (uncalibrated),5,relay,0.3694563616002918
+K event (24),24,Random Forest,1,cv,0.08843205991068928
+K event (24),24,Random Forest,1,relay,0.07231290340091003
+K event (24),24,Random Forest,3,cv,0.23108559318189636
+K event (24),24,Random Forest,3,relay,0.1964237819914195
+K event (24),24,Random Forest,5,cv,0.2998864579686519
+K event (24),24,Random Forest,5,relay,0.23203230964139798
+K event (24),24,graph_lr (uncalibrated),1,cv,0.06257467211547274
+K event (24),24,graph_lr (uncalibrated),1,relay,0.08252779370160544
+K event (24),24,graph_lr (uncalibrated),3,cv,0.17774500019861375
+K event (24),24,graph_lr (uncalibrated),3,relay,0.19124193169853038
+K event (24),24,graph_lr (uncalibrated),5,cv,0.25063340815917395
+K event (24),24,graph_lr (uncalibrated),5,relay,0.22161182761776785
+K graph (9),9,Random Forest,1,cv,0.08706848810069186
+K graph (9),9,Random Forest,1,relay,0.08054936999025683
+K graph (9),9,Random Forest,3,cv,0.23529502121256787
+K graph (9),9,Random Forest,3,relay,0.17719292738209017
+K graph (9),9,Random Forest,5,cv,0.29222515906840163
+K graph (9),9,Random Forest,5,relay,0.23091658121425615
+K graph (9),9,graph_lr (uncalibrated),1,cv,0.06456033143153413
+K graph (9),9,graph_lr (uncalibrated),1,relay,0.08987252352245476
+K graph (9),9,graph_lr (uncalibrated),3,cv,0.16608912798376813
+K graph (9),9,graph_lr (uncalibrated),3,relay,0.2355559996864909
+K graph (9),9,graph_lr (uncalibrated),5,cv,0.22759557276807255
+K graph (9),9,graph_lr (uncalibrated),5,relay,0.3022808316186076
+V4 (23),23,Random Forest,1,cv,0.1259070399130023
+V4 (23),23,Random Forest,1,relay,0.09238206368067141
+V4 (23),23,Random Forest,3,cv,0.30826934828734165
+V4 (23),23,Random Forest,3,relay,0.24250459777705305
+V4 (23),23,Random Forest,5,cv,0.35863602279305185
+V4 (23),23,Random Forest,5,relay,0.3088688277666899
+V4 (23),23,graph_lr (uncalibrated),1,cv,0.08985994689081542
+V4 (23),23,graph_lr (uncalibrated),1,relay,0.10933256859708823
+V4 (23),23,graph_lr (uncalibrated),3,cv,0.24374664348613653
+V4 (23),23,graph_lr (uncalibrated),3,relay,0.26995260966236834
+V4 (23),23,graph_lr (uncalibrated),5,cv,0.3140432316348358
+V4 (23),23,graph_lr (uncalibrated),5,relay,0.3156316805221448
+V4 faithful taint,23,Random Forest,1,cv,0.13682697337381725
+V4 faithful taint,23,Random Forest,1,relay,0.11562498808376939
+V4 faithful taint,23,Random Forest,3,cv,0.3269981059211743
+V4 faithful taint,23,Random Forest,3,relay,0.2908428759123127
+V4 faithful taint,23,Random Forest,5,cv,0.38637390094522794
+V4 faithful taint,23,Random Forest,5,relay,0.3687298227549165
+V4 faithful taint,23,graph_lr (uncalibrated),1,cv,0.10159866812963911
+V4 faithful taint,23,graph_lr (uncalibrated),1,relay,0.1304406209532515
+V4 faithful taint,23,graph_lr (uncalibrated),3,cv,0.2636311038864944
+V4 faithful taint,23,graph_lr (uncalibrated),3,relay,0.32169133365783675
+V4 faithful taint,23,graph_lr (uncalibrated),5,cv,0.3343739590699108
+V4 faithful taint,23,graph_lr (uncalibrated),5,relay,0.39493909940549154
+V4 faithful taint + all 9 taint,29,Random Forest,1,cv,0.13686121410029076
+V4 faithful taint + all 9 taint,29,Random Forest,1,relay,0.1304582880809941
+V4 faithful taint + all 9 taint,29,Random Forest,3,cv,0.3325372043804381
+V4 faithful taint + all 9 taint,29,Random Forest,3,relay,0.2778626859027971
+V4 faithful taint + all 9 taint,29,Random Forest,5,cv,0.385355720181064
+V4 faithful taint + all 9 taint,29,Random Forest,5,relay,0.3532449988528179
+V4 faithful taint + all 9 taint,29,graph_lr (uncalibrated),1,cv,0.10607091855679586
+V4 faithful taint + all 9 taint,29,graph_lr (uncalibrated),1,relay,0.13062027848225286
+V4 faithful taint + all 9 taint,29,graph_lr (uncalibrated),3,cv,0.27155276436201536
+V4 faithful taint + all 9 taint,29,graph_lr (uncalibrated),3,relay,0.30932187113890913
+V4 faithful taint + all 9 taint,29,graph_lr (uncalibrated),5,cv,0.3355289402301077
+V4 faithful taint + all 9 taint,29,graph_lr (uncalibrated),5,relay,0.37786595982052007
+V4 faithful + K unmatched,38,Random Forest,1,cv,0.13968739521376644
+V4 faithful + K unmatched,38,Random Forest,1,relay,0.11915041552651631
+V4 faithful + K unmatched,38,Random Forest,3,cv,0.32743662395671413
+V4 faithful + K unmatched,38,Random Forest,3,relay,0.286187385030742
+V4 faithful + K unmatched,38,Random Forest,5,cv,0.3795114451953491
+V4 faithful + K unmatched,38,Random Forest,5,relay,0.3604146329165568
+V4 faithful + K unmatched,38,graph_lr (uncalibrated),1,cv,0.11519503326437747
+V4 faithful + K unmatched,38,graph_lr (uncalibrated),1,relay,0.12852558860923402
+V4 faithful + K unmatched,38,graph_lr (uncalibrated),3,cv,0.2741579818326131
+V4 faithful + K unmatched,38,graph_lr (uncalibrated),3,relay,0.3104253080171438
+V4 faithful + K unmatched,38,graph_lr (uncalibrated),5,cv,0.3464962153836029
+V4 faithful + K unmatched,38,graph_lr (uncalibrated),5,relay,0.37389023918608705
+D (127),127,Random Forest,1,cv,0.12602283142535295
+D (127),127,Random Forest,1,relay,0.10558821343918992
+D (127),127,Random Forest,3,cv,0.29578978185275046
+D (127),127,Random Forest,3,relay,0.23930049566033304
+D (127),127,Random Forest,5,cv,0.3699853336962111
+D (127),127,Random Forest,5,relay,0.29154270278538225
+D (127),127,graph_lr (uncalibrated),1,cv,0.10111242701829538
+D (127),127,graph_lr (uncalibrated),1,relay,0.1170720961346421
+D (127),127,graph_lr (uncalibrated),3,cv,0.25450493610669117
+D (127),127,graph_lr (uncalibrated),3,relay,0.2818651377141884
+D (127),127,graph_lr (uncalibrated),5,cv,0.3169726832369057
+D (127),127,graph_lr (uncalibrated),5,relay,0.3081812965996663
+D faithful taint,127,Random Forest,1,cv,0.1294043743102563
+D faithful taint,127,Random Forest,1,relay,0.1195435822074572
+D faithful taint,127,Random Forest,3,cv,0.30997395618815454
+D faithful taint,127,Random Forest,3,relay,0.2843955535246969
+D faithful taint,127,Random Forest,5,cv,0.37965622312112113
+D faithful taint,127,Random Forest,5,relay,0.3345226269988601
+D faithful taint,127,graph_lr (uncalibrated),1,cv,0.11739830428067659
+D faithful taint,127,graph_lr (uncalibrated),1,relay,0.1363705103630723
+D faithful taint,127,graph_lr (uncalibrated),3,cv,0.2750063704823799
+D faithful taint,127,graph_lr (uncalibrated),3,relay,0.330927999043794
+D faithful taint,127,graph_lr (uncalibrated),5,cv,0.3324533907009146
+D faithful taint,127,graph_lr (uncalibrated),5,relay,0.38238844998842125
+K + V4,56,Random Forest,1,cv,0.13779046140693038
+K + V4,56,Random Forest,1,relay,0.11570679351593648
+K + V4,56,Random Forest,3,cv,0.3214221971055817
+K + V4,56,Random Forest,3,relay,0.2751706848489918
+K + V4,56,Random Forest,5,cv,0.3791989532596303
+K + V4,56,Random Forest,5,relay,0.335196798382223
+K + V4,56,graph_lr (uncalibrated),1,cv,0.12049613383664579
+K + V4,56,graph_lr (uncalibrated),1,relay,0.13531869909019328
+K + V4,56,graph_lr (uncalibrated),3,cv,0.2859450794549654
+K + V4,56,graph_lr (uncalibrated),3,relay,0.3208445307300024
+K + V4,56,graph_lr (uncalibrated),5,cv,0.36004614679461794
+K + V4,56,graph_lr (uncalibrated),5,relay,0.3684800491002458
