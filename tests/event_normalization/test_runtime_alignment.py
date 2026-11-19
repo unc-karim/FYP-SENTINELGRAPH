@@ -511,3 +511,27 @@ def test_bundle_audit_passes_every_corpus_run(corpus):
     report = audit(root)
     assert report['summary']['runs'] == len(all_runs(corpus)) == report['summary']['ok']
     assert report['summary']['unmapped_paths'] == []
+
+
+def test_own_artifact_rule_agrees_with_the_writer_and_the_ledger_reader(corpus):
+    """normalization.own_reference, RunLogger.emit's category rule and agent_runtime.ledger.own_details must agree."""
+    for run_dir in all_runs(corpus):
+        for record in records(run_dir)[0]:
+            own = record.get(own_reference(record['event_type']))
+            if own is None:
+                continue
+            category = own.split('/')[1]  # artifacts/<input|output>/<uuid>.json, chosen by RunLogger.emit
+            assert category == own_reference(record['event_type']).split('_')[0], record['event_type']
+            assert own_details(run_dir, record) == artifact(run_dir, own)
+
+
+def test_bundle_audit_rejects_truncated_and_empty_ledgers(corpus, tmp_path):
+    from event_normalization.bundle_audit import audit_run
+    run_dir = copy_run(corpus['c4_handoffs'][0], tmp_path)
+    ledger = run_dir / 'outcome_ledger.jsonl'
+    rows = ledger.read_text(encoding='utf-8').splitlines(keepends=True)
+    ledger.write_text(''.join(rows[:-3]), encoding='utf-8')  # trailing completions and the closure lost
+    assert audit_run(run_dir, 'x')['ok'] is False
+    ledger.write_text('', encoding='utf-8')
+    report = audit_run(run_dir, 'x')
+    assert report['ok'] is False and any('empty' in p for p in report['problems'])

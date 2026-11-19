@@ -260,7 +260,7 @@ are O(1) per record against earlier records.
 - `event_normalization/resource_identity.py` (new).
 - `event_normalization/bundle_audit.py` (new).
 - `tests/event_normalization/runtime_corpus.py` (new; scripted corpus).
-- `tests/event_normalization/test_runtime_alignment.py` (new; 24 tests).
+- `tests/event_normalization/test_runtime_alignment.py` (new; 26 tests).
 - `docs/normalization-graph-alignment.md` (this report).
 
 Not modified: the graph builder (`provenance/*`), the runtime (`agent_runtime/*`), the verifier

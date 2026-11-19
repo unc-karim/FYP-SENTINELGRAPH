@@ -47,11 +47,16 @@ def audit_run(run_dir: Path, locator: str) -> dict:
         report['checks']['boundaries_equal_completions'] = \
             [b['available_seq'] for b in boundaries] == [a['completed_at_seq'] for a in completed]
         ledger_path = run_dir / 'outcome_ledger.jsonl'
-        if ledger_path.exists() and load_records(ledger_path)[0][0].get('schema_version') == 'sg-runtime-action-ledger/1.0':
+        ledger = load_records(ledger_path)[0] if ledger_path.exists() else []
+        if ledger_path.exists() and not ledger:
+            report['ledger_steps'] = 0
+            report['problems'].append('outcome_ledger.jsonl is empty: no header, no clock to compare')
+        elif ledger and ledger[0].get('schema_version') == 'sg-runtime-action-ledger/1.0':
             from agent_runtime.ledger import read_runtime_ledger
             steps = [r.event_id for r in read_runtime_ledger(run_dir).receipts if r.source_action_index is not None]
             report['ledger_steps'] = len(steps)
-            report['checks']['ledger_equals_clock'] = steps == [b['completion_event_id'] for b in boundaries][:len(steps)]
+            # Every decision step must be a ledger step and vice versa; a truncated ledger never passes.
+            report['checks']['ledger_equals_clock'] = steps == [b['completion_event_id'] for b in boundaries]
         else:
             report['ledger_steps'] = None  # another ledger format (e.g. a framework pilot): checked by its own reader
         final = run['audit_graph_final']
