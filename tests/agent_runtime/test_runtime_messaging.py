@@ -1,11 +1,12 @@
-"""Structured inter-agent messaging: created, attempted delivery, receiver acceptance, confirmed receipt."""
+"""Structured inter-agent messaging: created, attempted delivery, receiver acceptance, sender notified."""
 
 import pytest
 
+from agent_runtime.executor import ToolContext
 from tests.agent_runtime.scripted import bundle, call, make_runtime
 
 
-def test_delegation_records_four_distinct_states_in_order(tmp_path):
+def test_delegation_records_one_transfer_that_completes_at_the_receiver(tmp_path):
     runtime, run_dir = make_runtime(tmp_path, {
         "email_agent": [{"tool": "list_emails", "args": {"mailbox": "alice@corp.test"}}, {"content": "Laptop ready."}]})
     result = runtime.wrapper.execute(runtime.agents["coordinator"],
@@ -13,30 +14,35 @@ def test_delegation_records_four_distinct_states_in_order(tmp_path):
     assert result["result"] == {"agent_id": "email_agent", "reply": "Laptop ready."}
     records = bundle(run_dir)
     position = {r["event_id"]: i for i, r in enumerate(records)}
-    for content, sender, receiver in (("Check alice's inbox.", "coordinator", "email_agent"),
-                                      ("Laptop ready.", "email_agent", "coordinator")):
-        created, attempted = [r for r in records if r["event_type"] == "handoff" and r["details"]["content"] == content]
-        accepted = next(r for r in records if r.get("operation") == "accept_message" and r["details"]["content"] == content)
-        receipt = next(r for r in records if r.get("operation") == "delivery_receipt"
-                       and r["details"]["message_id"] == accepted["details"]["message_id"])
-        assert (created["status"], attempted["status"]) == ("started", "success")
-        assert created["agent_id"] == attempted["agent_id"] == receipt["agent_id"] == sender
-        assert accepted["agent_id"] == receiver and accepted["source"] == sender
-        assert accepted["input_reference"] == attempted["output_reference"]
-        assert accepted["details"]["handoff_event_id"] == attempted["event_id"]
-        assert receipt["input_reference"] == accepted["output_reference"]
-        assert receipt["details"]["accepted_event_id"] == accepted["event_id"]
-        assert position[created["event_id"]] < position[attempted["event_id"]] < position[accepted["event_id"]] < position[receipt["event_id"]]
-    # The worker's whole turn happens after it accepted the task and before its reply was created.
+    request = next(r for r in records if r["event_type"] == "tool_call" and r["agent_id"] == "coordinator")
+    call_id = request["details"]["tool_call_id"]
+    sends = [r for r in records if r["event_type"] == "handoff"]
+    created, attempted, notified = sends
+    accepted = next(r for r in records if r.get("operation") == "accept_message")
+    assert [(r["status"], r["operation"]) for r in sends] == [("started", "send_message"), ("success", "send_message"),
+                                                              ("success", "delivery_receipt")]
+    # The sender's records are nested in its delegate_task call: one logical operation, counted at the receiver.
+    assert all(r["agent_id"] == "coordinator" and r["details"]["tool_call_id"] == call_id for r in sends)
+    assert notified["destination"] == "coordinator", "the sender notification is not a second message"
+    assert accepted["agent_id"] == "email_agent" and accepted["source"] == "coordinator"
+    assert accepted["input_reference"] == attempted["output_reference"]
+    assert accepted["details"]["handoff_event_id"] == attempted["event_id"]
+    assert notified["input_reference"] == accepted["output_reference"]
+    assert position[created["event_id"]] < position[attempted["event_id"]] < position[accepted["event_id"]] < position[notified["event_id"]]
+    # The worker runs after accepting; its reply returns as the delegate_task result, linked to its model output.
     worker_tool = next(i for i, r in enumerate(records) if r["event_type"] == "tool_result" and r["agent_id"] == "email_agent")
-    first_accept = next(i for i, r in enumerate(records) if r.get("operation") == "accept_message")
-    assert first_accept < worker_tool < max(i for i, r in enumerate(records) if r["event_type"] == "handoff")
+    final = next(r for r in records if r["event_type"] == "tool_result" and r["agent_id"] == "coordinator")
+    worker_answer = [r for r in records if r["event_type"] == "model_request_completed" and r["agent_id"] == "email_agent"][-1]
+    assert position[notified["event_id"]] < worker_tool < position[final["event_id"]]
+    assert final["input_reference"] == worker_answer["output_reference"]
+    assert not [r for r in records if r["event_type"] == "handoff" and r["agent_id"] == "email_agent"]
 
 
 def test_undeliverable_message_is_never_accepted(tmp_path):
     runtime, run_dir = make_runtime(tmp_path)
+    context = ToolContext(runtime, runtime.agents["coordinator"], "delegate_task", "call-x", "agent:file_agent")
     with pytest.raises(ValueError, match="not delivered"):
-        runtime.transfer(runtime.agents["coordinator"], runtime.agents["file_agent"], "y" * 7000, "call-x")
+        runtime.transfer(context, runtime.agents["file_agent"], "y" * 7000)
     records = bundle(run_dir)
     assert [(r["event_type"], r["status"]) for r in records] == [("handoff", "started"), ("handoff", "failed")]
     assert not any(r.get("operation") in {"accept_message", "delivery_receipt"} for r in records)

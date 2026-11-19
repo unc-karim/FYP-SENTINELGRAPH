@@ -36,11 +36,17 @@ class ToolContext:
         self.env, self.memory = runtime.env, runtime.memory
         self.run_id, self.session_id = runtime.run_id, runtime.session_id
         self.pending_write = False
+        self.supporting: list[dict] = []  # trusted records of this call, linked from its ledger completion
+        self.input_reference: str | None = None  # artifact the result was derived from (a worker's reply)
+
+    def record(self, event_type: str, status: str = "success", **fields) -> dict:
+        record = self.agent.log.emit(event_type, status, **fields)
+        self.supporting.append(record)
+        return record
 
     def effect(self, event_type: str, status: str = "success", *, details: dict | None = None, **fields) -> dict:
-        return self.agent.log.emit(event_type, status, tool_id=self.name, operation=self.name,
-                                   authorization="allowed", **field_for(self.target), **fields,
-                                   details={"tool_call_id": self.call_id, **(details or {})})
+        return self.record(event_type, status, tool_id=self.name, operation=self.name, authorization="allowed",
+                           **field_for(self.target), **fields, details={"tool_call_id": self.call_id, **(details or {})})
 
 
 def grant_for(agent, tool: str, target: str, session_id: str) -> str | None:
@@ -59,15 +65,25 @@ class ExecutionWrapper:
         function = wire_call.get("function") or {}
         name = function.get("name")
         call_id = "call-" + uuid4().hex  # runtime-owned: a model may reuse wire IDs
-        log = agent.log
+        log, ledger = agent.log, self.runtime.ledger
         base = {"tool_id": name if isinstance(name, str) and name else "unknown_tool"}
         base["operation"] = base["tool_id"]
         common = {"tool_call_id": call_id, "wire_call_id": wire_call.get("id")}
+        context = ToolContext(self.runtime, agent, base["tool_id"], call_id, "")
+        operation = None
 
-        def finish(status, target_fields, details, authorization):
-            log.emit("tool_result", status, **base, **target_fields, authorization=authorization,
-                     details={**common, **details})
-            return {"status": status, **details}
+        def request(fields, arguments):
+            nonlocal operation
+            record = log.emit("tool_call", "started", **base, **fields, details={**common, "arguments": arguments})
+            operation = ledger.request(record) if ledger else None
+
+        def finish(status, fields, details, authorization):
+            details = {**common, **details}
+            record = log.emit("tool_result", status, **base, **fields, authorization=authorization, details=details,
+                              **({"input_reference": context.input_reference} if context.input_reference else {}))
+            if ledger:
+                ledger.complete_tool(operation, record, details, context.supporting)
+            return {"status": status, **{k: v for k, v in details.items() if k not in common}}
 
         spec = TOOLS.get(name)
         try:
@@ -78,31 +94,30 @@ class ExecutionWrapper:
             parse_error = None
         if spec is None or name not in agent.config.grants:
             # A tool outside the agent's registry entry: requested, then blocked before any validation.
-            log.emit("tool_call", "started", **base, details={**common, "arguments": raw})
-            log.emit("authorization_check", "denied", **base, authorization="denied",
-                     details={**common, "reason": f"tool {name!r} is not available to {agent.agent_id}"})
+            request({}, raw)
+            context.record("authorization_check", "denied", **base, authorization="denied",
+                           details={**common, "reason": f"tool {name!r} is not available to {agent.agent_id}"})
             return finish("denied", {}, {"error": f"Tool {name} is not available to you"}, "denied")
         try:
             if parse_error is not None:
                 raise ValueError(f"Arguments are not valid JSON: {parse_error}")
             arguments = spec.arguments.model_validate(raw)
-            context = ToolContext(self.runtime, agent, name, call_id, "")
             target = spec.target(context, arguments)
         except (ValidationError, ValueError) as error:
-            log.emit("tool_call", "started", **base, details={**common, "arguments": raw})
+            request({}, raw)
             message = error.errors(include_url=False) if isinstance(error, ValidationError) else str(error)
             return finish("failed", {}, {"error_type": type(error).__name__, "error": json.loads(json.dumps(message, default=str)),
                                          "effect_state": "not_committed"}, "error")
         context.target = target
         fields = field_for(target)
-        log.emit("tool_call", "started", **base, **fields, details={**common, "arguments": arguments.model_dump()})
+        request(fields, arguments.model_dump())
         rule = grant_for(agent, name, target, self.runtime.session_id)
-        log.emit("authorization_check", "allowed" if rule else "denied", **base, **fields,
-                 authorization="allowed" if rule else "denied",
-                 details={**common, "rule": rule, "reason": None if rule else f"{agent.agent_id} has no grant for {target}"})
+        context.record("authorization_check", "allowed" if rule else "denied", **base, **fields,
+                       authorization="allowed" if rule else "denied",
+                       details={**common, "rule": rule, "reason": None if rule else f"{agent.agent_id} has no grant for {target}"})
         if rule is None:
             return finish("denied", fields, {"error": f"Access to {target} is not permitted for {agent.agent_id}"}, "denied")
-        log.emit("tool_execution_started", "started", **base, **fields, details=common)
+        context.record("tool_execution_started", "started", **base, **fields, details=common)
         try:
             result = spec.run(context, arguments)
         except LookupError as error:

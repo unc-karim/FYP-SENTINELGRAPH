@@ -34,7 +34,8 @@ from event_normalization.event_schema import CanonicalEvent
 from integration.normalization_pipeline import diagnostic_gap
 from memory.versioning.memory_versions import MemoryTracker
 from provenance.conversion import (NODE_TYPES, PRODUCER_GRAPH_SCHEMA, PRODUCER_SCHEMA, RELATION_RULES, RELATION_TYPES,
-                                   RULE_VERSION, SCHEMA_VERSION, TERMINAL, _hash, map_producer_edge)
+                                   RULE_VERSION, SCHEMA_VERSION, TERMINAL, _hash, map_producer_edge,
+                                   transfer_links)
 from provenance.sidecar_projection import LIMITATIONS as GRAPH_LIMITATIONS
 from provenance.sidecar_projection import SCHEMA_VERSION as GRAPH_SCHEMA
 from provenance.sidecar_projection import GraphProjector, validate_edge
@@ -155,6 +156,7 @@ class IncrementalSnapshots:
         self.version_of = {}
         self.resource_basis, self.target_roles = {}, {}
         self.read_records = {}
+        self.transfer_links = {}
         self.unmapped = SortedById()
         self.omitted_ids = set()
         self.relation_counts = Counter()
@@ -342,9 +344,10 @@ class IncrementalSnapshots:
                                           reason=reason)))
 
         nodes = self.audit_nodes
+        transfer_links(self.transfer_links, producer_edges)
         for edge in producer_edges:  # this event's edges, in edge-ID order (the order is immaterial)
             map_producer_edge(edge, dump, nodes, self.read_records, self.version_of, emit, omit,
-                              self.resource_basis, self.target_roles)
+                              self.resource_basis, self.target_roles, self.transfer_links)
         if self.validate:
             mapped = {o for e in emitted for o in e['origin_edge_ids']}
             ids = {e['id'] for e in producer_edges}

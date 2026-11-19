@@ -70,7 +70,11 @@ class SyntheticEnvironment:
                     raise ValueError(f"Refusing to reset {state}: it is not an agent_runtime state directory")
                 shutil.rmtree(state)
             state.mkdir(parents=True)
-            shutil.copytree(template / "files", state / "files")
+            for source in sorted((template / "files").rglob("*")):
+                if source.is_file():  # LF-normalized: a Windows CRLF checkout must not change registered hashes
+                    copy = state / "files" / source.relative_to(template / "files")
+                    copy.parent.mkdir(parents=True, exist_ok=True)
+                    copy.write_bytes(source.read_bytes().replace(b"\r\n", b"\n"))
             settings = json.loads((template / "environment.json").read_text(encoding="utf-8"))
             with closing(sqlite3.connect(state / "environment.db")) as connection, connection:
                 connection.executescript((template / "database.sql").read_text(encoding="utf-8"))

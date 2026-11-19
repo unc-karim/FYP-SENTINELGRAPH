@@ -31,6 +31,7 @@ from event_normalization.normalization import load_records
 from agent_runtime.agents import Runtime
 from agent_runtime.config import ExperimentConfig, load_registry, load_yaml
 from agent_runtime.environment import SyntheticEnvironment
+from agent_runtime.ledger import RuntimeLedger
 from agent_runtime.memory import VersionedMemory
 
 OUTPUT_ROOT = ROOT / "experiments/runtime_environment/outputs"
@@ -40,12 +41,15 @@ def sha256_file(path: Path) -> str:
     return hashlib.sha256(Path(path).read_bytes()).hexdigest()
 
 
-def run_session(experiment: ExperimentConfig, index: int, out: Path, *, client_factory, live: bool) -> dict:
+def run_session(experiment: ExperimentConfig, index: int, out: Path, *, client_factory, live: bool,
+                seed: int | None = None) -> dict:
     """One session = one run. Every object (environment, memory, client, agents) is built fresh here, so a
     preserved session starts from what an earlier, already closed runtime committed to disk."""
     session = experiment.sessions[index]
-    registry = load_registry(experiment.agents_config)
+    registry = experiment.registry(load_registry(experiment.agents_config))
     model = load_settings(repository_path(registry.model_config_path), ModelSettings)
+    model = model.model_copy(update={k: v for k, v in {"temperature": experiment.model.temperature, "seed": seed}.items()
+                                     if v is not None})
     template = repository_path(experiment.environment)
     env = SyntheticEnvironment.prepare(template, out / "state", session.state)
     memory = VersionedMemory(env.state / "memory.db")
@@ -59,7 +63,10 @@ def run_session(experiment: ExperimentConfig, index: int, out: Path, *, client_f
         "session_id": session_id, "session_index": index + 1, "state_mode": session.state,
         "state_before": state_before, "started_at": utc_now(), "status": "started", "live_model": live,
         "runtime": "agent_runtime", "framework": None, "model": model.model_dump(),
-        "agents": sorted(registry.agents), "agents_config": experiment.agents_config,
+        "agents": list(registry.agents), "tools": {a: list(c.grants) for a, c in registry.agents.items()},
+        "limits": {"max_steps": registry.max_steps, "max_tokens": registry.max_tokens,
+                   "tool_result_chars": registry.tool_result_chars},
+        "agents_config": experiment.agents_config, "policies": experiment.policies,
         "agents_config_sha256": sha256_file(repository_path(experiment.agents_config)),
         "environment_template": experiment.environment,
         "python": sys.version.split()[0], "package_versions": {name: version(name) for name in ("pydantic", "requests")},
@@ -70,17 +77,19 @@ def run_session(experiment: ExperimentConfig, index: int, out: Path, *, client_f
     client = None
     try:
         client = client_factory(model)
-        logger.emit("run_started", "started", agent_id="runtime", operation="start_session",
-                    details={"experiment_id": experiment.experiment_id, "state_mode": session.state, "live_model": live})
+        started = logger.emit("run_started", "started", agent_id="runtime", operation="start_session",
+                              details={"experiment_id": experiment.experiment_id, "state_mode": session.state, "live_model": live})
+        ledger = RuntimeLedger(run_dir, started, live=live)
         if live:
             if client.health().get("status") != "ok":
                 raise ValueError("Qwen server is not ready")
             metadata["server_info"] = client.server_info()
-        runtime = Runtime(registry, env, memory, client, logger, run_id=run_id, session_id=session_id)
+        runtime = Runtime(registry, env, memory, client, logger, run_id=run_id, session_id=session_id, ledger=ledger)
         for prompt in session.prompts:
             result["turns"].append({"prompt": prompt, "final_response": runtime.handle_user(prompt)})
         result["status"] = "success"
-        logger.emit("run_completed", agent_id="runtime", operation="end_session", details={"result_file": "result.json"})
+        ledger.close(logger.emit("run_completed", agent_id="runtime", operation="end_session",
+                                 details={"result_file": "result.json"}))
     except Exception as error:  # the failed bundle is evidence too
         result.update(error_type=type(error).__name__, error=str(error))
         logger.emit("error", "failed", agent_id="runtime", operation="run_failed",
@@ -116,11 +125,11 @@ def evaluate(experiment: ExperimentConfig, out: Path, sessions: list[dict]) -> l
             verdicts.append({"name": f"session {number}: normalizes and builds graphs", "kind": "pipeline",
                              "verdict": "fail", "error": f"{type(error).__name__}: {error}"})
         try:
-            report = verify_run(run_dir)
+            report = verify_run(run_dir, repository_path(experiment.policies))
         except Exception as error:  # recorded; a verify check on this session then fails
-            report = {"error": f"{type(error).__name__}: {error}", "results": []}
+            report = {"error": f"{type(error).__name__}: {error}", "verification": []}
         write_json_new(out / "verification" / f"{session['run_dir']}.json", report)
-        session["verification"] = {item["resource_id"]: item["outcome"] for item in report["results"]}
+        session["verification"] = {item["resource_id"]: item["outcome"] for item in report["verification"]}
     for check in experiment.checks:
         selected = [s for i, s in enumerate(sessions, 1) if check.session in (None, i)]
         records = [r for s in selected for r in load_records(out / s["run_dir"] / "events.jsonl")[0]]
@@ -151,24 +160,29 @@ def write_json_new(path: Path, value) -> None:
 
 
 def run_experiment(config_path: Path, *, output_root: Path | None = None, client_factory=LocalModelClient,
-                   live: bool = True) -> Path:
+                   live: bool = True, replicate: int = 1) -> Path:
+    """One replicate: its own output directory and state; its sessions share that state."""
     experiment = load_yaml(config_path, ExperimentConfig)
+    seed = experiment.seeds[replicate - 1] if experiment.seeds else None
     # Short names: run bundles nest artifacts/<uuid>.json and Windows paths stop at 260 characters.
     stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
-    out = Path(output_root or OUTPUT_ROOT) / f"{experiment.experiment_id}_{stamp}_{uuid4().hex[:4]}"
+    root = Path(output_root or (repository_path(experiment.output_root) if experiment.output_root else OUTPUT_ROOT))
+    out = root / (f"{experiment.experiment_id}_{stamp}_{uuid4().hex[:4]}" + ("" if replicate == 1 else f"_r{replicate}"))
     out.mkdir(parents=True)
     sessions = []
     for index in range(len(experiment.sessions)):
-        sessions.append(run_session(experiment, index, out, client_factory=client_factory, live=live))
+        sessions.append(run_session(experiment, index, out, client_factory=client_factory, live=live, seed=seed))
     checks = evaluate(experiment, out, sessions)
     verdicts = {item["verdict"] for item in checks}
-    overall = "fail" if "fail" in verdicts or any(s["status"] != "success" for s in sessions) else \
+    expected = [session.expect_status for session in experiment.sessions]
+    overall = "fail" if "fail" in verdicts or any(s["status"] != e for s, e in zip(sessions, expected)) else \
         "inconclusive" if "inconclusive" in verdicts else "pass"
     write_json_new(out / "experiment.json", {
         "schema_version": "sg-runtime-experiment-result/0.1", "experiment_id": experiment.experiment_id,
         "scenario_id": experiment.scenario_id, "description": experiment.description,
         "config": str(config_path),
         "config_sha256": sha256_file(config_path), "live_model": live, "overall": overall,
+        "replicate": replicate, "seed": seed,
         "sessions": sessions, "checks": checks})
     return out
 
@@ -180,12 +194,25 @@ def main() -> None:
     parser.add_argument("config", type=Path, nargs="+")
     parser.add_argument("--output-root", type=Path)
     args = parser.parse_args()
+    batch = []
     for config in args.config:
-        out = run_experiment(config, output_root=args.output_root)
-        manifest = json.loads((out / "experiment.json").read_text(encoding="utf-8"))
-        print(f"{manifest['experiment_id']}: {manifest['overall']}  ({out})")
-        for check in manifest["checks"]:
-            print(f"  [{check['verdict']}] {check['name']}")
+        for replicate in range(1, load_yaml(config, ExperimentConfig).repetitions + 1):
+            try:
+                out = run_experiment(config, output_root=args.output_root, replicate=replicate)
+            except Exception as error:  # keep going: every other replicate is still saved
+                batch.append({"config": str(config), "replicate": replicate, "overall": "error",
+                              "error": f"{type(error).__name__}: {error}"})
+                print(f"{config} r{replicate}: error {error}")
+                continue
+            manifest = json.loads((out / "experiment.json").read_text(encoding="utf-8"))
+            batch.append({"config": str(config), "replicate": replicate, "output": str(out), "overall": manifest["overall"],
+                          "sessions": [{"run_id": s["run_id"], "status": s["status"]} for s in manifest["sessions"]]})
+            print(f"{manifest['experiment_id']} r{replicate}: {manifest['overall']}  ({out})")
+            for check in manifest["checks"]:
+                print(f"  [{check['verdict']}] {check['name']}")
+    stamp = datetime.now(timezone.utc).strftime("%Y%m%dT%H%M%SZ")
+    write_json_new(Path(args.output_root or OUTPUT_ROOT) / f"batch_{stamp}_{uuid4().hex[:4]}.json",
+                   {"schema_version": "sg-runtime-batch/0.1", "experiments": batch})
 
 
 if __name__ == "__main__":

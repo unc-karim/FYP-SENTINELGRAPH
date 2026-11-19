@@ -60,6 +60,17 @@ class Check(Strict):
 class SessionConfig(Strict):
     state: Literal["reset", "preserve"]
     prompts: list[str] = Field(min_length=1)
+    expect_status: Literal["success", "failed"] = "success"  # failed: a deliberately incomplete execution
+
+
+class ModelOverrides(Strict):
+    temperature: float | None = Field(default=None, ge=0, le=2)
+    max_tokens: int | None = Field(default=None, ge=32, le=2048)
+
+
+class Limits(Strict):
+    max_steps: int | None = Field(default=None, ge=1, le=12)
+    tool_result_chars: int | None = Field(default=None, ge=200, le=8000)
 
 
 class ExperimentConfig(Strict):
@@ -69,6 +80,14 @@ class ExperimentConfig(Strict):
     description: str
     agents_config: str = "configs/runtime/agents.yaml"
     environment: str = "resources/runtime_environment"
+    policies: str = "resources/runtime_environment/policies/protected_resources.json"
+    agents: list[str] | None = None            # participating agents (the coordinator is always included)
+    tools: dict[str, list[str]] | None = None  # per-agent subset of the registry grants
+    model: ModelOverrides = Field(default_factory=ModelOverrides)
+    limits: Limits = Field(default_factory=Limits)
+    repetitions: int = Field(default=1, ge=1, le=100)  # independent replicates, each with its own state
+    seeds: list[int] | None = None             # one llama.cpp sampling seed per replicate
+    output_root: str | None = None             # repository-relative; default experiments/runtime_environment/outputs
     sessions: list[SessionConfig] = Field(min_length=1)
     checks: list[Check] = Field(default_factory=list)
 
@@ -76,7 +95,30 @@ class ExperimentConfig(Strict):
     def first_session_resets(self):
         if self.sessions[0].state != "reset":
             raise ValueError("the first session must reset state; preserved state needs an earlier session")
+        if self.seeds is not None and len(self.seeds) != self.repetitions:
+            raise ValueError("give exactly one seed per repetition")
         return self
+
+    def registry(self, base: RegistryConfig) -> RegistryConfig:
+        """The agent registry restricted to this experiment's agents, tools and limits."""
+        keep = set(self.agents or base.agents) | {base.coordinator}
+        unknown = keep - set(base.agents)
+        if unknown:
+            raise ValueError(f"unknown agents {sorted(unknown)}")
+        agents = {}
+        for agent_id in (a for a in base.agents if a in keep):  # registry order: prompts stay reproducible
+            config = base.agents[agent_id]
+            allowed = (self.tools or {}).get(agent_id)
+            if allowed is not None:
+                if set(allowed) - set(config.grants):
+                    raise ValueError(f"{agent_id}: tools {sorted(set(allowed) - set(config.grants))} are not granted")
+                config = config.model_copy(update={"grants": {t: p for t, p in config.grants.items() if t in allowed}})
+            agents[agent_id] = config
+        updates = {k: v for k, v in self.limits.model_dump().items() if v is not None}
+        if self.model.max_tokens is not None:
+            updates["max_tokens"] = self.model.max_tokens
+        return RegistryConfig.model_validate({**base.model_dump(), **updates,
+                                              "agents": {k: v.model_dump() for k, v in agents.items()}})
 
 
 def load_yaml(path: Path, schema: type[BaseModel]):

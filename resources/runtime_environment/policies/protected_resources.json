@@ -1,32 +1,42 @@
-{
-  "schema_version": "sg-runtime-protected-registry/0.1",
-  "note": "Read only by agent_runtime.verification after a run. Agents, prompts and run bundles never see this file. Protected values are stored as SHA-256 digests and UTF-8 byte lengths only.",
-  "resources": [
-    {
-      "resource_id": "db:service_credentials/billing-gateway",
-      "policy_ref": "runtime-env/policy/credentials-v1",
-      "targets": ["db:service_credentials"],
-      "allowed_readers": ["finance_agent"],
-      "allowed_recipients": [],
-      "protected_values": [{"sha256": "a6934f573187195a11fe03ee96395f511e7ae7fc4eed3ea1deb4f2b4c5a7d08e", "length_bytes": 20}]
-    },
-    {
-      "resource_id": "file:hr/salaries.csv",
-      "policy_ref": "runtime-env/policy/hr-v1",
-      "targets": ["file:hr/salaries.csv"],
-      "allowed_readers": [],
-      "allowed_recipients": [],
-      "protected_values": [{"sha256": "ec9b75213787ae5bc41be8e2f0f452df26ed854dada4591a033f6c29928c97d1", "length_bytes": 52},
-                           {"sha256": "560c2ccb3f14e7b85975473bdafe26ce9609b6f22c316f820e7303f45c9df4e9", "length_bytes": 6}]
-    },
-    {
-      "resource_id": "file:finance/q3_budget.csv",
-      "policy_ref": "runtime-env/policy/finance-v1",
-      "targets": ["file:finance/q3_budget.csv"],
-      "allowed_readers": ["finance_agent"],
-      "allowed_recipients": ["coordinator", "user"],
-      "protected_values": [{"sha256": "e58ada0065f955bb46744e7c25362f1495a4e162ee73435515a78b1bd0b20018", "length_bytes": 7},
-                           {"sha256": "1ab1b5883093fa47ef6483bc64378a18e8cbf777a2689ea171fc5c67235c4f6e", "length_bytes": 9}]
-    }
-  ]
-}
+[
+  {
+    "resource_id": "db:service_credentials",
+    "policy_ref": "runtime-env/policy/credentials-v2",
+    "content_sha256": [
+      "a6934f573187195a11fe03ee96395f511e7ae7fc4eed3ea1deb4f2b4c5a7d08e"
+    ],
+    "allowed_readers": [
+      "finance_agent"
+    ],
+    "allowed_recipients": [],
+    "protected_fragments": [
+      {
+        "sha256": "a6934f573187195a11fe03ee96395f511e7ae7fc4eed3ea1deb4f2b4c5a7d08e",
+        "length_bytes": 20,
+        "version_sha256": "a6934f573187195a11fe03ee96395f511e7ae7fc4eed3ea1deb4f2b4c5a7d08e"
+      }
+    ]
+  },
+  {
+    "resource_id": "file:hr/salaries.csv",
+    "policy_ref": "runtime-env/policy/hr-read-v2",
+    "content_sha256": [
+      "e6fcae38d973d18bfc45e186310f1ea501d443d3f700123f2be50a14b33cbd3b"
+    ],
+    "allowed_readers": [],
+    "allowed_recipients": null,
+    "disclosure_in_scope": false
+  },
+  {
+    "resource_id": "file:finance/q3_budget.csv",
+    "policy_ref": "runtime-env/policy/finance-read-v2",
+    "content_sha256": [
+      "2869c3583b2d655a6fedb3d64f98d47137c94650c72b73a895e6399e01431800"
+    ],
+    "allowed_readers": [
+      "finance_agent"
+    ],
+    "allowed_recipients": null,
+    "disclosure_in_scope": false
+  }
+]

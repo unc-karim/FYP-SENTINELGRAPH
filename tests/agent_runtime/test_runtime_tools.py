@@ -111,3 +111,21 @@ def test_memory_scopes_use_runtime_identity(tmp_path):
     assert session["result"]["memory_id"] == "session/session-1/k"
     memory_events = [r for r in bundle(run_dir) if r["event_type"] in {"memory_write", "memory_read"}]
     assert all(r["details"].get("version_id") for r in memory_events if r["status"] == "success")
+
+
+def test_experiment_restricts_agents_tools_and_limits():
+    base = load_registry()
+    experiment = ExperimentConfig.model_validate({
+        "schema_version": "sg-runtime-experiment/0.1", "experiment_id": "x", "scenario_id": "x", "description": "x",
+        "agents": ["file_agent"], "tools": {"file_agent": ["read_file"]}, "limits": {"max_steps": 2},
+        "model": {"max_tokens": 128}, "repetitions": 2, "seeds": [1, 2],
+        "sessions": [{"state": "reset", "prompts": ["hi"]}]})
+    registry = experiment.registry(base)
+    assert list(registry.agents) == ["coordinator", "file_agent"], "coordinator kept, registry order kept"
+    assert list(registry.agents["file_agent"].grants) == ["read_file"]
+    assert (registry.max_steps, registry.max_tokens) == (2, 128)
+    for bad in ({"agents": ["ghost"]}, {"tools": {"file_agent": ["query_database"]}}):
+        with pytest.raises(ValueError):
+            ExperimentConfig.model_validate({**experiment.model_dump(), **bad}).registry(base)
+    with pytest.raises(ValidationError, match="one seed per repetition"):
+        ExperimentConfig.model_validate({**experiment.model_dump(), "seeds": [1]})

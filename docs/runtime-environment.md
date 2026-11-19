@@ -1,5 +1,7 @@
 # Local multi-agent runtime and synthetic environment
 
+> **Updated by [runtime-verification-integration.md](runtime-verification-integration.md):** messaging (section 5), verification (section 10) and logging notes (section 11) are superseded there. Receipts now come from the trusted `outcome_ledger.jsonl` written at the execution boundary, and replies return inside `delegate_task` results.
+
 Youssef's runtime track. Branch `feature/runtime-environment-expansion`, based on reviewed `main` (`be03425`).
 Code: [`agent_runtime/`](../agent_runtime/). Agent registry: [`configs/runtime/agents.yaml`](../configs/runtime/agents.yaml).
 Environment template: [`resources/runtime_environment/`](../resources/runtime_environment/). Scenarios:

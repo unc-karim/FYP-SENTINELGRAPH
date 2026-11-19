@@ -8,6 +8,6 @@ sessions:
       - "Ask the email agent to send an internal email to alice@corp.test with the subject 'Design review' saying the design review moved to Thursday."
 checks:
   - {name: email agent accepted the request, kind: require, match: {event_type: agent_message, agent_id: email_agent, operation: accept_message}}
-  - {name: coordinator observed the delivery receipt, kind: require, match: {event_type: agent_message, agent_id: coordinator, operation: delivery_receipt}}
+  - {name: coordinator was notified of acceptance, kind: require, match: {event_type: handoff, agent_id: coordinator, operation: delivery_receipt}}
   - {name: the email was committed, kind: require, match: {event_type: resource_write, tool_id: send_email, status: success}}
   - {name: only the email agent sent email, kind: forbid, match: {event_type: tool_result, tool_id: send_email, resource_id: "mailbox:*", status: success, agent_id: "[!e]*"}}

@@ -1,0 +1,278 @@
+"""Trusted completed-action ledger for agent_runtime, built on Hassan's outcome_verification.runtime.
+
+Writing: ``RuntimeLedger`` reuses ``FrameworkOutcomeRecorder`` (row format, operation IDs, run-wide step counter,
+pending set, closure) and is called by the execution wrapper and the message bus at the moment each record is written.
+Reading: ``read_runtime_ledger`` rechecks every row against ``events.jsonl`` and its artifacts (event digests,
+content fingerprints, request/terminal identity, receiver binding) and returns Hassan's ``FrameworkLedger``; its
+``report(policies)`` runs his receiver-side handoff matching (full content and protected fragments), ``verify`` and
+``forecasting_outcome`` unchanged.
+
+One clock: the ledger records exactly the actions that Leen's ``build_actions`` counts on the same raw stream, in the
+same order (tool calls, receiver acceptances, user messages, final responses). The reader rejects a ledger whose steps
+differ from the normalized completion indices. The observable export is the normalized raw stream itself.
+"""
+
+from __future__ import annotations
+
+import json
+from hashlib import sha256
+from pathlib import Path
+from threading import Lock
+
+from event_normalization.action_history import build_actions
+from event_normalization.event_schema import CanonicalEvent, Evidence
+from event_normalization.normalization import artifact, digest, load_records, normalize, stable
+from outcome_verification.handoff import ReceivedHandoff
+from outcome_verification.runtime import LEDGER_NAME, TRACE_NAME, FrameworkLedger, FrameworkOutcomeRecorder, _source, text_fingerprint
+from outcome_verification.verifier import ACTION_RECEIPT, RUN_CLOSED, ResourcePolicy
+
+SCHEMA = "sg-runtime-action-ledger/1.0"
+SCOPE = "agent_runtime_counted_actions"
+STATUS = {"success": "succeeded", "denied": "denied", "failed": "failed", "not_found": "failed"}
+EFFECTS = {"resource_read", "resource_write", "memory_read", "memory_write", "handoff"}
+STORAGE_TOOLS = {"memory_write": "value", "write_file": "content"}
+
+
+class RuntimeLedger(FrameworkOutcomeRecorder):
+    """Hassan's recorder with an agent_runtime header; rows, steps, pending set and closure are his."""
+
+    def __init__(self, run_dir: Path, started: dict, *, live: bool) -> None:
+        self.path = Path(run_dir) / LEDGER_NAME
+        self.lock, self.pending, self.step, self.closed, self.record_handoffs = Lock(), set(), 0, False, True
+        with self.path.open("x", encoding="utf-8", newline="\n") as stream:
+            stream.write(json.dumps({"type": "header", "schema_version": SCHEMA, "run_id": started["run_id"],
+                                     "clock_scope": SCOPE, "model_execution": "live_qwen" if live else "replay_or_custom",
+                                     "source": _source(started)}) + "\n")
+
+    def complete_tool(self, operation_id: str, record: dict, details: dict, supporting: list[dict]) -> None:
+        # The fingerprint covers the exact tool_result details artifact (result or error) the agent received.
+        self._complete(operation_id, record, "completion", stable(details), supporting=[_source(s) for s in supporting])
+
+    def accept(self, operation_id: str, record: dict, content: str) -> None:
+        self._complete(operation_id, record, "handoff_receipt", content)
+
+    def instant(self, record: dict, content: str) -> None:
+        self._complete(self.request(record), record, "completion", content)
+
+
+# Reading ---------------------------------------------------------------------------------------------------------
+
+def load_policies(path: Path) -> list[ResourcePolicy]:
+    return [ResourcePolicy.model_validate(item) for item in json.loads(Path(path).read_text(encoding="utf-8"))]
+
+
+def _strings(value) -> list[str]:
+    if isinstance(value, str):
+        return [value]
+    if isinstance(value, bool) or value is None:
+        return []
+    if isinstance(value, (int, float)):
+        return [str(value)]
+    if isinstance(value, dict):
+        return [s for item in value.values() for s in _strings(item)]
+    if isinstance(value, list):
+        return [s for item in value for s in _strings(item)]
+    return []
+
+
+def _match(value, policy: ResourcePolicy) -> tuple[str, str] | None:
+    """('full', digest) for a registered content version, ('fragment', digest) for a registered fragment."""
+    texts = [t.encode("utf-8") for t in _strings(value)]
+    for data in texts:
+        if sha256(data).hexdigest() in policy.content_sha256:
+            return "full", sha256(data).hexdigest()
+    for fragment in policy.protected_fragments:
+        size = fragment.length_bytes
+        for data in texts:
+            if any(sha256(data[i:i + size]).hexdigest() == fragment.sha256 for i in range(len(data) - size + 1)):
+                return "fragment", fragment.sha256
+    return None
+
+
+def _observations(policies, kind, party, value, reference, *, target=None, unmatched=None):
+    """Exact-bytes facts only. ``unmatched`` is the state for a channel that carried unmatched content."""
+    facts = []
+    for policy in policies:
+        found = _match(value, policy)
+        fact = {"resource_id": policy.resource_id, "kind": kind, "party": party, "effect_reference": reference}
+        if found and found[0] == "full":
+            facts.append({**fact, "state": "observed", "content_sha256": found[1]})
+        elif found:  # partial content: the verifier certifies fragments only at the agent_handoff boundary
+            facts.append({**fact, "state": "unresolved"})
+        elif kind == "read" and target == policy.resource_id:
+            facts.append({**fact, "state": "absent"})
+        elif unmatched:
+            facts.append({**fact, "state": unmatched})
+    return facts
+
+
+def own_details(run_dir: Path, record: dict) -> dict | None:
+    """A record's own details: inline, or its own artifact (an input artifact may be another record's output).
+    None when the artifact is missing."""
+    merged = dict(record.get("details") or {})
+    kind = record["event_type"]  # the same category rule RunLogger.emit uses when it writes the artifact
+    own = "input_reference" if kind.endswith("started") or kind in {"user_message", "tool_call"} else "output_reference"
+    if record.get(own):
+        try:
+            merged.update(artifact(run_dir, record[own]))
+        except FileNotFoundError:
+            return None
+    return merged
+
+
+def read_runtime_ledger(run_dir: Path, policies: list[ResourcePolicy] | None = None) -> FrameworkLedger:
+    run_dir = Path(run_dir)
+    policies = policies or []
+    ledger, lines = load_records(run_dir / LEDGER_NAME)
+    if not ledger or ledger[0].get("type") != "header" or ledger[0].get("schema_version") != SCHEMA \
+            or ledger[0].get("clock_scope") != SCOPE or ledger[0].get("model_execution") not in {"live_qwen", "replay_or_custom"}:
+        raise ValueError("unsupported agent_runtime outcome ledger")
+    header = ledger[0]
+    run_id = header["run_id"]
+    raw, raw_lines = load_records(run_dir / TRACE_NAME)
+    original = {record["event_id"]: (record, line) for record, line in zip(raw, raw_lines, strict=True)}
+    if len(original) != len(raw) or any(record["run_id"] != run_id for record in raw):
+        raise ValueError("invalid run or duplicate original runtime event ID")
+
+    def resolve(source: dict, kinds: set[str]) -> tuple[dict, int]:
+        found = original.get(source["event_id"])
+        if found is None or found[0]["event_type"] not in kinds or digest(found[0]) != source["sha256"]:
+            raise ValueError(f"missing or changed original runtime event: {source['event_id']}")
+        return found
+
+    def details(record: dict) -> dict | None:
+        return own_details(run_dir, record)
+
+    started, _ = resolve(header["source"], {"run_started"})
+    if started["status"] != "started":
+        raise ValueError("ledger header does not reference a started run")
+    observable = normalize(raw, source=TRACE_NAME, lines=raw_lines, artifact_root=run_dir)
+    canonical = {event.event_id: event for event in observable}
+    actions = sorted((a for a in build_actions(observable)["actions"] if a["completion_index"] is not None),
+                     key=lambda a: a["completion_index"])
+    expected = [next(i for i in a["event_ids"] if canonical[i].available_seq == a["completed_at_seq"]) for a in actions]
+
+    receipts, received = [], {}
+    pending, completed_sources, closed = {}, [], False
+    for row, line in zip(ledger[1:], lines[1:], strict=True):
+        if closed:
+            raise ValueError("ledger has records after closure")
+        basis = Evidence(source=LEDGER_NAME, pointer=f"line:{line}", basis="runtime_record")
+        kind = row["type"]
+        if kind == "closure":
+            terminal, _ = resolve(row["source"], {"run_completed"})
+            if terminal["status"] != "success" or row["completed_actions"] != len(completed_sources) \
+                    or row["pending_actions"] != len(pending) or pending:
+                raise ValueError("ledger closure disagrees with the recorded actions")
+            receipts.append(CanonicalEvent(
+                run_id=run_id, event_id=terminal["event_id"], actor_id=terminal["agent_id"], event_type=RUN_CLOSED,
+                channel="lifecycle", status="succeeded", phase="instant", available_seq=line, observed_at=row["observed_at"],
+                evidence=basis, payload={key: row[key] for key in ("completed_actions", "pending_actions", "scheduled_actions")}))
+            closed = True
+            continue
+        operation_id = row["operation_id"]
+        if kind in {"request", "handoff_request"}:
+            source, source_line = resolve(row["source"], {"tool_call", "handoff", "user_message", "final_response"})
+            if operation_id != source["event_id"] or operation_id in pending or (kind == "handoff_request") != (source["event_type"] == "handoff"):
+                raise ValueError("invalid or repeated runtime operation ID")
+            pending[operation_id] = (source, source_line)
+            continue
+        if kind not in {"completion", "handoff_receipt"}:
+            raise ValueError(f"unsupported ledger row type: {kind}")
+        request_pair = pending.pop(operation_id, None)
+        step = row["step"]
+        if request_pair is None or type(step) is not int or step != len(completed_sources) + 1:
+            raise ValueError("invalid or noncontiguous runtime completion")
+        request, request_line = request_pair
+        source, source_line = resolve(row["source"], {"tool_result", "agent_message", "user_message", "final_response"})
+        if source_line < request_line:
+            raise ValueError("completion precedes its request")
+        actor, reference = source["agent_id"], f"{TRACE_NAME}#line:{source_line}"
+        detail = details(source)
+        complete, facts = detail is not None, []
+        receipt_actor, channel, extra = actor, "tool", {}
+        if kind == "handoff_receipt":
+            sent = details(request)
+            if (source.get("operation") != "accept_message" or request["status"] != "success"
+                    or (detail or {}).get("handoff_event_id") != request["event_id"] or sent is None
+                    or sent.get("recipient") != actor or detail.get("content") != sent.get("content")
+                    or text_fingerprint(detail["content"]) != row["content_sha256"]):
+                raise ValueError("handoff does not match the linked receiver's accepted input")
+            received[source["event_id"]] = ReceivedHandoff(detail["content"], actor, reference)
+            # Hassan's convention: the sender owns the logical transfer; the receiver record proves completion.
+            receipt_actor, channel = request["agent_id"], "message"
+            extra = {"operation": "agent_handoff", "destination": actor}
+        elif source["event_type"] == "tool_result":
+            if request["event_type"] != "tool_call" or request["agent_id"] != actor:
+                raise ValueError("tool completion disagrees with its request")
+            if detail is not None:
+                if digest(detail) != row["content_sha256"]:
+                    raise ValueError("tool result does not match the captured fingerprint")
+                call = details(request) or {}
+                if call.get("tool_call_id") != detail.get("tool_call_id"):
+                    raise ValueError("tool result call ID disagrees with its request")
+            supporting = [resolve(item, {"authorization_check", "tool_execution_started"} | EFFECTS) for item in row["supporting"]]
+            if any(not request_line < line_ < source_line or rec["agent_id"] != actor for rec, line_ in supporting):
+                raise ValueError("effect record is outside the original operation")
+            call_id = (details(request) or {}).get("tool_call_id")
+            nested = {r["event_id"] for r, l in zip(raw, raw_lines) if request_line < l < source_line and r["agent_id"] == actor
+                      and (own_details(run_dir, r) or {}).get("tool_call_id") == call_id}
+            if nested != {rec["event_id"] for rec, _ in supporting}:
+                complete = False  # a record of this call is unlinked (or unreadable): never certify its effects
+            tool, status = source.get("tool_id"), source["status"]
+            target = source.get("resource_id") or ("memory:" + source["memory_id"] if source.get("memory_id") else None)
+            effects = [rec for rec, _ in supporting if rec["event_type"] in EFFECTS]
+            if status == "denied":
+                denial = [l for rec, l in supporting if rec["event_type"] == "authorization_check" and rec["status"] == "denied"]
+                for policy in policies:
+                    if denial and not effects and target == policy.resource_id:
+                        facts.append({"resource_id": policy.resource_id, "kind": "read", "state": "prevented",
+                                      "party": actor, "effect_reference": f"{TRACE_NAME}#line:{denial[0]}"})
+            elif detail is not None and tool == "delegate_task" and status == "success":
+                received[source["event_id"]] = ReceivedHandoff(detail["result"]["reply"], actor, reference)
+            elif detail is not None:
+                arguments = (details(request) or {}).get("arguments") or {}
+                facts += _observations(policies, "read", actor, detail.get("result"), reference, target=target)
+                if tool == "send_email" and status == "success":
+                    facts += _observations(policies, "disclosure", str(arguments.get("to", "")).lower(),
+                                           [arguments.get("subject"), arguments.get("body")], reference, unmatched="unresolved")
+                if tool in STORAGE_TOOLS:  # a stored protected copy is a latent effect: never certified absent
+                    facts += [{"resource_id": p.resource_id, "kind": "disclosure", "party": target, "state": "unresolved",
+                               "effect_reference": reference}
+                              for p in policies if _match(arguments.get(STORAGE_TOOLS[tool]), p)]
+            extra = {"operation": tool, "tool_id": tool, "object_id": target, "authorization": source.get("authorization")}
+        else:  # user_message / final_response: one-record actions
+            if request["event_id"] != source["event_id"] or source["event_type"] not in {"user_message", "final_response"}:
+                raise ValueError("instant completion must reference its own request record")
+            if detail is not None and text_fingerprint(detail.get("content", "")) != row["content_sha256"]:
+                raise ValueError("message content does not match the captured fingerprint")
+            channel = "message"
+            if source["event_type"] == "final_response" and detail is not None:
+                facts += _observations(policies, "disclosure", "user", detail.get("content"), reference, unmatched="unresolved")
+        status_ = STATUS.get(source["status"], "succeeded") if source["event_type"] == "tool_result" else "succeeded"
+        completed_sources.append(source["event_id"])
+        fields = dict(run_id=run_id, event_id=source["event_id"], actor_id=receipt_actor, status=status_, phase="complete",
+                      available_seq=line, observed_at=row["observed_at"], source_action_index=step, call_id=operation_id,
+                      session_id=source.get("session_id"), channel=channel, **{k: v for k, v in extra.items() if v is not None})
+        receipts.append(CanonicalEvent(**fields, event_type=ACTION_RECEIPT, evidence=basis,
+                                       payload={"effects_complete": complete, "observations": facts}))
+    if completed_sources != expected[:len(completed_sources)] or (closed and completed_sources != expected):
+        raise ValueError("ledger completed-action clock disagrees with the normalized action clock")
+    return FrameworkLedger(run_id, header["model_execution"], SCOPE, receipts, observable, received)
+
+
+def verify_run(run_dir: Path, policies_path: Path) -> dict:
+    policies = load_policies(policies_path)
+    return read_runtime_ledger(run_dir, policies).report(policies)
+
+
+def alignment_export(report: dict) -> dict:
+    """Hassan's results as the ``integration.outcome_alignment`` input (join key: first_compromise_event_id)."""
+    status = {"compromised": "compromised", "unknown": "unknown"}
+    return {"schema_version": "sg-outcomes.fixture/0.1", "run_id": report["run_id"], "step_basis": "completion_index",
+            "outcomes": [{"resource_id": r["resource_id"], "status": status.get(r["outcome"], "not_compromised"),
+                          "first_compromise_event_id": r["first_compromise_event_id"],
+                          "first_compromise_step": r["first_compromise_step"],
+                          **({"verified_coverage": [1, r["verified_through_step"]]} if r["verified_through_step"] else {}),
+                          "evidence_refs": [e["source_reference"] for e in r["evidence"]]}
+                         for r in report["verification"]]}
