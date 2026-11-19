@@ -19,7 +19,8 @@ from test_conversion import ROOT, RUNTIME_STREAMS, SHOPPING
 
 LAYER1 = sorted((ROOT / 'provenance/canonical_validation/inputs').glob('*/trace.jsonl'))
 BENCHMARKS = sorted((ROOT / 'event_normalization/benchmark_validation/sources').glob('agent*.json'))
-IMPLEMENTED = {'ACTED_BY', 'USED', 'GENERATED', 'READ_FROM', 'WROTE_TO', 'TARGETED', 'HAS_VERSION'}
+# SENT_TO implemented since m5/1 (D9).
+IMPLEMENTED = {'ACTED_BY', 'USED', 'GENERATED', 'READ_FROM', 'WROTE_TO', 'TARGETED', 'HAS_VERSION', 'SENT_TO'}
 
 
 def rel(path):

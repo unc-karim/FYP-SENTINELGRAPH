@@ -18,15 +18,22 @@ from memory.versioning.memory_versions import track_memory
 from provenance.sidecar_projection import PAIRS, build_graph, validate_graph  # noqa: F401  (re-exported)
 
 
-def project(events, cutoff=None, decision_time=None):
+def diagnostic_gap(item):
+    """Envelope gap text of one normalization diagnostic (reported at its own position, never on another event)."""
+    return f'{item["pointer"]}: exact duplicate of {item["event_id"]} ({item["retained_pointer"]}) {item["decision"]}'
+
+
+def project(events, cutoff=None, decision_time=None, diagnostics=None):
+    """``diagnostics``: normalization diagnostics (``normalize(..., diagnostics=[])``); kept in the envelope with
+    their own sequence and reported as gaps."""
     # Revalidate at the public boundary; do not trust model_construct / mutated nested data.
     if cutoff is not None and (type(cutoff) is not int or cutoff < 0):
         raise ValueError('cutoff must be a nonnegative integer')
     if cutoff is not None:
         events = [e for e in events if (e.available_seq if isinstance(e, CanonicalEvent) else e['available_seq']) <= cutoff]
     events = [CanonicalEvent.model_validate(e.model_dump() if isinstance(e, CanonicalEvent) else e) for e in events]
-    if cutoff is None:
-        cutoff = max((e.available_seq for e in events), default=0)
+    if cutoff is None:  # a trailing discarded duplicate is still part of the observed prefix
+        cutoff = max([e.available_seq for e in events] + [d['available_seq'] for d in diagnostics or ()], default=0)
     events = [e for e in events if e.available_seq <= cutoff]
     if decision_time is not None:
         boundary = utc(decision_time)
@@ -55,14 +62,20 @@ def project(events, cutoff=None, decision_time=None):
         gaps.append('Actual monitor observation timestamps unavailable; only replay prefixes supported.')
     if any(a.occurred_at and b.occurred_at and a.occurred_at > b.occurred_at for a, b in zip(events, events[1:])):
         gaps.append('Occurrence timestamps regress; retained receipt order instead of sorting by wall clock.')
+    selected = sorted((d for d in diagnostics or () if d['available_seq'] <= cutoff), key=lambda d: d['available_seq'])
+    gaps += [diagnostic_gap(d) for d in selected]
     return dict(schema_version='sg-pipeline/1.0', cutoff=cutoff, decision_time=decision_time,
                 events=[e.model_dump() for e in events], **{k: v for k, v in history.items() if k != 'gaps'}, memory=memory, graph=graph,
-                gaps=gaps, coverage=dict(normalization_valid=True, observed_timing_complete=all(e.observed_at is not None for e in events) if events else False,
+                gaps=gaps, diagnostics=[dict(d) for d in selected],
+                coverage=dict(normalization_valid=True, observed_timing_complete=all(e.observed_at is not None for e in events) if events else False,
                     forecasting_eligible=False, reason='Independent resource policy/effect checker and authoritative decision boundaries are not supplied by this conversion.'))
 
 
 def run_pipeline(records, *, cutoff=None, source='trace.jsonl', lines=None, artifact_root=None, decision_time=None):
-    return project(normalize(records, cutoff=cutoff, source=source, lines=lines, artifact_root=artifact_root), cutoff, decision_time)
+    diagnostics = []
+    events = normalize(records, cutoff=cutoff, source=source, lines=lines, artifact_root=artifact_root,
+                       diagnostics=diagnostics)
+    return project(events, cutoff, decision_time, diagnostics)
 
 
 def write_new_json(path, value):

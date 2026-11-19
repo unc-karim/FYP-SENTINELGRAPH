@@ -85,7 +85,8 @@ def test_all_eleven_relations_declared_and_unmapped_edges_retained(shopping_rows
     audit = build_audit_graph(env, {'run_id': run_id(SHOPPING)})
     relations = audit['conversion']['relations']
     assert set(relations) == set(RELATION_TYPES)
-    assert {r for r, v in relations.items() if v['status'] == 'blocked'} == {'SENT_TO', 'DELETED', 'PRECEDES', 'CAN_REACH'}
+    # SENT_TO is implemented since m5/1 (D9: executed transfers to a recorded recipient); the rest stay blocked.
+    assert {r for r, v in relations.items() if v['status'] == 'blocked'} == {'DELETED', 'PRECEDES', 'CAN_REACH'}
     assert all(v['emitted'] == 0 for r, v in relations.items() if v['status'] == 'blocked')
     unmapped = {u['id'] for u in audit['conversion']['unmapped_producer_edges']}
     mapped = {o for e in audit['edges'] for o in e['origin_edge_ids']}

@@ -185,10 +185,12 @@ def canonical_events(run, faithful_context=False):
         inputs = [ref(u) for u in used if u not in version]
         channel, kind = {'resource_read': ('resource', 'resource_read'), 'store_write': ('memory', 'memory_write'),
                          'store_read': ('memory', 'memory_read')}.get(op, ('tool', 'tool_result'))
+        # Store operations act on a memory store: say so, so the request and its receipt name one resource (D4).
+        space = dict(object_namespace='memory') if channel == 'memory' else {}
         add(**base, event_type='tool_call', channel=channel, status='requested', phase='request', object_id=target,
-            destination=destination, input_refs=inputs)
+            destination=destination, input_refs=inputs, **space)
         done = dict(**base, event_type=kind, channel=channel, status=status, phase='complete', object_id=target,
-                    destination=destination)
+                    destination=destination, **space)
         if op == 'store_write':
             done['memory'] = dict(resource_id=target, operation='write', version_id=ref(made[0]), committed=True)
         elif op == 'store_read':

@@ -411,6 +411,7 @@ def _resource_sub(node):
 PHRASES = {
     'GENERATED': 'generated {t}', 'USED': 'used {t}', 'READ_FROM': 'read from {t}', 'WROTE_TO': 'wrote to {t}',
     'TARGETED': 'targeted {t}', 'HAS_VERSION': '{s} now has {t}',
+    'SENT_TO': 'sent to {t} (executed; delivery unconfirmed)',
 }
 BASIS = {'unique_content_match': 'matched by identical recorded content, not a backend revision',
          'explicit_revision': 'explicit revision', 'committed_memory_write': 'committed memory write',

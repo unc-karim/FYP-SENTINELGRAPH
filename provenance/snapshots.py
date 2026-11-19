@@ -17,6 +17,7 @@ recover the original evidence.
 from __future__ import annotations
 
 import copy
+import hashlib
 from pathlib import Path
 
 from event_normalization.benchmark_adapters import benchmark_events
@@ -25,7 +26,8 @@ from integration.evidence_manifest import verify_snapshot_evidence
 from integration.normalization_pipeline import project, run_pipeline
 from provenance.conversion import RULE_VERSION, _hash, build_audit_graph
 
-SNAPSHOT_SCHEMA = 'sg-provenance.snapshot/0.1-provisional'
+# 0.2: snapshot_id hashes a chain over the selected events (O(1) per appended event; same events -> same ID).
+SNAPSHOT_SCHEMA = 'sg-provenance.snapshot/0.2-provisional'
 MODE = 'offline_observation_prefix'
 
 LIMITATIONS = [
@@ -43,14 +45,32 @@ def _check_cutoff(cutoff):
         raise ValueError('cutoff must be a nonnegative integer')
 
 
+EMPTY_CHAIN = hashlib.sha256(b'').hexdigest()
+
+
+def chain_step(chain, event):
+    """Next link of the event hash chain: sha256(previous link + digest of the canonical event dump)."""
+    return hashlib.sha256((chain + _hash(event)).encode('ascii')).hexdigest()
+
+
+def event_chain(events):
+    chain = EMPTY_CHAIN
+    for event in events:
+        chain = chain_step(chain, event)
+    return chain
+
+
+def snapshot_id(run_id, cutoff, chain):
+    return 'sg-prov:snapshot:' + _hash([SNAPSHOT_SCHEMA, RULE_VERSION, MODE, run_id, cutoff, chain])
+
+
 def _snapshot(envelope, cutoff, run_context, source):
     graph = build_audit_graph(envelope, run_context)
     events = graph['producer_projection']['events']
     counts = {name: rule['emitted'] for name, rule in graph['conversion']['relations'].items()}
     return dict(
         schema_version=SNAPSHOT_SCHEMA,
-        snapshot_id='sg-prov:snapshot:' + _hash([SNAPSHOT_SCHEMA, RULE_VERSION, MODE, graph['run_context']['run_id'],
-                                                 cutoff, events]),
+        snapshot_id=snapshot_id(graph['run_context']['run_id'], cutoff, event_chain(events)),
         mode=MODE,
         live_monitoring_history=False,
         run_context=copy.deepcopy(graph['run_context']),

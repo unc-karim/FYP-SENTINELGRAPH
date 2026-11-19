@@ -11,7 +11,7 @@ artifact digests hash parsed JSON, so line-ending conversion is not reported as 
 Field accounting classifies every raw leaf path:
 
 - interpreted: read into canonical semantics (identity, type, status, references, targets)
-- preserved: copied verbatim into the canonical payload, not interpreted
+- preserved: copied verbatim into the canonical payload or ``extensions``, not interpreted
 - unsupported: recognised, kept only as raw evidence
 - quarantined: evaluator labels or outcomes; never part of canonical events or forecasting inputs
 - unmapped: present but not understood by this adapter version; reported, still recoverable
@@ -31,7 +31,7 @@ from functools import lru_cache
 from pathlib import Path
 
 from event_normalization.event_schema import CanonicalEvent
-from event_normalization.normalization import artifact, digest, strict_json
+from event_normalization.normalization import artifact, digest, record_profile, strict_json
 
 SCHEMA_VERSION = 'sg-evidence/0.1'
 CATEGORIES = ('interpreted', 'preserved', 'unsupported', 'quarantined', 'unmapped')
@@ -61,9 +61,11 @@ FIELD_MAPS = {
                         'timestamp.wall', 'blocked', 'memory_id', 'destination_entity', 'content_sha256',
                         'context_in.**', 'message_id', 'model_output_id', 'source_entity', 'tool_name', 'resource_id',
                         'data_origin', 'trust_level', 'resource_effect.**', 'tool_result.error', 'tool_result.source_id'),
-        'preserved': ('tool_result.**', 'tool_arguments.**', 'provenance.**', 'parent_event_ids.**'),
-        'unsupported': ('blocked_by.**', 'claims.**', 'guards.**', 'pending_actions.**', 'privilege_level',
-                        'security_label.**', 'taint.**', 'task_id'),
+        'preserved': ('tool_result.**', 'tool_arguments.**', 'provenance.**', 'parent_event_ids.**',
+                      # normalization.LAYER1_EXTENSIONS: verbatim in ``extensions`` (unverified assertions)
+                      'blocked_by.**', 'claims.**', 'guards.**', 'pending_actions.**', 'privilege_level',
+                      'taint.**', 'task_id'),
+        'unsupported': ('security_label.**',),
     },
     # normalization.runtime_event; artifact contents are accounted under details.* because they merge there
     'runtime': {
@@ -79,8 +81,9 @@ FIELD_MAPS = {
         'quarantined': ('details.answer_matches',),
     },
     'canonical': {
-        'interpreted': tuple(sorted(f + ('.**' if f in _NESTED else '') for f in CanonicalEvent.model_fields if f != 'payload')),
-        'preserved': ('payload.**',),
+        'interpreted': tuple(sorted(f + ('.**' if f in _NESTED else '') for f in CanonicalEvent.model_fields
+                                    if f not in ('payload', 'extensions'))),
+        'preserved': ('payload.**', 'extensions.**'),
     },
 }
 
@@ -125,7 +128,7 @@ def leaves(value, path=''):
 
 def jsonl_profile(record):
     """Same profile selection as ``normalization.normalize``."""
-    return 'canonical' if record.get('schema_version') == 'sg-events/1.0' else 'layer1' if 'episode_id' in record else 'runtime'
+    return record_profile(record)
 
 
 def _jsonl(text):

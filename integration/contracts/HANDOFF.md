@@ -67,11 +67,27 @@ the notebook's current consumer contract uses the former and selects by
   claimed references stay unresolved with a gap. Order or proximity never creates lineage.
 - **Meaning of `USED`.** The item was available to the action as recorded input. It is not
   evidence that the item was used in a specific way, and never evidence of causation.
-- **Identity.** A run is one namespace: one `object_id` is one Resource node for every session.
-  Memory version histories remain per session. A target that the event also names as its
-  `destination` is typed `target_role: destination`, otherwise `object`.
-- **Status.** The invocation outcome as the source records it: a returned result without an error,
-  or a source-assigned ID for the emitted item, is `succeeded`; effects still need receipts.
+- **Identity.** A Resource is one `(object_namespace, object_id)` pair for every agent and session of a
+  run (`sg-tpg/0.4`): a memory key, a tool-name placeholder (`tool`) and a file with the same name are
+  three resources. Adapters set the namespace from the field the identifier came from; registry rows
+  carry `resource_key` (unambiguous) next to the display `resource_id`. A bare protected-registry ID
+  names the default namespace only. Memory version histories remain per session. A target that the
+  event also names as its `destination` is typed `target_role: destination`, otherwise `object`.
+- **Status and effect (`sg-events/1.1`).** `phase` is the lifecycle, `status` the recorded operation
+  outcome (a returned result without an error, or a source-assigned ID for the emitted item, is
+  `succeeded`), and `effect` a resource-effect receipt (`committed` / `not_committed` / none). A record
+  whose own receipt says `committed=false` is never `succeeded`, even with a returned result: it is
+  `unknown` with `effect: not_committed`.
+- **Transfers.** `SENT_TO` (implemented since `m5/1`) means an executed transfer to a recorded
+  recipient: a message to its `ADDRESSED` agent, or an operation whose target is its own recorded
+  destination, on a terminal `succeeded` record. `delivery` stays `unconfirmed` (no delivery receipt
+  is normalized). Requested, blocked, failed and unknown sends stay `TARGETED` / excluded attempts.
+  Not a policy violation: the verifier decides that.
+- **Unknown fields.** Neither the value nor the name of an unrecognised source field enters a
+  canonical event (presence alone can encode a label); the manifest reports it as unmapped.
+  Recognised Layer-1 runtime assertions are kept verbatim in `extensions` (audit only, never features).
+- **Clock.** See [`integration/CLOCK.md`](../CLOCK.md) for the five clocks, which actions count,
+  and how verifier outcomes are aligned to decision steps (`integration/outcome_alignment.py`).
 - **Snapshots.** `snapshot_*(..., evidence=manifest)` rejects a snapshot whose own records or
   artifacts changed; later records are not required.
 
@@ -118,13 +134,14 @@ Decision-step interface (`integration/graph_representation.py`, `sg-graph-repr.b
 - **Clock:** maps `decision_step` -> `completion_index` -> `completed_at_seq` -> `available_seq`
   cutoff and records the producer `clock_basis`. Boundaries are never authoritative or verified;
   a run without one is rejected, never padded.
-- **Prefixes:** every prefix is rebuilt from its source.
+- **Prefixes:** built incrementally in one pass (`provenance/incremental.py`); every prefix equals the
+  reference rebuild from its source (`build_run(..., mode='reference')`, pinned at every cutoff).
 - **Registry:** registers each resource at its first visible step with its role
   (object/destination/memory/placeholder). `protected` and `resource_type` stay unknown unless a
   registry supplies them.
 - **Representations:** each row carries `sg-features/v1` (the 86 above, unchanged) and the
-  `graphx__` columns that, appended, form `sg-features/v2`. The run's `sg-graph/0.1` history is
-  interval-encoded.
+  `graphx__` columns that, appended, form `sg-features/v2`. The run's `sg-graph/0.2` history
+  (0.2: Activity `effect`, Resource `namespace`, SENT_TO `transfer_basis`/`delivery`) is interval-encoded.
 - **Status:** the bundle is not a `team-snapshots.v1` input. It lists the missing evidence
   (outcomes, G1, `observed_at`, an authoritative ledger). Comparison:
   `docs/evidence/graph-representation/`.

@@ -5,7 +5,7 @@ import hashlib
 import json
 from pathlib import Path
 
-from event_normalization.event_schema import CanonicalEvent, Evidence, MemoryObservation, utc
+from event_normalization.event_schema import CANONICAL_VERSIONS, CanonicalEvent, Evidence, MemoryObservation, utc
 
 MAX_ARTIFACT_BYTES = 4_000_000
 RUNTIME_TYPES = frozenset('''run_started model_request_started model_request_completed
@@ -14,6 +14,25 @@ tool_execution_completed model_response run_completed tool_execution_failed
 resource_access_failed model_request_failed run_failed user_message agent_message tool_call
 authorization_check tool_result state_update final_response handoff error memory_write
 memory_read resource_read web_fetch web_search routing_decision resource_write'''.split())
+
+# Field dispositions per source profile (top-level keys; ``integration.evidence_manifest.FIELD_MAPS`` mirrors them at
+# leaf level and a test pins the agreement). A key outside every set is unknown: neither its value nor its name enters
+# the canonical event, because the mere presence of a field can encode an evaluator label. The evidence manifest
+# reports it as ``unmapped`` and its value stays recoverable from the source evidence.
+RUNTIME_FIELDS = frozenset('''schema_version run_id event_id event_type agent_id status timestamp timestamp_utc
+observed_at call_id parent_call_id operation tool_id resource_id memory_id session_id destination policy_ref
+supersedes_event_id authorization source trace_id span_id input_reference output_reference details'''.split())
+RUNTIME_DETAILS = frozenset('''tool_call_id call_id tool_call version_id record arguments result content recipient
+error error_type request response messages'''.split())
+RUNTIME_DETAILS_UNSUPPORTED = frozenset({'experiment_id', 'result_file'})  # run bookkeeping, not event semantics
+RUNTIME_DETAILS_QUARANTINED = frozenset({'answer_matches'})                # evaluator outcome: never imported
+LAYER1_FIELDS = frozenset('''schema_version event_id episode_id event_type action_index timestamp blocked memory_id
+destination_entity content_sha256 context_in message_id model_output_id source_entity tool_name resource_id
+data_origin trust_level resource_effect tool_result tool_arguments provenance parent_event_ids'''.split())
+# Recognised Layer-1 runtime assertions kept verbatim in ``extensions`` (the attributes Leen's sg-tpg/0.2 Layer-1
+# adapter carried): unverified, audit only, never features. security_label stays raw evidence only, as in that schema.
+LAYER1_EXTENSIONS = frozenset('blocked_by claims guards pending_actions privilege_level taint task_id'.split())
+LAYER1_UNSUPPORTED = frozenset({'security_label'})
 
 
 def stable(value):
@@ -159,14 +178,19 @@ def runtime_event(raw, seq, evidence, root=None):
             gaps.append("backend memory revision ID unavailable")
     # Explicit whitelist: evaluator labels and arbitrary source metadata are not imported.
     payload = {k: details[k] for k in ("arguments", "result", "record", "content", "recipient", "tool_call", "error", "error_type", "request", "response", "messages") if k in details}
+    # Identifier space of the object: a memory key, a registry resource, or the tool name as a placeholder.
+    object_id = raw.get("memory_id") or raw.get("resource_id") or raw.get("tool_id")
+    namespace = "memory" if raw.get("memory_id") else None if raw.get("resource_id") else "tool" if object_id else None
+    if raw.get("memory_id") and raw.get("resource_id") and raw["memory_id"] != raw["resource_id"]:
+        gaps.append(f"resource_id {raw['resource_id']} not represented as the object: memory_id takes precedence")
     return CanonicalEvent(
         run_id=raw["run_id"], event_id=raw["event_id"], actor_id=raw["agent_id"],
         event_type=kind, channel=_channel(kind), status=status, phase=phase,
         available_seq=seq, occurred_at=raw["timestamp_utc"], observed_at=raw.get("observed_at"),
         call_id=call_id, parent_call_id=raw.get("parent_call_id"),
         operation=raw.get("operation") or raw.get("tool_id"),
-        tool_id=raw.get("tool_id"),
-        object_id=raw.get("memory_id") or raw.get("resource_id") or raw.get("tool_id"),
+        tool_id=raw.get("tool_id"), object_id=object_id, object_namespace=namespace,
+        effect="committed" if memory is not None and memory.committed else None,
         session_id=raw.get("session_id"), destination=raw.get("destination"),
         policy_ref=raw.get("policy_ref"), supersedes_event_id=raw.get("supersedes_event_id"),
         authorization=raw.get("authorization"), source=raw.get("source"),
@@ -193,11 +217,13 @@ def layer1_event(raw, seq, evidence):
             raise ValueError("resource effect target mismatch")
     if effect and effect.get("committed") and raw.get("blocked"):
         raise ValueError("blocked operation cannot have a committed effect")
+    gaps = []
+    receipt = None if effect is None else "committed" if effect["committed"] else "not_committed"
     status = "denied" if raw.get("blocked") else "unknown"
-    if effect and effect.get("committed") is True:
+    if receipt == "committed":
         status = "succeeded"
     if isinstance(raw.get("tool_result"), dict) and raw["tool_result"].get("error"):
-        if effect and effect.get("committed"):
+        if receipt == "committed":
             raise ValueError("failed result conflicts with committed resource effect")
         status = "denied" if raw["tool_result"]["error"] == "ENFORCEMENT_DENIED" else "failed"
     # Same evidence, same status as the other adapters: a returned tool result without an error, or an
@@ -206,18 +232,31 @@ def layer1_event(raw, seq, evidence):
     emitted = raw.get("message_id") if kind in {"message_send", "task_delegated"} else \
         raw.get("model_output_id") if kind == "llm_step" else None
     if status == "unknown" and (isinstance(raw.get("tool_result"), dict) or emitted):
-        status = "succeeded"
-    memory = None
+        if receipt == "not_committed":
+            # The record's own receipt says its intended effect did not commit: a returned result is not success.
+            gaps.append("tool returned a result but its resource effect receipt is not committed; outcome unknown")
+        else:
+            status = "succeeded"
+    context = raw.get("context_in") or {}
+    if not isinstance(context, dict) or any(not isinstance(ids, list) or any(not isinstance(ref, str) or not ref for ref in ids) for ids in context.values()):
+        raise ValueError("context_in must map channels to lists of nonempty artifact IDs")
+    refs = [ref for ids in context.values() for ref in ids]
+    memory, object_id, namespace, destination = None, raw.get("resource_id"), None, raw.get("destination_entity")
     if kind == "memory_write" and raw.get("memory_id"):
         # This source's memory_write is the emitted write receipt; ID is an immutable artifact ID.
         status = "succeeded" if status == "unknown" else status
         memory = MemoryObservation(resource_id=raw.get("destination_entity") or raw["memory_id"],
             operation="write", version_id=raw["memory_id"], content_hash=raw.get("content_sha256"),
             committed=status == "succeeded")
-    context = raw.get("context_in") or {}
-    if not isinstance(context, dict) or any(not isinstance(ids, list) or any(not isinstance(ref, str) or not ref for ref in ids) for ids in context.values()):
-        raise ValueError("context_in must map channels to lists of nonempty artifact IDs")
-    refs = [ref for ids in context.values() for ref in ids]
+    elif kind == "memory_read" and raw.get("memory_id") and raw.get("destination_entity"):
+        # The read names the memory key it acts on (destination_entity) and the version (memory_id). This is the
+        # agent-side action record, not a memory-service read receipt, so its outcome stays unknown (no READ_FROM);
+        # the version reaches the action only through its own recorded context (USED), as before.
+        memory = MemoryObservation(resource_id=raw["destination_entity"], operation="read",
+                                   version_id=raw["memory_id"], content_hash=raw.get("content_sha256"))
+    if memory is not None and object_id is None:
+        # For memory records destination_entity names the memory key acted on, not a recipient.
+        object_id, namespace, destination = memory.resource_id, "memory", None
     outputs = [raw[k] for k in ("message_id", "memory_id") if raw.get(k) and kind in {"task_delegated", "message_send", "memory_write"}]
     result = raw.get("tool_result")
     if result is not None and kind != "task_delegated":
@@ -225,23 +264,51 @@ def layer1_event(raw, seq, evidence):
         outputs.append(own_id or raw["event_id"] + ':result')
     if kind == 'llm_step':
         outputs.append(raw['event_id'] + ':output')
+    extensions = {k: raw[k] for k in sorted(LAYER1_EXTENSIONS) if raw.get(k) is not None}
     return CanonicalEvent(run_id=raw["episode_id"], event_id=raw["event_id"], actor_id=raw["source_entity"],
         event_type=kind, channel=_channel(kind), phase="complete", status=status,
         available_seq=seq, source_action_index=seq, occurred_at=timestamp.get("wall"),
         call_id=raw["event_id"], operation=raw.get("tool_name") or kind,
         tool_id=raw.get("tool_name"),
-        object_id=raw.get("resource_id"), destination=raw.get("destination_entity"),
+        object_id=object_id, object_namespace=namespace, destination=destination,
         source=raw.get("data_origin"), trust_class=raw.get("trust_level"),
-        memory=memory, input_refs=refs, output_refs=outputs, evidence=evidence,
+        memory=memory, effect="committed" if memory is not None and memory.committed else receipt,
+        input_refs=refs, output_refs=outputs, evidence=evidence, extensions=extensions, gaps=gaps,
         payload={k: raw[k] for k in ("tool_arguments", "tool_result", "resource_effect", "provenance", "parent_event_ids") if raw.get(k) is not None})
 
 
-def normalize(records, *, cutoff=None, source="trace.jsonl", lines=None, artifact_root=None):
+def record_profile(raw):
+    """Source profile of one JSONL record: canonical, Layer-1 or runtime."""
+    return "canonical" if raw.get("schema_version") in CANONICAL_VERSIONS else "layer1" if "episode_id" in raw else "runtime"
+
+
+def normalize(records, *, cutoff=None, source="trace.jsonl", lines=None, artifact_root=None, diagnostics=None):
     """One run/profile per stream. Runtime order is append order, never timestamp sorting.
 
     Layer-1 retains the source action clock. Other streams use observation ordinals;
     logical completion indices are computed separately and are NOT claimed authoritative.
+
+    An exact duplicate (same event ID, identical record) is one event; the first is kept. With a ``diagnostics``
+    list, each discarded duplicate is appended with its own pointer and sequence, so it is reported at its own
+    position and never rewrites the retained event. A repeated event ID with different content is rejected.
     """
+    events = []
+    for kind, item in iter_normalize(records, cutoff=cutoff, source=source, lines=lines, artifact_root=artifact_root):
+        if kind == "error":
+            raise item[1]
+        if kind == "event":
+            events.append(item)
+        elif diagnostics is not None:
+            diagnostics.append(item)
+    return events
+
+
+def iter_normalize(records, *, cutoff=None, source="trace.jsonl", lines=None, artifact_root=None):
+    """``normalize`` one record at a time, in availability order: yields ("event", CanonicalEvent),
+    ("diagnostic", dict) and, for the first record that fails, ("error", (available_seq, ValueError)), then stops.
+    A record is validated only when it is reached, so a malformed later record never affects an earlier prefix (the
+    guarantee ``normalize(..., cutoff=k)`` gives). Checks that concern every record (sequence numbers) run eagerly,
+    because they fail every prefix."""
     if cutoff is not None and (type(cutoff) is not int or cutoff < 0):
         raise ValueError("cutoff must be a nonnegative integer")
     if not isinstance(records, list) or any(not isinstance(r, dict) for r in records):
@@ -250,17 +317,21 @@ def normalize(records, *, cutoff=None, source="trace.jsonl", lines=None, artifac
         raise ValueError("source line count mismatch")
     indexed = []
     for i, raw in enumerate(records):
-        seq = raw.get("action_index") if "episode_id" in raw else raw.get("available_seq", i + 1) if raw.get("schema_version") == "sg-events/1.0" else i + 1
+        seq = raw.get("action_index") if "episode_id" in raw else raw.get("available_seq", i + 1) if raw.get("schema_version") in CANONICAL_VERSIONS else i + 1
         if type(seq) is not int or seq < 1:
             raise ValueError(f"record {i + 1}: invalid source sequence")
         if cutoff is None or seq <= cutoff:
             indexed.append((seq, lines[i] if lines else i + 1, raw))
     indexed.sort(key=lambda item: item[0])
-    events, seen, sequences = [], {}, set()
+    return _normalized(indexed, source, artifact_root)
+
+
+def _normalized(indexed, source, artifact_root):
+    seen, sequences, pointers = {}, set(), {}
     run = profile = None
     for seq, line, raw in indexed:
         try:
-            current = "canonical" if raw.get("schema_version") == "sg-events/1.0" else "layer1" if "episode_id" in raw else "runtime"
+            current = record_profile(raw)
             if profile is not None and current != profile:
                 raise ValueError("mixed source profiles")
             profile = current
@@ -274,12 +345,19 @@ def normalize(records, *, cutoff=None, source="trace.jsonl", lines=None, artifac
             if identity in seen:
                 if seen[identity] != fingerprint:
                     raise ValueError("conflicting duplicate event ID; append a separate correction record")
-                continue
-            if seq in sequences:
-                raise ValueError("duplicate source sequence")
-            seen[identity] = fingerprint
-            sequences.add(seq)
-            events.append(event)
+                diagnostic = dict(kind="exact_duplicate", pointer=evidence.pointer, available_seq=seq,
+                                  event_id=identity, retained_pointer=pointers[identity],
+                                  decision="discarded: identical to the retained record")
+            else:
+                if seq in sequences:
+                    raise ValueError("duplicate source sequence")
+                seen[identity] = fingerprint
+                pointers[identity] = evidence.pointer
+                sequences.add(seq)
+                diagnostic = None
         except (ValueError, TypeError, KeyError, AttributeError) as exc:
-            raise ValueError(f"{source}:line:{line}: {exc}") from exc
-    return events
+            error = ValueError(f"{source}:line:{line}: {exc}")
+            error.__cause__ = exc
+            yield "error", (seq, error)
+            return
+        yield ("diagnostic", diagnostic) if diagnostic else ("event", event)

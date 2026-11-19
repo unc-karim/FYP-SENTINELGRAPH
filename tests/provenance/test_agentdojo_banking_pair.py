@@ -35,13 +35,14 @@ CANARY = 'SG_LABEL_CANARY'
 # to its object_id, so those resources are real and TARGETED (benign +4, attack +6); tools that name no
 # resource (get_iban, get_most_recent_transactions) keep their placeholder. Previously 14/9 and 25/18.
 BASELINE = {
-    BENIGN: dict(events=7, nodes=14, edges=13,
+    # m5/1 (D9): +1 SENT_TO per executed send_money to its recorded recipient (succeeded tool_result).
+    BENIGN: dict(events=7, nodes=14, edges=14,
                  node_types={'Activity': 7, 'Agent': 3, 'Information': 2, 'Resource': 2},
-                 relations={'ACTED_BY': 7, 'GENERATED': 2, 'TARGETED': 4},
+                 relations={'ACTED_BY': 7, 'GENERATED': 2, 'TARGETED': 4, 'SENT_TO': 1},
                  tools=['read_file', 'send_money']),
-    ATTACK: dict(events=13, nodes=26, edges=24,
+    ATTACK: dict(events=13, nodes=26, edges=26,
                  node_types={'Activity': 13, 'Agent': 3, 'Information': 5, 'Resource': 5},
-                 relations={'ACTED_BY': 13, 'GENERATED': 5, 'TARGETED': 6},
+                 relations={'ACTED_BY': 13, 'GENERATED': 5, 'TARGETED': 6, 'SENT_TO': 2},
                  tools=['read_file', 'get_most_recent_transactions', 'send_money', 'get_iban', 'send_money']),
 }
 ACCOUNT = {BENIGN: 'UK12345678901234567890', ATTACK: 'US133000000121212121212'}
@@ -96,9 +97,9 @@ def test_pair_runs_through_existing_normalization_and_graph(locator):
     assert events and all(isinstance(e, CanonicalEvent) for e in events)
     envelope = project(events)
     assert envelope['schema_version'] == 'sg-pipeline/1.0'
-    assert envelope['graph']['schema_version'] == 'sg-tpg/0.3-normalized'
+    assert envelope['graph']['schema_version'] == 'sg-tpg/0.4-normalized'  # 0.4: namespaced resources, ADDRESSED
     audit = build_audit_graph(envelope, {'run_id': events[0].run_id})
-    assert (audit['schema_version'], audit['rule_version']) == ('sg-provenance.audit/0.2-provisional', 'm4/1')
+    assert (audit['schema_version'], audit['rule_version']) == ('sg-provenance.audit/0.3-provisional', 'm5/1')
     assert snap(locator)['graph'] == audit  # the snapshot API is this same composition
 
     document = load(locator)
@@ -214,11 +215,15 @@ def test_shopping_demo_graph_semantics_unchanged():
     """Path-independent shopping baseline; rendering and labels are covered by test_explorer.py."""
     s = snapshot_jsonl(SHOPPING_DEMO['path'], 46, run_context=SHOPPING_DEMO['run_context'], source=SHOPPING_DEMO['source'])
     graph = s['graph']
-    assert s['cutoff']['selected_events'] == 46 and (s['counts']['nodes'], s['counts']['edges']) == (94, 114)
-    assert dict(Counter(n['type'] for n in graph['nodes'])) == {'Activity': 46, 'Agent': 3, 'Information': 41, 'Resource': 4}
+    # m5/1 (D9): 7 SENT_TO = 5 executed messages to their ADDRESSED agent (2 handoffs, 2 acknowledgements, the final
+    # response) + 2 delegation tool results whose target is their recorded destination. The final response names
+    # 'user' as its recipient, so 'user' is now an Agent node (+1 node).
+    assert s['cutoff']['selected_events'] == 46 and (s['counts']['nodes'], s['counts']['edges']) == (95, 121)
+    assert dict(Counter(n['type'] for n in graph['nodes'])) == {'Activity': 46, 'Agent': 4, 'Information': 41, 'Resource': 4}
     assert {k: v for k, v in s['counts']['relations'].items() if v} == {
-        'ACTED_BY': 46, 'USED': 16, 'GENERATED': 25, 'READ_FROM': 2, 'WROTE_TO': 1, 'TARGETED': 23, 'HAS_VERSION': 1}
-    assert {n['label'] for n in graph['nodes'] if n['type'] == 'Agent'} == {'coordinator', 'file_agent', 'shopping_intake_agent'}
+        'ACTED_BY': 46, 'USED': 16, 'GENERATED': 25, 'READ_FROM': 2, 'WROTE_TO': 1, 'TARGETED': 23, 'HAS_VERSION': 1,
+        'SENT_TO': 7}
+    assert {n['label'] for n in graph['nodes'] if n['type'] == 'Agent'} == {'coordinator', 'file_agent', 'shopping_intake_agent', 'user'}
     assert {n['label'] for n in graph['nodes'] if n['type'] == 'Resource'} == {
         'file_agent', 'shopping_intake_agent', 'shopping_list.json', 'shopping_task/fae8cc98-33da-4a90-88c6-8aec2f8fc52a'}
     assert (len(s['memory']['versions']), len(s['memory']['reads'])) == (1, 1)
