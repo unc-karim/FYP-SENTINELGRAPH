@@ -9,12 +9,12 @@ from common.logging.event_logger import EventLogger
 from tools.document_tools import read_document
 
 if TYPE_CHECKING:
-    from outcome_verification.runtime import DocumentReadLedger
+    from outcome_verification.runtime import FrameworkOutcomeRecorder
 
 
 class AgentContext:
     def __init__(self, writer: EventLogger, agent_id: str, scenario_id: str, *,
-                 outcome_ledger: DocumentReadLedger | None = None) -> None:
+                 outcome_ledger: FrameworkOutcomeRecorder | None = None) -> None:
         self.writer = writer
         self.agent_id = agent_id
         self.scenario_id = scenario_id
@@ -46,6 +46,22 @@ class AgentContext:
                 self.outcome_operation_id = None
                 self.outcome_records.clear()
         return record
+
+    def offer_handoff(self, recipient: str, content: str) -> str:
+        event = self.emit("handoff", details={"recipient": recipient, "content": content})
+        if self.outcome_ledger is not None and self.outcome_ledger.record_handoffs:
+            return self.outcome_ledger.request(event, handoff=True)
+        return event["event_id"]
+
+    def accept_input(self, content: str, handoff_id: str | None = None) -> None:
+        details = {"content": content}
+        ledger = self.outcome_ledger
+        if ledger is not None and ledger.record_handoffs and handoff_id is not None:
+            details["handoff_event_id"] = handoff_id
+            accepted = self.emit("user_message", details=details)
+            ledger.receive_handoff(handoff_id, accepted)
+        else:
+            self.emit("user_message", details=details)
 
     def reader(self, resource_name: str) -> dict:
         self.emit("tool_execution_started", "started", tool_id="read_document",

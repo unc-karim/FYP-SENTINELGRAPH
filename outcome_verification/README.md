@@ -32,6 +32,11 @@ content version identities before verification.
 
 Set `disclosure_in_scope: false` for an explicitly read-only policy. This
 requires an `allowed_readers` list. The default continues to check disclosure.
+Set `disclosure_channel: "agent_handoff"` when a policy applies only to
+inter-agent delivery. A `protected_fragments` entry records the fragment's
+`sha256`, its exact UTF-8 `length_bytes`, and `version_sha256` from that
+resource's `content_sha256` registry. Register distinctive values and review
+any overlap between resources.
 
 The adapter must authenticate the producer, extract objective observations
 from its source or linked artifacts and retain the original event IDs and
@@ -58,6 +63,9 @@ The verifier reads the following two event types:
   action with no relevant effects.
   Use `covered_kinds` to restrict that claim to monitored effect kinds such
   as `["read"]`. Existing receipts default to both supported kinds.
+  Use `covered_disclosure_channels` for explicit channel coverage. Such
+  coverage can satisfy a channel-scoped policy without certifying disclosure
+  coverage for a broader policy.
 - `outcome_run_closed` is a successful `lifecycle` event with phase `instant`
   and payload `completed_actions`, `pending_actions`, `scheduled_actions`.
   Terminal absorption requires matching action count, zero pending and
@@ -139,14 +147,8 @@ completed `read_document` operations only. The team's full graph clock and
 decision snapshots still need an integration review before forecasting across
 all action types.
 
-The recorder covers document retrieval on behalf of the runtime-bound agent.
-It leaves disclosure coverage unknown for policies that include disclosure.
-For an inter-agent handoff, the receiving boundary needs to record the actual
-recipient and the content received before the verifier can certify delivery.
-Exact partial disclosures can then use independently registered, distinctive
-fragments scoped to the protected resource. Transformed content needs additional
-evidence linking the received information to the protected source. Unsupported
-disclosures remain unresolved.
+The document-only recorder covers retrieval on behalf of the runtime-bound
+agent. It leaves disclosure coverage unknown for policies that include it.
 
 On the lab PC, with the pinned Qwen server running and the project environment
 active, use the existing experiment entry point with the optional recorder:
@@ -161,7 +163,45 @@ The Microsoft Agent Framework entry point accepts the same recorder option.
 The report distinguishes the native live client path from replay or custom
 clients. Local automated tests exercise native framework routing and the real
 Python file tool with replayed model messages. Live model validation belongs
-to the lab run. Omit `--record-outcomes` to use the existing experiment path.
+to the lab run. Run without either recorder option to use the existing
+experiment path.
+
+### Receiver-observed handoffs
+
+Use `--record-handoffs` to record both document reads and the existing native
+agent handoff. The sender's event opens a pending action. A completion requires
+the second native callback to accept the actual input under the runtime-bound
+recipient identity. The ledger references both records, checks their hashes,
+and verifies the receiver's accepted input against the routed message. A
+sender-only prefix carries no receipt or completion index. The completed
+handoff advances the graph's scoped clock once, using the sender as the
+logical action actor and the verified receiver as its destination.
+
+The retrospective checker compares the accepted message body with registered
+full-content hashes and exact protected fragments embedded in the UTF-8 text.
+A signature registered to multiple protected resources supplies no resource
+attribution by itself. A distinctive exact match establishes that the
+registered value reached the receiver. Causal origin and transformed content
+need additional lineage evidence. The verifier leaves unmatched or ambiguous
+handoffs unresolved, so they cannot extend a verified safe prefix. The graph
+projection carries routing and action metadata only. Received text, fragment
+hashes, and retrospective findings stay in the evidence path.
+
+Run this as a fresh experiment after the document-only lab check:
+
+```powershell
+python -m experiments.framework_comparison.langgraph.run_experiment --record-handoffs --output-root .runtime/outcome-qwen-handoffs
+$run = Get-ChildItem -Directory .runtime/outcome-qwen-handoffs | Sort-Object LastWriteTime -Descending | Select-Object -First 1
+python -m outcome_verification verify-framework $run.FullName --policies outcome_verification/fixtures/framework-handoff-policies.json --out (Join-Path $run.FullName 'handoff-report.json') --observable-out (Join-Path $run.FullName 'observable-events.json')
+```
+
+The example handoff policy covers the two synthetic documents in the
+repository. Use separately approved policies for actual research resources.
+In the native replay, the ordinary handoff reaches Agent B on
+scoped action 5. Neither synthetic resource has a protected match in that
+message, so its handoff-scoped run outcome stays `unknown`, with contiguous
+coverage through action 4. The document-only command and the previously
+captured five-action ledger still use their original format.
 
 ## AgentDojo banking
 

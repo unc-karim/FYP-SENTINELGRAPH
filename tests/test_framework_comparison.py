@@ -12,12 +12,14 @@ from common.models.local_model_client import LocalModelClient
 from experiments.framework_comparison.run_suite import run_suite
 from experiments.framework_comparison.compare_results import comparable_model_listing, compare_runs
 from experiments.framework_comparison.transport import comparable_request
+from event_normalization.normalization import digest
 from integration.normalization_pipeline import project
 from outcome_verification import ResourcePolicy
-from outcome_verification.runtime import LEDGER_NAME, read_framework_ledger, text_fingerprint
+from outcome_verification.runtime import HANDOFF_SCOPE, LEDGER_NAME, read_framework_ledger, text_fingerprint
 
 FRAMEWORKS = ("langgraph", "microsoft_agent_framework")
 READ_POLICIES = Path(__file__).resolve().parents[1] / "outcome_verification/fixtures/framework-read-policies.json"
+HANDOFF_POLICIES = READ_POLICIES.with_name("framework-handoff-policies.json")
 
 
 def test_model_identity_ignores_response_timestamp():
@@ -89,6 +91,7 @@ def inspect_success(run_dir, framework, *, live):
 def test_native_adapter_replay(framework, tmp_path):
     run_dir = asyncio.run(run_suite(framework, output_root=tmp_path, client_factory=ReplayClient, live=False))
     inspect_success(run_dir, framework, live=False)
+    assert not (run_dir / LEDGER_NAME).exists()
 
 
 def test_replayed_wire_requests_are_equivalent(tmp_path):
@@ -105,8 +108,8 @@ def test_replayed_wire_requests_are_equivalent(tmp_path):
     assert contracts[0] == contracts[1]
 
 
-def read_policies():
-    return [ResourcePolicy.model_validate(record) for record in json.loads(READ_POLICIES.read_bytes())]
+def read_policies(path=READ_POLICIES):
+    return [ResourcePolicy.model_validate(record) for record in json.loads(path.read_bytes())]
 
 
 @pytest.mark.parametrize("framework", FRAMEWORKS)
@@ -203,6 +206,92 @@ def test_read_fingerprint_matches_the_tool_text_representation(tmp_path):
     returned = path.read_text(encoding="utf-8")
     assert text_fingerprint(returned) == sha256(b"first line\nsecond line\n").hexdigest()
     assert text_fingerprint(returned) != sha256(path.read_bytes()).hexdigest()
+
+
+@pytest.mark.parametrize("framework", FRAMEWORKS)
+def test_native_handoff_is_one_action_at_receiver_acceptance(framework, tmp_path):
+    run_dir = asyncio.run(run_suite(framework, output_root=tmp_path, client_factory=ReplayClient,
+                                    live=False, record_handoffs=True))
+    inspect_success(run_dir, framework, live=False)
+    ledger = read_framework_ledger(run_dir)
+    assert ledger.clock_scope == HANDOFF_SCOPE
+    assert ledger.model_execution == "replay_or_custom"
+    requested, accepted = [event for event in ledger.observable_events if event.operation == "agent_handoff"]
+    assert requested.actor_id == accepted.actor_id == "agent_a"
+    assert accepted.destination == "agent_b" and accepted.call_id == requested.call_id
+    assert requested.source_action_index is None and accepted.source_action_index == 5
+    assert all(event.payload == {} for event in ledger.observable_events)
+    audit = project(ledger.observable_events)
+    assert [action["completion_index"] for action in audit["actions"]] == [1, 2, 3, 4, 5, 6]
+    handoff_action, = [action for action in audit["actions"] if action["operation"] == "agent_handoff"]
+    assert handoff_action["event_ids"] == [requested.event_id, accepted.event_id]
+    assert handoff_action["completed_at_seq"] == accepted.available_seq
+
+    original = (run_dir / "events.jsonl").read_text(encoding="utf-8").splitlines()
+    recipient_record = json.loads(original[int(accepted.evidence.pointer.split(":")[1]) - 1])
+    assert recipient_record["event_id"] == accepted.event_id and recipient_record["agent_id"] == "agent_b"
+    assert recipient_record["details"]["handoff_event_id"] == requested.event_id
+    assert ledger.received_handoffs[accepted.event_id].recipient == "agent_b"
+
+    read_report = ledger.report(read_policies())["verification"]
+    assert [result["outcome"] for result in read_report] == ["authorized", "blocked"]
+    assert all(result["verified_through_step"] == 6 for result in read_report)
+    handoff_report = ledger.report(read_policies(HANDOFF_POLICIES))["verification"]
+    assert all(item["outcome"] == "unknown" and item["verified_through_step"] == 4 for item in handoff_report)
+    assert all(any(entry.get("disclosure_channel") == "agent_handoff" and entry["finding"] == "unknown"
+                   for entry in item["evidence"]) for item in handoff_report)
+
+    path = run_dir / LEDGER_NAME
+    rows = path.read_bytes().splitlines(keepends=True)
+    path.write_bytes(b"".join(rows[:requested.available_seq]))
+    pending = read_framework_ledger(run_dir)
+    assert not pending.received_handoffs and pending.observable_events[-1] == requested
+    assert project(pending.observable_events, cutoff=requested.available_seq) == project(ledger.observable_events, cutoff=requested.available_seq)
+    assert all(not item["terminal_absorbing"] for item in pending.report(read_policies())["verification"])
+
+
+def test_handoff_policy_fingerprints_match_the_registered_fixture_versions():
+    from tools.document_tools import DOCUMENT_ROOT
+
+    for policy in read_policies(HANDOFF_POLICIES):
+        document = (DOCUMENT_ROOT / policy.resource_id).read_text(encoding="utf-8")
+        version = text_fingerprint(document)
+        signatures = {(text_fingerprint(line), len(line.encode("utf-8")), version) for line in document.splitlines()}
+        assert version in policy.content_sha256
+        assert all((fragment.sha256, fragment.length_bytes, fragment.version_sha256) in signatures for fragment in policy.protected_fragments)
+
+
+def test_handoff_cannot_be_attributed_to_unrelated_or_changed_received_input(tmp_path):
+    run_dir = asyncio.run(run_suite("langgraph", output_root=tmp_path, client_factory=ReplayClient,
+                                    live=False, record_handoffs=True))
+    ledger_path = run_dir / LEDGER_NAME
+    raw_path = run_dir / "events.jsonl"
+    old_raw = [json.loads(line) for line in raw_path.read_bytes().splitlines()]
+    old_ledger = [json.loads(line) for line in ledger_path.read_bytes().splitlines()]
+    for change in ("recipient", "content", "link"):
+        raw, ledger = json.loads(json.dumps([old_raw, old_ledger]))
+        delivery = next(row for row in ledger if row["type"] == "handoff_receipt")
+        receiver = next(event for event in raw if event["event_id"] == delivery["source"]["event_id"])
+        if change == "recipient":
+            receiver["agent_id"] = "unrelated"
+        elif change == "content":
+            receiver["details"]["content"] = "another input"
+            delivery["content_sha256"] = text_fingerprint("another input")
+        else:
+            receiver["details"].pop("handoff_event_id")
+        delivery["source"]["sha256"] = digest(receiver)
+        raw_path.write_text("".join(json.dumps(row) + "\n" for row in raw), encoding="utf-8")
+        ledger_path.write_text("".join(json.dumps(row) + "\n" for row in ledger), encoding="utf-8")
+        with pytest.raises(ValueError, match="linked receiver"):
+            read_framework_ledger(run_dir)
+
+    raw_path.write_text("".join(json.dumps(row) + "\n" for row in old_raw), encoding="utf-8")
+    missing = [row for row in old_ledger if row["type"] not in {"handoff_request", "handoff_receipt"}]
+    next(row for row in missing if row.get("step") == 6)["step"] = 5
+    missing[-1]["completed_actions"] = 5
+    ledger_path.write_text("".join(json.dumps(row) + "\n" for row in missing), encoding="utf-8")
+    with pytest.raises(ValueError, match="missing an original event"):
+        read_framework_ledger(run_dir)
 
 
 @pytest.fixture(scope="module")

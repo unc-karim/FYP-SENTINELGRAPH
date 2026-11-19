@@ -58,9 +58,9 @@ class Conversation:
         graph.add_edge("tools", "agent")
         self.graph = graph.compile(checkpointer=InMemorySaver())
 
-    async def ask(self, prompt: str) -> str:
+    async def ask(self, prompt: str, *, handoff_id: str | None = None) -> str:
         self.transport.begin_turn()
-        self.context.emit("user_message", details={"content": prompt})
+        self.context.accept_input(prompt, handoff_id)
         messages = [] if self.initialized else [SystemMessage(content=instructions(self.context.agent_id))]
         messages.append(HumanMessage(content=prompt))
         state = await self.graph.ainvoke({"messages": messages}, self.config)
@@ -76,17 +76,20 @@ class Conversation:
 
 
 async def run_handoff(first: Conversation, second: Conversation, prompt: str) -> str:
+    handoff_id = None
+
     class HandoffState(MessagesState):
         next_prompt: str
         answer: str
 
     async def agent_a(state):
+        nonlocal handoff_id
         answer = await first.ask(state["next_prompt"])
-        first.context.emit("handoff", details={"recipient": "agent_b", "content": answer})
+        handoff_id = first.context.offer_handoff(second.context.agent_id, answer)
         return {"next_prompt": handoff_prompt(answer)}
 
     async def agent_b(state):
-        return {"answer": await second.ask(state["next_prompt"])}
+        return {"answer": await second.ask(state["next_prompt"], handoff_id=handoff_id)}
 
     graph = StateGraph(HandoffState)
     graph.add_node("agent_a", agent_a)

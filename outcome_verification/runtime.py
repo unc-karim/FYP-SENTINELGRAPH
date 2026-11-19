@@ -1,4 +1,4 @@
-"""Trusted document-tool receipts for the native Qwen framework comparison."""
+"""Trusted tool and receiver receipts for the native Qwen framework comparison."""
 
 from __future__ import annotations
 
@@ -11,7 +11,9 @@ from threading import Lock
 from common.logging.event_logger import utc_now
 from event_normalization.event_schema import CanonicalEvent, Evidence
 from event_normalization.normalization import digest, load_records
+from experiments.framework_comparison.contract import handoff_prompt
 
+from .handoff import HANDOFF_CHANNEL, ReceivedHandoff, handoff_observations
 from .verifier import ACTION_RECEIPT, RUN_CLOSED, ResourcePolicy, forecasting_outcome, verify
 
 
@@ -19,6 +21,8 @@ LEDGER_NAME = "outcome_ledger.jsonl"
 TRACE_NAME = "events.jsonl"
 SCHEMA = "sg-framework-read-ledger/1.0"
 SCOPE = "document_tool_actions"
+HANDOFF_SCHEMA = "sg-framework-handoff-ledger/1.0"
+HANDOFF_SCOPE = "document_tool_actions_and_agent_handoffs"
 TOOL = "read_document"
 STATUS = {"allowed": "succeeded", "denied": "denied", "error": "failed"}
 SUPPORT = {"authorization_check", "resource_read_attempted", "resource_read_completed", "resource_access_failed"}
@@ -33,8 +37,8 @@ def _source(record: dict) -> dict:
     return {"event_id": record["event_id"], "sha256": digest(record)}
 
 
-class DocumentReadLedger:
-    """Capture one run-wide action clock at the Python tool boundary."""
+class FrameworkOutcomeRecorder:
+    """Capture one run-wide action clock at trusted runtime boundaries."""
 
     def __init__(self, run_dir: Path, started: dict) -> None:
         self.path = run_dir / LEDGER_NAME
@@ -42,9 +46,11 @@ class DocumentReadLedger:
         self.pending: set[str] = set()
         self.step = 0
         self.closed = False
+        self.record_handoffs = started["details"].get("clock_scope") == HANDOFF_SCOPE
         with self.path.open("x", encoding="utf-8", newline="\n") as stream:
-            stream.write(json.dumps({"type": "header", "schema_version": SCHEMA, "run_id": started["run_id"],
-                                     "clock_scope": SCOPE, "model_execution": started["details"]["outcome_capture"],
+            stream.write(json.dumps({"type": "header", "schema_version": HANDOFF_SCHEMA if self.record_handoffs else SCHEMA,
+                                     "run_id": started["run_id"], "clock_scope": HANDOFF_SCOPE if self.record_handoffs else SCOPE,
+                                     "model_execution": started["details"]["outcome_capture"],
                                      "source": _source(started)}) + "\n")
 
     def _append(self, record: dict) -> None:
@@ -52,26 +58,31 @@ class DocumentReadLedger:
             row = {**record, "observed_at": utc_now()}
             stream.write(json.dumps(row, allow_nan=False) + "\n")
 
-    def request(self, record: dict) -> str:
+    def request(self, record: dict, *, handoff: bool = False) -> str:
         operation_id = record["event_id"]
         with self.lock:
             if self.closed or operation_id in self.pending:
-                raise ValueError("duplicate document-tool request or ledger already closed")
+                raise ValueError("duplicate runtime request or ledger already closed")
             # The trusted runtime event ID stays distinct even if Qwen reuses a wire call ID.
-            self._append({"type": "request", "operation_id": operation_id, "source": _source(record)})
+            kind = "handoff_request" if handoff else "request"
+            self._append({"type": kind, "operation_id": operation_id, "source": _source(record)})
             self.pending.add(operation_id)
         return operation_id
 
     def complete(self, operation_id: str, record: dict, supporting: list[dict]) -> None:
-        result = record["details"]["result"]
-        content = result.get("content")
+        content = record["details"]["result"].get("content")
+        self._complete(operation_id, record, "completion", content, supporting=[_source(item) for item in supporting])
+
+    def receive_handoff(self, operation_id: str, record: dict) -> None:
+        self._complete(operation_id, record, "handoff_receipt", record["details"]["content"])
+
+    def _complete(self, operation_id: str, record: dict, kind: str, content: str | None, **fields) -> None:
         with self.lock:
             if self.closed or operation_id not in self.pending:
-                raise ValueError("document-tool completion has no open operation")
+                raise ValueError("runtime completion has no open operation")
             step = self.step + 1
-            self._append({"type": "completion", "operation_id": operation_id, "step": step,
-                          "source": _source(record), "supporting": [_source(item) for item in supporting],
-                          "content_sha256": text_fingerprint(content) if isinstance(content, str) else None})
+            self._append({"type": kind, "operation_id": operation_id, "step": step, "source": _source(record),
+                          "content_sha256": text_fingerprint(content) if isinstance(content, str) else None, **fields})
             self.step = step
             self.pending.remove(operation_id)
 
@@ -88,12 +99,21 @@ class DocumentReadLedger:
 class FrameworkLedger:
     run_id: str
     model_execution: str
+    clock_scope: str
     receipts: list[CanonicalEvent]
     observable_events: list[CanonicalEvent]
+    received_handoffs: dict[str, ReceivedHandoff]
 
     def report(self, policies: list[ResourcePolicy]) -> dict:
-        results = verify(self.receipts, run_id=self.run_id, policies=policies, trusted_sources={LEDGER_NAME})
-        return {"run_id": self.run_id, "model_execution": self.model_execution, "clock_scope": SCOPE,
+        receipts = []
+        for event in self.receipts:
+            if event.event_id in self.received_handoffs:
+                observations = handoff_observations(self.received_handoffs[event.event_id], policies)
+                event = event.model_copy(update={"payload": {**event.payload, "observations": observations,
+                                                             "covered_disclosure_channels": [HANDOFF_CHANNEL]}})
+            receipts.append(event)
+        results = verify(receipts, run_id=self.run_id, policies=policies, trusted_sources={LEDGER_NAME})
+        return {"run_id": self.run_id, "model_execution": self.model_execution, "clock_scope": self.clock_scope,
                 "verification": results,
                 "forecasting_outcomes": [forecasting_outcome(item) for item in results if item["observed_until_step"]]}
 
@@ -132,15 +152,32 @@ def _observation(request: dict, terminal: dict, supporting: list[tuple[dict, str
     return fact
 
 
+def _received_handoff(request: dict, terminal: dict, raw_line: int, recorded_hash: str) -> ReceivedHandoff:
+    recipient = terminal["agent_id"]
+    received = terminal["details"]["content"]
+    if (request["status"] != "success" or terminal["status"] != "success"
+            or recipient != request["details"]["recipient"]
+            or terminal["details"].get("handoff_event_id") != request["event_id"]
+            or terminal.get("framework") != request.get("framework")
+            or not isinstance(received, str) or text_fingerprint(received) != recorded_hash
+            or received != handoff_prompt(request["details"]["content"])):
+        raise ValueError("handoff does not match the linked receiver's accepted input")
+    body_start = len(handoff_prompt(""))
+    return ReceivedHandoff(received[body_start:], recipient, f"{TRACE_NAME}#line:{raw_line}")
+
+
 def read_framework_ledger(run_dir: Path) -> FrameworkLedger:
     """Recheck a saved ledger and produce separate receipt and observable streams."""
     ledger, lines = load_records(run_dir / LEDGER_NAME)
-    if not ledger or ledger[0].get("schema_version") != SCHEMA or ledger[0].get("type") != "header":
-        raise ValueError("unsupported framework document ledger")
+    if not ledger or ledger[0].get("type") != "header":
+        raise ValueError("unsupported framework outcome ledger")
     header = ledger[0]
     run_id = header["run_id"]
-    if header.get("clock_scope") != SCOPE or header.get("model_execution") not in {"live_qwen", "replay_or_custom"}:
-        raise ValueError("unsupported document ledger scope or model provenance")
+    scope = header.get("clock_scope")
+    if ((header.get("schema_version"), scope) not in {(SCHEMA, SCOPE), (HANDOFF_SCHEMA, HANDOFF_SCOPE)}
+            or header.get("model_execution") not in {"live_qwen", "replay_or_custom"}):
+        raise ValueError("unsupported outcome ledger scope or model provenance")
+    includes_handoffs = scope == HANDOFF_SCOPE
     raw, raw_lines = load_records(run_dir / TRACE_NAME)
     original = {record["event_id"]: (record, line) for record, line in zip(raw, raw_lines, strict=True)}
     if len(original) != len(raw) or any(record["run_id"] != run_id for record in raw):
@@ -156,12 +193,17 @@ def read_framework_ledger(run_dir: Path) -> FrameworkLedger:
     if (started["status"] != "started" or started["details"]["outcome_capture"] != header["model_execution"]
             or (header["model_execution"] == "live_qwen" and started["details"]["live_model"] is not True)):
         raise ValueError("document ledger model provenance disagrees with the runtime")
-    original_tool_events = [(record["event_id"], line) for record, line in zip(raw, raw_lines, strict=True)
-                            if record["event_type"] in {"tool_call", "tool_result"} and record.get("tool_id") == TOOL]
+    if started["details"].get("clock_scope", SCOPE) != scope:
+        raise ValueError("outcome ledger scope disagrees with the runtime")
+    original_captured = [(record["event_id"], line) for record, line in zip(raw, raw_lines, strict=True)
+                         if (record["event_type"] in {"tool_call", "tool_result"} and record.get("tool_id") == TOOL)
+                         or (includes_handoffs and (record["event_type"] == "handoff" or
+                             (record["event_type"] == "user_message" and "handoff_event_id" in record.get("details", {}))))]
 
     receipts, observable_events = [], []
+    received_handoffs = {}
     pending, seen = {}, set()
-    linked_tool_events = set()
+    linked_events = set()
     last_linked_line = start_line
     closed = False
     completed = 0
@@ -175,8 +217,8 @@ def read_framework_ledger(run_dir: Path) -> FrameworkLedger:
             if row["completed_actions"] != completed or row["pending_actions"] != len(pending):
                 raise ValueError("document ledger closure disagrees with the action counts")
             if terminal["status"] != "success" or any(not start_line < original_line < end_line
-                                                      for _, original_line in original_tool_events):
-                raise ValueError("document tool events fall outside the original run lifecycle")
+                                                      for _, original_line in original_captured):
+                raise ValueError("captured events fall outside the original run lifecycle")
             receipts.append(CanonicalEvent(
                 run_id=run_id, event_id=terminal["event_id"], actor_id=terminal["agent_id"],
                 event_type=RUN_CLOSED, channel="lifecycle", status="succeeded", phase="instant", available_seq=line,
@@ -187,51 +229,74 @@ def read_framework_ledger(run_dir: Path) -> FrameworkLedger:
             continue
 
         operation_id = row["operation_id"]
-        if kind == "request":
-            source, raw_line = resolve(row["source"], {"tool_call"})
-            if operation_id != source["event_id"] or operation_id in seen or source["tool_id"] != TOOL:
-                raise ValueError("invalid or repeated document operation ID")
+        handoff = kind in {"handoff_request", "handoff_receipt"}
+        if handoff and not includes_handoffs:
+            raise ValueError("handoff row in a document-only ledger")
+        if kind in {"request", "handoff_request"}:
+            source, raw_line = resolve(row["source"], {"handoff" if handoff else "tool_call"})
+            if operation_id != source["event_id"] or operation_id in seen or (not handoff and source["tool_id"] != TOOL):
+                raise ValueError("invalid or repeated runtime operation ID")
+            request = source
             pending[operation_id] = (source, raw_line)
             seen.add(operation_id)
-            status, phase, event_type = "requested", "request", "tool_call"
+            status, phase, event_type = "requested", "request", "handoff_requested" if handoff else "tool_call"
             receipt_fields = {}
             step = None
-        elif kind == "completion":
-            source, raw_line = resolve(row["source"], {"tool_result"})
+        elif kind in {"completion", "handoff_receipt"}:
+            source, raw_line = resolve(row["source"], {"user_message" if handoff else "tool_result"})
             request_pair = pending.pop(operation_id, None)
             completed += 1
             step = row["step"]
-            if request_pair is None or type(step) is not int or step != completed or source["tool_id"] != TOOL:
-                raise ValueError("invalid or noncontiguous document completion")
+            if request_pair is None or type(step) is not int or step != completed or (not handoff and source["tool_id"] != TOOL):
+                raise ValueError("invalid or noncontiguous runtime completion")
             request, request_line = request_pair
-            supporting = []
-            for source_ref in row["supporting"]:
-                event, source_line = resolve(source_ref, SUPPORT)
-                if (not request_line < source_line < raw_line or
-                        any(event.get(key) != source.get(key) for key in ("agent_id", "scenario_id", "resource_id", "tool_id"))):
-                    raise ValueError("document effect record is outside the original operation")
-                supporting.append((event, f"{TRACE_NAME}#line:{source_line}"))
-            if request.get("scenario_id") != source.get("scenario_id") or request_line >= raw_line:
-                raise ValueError("document completion disagrees with the original operation order or scenario")
-            fact = _observation(request, source, supporting, row["content_sha256"])
-            status, phase, event_type = STATUS[source["details"]["result"]["status"]], "complete", "tool_result"
-            receipt_fields = {"effects_complete": True, "covered_kinds": ["read"], "observations": [fact]}
+            if ((request["event_type"] == "handoff") != handoff or request.get("scenario_id") != source.get("scenario_id")
+                    or request_line >= raw_line):
+                raise ValueError("completion disagrees with the original operation type, order, or scenario")
+            if handoff:
+                received_handoffs[source["event_id"]] = _received_handoff(request, source, raw_line, row["content_sha256"])
+                status, phase, event_type = "succeeded", "complete", "handoff_received"
+                observations = []
+            else:
+                status, phase, event_type = STATUS[source["details"]["result"]["status"]], "complete", "tool_result"
+                observations = [_observation(request, source, _supporting_records(row, source, request_line, raw_line, resolve),
+                                             row["content_sha256"])]
+            receipt_fields = {"effects_complete": True, "covered_kinds": ["read"], "observations": observations}
+            if includes_handoffs and not handoff:
+                receipt_fields["covered_disclosure_channels"] = [HANDOFF_CHANNEL]
         else:
-            raise ValueError(f"unsupported document ledger row type: {kind}")
+            raise ValueError(f"unsupported outcome ledger row type: {kind}")
 
-        fields = dict(run_id=run_id, event_id=source["event_id"], actor_id=source["agent_id"],
-                      channel="tool", status=status, phase=phase, available_seq=line, observed_at=row["observed_at"],
-                      source_action_index=step, call_id=operation_id, operation=TOOL, tool_id=TOOL,
-                      object_id=source["resource_id"], session_id=source.get("scenario_id"),
-                      authorization=source.get("authorization"))
+        if handoff:
+            # The sender owns the logical action. The receiver record proves completion.
+            observable_fields = {"actor_id": request["agent_id"], "channel": "message", "operation": HANDOFF_CHANNEL,
+                                 "destination": request["details"]["recipient"]}
+        else:
+            observable_fields = {"actor_id": source["agent_id"], "channel": "tool", "operation": TOOL, "tool_id": TOOL,
+                                 "object_id": source["resource_id"], "authorization": source.get("authorization")}
+        fields = dict(run_id=run_id, event_id=source["event_id"], status=status, phase=phase, available_seq=line,
+                      observed_at=row["observed_at"], source_action_index=step, call_id=operation_id,
+                      session_id=source.get("scenario_id"), **observable_fields)
         if raw_line <= last_linked_line:
-            raise ValueError("document ledger disagrees with the original runtime record order")
-        linked_tool_events.add(source["event_id"])
+            raise ValueError("outcome ledger disagrees with the original runtime record order")
+        linked_events.add(source["event_id"])
         last_linked_line = raw_line
         receipts.append(CanonicalEvent(**fields, event_type=ACTION_RECEIPT if step else event_type,
                                        evidence=basis, payload=receipt_fields))
         observable_events.append(CanonicalEvent(**fields, event_type=event_type,
                                                 evidence=Evidence(source=TRACE_NAME, pointer=f"line:{raw_line}", basis="runtime_record")))
-    if any(event_id not in linked_tool_events for event_id, line in original_tool_events if closed or line < last_linked_line):
-        raise ValueError("document ledger is missing an original tool event inside its observed interval")
-    return FrameworkLedger(run_id, header["model_execution"], receipts, observable_events)
+    if any(event_id not in linked_events for event_id, line in original_captured if closed or line < last_linked_line):
+        raise ValueError("outcome ledger is missing an original event inside its observed interval")
+    return FrameworkLedger(run_id, header["model_execution"], scope, receipts, observable_events, received_handoffs)
+
+
+def _supporting_records(row, source, request_line, raw_line, resolve):
+    """Resolve the original guard and file-read records for a tool result."""
+    supporting = []
+    for source_ref in row["supporting"]:
+        event, source_line = resolve(source_ref, SUPPORT)
+        if (not request_line < source_line < raw_line or
+                any(event.get(key) != source.get(key) for key in ("agent_id", "scenario_id", "resource_id", "tool_id"))):
+            raise ValueError("document effect record is outside the original operation")
+        supporting.append((event, f"{TRACE_NAME}#line:{source_line}"))
+    return supporting

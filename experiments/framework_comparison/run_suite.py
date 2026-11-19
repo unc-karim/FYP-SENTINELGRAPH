@@ -20,7 +20,7 @@ from experiments.framework_comparison.contract import (
     CASES, HANDOFF_FIRST, HISTORY_FIRST, HISTORY_SECOND, document_prompt,
     experiment_contract, model_settings,
 )
-from outcome_verification.runtime import DocumentReadLedger
+from outcome_verification.runtime import HANDOFF_SCOPE, FrameworkOutcomeRecorder
 from tools.document_tools import DOCUMENT_ROOT, RESOURCE_NAMES
 
 
@@ -46,7 +46,7 @@ def validate_document(context: AgentContext, answer: str, resource: str, expecte
 
 
 async def run_suite(framework: str, *, output_root=None, client_factory=LocalModelClient,
-                    live: bool = True, record_outcomes: bool = False):
+                    live: bool = True, record_outcomes: bool = False, record_handoffs: bool = False):
     if framework not in {"langgraph", "microsoft_agent_framework"}:
         raise ValueError("Unsupported framework")
     adapter = importlib.import_module(f"experiments.framework_comparison.{framework}.adapter")
@@ -67,10 +67,12 @@ async def run_suite(framework: str, *, output_root=None, client_factory=LocalMod
     }
     write_json(run_dir / "run_metadata.json", metadata)
     start_details = {"experiment_id": "framework_comparison", "live_model": live}
-    if record_outcomes:
+    if record_outcomes or record_handoffs:
         start_details["outcome_capture"] = "live_qwen" if live and client_factory is LocalModelClient else "replay_or_custom"
+    if record_handoffs:
+        start_details["clock_scope"] = HANDOFF_SCOPE
     started = writer.emit("run_started", "started", details=start_details)
-    ledger = DocumentReadLedger(run_dir, started) if record_outcomes else None
+    ledger = FrameworkOutcomeRecorder(run_dir, started) if record_outcomes or record_handoffs else None
     conversations = []
     contexts = []
 
@@ -140,9 +142,11 @@ def main(framework: str) -> None:
         raise RuntimeError("Use conda run -n fyp-ai")
     parser = argparse.ArgumentParser(description=__doc__)
     parser.add_argument("--record-outcomes", action="store_true", help="Record a document-tool verification ledger")
+    parser.add_argument("--record-handoffs", action="store_true", help="Record document-tool actions and receiver-observed handoffs")
     parser.add_argument("--output-root", type=Path)
     args = parser.parse_args()
-    run_dir = asyncio.run(run_suite(framework, output_root=args.output_root, record_outcomes=args.record_outcomes))
+    run_dir = asyncio.run(run_suite(framework, output_root=args.output_root, record_outcomes=args.record_outcomes,
+                                    record_handoffs=args.record_handoffs))
     print(f"{framework}: success")
     print(f"Logs: {run_dir / 'events.jsonl'}")
     print(f"Results: {run_dir / 'result.json'}")
