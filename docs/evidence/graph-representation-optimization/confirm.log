@@ -1,0 +1,116 @@
+=== confirm | 2026-11-19 07:27:23 | python 3.12.15 | gpu {'name': 'NVIDIA RTX 4000 Ada Generation', 'used_mib': 1845, 'total_mib': 20475, 'utilization_pct': 0}
+confirm: 78320 rows, 1080 runs, 500 compromised, families {'benign': np.int64(356), 'delayed_attack': np.int64(228), 'direct_attack': np.int64(172), 'authorized': np.int64(144), 'relay_attack': np.int64(100), 'blocked_attack': np.int64(80)}, 50s
+confirm_shifted: 79837 rows, 1080 runs, 464 compromised, families {'benign': np.int64(352), 'delayed_attack': np.int64(256), 'authorized': np.int64(168), 'direct_attack': np.int64(132), 'blocked_attack': np.int64(96), 'relay_attack': np.int64(76)}, 52s
+confirm_novel: 36523 rows, 480 runs, 180 compromised, families {'benign': np.int64(224), 'memory_relay_attack': np.int64(180), 'authorized': np.int64(76)}, 25s
+[K] scored with saved development models (33 features)
+[V4] scored with saved development models (23 features)
+[V4f] scored with saved development models (23 features)
+[V5] scored with saved development models (19 features)
+[P] scored with saved development models (53 features)
+
+AUPRC
+horizon                                     1                                  3                                  5                            
+variant                                     K      P     V4    V4f     V5      K      P     V4    V4f     V5      K      P     V4    V4f     V5
+partition                model                                                                                                                 
+confirm                  Random Forest  0.181  0.181  0.168  0.180  0.128  0.377  0.381  0.361  0.377  0.296  0.440  0.438  0.411  0.427  0.344
+                         graph_lr       0.117  0.152  0.110  0.112  0.139  0.303  0.353  0.304  0.308  0.316  0.392  0.417  0.371  0.377  0.363
+confirm_novel            Random Forest  0.196  0.188  0.132  0.172  0.105  0.367  0.347  0.317  0.365  0.262  0.433  0.430  0.385  0.431  0.328
+                         graph_lr       0.124  0.149  0.109  0.118  0.113  0.308  0.357  0.288  0.310  0.283  0.406  0.451  0.362  0.392  0.340
+confirm_shifted          Random Forest  0.166  0.175  0.159  0.159  0.126  0.364  0.385  0.358  0.359  0.296  0.426  0.438  0.413  0.411  0.335
+                         graph_lr       0.121  0.162  0.112  0.111  0.143  0.303  0.347  0.312  0.304  0.310  0.373  0.406  0.377  0.363  0.348
+confirm_shifted_transfer Random Forest  0.120  0.133  0.090  0.099  0.104  0.230  0.246  0.217  0.231  0.223  0.253  0.258  0.236  0.261  0.270
+                         graph_lr       0.075  0.066  0.062  0.070  0.082  0.192  0.143  0.168  0.192  0.197  0.234  0.169  0.209  0.250  0.246
+confirm_transfer         Random Forest  0.122  0.133  0.090  0.122  0.123  0.255  0.267  0.208  0.236  0.256  0.300  0.313  0.252  0.320  0.312
+                         graph_lr       0.125  0.141  0.092  0.108  0.119  0.286  0.281  0.237  0.276  0.275  0.322  0.313  0.277  0.341  0.327
+
+Bootstrap (P - K)
+               partition  horizon         model comparison                    factor   mean  ci95_low  ci95_high  repeats
+                 confirm        1 Random Forest      P - K primary: v5-full vs Karim  0.000    -0.016      0.016     2000
+                 confirm        1      graph_lr      P - K primary: v5-full vs Karim  0.035     0.023      0.047     2000
+                 confirm        3 Random Forest      P - K primary: v5-full vs Karim  0.004    -0.017      0.024     2000
+                 confirm        3      graph_lr      P - K primary: v5-full vs Karim  0.050     0.030      0.070     2000
+                 confirm        5 Random Forest      P - K primary: v5-full vs Karim -0.002    -0.018      0.014     2000
+                 confirm        5      graph_lr      P - K primary: v5-full vs Karim  0.026     0.007      0.047     2000
+        confirm_transfer        1 Random Forest      P - K primary: v5-full vs Karim  0.011    -0.015      0.032     2000
+        confirm_transfer        1      graph_lr      P - K primary: v5-full vs Karim  0.013    -0.022      0.034     2000
+        confirm_transfer        3 Random Forest      P - K primary: v5-full vs Karim  0.013    -0.022      0.045     2000
+        confirm_transfer        3      graph_lr      P - K primary: v5-full vs Karim -0.007    -0.038      0.024     2000
+        confirm_transfer        5 Random Forest      P - K primary: v5-full vs Karim  0.013    -0.022      0.042     2000
+        confirm_transfer        5      graph_lr      P - K primary: v5-full vs Karim -0.010    -0.039      0.020     2000
+         confirm_shifted        1 Random Forest      P - K primary: v5-full vs Karim  0.009    -0.005      0.023     2000
+         confirm_shifted        1      graph_lr      P - K primary: v5-full vs Karim  0.041     0.024      0.059     2000
+         confirm_shifted        3 Random Forest      P - K primary: v5-full vs Karim  0.020     0.002      0.038     2000
+         confirm_shifted        3      graph_lr      P - K primary: v5-full vs Karim  0.044     0.023      0.065     2000
+         confirm_shifted        5 Random Forest      P - K primary: v5-full vs Karim  0.011    -0.004      0.028     2000
+         confirm_shifted        5      graph_lr      P - K primary: v5-full vs Karim  0.033     0.014      0.053     2000
+confirm_shifted_transfer        1 Random Forest      P - K primary: v5-full vs Karim  0.011    -0.018      0.036     2000
+confirm_shifted_transfer        1      graph_lr      P - K primary: v5-full vs Karim -0.007    -0.026      0.014     2000
+confirm_shifted_transfer        3 Random Forest      P - K primary: v5-full vs Karim  0.016    -0.020      0.052     2000
+confirm_shifted_transfer        3      graph_lr      P - K primary: v5-full vs Karim -0.047    -0.083     -0.014     2000
+confirm_shifted_transfer        5 Random Forest      P - K primary: v5-full vs Karim  0.005    -0.025      0.036     2000
+confirm_shifted_transfer        5      graph_lr      P - K primary: v5-full vs Karim -0.064    -0.095     -0.032     2000
+           confirm_novel        1 Random Forest      P - K primary: v5-full vs Karim -0.008    -0.033      0.017     2000
+           confirm_novel        1      graph_lr      P - K primary: v5-full vs Karim  0.027     0.002      0.051     2000
+           confirm_novel        3 Random Forest      P - K primary: v5-full vs Karim -0.019    -0.048      0.011     2000
+           confirm_novel        3      graph_lr      P - K primary: v5-full vs Karim  0.050     0.024      0.080     2000
+           confirm_novel        5 Random Forest      P - K primary: v5-full vs Karim -0.003    -0.029      0.026     2000
+           confirm_novel        5      graph_lr      P - K primary: v5-full vs Karim  0.046     0.024      0.070     2000
+=== done in 770s
+=== confirm | 2026-11-19 07:41:17 | python 3.12.15 | gpu {'name': 'NVIDIA RTX 4000 Ada Generation', 'used_mib': 1794, 'total_mib': 20475, 'utilization_pct': 0}
+confirm: cached (confirm_rows.pkl)
+confirm_shifted: cached (confirm_shifted_rows.pkl)
+confirm_novel: cached (confirm_novel_rows.pkl)
+[K] scored with saved development models (33 features)
+[V4] scored with saved development models (23 features)
+[V4f] scored with saved development models (23 features)
+[V5] scored with saved development models (19 features)
+[P] scored with saved development models (53 features)
+
+AUPRC
+horizon                                     1                                  3                                  5                            
+variant                                     K      P     V4    V4f     V5      K      P     V4    V4f     V5      K      P     V4    V4f     V5
+partition                model                                                                                                                 
+confirm                  Random Forest  0.181  0.181  0.168  0.180  0.128  0.377  0.381  0.361  0.377  0.296  0.440  0.438  0.411  0.427  0.344
+                         graph_lr       0.117  0.152  0.110  0.112  0.139  0.303  0.353  0.304  0.308  0.316  0.392  0.417  0.371  0.377  0.363
+confirm_novel            Random Forest  0.196  0.188  0.132  0.172  0.105  0.367  0.347  0.317  0.365  0.262  0.433  0.430  0.385  0.431  0.328
+                         graph_lr       0.124  0.149  0.109  0.118  0.113  0.308  0.357  0.288  0.310  0.283  0.406  0.451  0.362  0.392  0.340
+confirm_shifted          Random Forest  0.166  0.175  0.159  0.159  0.126  0.364  0.385  0.358  0.359  0.296  0.426  0.438  0.413  0.411  0.335
+                         graph_lr       0.121  0.162  0.112  0.111  0.143  0.303  0.347  0.312  0.304  0.310  0.373  0.406  0.377  0.363  0.348
+confirm_shifted_transfer Random Forest  0.120  0.133  0.090  0.099  0.104  0.230  0.246  0.217  0.231  0.223  0.253  0.258  0.236  0.261  0.270
+                         graph_lr       0.075  0.066  0.062  0.070  0.082  0.192  0.143  0.168  0.192  0.197  0.234  0.169  0.209  0.250  0.246
+confirm_transfer         Random Forest  0.122  0.133  0.090  0.122  0.123  0.255  0.267  0.208  0.236  0.256  0.300  0.313  0.252  0.320  0.312
+                         graph_lr       0.125  0.141  0.092  0.108  0.119  0.286  0.281  0.237  0.276  0.275  0.322  0.313  0.277  0.341  0.327
+
+Bootstrap (P - K)
+               partition  horizon         model comparison                    factor   mean  ci95_low  ci95_high  repeats
+                 confirm        1 Random Forest      P - K primary: v5-full vs Karim  0.000    -0.016      0.016     2000
+                 confirm        1      graph_lr      P - K primary: v5-full vs Karim  0.035     0.023      0.047     2000
+                 confirm        3 Random Forest      P - K primary: v5-full vs Karim  0.004    -0.017      0.024     2000
+                 confirm        3      graph_lr      P - K primary: v5-full vs Karim  0.050     0.030      0.070     2000
+                 confirm        5 Random Forest      P - K primary: v5-full vs Karim -0.002    -0.018      0.014     2000
+                 confirm        5      graph_lr      P - K primary: v5-full vs Karim  0.026     0.007      0.047     2000
+        confirm_transfer        1 Random Forest      P - K primary: v5-full vs Karim  0.011    -0.015      0.032     2000
+        confirm_transfer        1      graph_lr      P - K primary: v5-full vs Karim  0.013    -0.022      0.034     2000
+        confirm_transfer        3 Random Forest      P - K primary: v5-full vs Karim  0.013    -0.022      0.045     2000
+        confirm_transfer        3      graph_lr      P - K primary: v5-full vs Karim -0.007    -0.038      0.024     2000
+        confirm_transfer        5 Random Forest      P - K primary: v5-full vs Karim  0.013    -0.022      0.042     2000
+        confirm_transfer        5      graph_lr      P - K primary: v5-full vs Karim -0.010    -0.039      0.020     2000
+         confirm_shifted        1 Random Forest      P - K primary: v5-full vs Karim  0.009    -0.005      0.023     2000
+         confirm_shifted        1      graph_lr      P - K primary: v5-full vs Karim  0.041     0.024      0.059     2000
+         confirm_shifted        3 Random Forest      P - K primary: v5-full vs Karim  0.020     0.002      0.038     2000
+         confirm_shifted        3      graph_lr      P - K primary: v5-full vs Karim  0.044     0.023      0.065     2000
+         confirm_shifted        5 Random Forest      P - K primary: v5-full vs Karim  0.011    -0.004      0.028     2000
+         confirm_shifted        5      graph_lr      P - K primary: v5-full vs Karim  0.033     0.014      0.053     2000
+confirm_shifted_transfer        1 Random Forest      P - K primary: v5-full vs Karim  0.011    -0.018      0.036     2000
+confirm_shifted_transfer        1      graph_lr      P - K primary: v5-full vs Karim -0.007    -0.026      0.014     2000
+confirm_shifted_transfer        3 Random Forest      P - K primary: v5-full vs Karim  0.016    -0.020      0.052     2000
+confirm_shifted_transfer        3      graph_lr      P - K primary: v5-full vs Karim -0.047    -0.083     -0.014     2000
+confirm_shifted_transfer        5 Random Forest      P - K primary: v5-full vs Karim  0.005    -0.025      0.036     2000
+confirm_shifted_transfer        5      graph_lr      P - K primary: v5-full vs Karim -0.064    -0.095     -0.032     2000
+           confirm_novel        1 Random Forest      P - K primary: v5-full vs Karim -0.008    -0.033      0.017     2000
+           confirm_novel        1      graph_lr      P - K primary: v5-full vs Karim  0.027     0.002      0.051     2000
+           confirm_novel        3 Random Forest      P - K primary: v5-full vs Karim -0.019    -0.048      0.011     2000
+           confirm_novel        3      graph_lr      P - K primary: v5-full vs Karim  0.050     0.024      0.080     2000
+           confirm_novel        5 Random Forest      P - K primary: v5-full vs Karim -0.003    -0.029      0.026     2000
+           confirm_novel        5      graph_lr      P - K primary: v5-full vs Karim  0.046     0.024      0.070     2000
+=== done in 658s

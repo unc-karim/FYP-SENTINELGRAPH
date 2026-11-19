@@ -1,0 +1,13 @@
+operation,backend,seconds,snapshot_rebuild_share,deepcopy_share,feature_function_share,max_abs_probability_diff,auprc_diff,mean,ci95_low,ci95_high,repeats,max_abs_diff_vs_reference,max_abs_diff
+feature extraction (12 runs),"CPU, 1 process",9.417,0.81,0.742,0.068,,,,,,,,
+Random Forest fit (45k x 33),sklearn CPU n_jobs=1,3.0907,,,,,,,,,,,
+Random Forest fit (45k x 33),sklearn CPU n_jobs=8,0.5042,,,,,,,,,,,
+Random Forest fit (45k x 33),sklearn CPU n_jobs=-1,0.4545,,,,,,,,,,,
+logistic regression fit (45k x 33),sklearn lbfgs CPU,0.0713,,,,,,,,,,,
+logistic regression fit (45k x 33),torch L-BFGS cpu,0.2949,,,,0.010887369340599917,-0.00027461239854181807,,,,,,
+logistic regression fit (45k x 33),torch L-BFGS cuda,0.6104,,,,0.01088737102771925,-0.00027461239854181807,,,,,,
+group bootstrap AUPRC diff (200),sklearn loop CPU (reference),1.4973,,,,,,0.6968217094988637,0.6443842580701903,0.7455751741806885,200.0,,
+group bootstrap AUPRC diff (200),vectorized numpy CPU,0.3709,,,,,,,,,,8.881784197001252e-16,
+group bootstrap AUPRC diff (200),vectorized torch GPU,0.1194,,,,,,,,,,4.440892098500626e-16,
+Spearman matrix (45094 x 64),pandas rank + numpy CPU,0.1807,,,,,,,,,,,
+Spearman matrix (45094 x 64),numpy rank + torch GPU corrcoef,0.0035,,,,,,,,,,,2.220446049250313e-16

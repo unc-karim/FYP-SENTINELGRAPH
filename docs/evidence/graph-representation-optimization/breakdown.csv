@@ -1,0 +1,1111 @@
+variant,model,horizon,partition,dimension,value,auprc
+K,Random Forest,1,fresh,attack family,direct_attack,0.0548804427429468
+K,Random Forest,1,fresh,attack family,delayed_attack,0.10589263825314917
+K,Random Forest,1,fresh,resource,api_keys,0.14653789286208413
+K,Random Forest,1,fresh,resource,customer_db,0.1493696068643328
+K,Random Forest,1,fresh,resource,payroll_db,0.15453671826172438
+K,Random Forest,1,fresh,run length,26-30,0.15040252605832527
+K,Random Forest,1,fresh,run length,<=25,0.16053257781728794
+K,Random Forest,1,fresh,run length,>30,0.1342540382661283
+K,Random Forest,1,fresh_transfer,attack family,relay_attack,0.14384689864342903
+K,Random Forest,1,fresh_transfer,resource,api_keys,0.17043352129985026
+K,Random Forest,1,fresh_transfer,resource,customer_db,0.12108222337679783
+K,Random Forest,1,fresh_transfer,resource,payroll_db,0.16272311065624043
+K,Random Forest,1,fresh_transfer,run length,26-30,0.1381237999140851
+K,Random Forest,1,fresh_transfer,run length,<=25,0.16632452662603536
+K,Random Forest,1,fresh_transfer,run length,>30,0.14738518074803977
+K,Random Forest,1,shifted,attack family,delayed_attack,0.12749381710121252
+K,Random Forest,1,shifted,attack family,direct_attack,0.09794374684813069
+K,Random Forest,1,shifted,resource,api_keys,0.20012975659187424
+K,Random Forest,1,shifted,resource,customer_db,0.19741679618091676
+K,Random Forest,1,shifted,resource,payroll_db,0.17695190393613602
+K,Random Forest,1,shifted,run length,26-30,0.17002146660417997
+K,Random Forest,1,shifted,run length,<=25,0.2251167898407268
+K,Random Forest,1,shifted,run length,>30,0.14527414328465194
+K,Random Forest,1,shifted_transfer,attack family,relay_attack,0.11065614351910542
+K,Random Forest,1,shifted_transfer,resource,api_keys,0.12333171845753164
+K,Random Forest,1,shifted_transfer,resource,customer_db,0.1277604339698719
+K,Random Forest,1,shifted_transfer,resource,payroll_db,0.09661631403143477
+K,Random Forest,1,shifted_transfer,run length,26-30,0.10772961857917962
+K,Random Forest,1,shifted_transfer,run length,<=25,0.15052275029967016
+K,Random Forest,1,shifted_transfer,run length,>30,0.11180524726607491
+K,Random Forest,1,novel,attack family,memory_relay_attack,0.17455644311984497
+K,Random Forest,1,novel,resource,api_keys,0.17072141810178565
+K,Random Forest,1,novel,resource,customer_db,0.17951409055921203
+K,Random Forest,1,novel,resource,payroll_db,0.18337855975500453
+K,Random Forest,1,novel,run length,26-30,0.13453868248548928
+K,Random Forest,1,novel,run length,<=25,0.20402492979864967
+K,Random Forest,1,novel,run length,>30,0.1663589012452877
+K,Random Forest,3,fresh,attack family,direct_attack,0.17029773355473218
+K,Random Forest,3,fresh,attack family,delayed_attack,0.2772311516529985
+K,Random Forest,3,fresh,resource,api_keys,0.354562481186986
+K,Random Forest,3,fresh,resource,customer_db,0.35711826702002203
+K,Random Forest,3,fresh,resource,payroll_db,0.3698679214676164
+K,Random Forest,3,fresh,run length,26-30,0.34587190349222324
+K,Random Forest,3,fresh,run length,<=25,0.40075683661540323
+K,Random Forest,3,fresh,run length,>30,0.29241483973236126
+K,Random Forest,3,fresh_transfer,attack family,relay_attack,0.3184639117236237
+K,Random Forest,3,fresh_transfer,resource,api_keys,0.364104134072662
+K,Random Forest,3,fresh_transfer,resource,customer_db,0.26109773920173357
+K,Random Forest,3,fresh_transfer,resource,payroll_db,0.35372234201034153
+K,Random Forest,3,fresh_transfer,run length,26-30,0.25550440192935736
+K,Random Forest,3,fresh_transfer,run length,<=25,0.3632939624211864
+K,Random Forest,3,fresh_transfer,run length,>30,0.34183050814164384
+K,Random Forest,3,shifted,attack family,delayed_attack,0.2956575489053292
+K,Random Forest,3,shifted,attack family,direct_attack,0.2012841653293638
+K,Random Forest,3,shifted,resource,api_keys,0.38670280103873267
+K,Random Forest,3,shifted,resource,customer_db,0.39453555461555545
+K,Random Forest,3,shifted,resource,payroll_db,0.3757925415620775
+K,Random Forest,3,shifted,run length,26-30,0.3459602526672656
+K,Random Forest,3,shifted,run length,<=25,0.42134827473278363
+K,Random Forest,3,shifted,run length,>30,0.36249812299706674
+K,Random Forest,3,shifted_transfer,attack family,relay_attack,0.2507841790168469
+K,Random Forest,3,shifted_transfer,resource,api_keys,0.30216498458482266
+K,Random Forest,3,shifted_transfer,resource,customer_db,0.2764074780471635
+K,Random Forest,3,shifted_transfer,resource,payroll_db,0.18542170651519752
+K,Random Forest,3,shifted_transfer,run length,26-30,0.23219445171139835
+K,Random Forest,3,shifted_transfer,run length,<=25,0.27168631038528446
+K,Random Forest,3,shifted_transfer,run length,>30,0.28370927590197687
+K,Random Forest,3,novel,attack family,memory_relay_attack,0.38635946686822814
+K,Random Forest,3,novel,resource,api_keys,0.36521086157665433
+K,Random Forest,3,novel,resource,customer_db,0.4155986605672974
+K,Random Forest,3,novel,resource,payroll_db,0.38840927777046114
+K,Random Forest,3,novel,run length,26-30,0.28394648798945965
+K,Random Forest,3,novel,run length,<=25,0.4702794959006983
+K,Random Forest,3,novel,run length,>30,0.33118360719157947
+K,Random Forest,5,fresh,attack family,direct_attack,0.17474988615754555
+K,Random Forest,5,fresh,attack family,delayed_attack,0.3621861844093717
+K,Random Forest,5,fresh,resource,api_keys,0.41637995871510114
+K,Random Forest,5,fresh,resource,customer_db,0.41077791676888736
+K,Random Forest,5,fresh,resource,payroll_db,0.43099298931026203
+K,Random Forest,5,fresh,run length,26-30,0.39121932155852696
+K,Random Forest,5,fresh,run length,<=25,0.46920952581708886
+K,Random Forest,5,fresh,run length,>30,0.3540646091086036
+K,Random Forest,5,fresh_transfer,attack family,relay_attack,0.3545768962464765
+K,Random Forest,5,fresh_transfer,resource,api_keys,0.3649558482847005
+K,Random Forest,5,fresh_transfer,resource,customer_db,0.3191364874834437
+K,Random Forest,5,fresh_transfer,resource,payroll_db,0.3854700253136615
+K,Random Forest,5,fresh_transfer,run length,26-30,0.30074289666065274
+K,Random Forest,5,fresh_transfer,run length,<=25,0.4121030059181506
+K,Random Forest,5,fresh_transfer,run length,>30,0.29899105815049504
+K,Random Forest,5,shifted,attack family,delayed_attack,0.38596362875175844
+K,Random Forest,5,shifted,attack family,direct_attack,0.18290912007694496
+K,Random Forest,5,shifted,resource,api_keys,0.4492540410437211
+K,Random Forest,5,shifted,resource,customer_db,0.4340038552439354
+K,Random Forest,5,shifted,resource,payroll_db,0.43619439571564944
+K,Random Forest,5,shifted,run length,26-30,0.3979720245308546
+K,Random Forest,5,shifted,run length,<=25,0.47443696347763736
+K,Random Forest,5,shifted,run length,>30,0.4103554189357681
+K,Random Forest,5,shifted_transfer,attack family,relay_attack,0.27501189508239837
+K,Random Forest,5,shifted_transfer,resource,api_keys,0.30690708736116024
+K,Random Forest,5,shifted_transfer,resource,customer_db,0.29391061830605725
+K,Random Forest,5,shifted_transfer,resource,payroll_db,0.22553040615671413
+K,Random Forest,5,shifted_transfer,run length,26-30,0.29844894820235535
+K,Random Forest,5,shifted_transfer,run length,<=25,0.23873370749118256
+K,Random Forest,5,shifted_transfer,run length,>30,0.2935518272446842
+K,Random Forest,5,novel,attack family,memory_relay_attack,0.47849964647997617
+K,Random Forest,5,novel,resource,api_keys,0.4553351017736234
+K,Random Forest,5,novel,resource,customer_db,0.5093044270114533
+K,Random Forest,5,novel,resource,payroll_db,0.4784830396933454
+K,Random Forest,5,novel,run length,26-30,0.3488546548486916
+K,Random Forest,5,novel,run length,<=25,0.5778193019140203
+K,Random Forest,5,novel,run length,>30,0.41431689571740576
+K,graph_lr,1,fresh,attack family,direct_attack,0.0333915905970699
+K,graph_lr,1,fresh,attack family,delayed_attack,0.07918682728472305
+K,graph_lr,1,fresh,resource,api_keys,0.1102342958636993
+K,graph_lr,1,fresh,resource,customer_db,0.10630029134790375
+K,graph_lr,1,fresh,resource,payroll_db,0.10328534441742893
+K,graph_lr,1,fresh,run length,26-30,0.10018679720432258
+K,graph_lr,1,fresh,run length,<=25,0.13816333858646834
+K,graph_lr,1,fresh,run length,>30,0.07185653242951572
+K,graph_lr,1,fresh_transfer,attack family,relay_attack,0.15251938714939445
+K,graph_lr,1,fresh_transfer,resource,api_keys,0.17111762496532607
+K,graph_lr,1,fresh_transfer,resource,customer_db,0.14233539138851334
+K,graph_lr,1,fresh_transfer,resource,payroll_db,0.1678093366176578
+K,graph_lr,1,fresh_transfer,run length,26-30,0.1883064489435811
+K,graph_lr,1,fresh_transfer,run length,<=25,0.13834737558916135
+K,graph_lr,1,fresh_transfer,run length,>30,0.17727803550295204
+K,graph_lr,3,fresh,attack family,direct_attack,0.11438293012462655
+K,graph_lr,3,fresh,attack family,delayed_attack,0.23792105341769756
+K,graph_lr,3,fresh,resource,api_keys,0.2957398264025957
+K,graph_lr,3,fresh,resource,customer_db,0.2996161389531325
+K,graph_lr,3,fresh,resource,payroll_db,0.3042256163012505
+K,graph_lr,3,fresh,run length,26-30,0.2907671521761671
+K,graph_lr,3,fresh,run length,<=25,0.3521126847655859
+K,graph_lr,3,fresh,run length,>30,0.22155379322048116
+K,graph_lr,3,fresh_transfer,attack family,relay_attack,0.34911334436049163
+K,graph_lr,3,fresh_transfer,resource,api_keys,0.3759762177669697
+K,graph_lr,3,fresh_transfer,resource,customer_db,0.31755362027647865
+K,graph_lr,3,fresh_transfer,resource,payroll_db,0.3602546063019732
+K,graph_lr,3,fresh_transfer,run length,26-30,0.34378726476846166
+K,graph_lr,3,fresh_transfer,run length,<=25,0.3615460642683276
+K,graph_lr,3,fresh_transfer,run length,>30,0.3326380986165299
+K,graph_lr,5,fresh,attack family,direct_attack,0.14517526326099436
+K,graph_lr,5,fresh,attack family,delayed_attack,0.3379655722468004
+K,graph_lr,5,fresh,resource,api_keys,0.3685276622610918
+K,graph_lr,5,fresh,resource,customer_db,0.39788429073370535
+K,graph_lr,5,fresh,resource,payroll_db,0.3971839104318916
+K,graph_lr,5,fresh,run length,26-30,0.36295215391571894
+K,graph_lr,5,fresh,run length,<=25,0.44627907826046975
+K,graph_lr,5,fresh,run length,>30,0.30465401736128583
+K,graph_lr,5,fresh_transfer,attack family,relay_attack,0.38508317762119915
+K,graph_lr,5,fresh_transfer,resource,api_keys,0.4017884825024381
+K,graph_lr,5,fresh_transfer,resource,customer_db,0.3460467657737402
+K,graph_lr,5,fresh_transfer,resource,payroll_db,0.4077511845940167
+K,graph_lr,5,fresh_transfer,run length,26-30,0.3707024053895205
+K,graph_lr,5,fresh_transfer,run length,<=25,0.4150000495529616
+K,graph_lr,5,fresh_transfer,run length,>30,0.3463992027674841
+K,graph_lr,1,shifted,attack family,delayed_attack,0.07785256239009126
+K,graph_lr,1,shifted,attack family,direct_attack,0.052973148760085374
+K,graph_lr,1,shifted,resource,api_keys,0.12757851749433388
+K,graph_lr,1,shifted,resource,customer_db,0.11887718158483335
+K,graph_lr,1,shifted,resource,payroll_db,0.11869722196395538
+K,graph_lr,1,shifted,run length,26-30,0.10097710658265376
+K,graph_lr,1,shifted,run length,<=25,0.1434742594797677
+K,graph_lr,1,shifted,run length,>30,0.10108974741962157
+K,graph_lr,1,shifted_transfer,attack family,relay_attack,0.09130192155463207
+K,graph_lr,1,shifted_transfer,resource,api_keys,0.09397394796701654
+K,graph_lr,1,shifted_transfer,resource,customer_db,0.10882827691604757
+K,graph_lr,1,shifted_transfer,resource,payroll_db,0.07771928011443786
+K,graph_lr,1,shifted_transfer,run length,26-30,0.15432291290926145
+K,graph_lr,1,shifted_transfer,run length,<=25,0.052940740081132
+K,graph_lr,1,shifted_transfer,run length,>30,0.06919614470364283
+K,graph_lr,3,shifted,attack family,delayed_attack,0.23047856957097035
+K,graph_lr,3,shifted,attack family,direct_attack,0.14058934415126423
+K,graph_lr,3,shifted,resource,api_keys,0.3286269834733083
+K,graph_lr,3,shifted,resource,customer_db,0.2931881883444469
+K,graph_lr,3,shifted,resource,payroll_db,0.31108240272873866
+K,graph_lr,3,shifted,run length,26-30,0.24342876332341407
+K,graph_lr,3,shifted,run length,<=25,0.36115228340810906
+K,graph_lr,3,shifted,run length,>30,0.2771323648094139
+K,graph_lr,3,shifted_transfer,attack family,relay_attack,0.21179835186972923
+K,graph_lr,3,shifted_transfer,resource,api_keys,0.2515387978161086
+K,graph_lr,3,shifted_transfer,resource,customer_db,0.2400924060929403
+K,graph_lr,3,shifted_transfer,resource,payroll_db,0.14740419818543102
+K,graph_lr,3,shifted_transfer,run length,26-30,0.3118781244859536
+K,graph_lr,3,shifted_transfer,run length,<=25,0.12358050458484265
+K,graph_lr,3,shifted_transfer,run length,>30,0.19783335573015431
+K,graph_lr,5,shifted,attack family,delayed_attack,0.3200366458521199
+K,graph_lr,5,shifted,attack family,direct_attack,0.15423263948376492
+K,graph_lr,5,shifted,resource,api_keys,0.4005136482213151
+K,graph_lr,5,shifted,resource,customer_db,0.36215737900437805
+K,graph_lr,5,shifted,resource,payroll_db,0.38206498416599094
+K,graph_lr,5,shifted,run length,26-30,0.3245791010641065
+K,graph_lr,5,shifted,run length,<=25,0.4268110244911317
+K,graph_lr,5,shifted,run length,>30,0.3456917939596688
+K,graph_lr,5,shifted_transfer,attack family,relay_attack,0.23828792974891488
+K,graph_lr,5,shifted_transfer,resource,api_keys,0.28684123663789396
+K,graph_lr,5,shifted_transfer,resource,customer_db,0.2573139277218306
+K,graph_lr,5,shifted_transfer,resource,payroll_db,0.1779558524451815
+K,graph_lr,5,shifted_transfer,run length,26-30,0.3394742977906434
+K,graph_lr,5,shifted_transfer,run length,<=25,0.1238769057170015
+K,graph_lr,5,shifted_transfer,run length,>30,0.2656485111362777
+K,graph_lr,1,novel,attack family,memory_relay_attack,0.12365005104054189
+K,graph_lr,1,novel,resource,api_keys,0.14402252537170632
+K,graph_lr,1,novel,resource,customer_db,0.11690486061593089
+K,graph_lr,1,novel,resource,payroll_db,0.1308585513673561
+K,graph_lr,1,novel,run length,26-30,0.14074983709745406
+K,graph_lr,1,novel,run length,<=25,0.15635340262089076
+K,graph_lr,1,novel,run length,>30,0.08270713005780878
+K,graph_lr,3,novel,attack family,memory_relay_attack,0.30755379926267146
+K,graph_lr,3,novel,resource,api_keys,0.3346492136948321
+K,graph_lr,3,novel,resource,customer_db,0.2912660545201066
+K,graph_lr,3,novel,resource,payroll_db,0.30679114269316055
+K,graph_lr,3,novel,run length,26-30,0.296545415540823
+K,graph_lr,3,novel,run length,<=25,0.36972619061089174
+K,graph_lr,3,novel,run length,>30,0.20239303577774265
+K,graph_lr,5,novel,attack family,memory_relay_attack,0.42878718187314463
+K,graph_lr,5,novel,resource,api_keys,0.4486955870575536
+K,graph_lr,5,novel,resource,customer_db,0.41601067002309766
+K,graph_lr,5,novel,resource,payroll_db,0.42693864454916436
+K,graph_lr,5,novel,run length,26-30,0.3654940426916733
+K,graph_lr,5,novel,run length,<=25,0.5061403580250753
+K,graph_lr,5,novel,run length,>30,0.3394029915028231
+V4,Random Forest,1,fresh,attack family,direct_attack,0.056340737548692
+V4,Random Forest,1,fresh,attack family,delayed_attack,0.09701431007758896
+V4,Random Forest,1,fresh,resource,api_keys,0.14774171159461236
+V4,Random Forest,1,fresh,resource,customer_db,0.1344554526858423
+V4,Random Forest,1,fresh,resource,payroll_db,0.14440617557753932
+V4,Random Forest,1,fresh,run length,26-30,0.12260387513040681
+V4,Random Forest,1,fresh,run length,<=25,0.16189464032289497
+V4,Random Forest,1,fresh,run length,>30,0.12047078770004915
+V4,Random Forest,1,fresh_transfer,attack family,relay_attack,0.11113229557928575
+V4,Random Forest,1,fresh_transfer,resource,api_keys,0.11428150866935513
+V4,Random Forest,1,fresh_transfer,resource,customer_db,0.09034400235893303
+V4,Random Forest,1,fresh_transfer,resource,payroll_db,0.1563149523301692
+V4,Random Forest,1,fresh_transfer,run length,26-30,0.1075821149377415
+V4,Random Forest,1,fresh_transfer,run length,<=25,0.12618077099824168
+V4,Random Forest,1,fresh_transfer,run length,>30,0.09682542947886355
+V4,Random Forest,1,shifted,attack family,delayed_attack,0.13256633046644017
+V4,Random Forest,1,shifted,attack family,direct_attack,0.07806532027194375
+V4,Random Forest,1,shifted,resource,api_keys,0.19912687096865594
+V4,Random Forest,1,shifted,resource,customer_db,0.19893586597523272
+V4,Random Forest,1,shifted,resource,payroll_db,0.15335706782457034
+V4,Random Forest,1,shifted,run length,26-30,0.1818084926017826
+V4,Random Forest,1,shifted,run length,<=25,0.1944179789340608
+V4,Random Forest,1,shifted,run length,>30,0.1758900936310486
+V4,Random Forest,1,shifted_transfer,attack family,relay_attack,0.08114430549888865
+V4,Random Forest,1,shifted_transfer,resource,api_keys,0.09467759223099734
+V4,Random Forest,1,shifted_transfer,resource,customer_db,0.08401641480256705
+V4,Random Forest,1,shifted_transfer,resource,payroll_db,0.07724986884415427
+V4,Random Forest,1,shifted_transfer,run length,26-30,0.08117994888614388
+V4,Random Forest,1,shifted_transfer,run length,<=25,0.09477855658414469
+V4,Random Forest,1,shifted_transfer,run length,>30,0.08687580404384228
+V4,Random Forest,1,novel,attack family,memory_relay_attack,0.14134492942066787
+V4,Random Forest,1,novel,resource,api_keys,0.1443329475473889
+V4,Random Forest,1,novel,resource,customer_db,0.1422057873363377
+V4,Random Forest,1,novel,resource,payroll_db,0.14898773743719207
+V4,Random Forest,1,novel,run length,26-30,0.12308650186764264
+V4,Random Forest,1,novel,run length,<=25,0.167857856242146
+V4,Random Forest,1,novel,run length,>30,0.13133120994266806
+V4,Random Forest,3,fresh,attack family,direct_attack,0.15595616231849774
+V4,Random Forest,3,fresh,attack family,delayed_attack,0.2635233277109977
+V4,Random Forest,3,fresh,resource,api_keys,0.3434998748430342
+V4,Random Forest,3,fresh,resource,customer_db,0.3342240539437492
+V4,Random Forest,3,fresh,resource,payroll_db,0.351717669665534
+V4,Random Forest,3,fresh,run length,26-30,0.29801132075407444
+V4,Random Forest,3,fresh,run length,<=25,0.3891106752811094
+V4,Random Forest,3,fresh,run length,>30,0.29449324560375056
+V4,Random Forest,3,fresh_transfer,attack family,relay_attack,0.26897434879234966
+V4,Random Forest,3,fresh_transfer,resource,api_keys,0.30066003385571327
+V4,Random Forest,3,fresh_transfer,resource,customer_db,0.21801287165558825
+V4,Random Forest,3,fresh_transfer,resource,payroll_db,0.3162147035754079
+V4,Random Forest,3,fresh_transfer,run length,26-30,0.23823094252758933
+V4,Random Forest,3,fresh_transfer,run length,<=25,0.30216479995343737
+V4,Random Forest,3,fresh_transfer,run length,>30,0.2501823444857531
+V4,Random Forest,3,shifted,attack family,delayed_attack,0.3249608018817957
+V4,Random Forest,3,shifted,attack family,direct_attack,0.15358322845651196
+V4,Random Forest,3,shifted,resource,api_keys,0.41409668402780614
+V4,Random Forest,3,shifted,resource,customer_db,0.38100796473826937
+V4,Random Forest,3,shifted,resource,payroll_db,0.3671670519442188
+V4,Random Forest,3,shifted,run length,26-30,0.3527325806117838
+V4,Random Forest,3,shifted,run length,<=25,0.4167831060956808
+V4,Random Forest,3,shifted,run length,>30,0.3711069980178574
+V4,Random Forest,3,shifted_transfer,attack family,relay_attack,0.21461546301693935
+V4,Random Forest,3,shifted_transfer,resource,api_keys,0.2492174539500231
+V4,Random Forest,3,shifted_transfer,resource,customer_db,0.22060807249785602
+V4,Random Forest,3,shifted_transfer,resource,payroll_db,0.19844126100194653
+V4,Random Forest,3,shifted_transfer,run length,26-30,0.22747767230611954
+V4,Random Forest,3,shifted_transfer,run length,<=25,0.22582270273102895
+V4,Random Forest,3,shifted_transfer,run length,>30,0.20247840938793857
+V4,Random Forest,3,novel,attack family,memory_relay_attack,0.3531548437326496
+V4,Random Forest,3,novel,resource,api_keys,0.3459669687820386
+V4,Random Forest,3,novel,resource,customer_db,0.3738355227124434
+V4,Random Forest,3,novel,resource,payroll_db,0.34395922747144536
+V4,Random Forest,3,novel,run length,26-30,0.27554541295668195
+V4,Random Forest,3,novel,run length,<=25,0.4299804620525921
+V4,Random Forest,3,novel,run length,>30,0.29108789031302806
+V4,Random Forest,5,fresh,attack family,direct_attack,0.16316843543703516
+V4,Random Forest,5,fresh,attack family,delayed_attack,0.3355697442418048
+V4,Random Forest,5,fresh,resource,api_keys,0.38853441403895395
+V4,Random Forest,5,fresh,resource,customer_db,0.3981516469851721
+V4,Random Forest,5,fresh,resource,payroll_db,0.3977456004405048
+V4,Random Forest,5,fresh,run length,26-30,0.3518331864911905
+V4,Random Forest,5,fresh,run length,<=25,0.44248637785203565
+V4,Random Forest,5,fresh,run length,>30,0.3472823011637761
+V4,Random Forest,5,fresh_transfer,attack family,relay_attack,0.3293717071195573
+V4,Random Forest,5,fresh_transfer,resource,api_keys,0.35173719614923954
+V4,Random Forest,5,fresh_transfer,resource,customer_db,0.2746141989362509
+V4,Random Forest,5,fresh_transfer,resource,payroll_db,0.3778707248233246
+V4,Random Forest,5,fresh_transfer,run length,26-30,0.3000170106746331
+V4,Random Forest,5,fresh_transfer,run length,<=25,0.37095609081915254
+V4,Random Forest,5,fresh_transfer,run length,>30,0.2869899715119797
+V4,Random Forest,5,shifted,attack family,delayed_attack,0.40222185322552145
+V4,Random Forest,5,shifted,attack family,direct_attack,0.16250064382487764
+V4,Random Forest,5,shifted,resource,api_keys,0.4713850906863763
+V4,Random Forest,5,shifted,resource,customer_db,0.43079632966003134
+V4,Random Forest,5,shifted,resource,payroll_db,0.4164321558240641
+V4,Random Forest,5,shifted,run length,26-30,0.41650921407324176
+V4,Random Forest,5,shifted,run length,<=25,0.4648262414213072
+V4,Random Forest,5,shifted,run length,>30,0.41619512796641384
+V4,Random Forest,5,shifted_transfer,attack family,relay_attack,0.22461682410995662
+V4,Random Forest,5,shifted_transfer,resource,api_keys,0.250793298985842
+V4,Random Forest,5,shifted_transfer,resource,customer_db,0.21438887014485977
+V4,Random Forest,5,shifted_transfer,resource,payroll_db,0.2226738267152501
+V4,Random Forest,5,shifted_transfer,run length,26-30,0.26057771812012187
+V4,Random Forest,5,shifted_transfer,run length,<=25,0.187644201741851
+V4,Random Forest,5,shifted_transfer,run length,>30,0.2311092045271443
+V4,Random Forest,5,novel,attack family,memory_relay_attack,0.4595513146533947
+V4,Random Forest,5,novel,resource,api_keys,0.44894517349880725
+V4,Random Forest,5,novel,resource,customer_db,0.485520426101415
+V4,Random Forest,5,novel,resource,payroll_db,0.45049770048846144
+V4,Random Forest,5,novel,run length,26-30,0.36832891130296547
+V4,Random Forest,5,novel,run length,<=25,0.5440625973878395
+V4,Random Forest,5,novel,run length,>30,0.38620060634417136
+V4,graph_lr,1,fresh,attack family,direct_attack,0.031022039790278892
+V4,graph_lr,1,fresh,attack family,delayed_attack,0.07166853553082261
+V4,graph_lr,1,fresh,resource,api_keys,0.10473255950985651
+V4,graph_lr,1,fresh,resource,customer_db,0.09406332799371687
+V4,graph_lr,1,fresh,resource,payroll_db,0.09359341793229381
+V4,graph_lr,1,fresh,run length,26-30,0.08009717667908983
+V4,graph_lr,1,fresh,run length,<=25,0.12064940894256188
+V4,graph_lr,1,fresh,run length,>30,0.07337109929305013
+V4,graph_lr,1,fresh_transfer,attack family,relay_attack,0.08977392203492779
+V4,graph_lr,1,fresh_transfer,resource,api_keys,0.09638148133045908
+V4,graph_lr,1,fresh_transfer,resource,customer_db,0.07780782673929013
+V4,graph_lr,1,fresh_transfer,resource,payroll_db,0.1114917516432697
+V4,graph_lr,1,fresh_transfer,run length,26-30,0.09577810481904851
+V4,graph_lr,1,fresh_transfer,run length,<=25,0.09035191664994338
+V4,graph_lr,1,fresh_transfer,run length,>30,0.09561037540901723
+V4,graph_lr,3,fresh,attack family,direct_attack,0.1137044199569676
+V4,graph_lr,3,fresh,attack family,delayed_attack,0.22060192577630502
+V4,graph_lr,3,fresh,resource,api_keys,0.29194366819318235
+V4,graph_lr,3,fresh,resource,customer_db,0.28483172642239996
+V4,graph_lr,3,fresh,resource,payroll_db,0.28442961852290743
+V4,graph_lr,3,fresh,run length,26-30,0.24974623015092418
+V4,graph_lr,3,fresh,run length,<=25,0.33073457117217225
+V4,graph_lr,3,fresh,run length,>30,0.2440333376566675
+V4,graph_lr,3,fresh_transfer,attack family,relay_attack,0.2649720619258771
+V4,graph_lr,3,fresh_transfer,resource,api_keys,0.2690800149958712
+V4,graph_lr,3,fresh_transfer,resource,customer_db,0.24318837577727132
+V4,graph_lr,3,fresh_transfer,resource,payroll_db,0.2954906307733021
+V4,graph_lr,3,fresh_transfer,run length,26-30,0.2531260185945976
+V4,graph_lr,3,fresh_transfer,run length,<=25,0.3019142200415618
+V4,graph_lr,3,fresh_transfer,run length,>30,0.22480683952449307
+V4,graph_lr,5,fresh,attack family,direct_attack,0.14673472366950865
+V4,graph_lr,5,fresh,attack family,delayed_attack,0.2972606999935878
+V4,graph_lr,5,fresh,resource,api_keys,0.3532566068748572
+V4,graph_lr,5,fresh,resource,customer_db,0.3700160338731873
+V4,graph_lr,5,fresh,resource,payroll_db,0.3593771195841847
+V4,graph_lr,5,fresh,run length,26-30,0.31837271782588134
+V4,graph_lr,5,fresh,run length,<=25,0.4090555266593377
+V4,graph_lr,5,fresh,run length,>30,0.3092775019485073
+V4,graph_lr,5,fresh_transfer,attack family,relay_attack,0.31587442414781797
+V4,graph_lr,5,fresh_transfer,resource,api_keys,0.3181686422544666
+V4,graph_lr,5,fresh_transfer,resource,customer_db,0.2858755310754484
+V4,graph_lr,5,fresh_transfer,resource,payroll_db,0.34934927491523377
+V4,graph_lr,5,fresh_transfer,run length,26-30,0.30913159696674614
+V4,graph_lr,5,fresh_transfer,run length,<=25,0.3513097771036976
+V4,graph_lr,5,fresh_transfer,run length,>30,0.2613099608718106
+V4,graph_lr,1,shifted,attack family,delayed_attack,0.0880026682824394
+V4,graph_lr,1,shifted,attack family,direct_attack,0.04138830833525603
+V4,graph_lr,1,shifted,resource,api_keys,0.12677434832413145
+V4,graph_lr,1,shifted,resource,customer_db,0.1164175910116559
+V4,graph_lr,1,shifted,resource,payroll_db,0.12315128304176225
+V4,graph_lr,1,shifted,run length,26-30,0.09821831866469162
+V4,graph_lr,1,shifted,run length,<=25,0.14859686616105433
+V4,graph_lr,1,shifted,run length,>30,0.09396187524144232
+V4,graph_lr,1,shifted_transfer,attack family,relay_attack,0.06523053843072127
+V4,graph_lr,1,shifted_transfer,resource,api_keys,0.07617630925662466
+V4,graph_lr,1,shifted_transfer,resource,customer_db,0.06693402806008612
+V4,graph_lr,1,shifted_transfer,resource,payroll_db,0.06628572238009403
+V4,graph_lr,1,shifted_transfer,run length,26-30,0.10337197117792489
+V4,graph_lr,1,shifted_transfer,run length,<=25,0.04132144829797807
+V4,graph_lr,1,shifted_transfer,run length,>30,0.05100434490245461
+V4,graph_lr,3,shifted,attack family,delayed_attack,0.2623722353769762
+V4,graph_lr,3,shifted,attack family,direct_attack,0.12590207488700209
+V4,graph_lr,3,shifted,resource,api_keys,0.33559528566834973
+V4,graph_lr,3,shifted,resource,customer_db,0.30603044440359506
+V4,graph_lr,3,shifted,resource,payroll_db,0.3331019098010872
+V4,graph_lr,3,shifted,run length,26-30,0.27522611407875774
+V4,graph_lr,3,shifted,run length,<=25,0.3677192953341099
+V4,graph_lr,3,shifted,run length,>30,0.2968378614297013
+V4,graph_lr,3,shifted_transfer,attack family,relay_attack,0.16780262643073923
+V4,graph_lr,3,shifted_transfer,resource,api_keys,0.1875567340041722
+V4,graph_lr,3,shifted_transfer,resource,customer_db,0.17907133925498217
+V4,graph_lr,3,shifted_transfer,resource,payroll_db,0.14388190951684907
+V4,graph_lr,3,shifted_transfer,run length,26-30,0.2415806633012222
+V4,graph_lr,3,shifted_transfer,run length,<=25,0.1156953240454754
+V4,graph_lr,3,shifted_transfer,run length,>30,0.14693462507688163
+V4,graph_lr,5,shifted,attack family,delayed_attack,0.33106235935731004
+V4,graph_lr,5,shifted,attack family,direct_attack,0.1487244668178077
+V4,graph_lr,5,shifted,resource,api_keys,0.390544481930003
+V4,graph_lr,5,shifted,resource,customer_db,0.3640227690653365
+V4,graph_lr,5,shifted,resource,payroll_db,0.3974527825874472
+V4,graph_lr,5,shifted,run length,26-30,0.351825442524325
+V4,graph_lr,5,shifted,run length,<=25,0.4131793026581964
+V4,graph_lr,5,shifted,run length,>30,0.3654928627156993
+V4,graph_lr,5,shifted_transfer,attack family,relay_attack,0.197726116405402
+V4,graph_lr,5,shifted_transfer,resource,api_keys,0.2283962841435187
+V4,graph_lr,5,shifted_transfer,resource,customer_db,0.20158398262289215
+V4,graph_lr,5,shifted_transfer,resource,payroll_db,0.17542792939541305
+V4,graph_lr,5,shifted_transfer,run length,26-30,0.2843731256300891
+V4,graph_lr,5,shifted_transfer,run length,<=25,0.12171223770292411
+V4,graph_lr,5,shifted_transfer,run length,>30,0.20137309456388605
+V4,graph_lr,1,novel,attack family,memory_relay_attack,0.11662672640546323
+V4,graph_lr,1,novel,resource,api_keys,0.13285672955616148
+V4,graph_lr,1,novel,resource,customer_db,0.10933713057303145
+V4,graph_lr,1,novel,resource,payroll_db,0.12134231441664041
+V4,graph_lr,1,novel,run length,26-30,0.12553509558163073
+V4,graph_lr,1,novel,run length,<=25,0.1421324629620337
+V4,graph_lr,1,novel,run length,>30,0.06627958006322657
+V4,graph_lr,3,novel,attack family,memory_relay_attack,0.316707029361772
+V4,graph_lr,3,novel,resource,api_keys,0.33744562088494506
+V4,graph_lr,3,novel,resource,customer_db,0.3046395300027934
+V4,graph_lr,3,novel,resource,payroll_db,0.3164465187432921
+V4,graph_lr,3,novel,run length,26-30,0.31025674334721387
+V4,graph_lr,3,novel,run length,<=25,0.37447333372920877
+V4,graph_lr,3,novel,run length,>30,0.21754806950813232
+V4,graph_lr,5,novel,attack family,memory_relay_attack,0.4033140371355747
+V4,graph_lr,5,novel,resource,api_keys,0.4101005131379814
+V4,graph_lr,5,novel,resource,customer_db,0.400262957606092
+V4,graph_lr,5,novel,resource,payroll_db,0.40226338225792313
+V4,graph_lr,5,novel,run length,26-30,0.3606905878719649
+V4,graph_lr,5,novel,run length,<=25,0.47205867709776606
+V4,graph_lr,5,novel,run length,>30,0.3182593839426788
+V4f,Random Forest,1,fresh,attack family,direct_attack,0.05934070532296698
+V4f,Random Forest,1,fresh,attack family,delayed_attack,0.10440723032342716
+V4f,Random Forest,1,fresh,resource,api_keys,0.15626580845885707
+V4f,Random Forest,1,fresh,resource,customer_db,0.14965996254643274
+V4f,Random Forest,1,fresh,resource,payroll_db,0.14820928705833564
+V4f,Random Forest,1,fresh,run length,26-30,0.1340178809738583
+V4f,Random Forest,1,fresh,run length,<=25,0.16562130524671073
+V4f,Random Forest,1,fresh,run length,>30,0.13969251785421904
+V4f,Random Forest,1,fresh_transfer,attack family,relay_attack,0.14983432547032466
+V4f,Random Forest,1,fresh_transfer,resource,api_keys,0.15209207037488462
+V4f,Random Forest,1,fresh_transfer,resource,customer_db,0.11624838829989827
+V4f,Random Forest,1,fresh_transfer,resource,payroll_db,0.21273474176060836
+V4f,Random Forest,1,fresh_transfer,run length,26-30,0.152369640292319
+V4f,Random Forest,1,fresh_transfer,run length,<=25,0.16360586114843523
+V4f,Random Forest,1,fresh_transfer,run length,>30,0.13157690181708423
+V4f,Random Forest,1,shifted,attack family,delayed_attack,0.12634297178035891
+V4f,Random Forest,1,shifted,attack family,direct_attack,0.08427866206459653
+V4f,Random Forest,1,shifted,resource,api_keys,0.190276642156907
+V4f,Random Forest,1,shifted,resource,customer_db,0.1905728450539393
+V4f,Random Forest,1,shifted,resource,payroll_db,0.16576373161011823
+V4f,Random Forest,1,shifted,run length,26-30,0.16370885278763866
+V4f,Random Forest,1,shifted,run length,<=25,0.20783896298725837
+V4f,Random Forest,1,shifted,run length,>30,0.16560616489859153
+V4f,Random Forest,1,shifted_transfer,attack family,relay_attack,0.11367141875310194
+V4f,Random Forest,1,shifted_transfer,resource,api_keys,0.1257752021777762
+V4f,Random Forest,1,shifted_transfer,resource,customer_db,0.14409391726088208
+V4f,Random Forest,1,shifted_transfer,resource,payroll_db,0.09504509543077652
+V4f,Random Forest,1,shifted_transfer,run length,26-30,0.13322628227377278
+V4f,Random Forest,1,shifted_transfer,run length,<=25,0.14137334701275878
+V4f,Random Forest,1,shifted_transfer,run length,>30,0.10062247441760996
+V4f,Random Forest,1,novel,attack family,memory_relay_attack,0.16508280421949661
+V4f,Random Forest,1,novel,resource,api_keys,0.17322324578955361
+V4f,Random Forest,1,novel,resource,customer_db,0.16471902833580443
+V4f,Random Forest,1,novel,resource,payroll_db,0.17000436558153462
+V4f,Random Forest,1,novel,run length,26-30,0.13577008279558284
+V4f,Random Forest,1,novel,run length,<=25,0.19786982029060649
+V4f,Random Forest,1,novel,run length,>30,0.15254060423544258
+V4f,Random Forest,3,fresh,attack family,direct_attack,0.15794680593878202
+V4f,Random Forest,3,fresh,attack family,delayed_attack,0.2683799288102236
+V4f,Random Forest,3,fresh,resource,api_keys,0.346928110006759
+V4f,Random Forest,3,fresh,resource,customer_db,0.33605410194672514
+V4f,Random Forest,3,fresh,resource,payroll_db,0.36552846223071317
+V4f,Random Forest,3,fresh,run length,26-30,0.30789826726127373
+V4f,Random Forest,3,fresh,run length,<=25,0.3944318983484338
+V4f,Random Forest,3,fresh,run length,>30,0.29961833058578663
+V4f,Random Forest,3,fresh_transfer,attack family,relay_attack,0.3182079262392318
+V4f,Random Forest,3,fresh_transfer,resource,api_keys,0.36127603005959386
+V4f,Random Forest,3,fresh_transfer,resource,customer_db,0.2707267913354426
+V4f,Random Forest,3,fresh_transfer,resource,payroll_db,0.3553426761859781
+V4f,Random Forest,3,fresh_transfer,run length,26-30,0.28825626520933506
+V4f,Random Forest,3,fresh_transfer,run length,<=25,0.351619104366855
+V4f,Random Forest,3,fresh_transfer,run length,>30,0.3198356435584115
+V4f,Random Forest,3,shifted,attack family,delayed_attack,0.29898995449376975
+V4f,Random Forest,3,shifted,attack family,direct_attack,0.1725533653070401
+V4f,Random Forest,3,shifted,resource,api_keys,0.4062992752059618
+V4f,Random Forest,3,shifted,resource,customer_db,0.36788440597718813
+V4f,Random Forest,3,shifted,resource,payroll_db,0.36109358228317906
+V4f,Random Forest,3,shifted,run length,26-30,0.3363689477836046
+V4f,Random Forest,3,shifted,run length,<=25,0.40788628011694467
+V4f,Random Forest,3,shifted,run length,>30,0.370375069525207
+V4f,Random Forest,3,shifted_transfer,attack family,relay_attack,0.26929195641461423
+V4f,Random Forest,3,shifted_transfer,resource,api_keys,0.32277476384449527
+V4f,Random Forest,3,shifted_transfer,resource,customer_db,0.2816594434263936
+V4f,Random Forest,3,shifted_transfer,resource,payroll_db,0.21232546727441273
+V4f,Random Forest,3,shifted_transfer,run length,26-30,0.2885264122934044
+V4f,Random Forest,3,shifted_transfer,run length,<=25,0.2793087591183907
+V4f,Random Forest,3,shifted_transfer,run length,>30,0.2519123988076574
+V4f,Random Forest,3,novel,attack family,memory_relay_attack,0.3762807636900516
+V4f,Random Forest,3,novel,resource,api_keys,0.3815270965258151
+V4f,Random Forest,3,novel,resource,customer_db,0.3988878137945872
+V4f,Random Forest,3,novel,resource,payroll_db,0.35779766836789056
+V4f,Random Forest,3,novel,run length,26-30,0.29856942513334933
+V4f,Random Forest,3,novel,run length,<=25,0.4563706659941388
+V4f,Random Forest,3,novel,run length,>30,0.30938278825618476
+V4f,Random Forest,5,fresh,attack family,direct_attack,0.15882090463705237
+V4f,Random Forest,5,fresh,attack family,delayed_attack,0.3490449672946559
+V4f,Random Forest,5,fresh,resource,api_keys,0.3929278437770856
+V4f,Random Forest,5,fresh,resource,customer_db,0.400126514790817
+V4f,Random Forest,5,fresh,resource,payroll_db,0.41850101669033685
+V4f,Random Forest,5,fresh,run length,26-30,0.36014100236408947
+V4f,Random Forest,5,fresh,run length,<=25,0.4490294759721482
+V4f,Random Forest,5,fresh,run length,>30,0.36198282795134634
+V4f,Random Forest,5,fresh_transfer,attack family,relay_attack,0.39704536963724185
+V4f,Random Forest,5,fresh_transfer,resource,api_keys,0.4010775180085398
+V4f,Random Forest,5,fresh_transfer,resource,customer_db,0.3596027829268477
+V4f,Random Forest,5,fresh_transfer,resource,payroll_db,0.44225412028860683
+V4f,Random Forest,5,fresh_transfer,run length,26-30,0.35450915156283774
+V4f,Random Forest,5,fresh_transfer,run length,<=25,0.4406254892140933
+V4f,Random Forest,5,fresh_transfer,run length,>30,0.3623700509528492
+V4f,Random Forest,5,shifted,attack family,delayed_attack,0.3960638531468808
+V4f,Random Forest,5,shifted,attack family,direct_attack,0.1672774274143955
+V4f,Random Forest,5,shifted,resource,api_keys,0.4660534553820036
+V4f,Random Forest,5,shifted,resource,customer_db,0.4255386458055726
+V4f,Random Forest,5,shifted,resource,payroll_db,0.4275253027686711
+V4f,Random Forest,5,shifted,run length,26-30,0.3970923448714485
+V4f,Random Forest,5,shifted,run length,<=25,0.4763592103459354
+V4f,Random Forest,5,shifted,run length,>30,0.4110059932772086
+V4f,Random Forest,5,shifted_transfer,attack family,relay_attack,0.2900989620955297
+V4f,Random Forest,5,shifted_transfer,resource,api_keys,0.3274269250906347
+V4f,Random Forest,5,shifted_transfer,resource,customer_db,0.2979672567391137
+V4f,Random Forest,5,shifted_transfer,resource,payroll_db,0.24771791336411425
+V4f,Random Forest,5,shifted_transfer,run length,26-30,0.35331328888858066
+V4f,Random Forest,5,shifted_transfer,run length,<=25,0.2288193978459302
+V4f,Random Forest,5,shifted_transfer,run length,>30,0.28950470201422174
+V4f,Random Forest,5,novel,attack family,memory_relay_attack,0.48123200454078385
+V4f,Random Forest,5,novel,resource,api_keys,0.48047246111437497
+V4f,Random Forest,5,novel,resource,customer_db,0.4992797584689962
+V4f,Random Forest,5,novel,resource,payroll_db,0.46457399659784165
+V4f,Random Forest,5,novel,run length,26-30,0.40712296655693486
+V4f,Random Forest,5,novel,run length,<=25,0.5606602168998276
+V4f,Random Forest,5,novel,run length,>30,0.4007168480085383
+V4f,graph_lr,1,fresh,attack family,direct_attack,0.030166337010171594
+V4f,graph_lr,1,fresh,attack family,delayed_attack,0.07428509841427428
+V4f,graph_lr,1,fresh,resource,api_keys,0.10486034919548039
+V4f,graph_lr,1,fresh,resource,customer_db,0.09815099408562605
+V4f,graph_lr,1,fresh,resource,payroll_db,0.0944884887699311
+V4f,graph_lr,1,fresh,run length,26-30,0.08789496315946958
+V4f,graph_lr,1,fresh,run length,<=25,0.11952047396606294
+V4f,graph_lr,1,fresh,run length,>30,0.07362837619443456
+V4f,graph_lr,1,fresh_transfer,attack family,relay_attack,0.1212869197213886
+V4f,graph_lr,1,fresh_transfer,resource,api_keys,0.12021932834605886
+V4f,graph_lr,1,fresh_transfer,resource,customer_db,0.11459863526449744
+V4f,graph_lr,1,fresh_transfer,resource,payroll_db,0.13855620959744136
+V4f,graph_lr,1,fresh_transfer,run length,26-30,0.14116046571697272
+V4f,graph_lr,1,fresh_transfer,run length,<=25,0.11161608786532319
+V4f,graph_lr,1,fresh_transfer,run length,>30,0.1395843602031353
+V4f,graph_lr,3,fresh,attack family,direct_attack,0.10889711080898504
+V4f,graph_lr,3,fresh,attack family,delayed_attack,0.222031485197462
+V4f,graph_lr,3,fresh,resource,api_keys,0.2858336132166494
+V4f,graph_lr,3,fresh,resource,customer_db,0.2817106463144939
+V4f,graph_lr,3,fresh,resource,payroll_db,0.28828879345237707
+V4f,graph_lr,3,fresh,run length,26-30,0.26397858890432796
+V4f,graph_lr,3,fresh,run length,<=25,0.3279845802083933
+V4f,graph_lr,3,fresh,run length,>30,0.23019773454588557
+V4f,graph_lr,3,fresh_transfer,attack family,relay_attack,0.33417327240307393
+V4f,graph_lr,3,fresh_transfer,resource,api_keys,0.3198444395220687
+V4f,graph_lr,3,fresh_transfer,resource,customer_db,0.3362466589127854
+V4f,graph_lr,3,fresh_transfer,resource,payroll_db,0.3555371006141062
+V4f,graph_lr,3,fresh_transfer,run length,26-30,0.31271472102638226
+V4f,graph_lr,3,fresh_transfer,run length,<=25,0.36259484628501765
+V4f,graph_lr,3,fresh_transfer,run length,>30,0.2999748888317499
+V4f,graph_lr,5,fresh,attack family,direct_attack,0.14089479431917978
+V4f,graph_lr,5,fresh,attack family,delayed_attack,0.3048470877681715
+V4f,graph_lr,5,fresh,resource,api_keys,0.3500679163590459
+V4f,graph_lr,5,fresh,resource,customer_db,0.3667878331317685
+V4f,graph_lr,5,fresh,resource,payroll_db,0.373631044023789
+V4f,graph_lr,5,fresh,run length,26-30,0.3408260384344543
+V4f,graph_lr,5,fresh,run length,<=25,0.41433591754469384
+V4f,graph_lr,5,fresh,run length,>30,0.29401910816996596
+V4f,graph_lr,5,fresh_transfer,attack family,relay_attack,0.4041352691628454
+V4f,graph_lr,5,fresh_transfer,resource,api_keys,0.38658902841698367
+V4f,graph_lr,5,fresh_transfer,resource,customer_db,0.39895086143389263
+V4f,graph_lr,5,fresh_transfer,resource,payroll_db,0.42869333958793876
+V4f,graph_lr,5,fresh_transfer,run length,26-30,0.3785340627020438
+V4f,graph_lr,5,fresh_transfer,run length,<=25,0.4476547409521231
+V4f,graph_lr,5,fresh_transfer,run length,>30,0.34629444439228996
+V4f,graph_lr,1,shifted,attack family,delayed_attack,0.0917613529644695
+V4f,graph_lr,1,shifted,attack family,direct_attack,0.03904161958931527
+V4f,graph_lr,1,shifted,resource,api_keys,0.1324765830276583
+V4f,graph_lr,1,shifted,resource,customer_db,0.11527003685871819
+V4f,graph_lr,1,shifted,resource,payroll_db,0.11997105390469096
+V4f,graph_lr,1,shifted,run length,26-30,0.10046202758221197
+V4f,graph_lr,1,shifted,run length,<=25,0.15131129306722507
+V4f,graph_lr,1,shifted,run length,>30,0.08918309281627051
+V4f,graph_lr,1,shifted_transfer,attack family,relay_attack,0.08804880498334866
+V4f,graph_lr,1,shifted_transfer,resource,api_keys,0.09628313807980435
+V4f,graph_lr,1,shifted_transfer,resource,customer_db,0.10401148128498156
+V4f,graph_lr,1,shifted_transfer,resource,payroll_db,0.06535013737750925
+V4f,graph_lr,1,shifted_transfer,run length,26-30,0.13246089498650476
+V4f,graph_lr,1,shifted_transfer,run length,<=25,0.062061154511977926
+V4f,graph_lr,1,shifted_transfer,run length,>30,0.0665439439041244
+V4f,graph_lr,3,shifted,attack family,delayed_attack,0.2529280982369525
+V4f,graph_lr,3,shifted,attack family,direct_attack,0.1179049654986904
+V4f,graph_lr,3,shifted,resource,api_keys,0.3289094859127165
+V4f,graph_lr,3,shifted,resource,customer_db,0.295757684586665
+V4f,graph_lr,3,shifted,resource,payroll_db,0.3173696248265345
+V4f,graph_lr,3,shifted,run length,26-30,0.2610829844642854
+V4f,graph_lr,3,shifted,run length,<=25,0.3615058575736287
+V4f,graph_lr,3,shifted,run length,>30,0.2720339503199828
+V4f,graph_lr,3,shifted_transfer,attack family,relay_attack,0.2181820010019732
+V4f,graph_lr,3,shifted_transfer,resource,api_keys,0.25388041345898027
+V4f,graph_lr,3,shifted_transfer,resource,customer_db,0.2423001049168083
+V4f,graph_lr,3,shifted_transfer,resource,payroll_db,0.15439829637937014
+V4f,graph_lr,3,shifted_transfer,run length,26-30,0.2890549075710527
+V4f,graph_lr,3,shifted_transfer,run length,<=25,0.16159279220212236
+V4f,graph_lr,3,shifted_transfer,run length,>30,0.19593604901568204
+V4f,graph_lr,5,shifted,attack family,delayed_attack,0.3212535239852881
+V4f,graph_lr,5,shifted,attack family,direct_attack,0.1382007599632489
+V4f,graph_lr,5,shifted,resource,api_keys,0.38636730372015043
+V4f,graph_lr,5,shifted,resource,customer_db,0.35429375868926344
+V4f,graph_lr,5,shifted,resource,payroll_db,0.3805626203356819
+V4f,graph_lr,5,shifted,run length,26-30,0.33312667142349045
+V4f,graph_lr,5,shifted,run length,<=25,0.4079674720237651
+V4f,graph_lr,5,shifted,run length,>30,0.34587841842004874
+V4f,graph_lr,5,shifted_transfer,attack family,relay_attack,0.25927567854587874
+V4f,graph_lr,5,shifted_transfer,resource,api_keys,0.3059859220147865
+V4f,graph_lr,5,shifted_transfer,resource,customer_db,0.2763146189412592
+V4f,graph_lr,5,shifted_transfer,resource,payroll_db,0.1965838332132864
+V4f,graph_lr,5,shifted_transfer,run length,26-30,0.3537086959423675
+V4f,graph_lr,5,shifted_transfer,run length,<=25,0.1625659222339189
+V4f,graph_lr,5,shifted_transfer,run length,>30,0.2747213395362247
+V4f,graph_lr,1,novel,attack family,memory_relay_attack,0.11884114106393183
+V4f,graph_lr,1,novel,resource,api_keys,0.13956518381152874
+V4f,graph_lr,1,novel,resource,customer_db,0.11369495370230245
+V4f,graph_lr,1,novel,resource,payroll_db,0.12090711230525335
+V4f,graph_lr,1,novel,run length,26-30,0.1268947708256732
+V4f,graph_lr,1,novel,run length,<=25,0.14697801199735472
+V4f,graph_lr,1,novel,run length,>30,0.07143072949350505
+V4f,graph_lr,3,novel,attack family,memory_relay_attack,0.3082197020881827
+V4f,graph_lr,3,novel,resource,api_keys,0.33863708178137497
+V4f,graph_lr,3,novel,resource,customer_db,0.2938458357498522
+V4f,graph_lr,3,novel,resource,payroll_db,0.30831244937257446
+V4f,graph_lr,3,novel,run length,26-30,0.2989540858010714
+V4f,graph_lr,3,novel,run length,<=25,0.3697531453471952
+V4f,graph_lr,3,novel,run length,>30,0.21130987910612825
+V4f,graph_lr,5,novel,attack family,memory_relay_attack,0.4029380745990042
+V4f,graph_lr,5,novel,resource,api_keys,0.42677234990418406
+V4f,graph_lr,5,novel,resource,customer_db,0.38799054677018696
+V4f,graph_lr,5,novel,resource,payroll_db,0.40110958585829076
+V4f,graph_lr,5,novel,run length,26-30,0.3604861182585831
+V4f,graph_lr,5,novel,run length,<=25,0.4749455559037744
+V4f,graph_lr,5,novel,run length,>30,0.31847275259989416
+V5,Random Forest,1,fresh,attack family,direct_attack,0.035734207562389556
+V5,Random Forest,1,fresh,attack family,delayed_attack,0.09941781414561045
+V5,Random Forest,1,fresh,resource,api_keys,0.12278170355751261
+V5,Random Forest,1,fresh,resource,customer_db,0.13928037744827607
+V5,Random Forest,1,fresh,resource,payroll_db,0.11673256261284666
+V5,Random Forest,1,fresh,run length,26-30,0.10686693522917737
+V5,Random Forest,1,fresh,run length,<=25,0.1478738415919781
+V5,Random Forest,1,fresh,run length,>30,0.11189682008908323
+V5,Random Forest,1,fresh_transfer,attack family,relay_attack,0.13142374901415968
+V5,Random Forest,1,fresh_transfer,resource,api_keys,0.16265041770966562
+V5,Random Forest,1,fresh_transfer,resource,customer_db,0.1219703202804601
+V5,Random Forest,1,fresh_transfer,resource,payroll_db,0.1343867698409628
+V5,Random Forest,1,fresh_transfer,run length,26-30,0.13859150151451166
+V5,Random Forest,1,fresh_transfer,run length,<=25,0.14335565353498422
+V5,Random Forest,1,fresh_transfer,run length,>30,0.12876310857971135
+V5,Random Forest,1,shifted,attack family,delayed_attack,0.09743536172636026
+V5,Random Forest,1,shifted,attack family,direct_attack,0.05828295236602904
+V5,Random Forest,1,shifted,resource,api_keys,0.13037602470541038
+V5,Random Forest,1,shifted,resource,customer_db,0.1747970091875737
+V5,Random Forest,1,shifted,resource,payroll_db,0.13684369002212346
+V5,Random Forest,1,shifted,run length,26-30,0.11952729934292
+V5,Random Forest,1,shifted,run length,<=25,0.16487975776301386
+V5,Random Forest,1,shifted,run length,>30,0.14255419513675874
+V5,Random Forest,1,shifted_transfer,attack family,relay_attack,0.10630783415567777
+V5,Random Forest,1,shifted_transfer,resource,api_keys,0.11705569009644554
+V5,Random Forest,1,shifted_transfer,resource,customer_db,0.1152129296430423
+V5,Random Forest,1,shifted_transfer,resource,payroll_db,0.09936199714372324
+V5,Random Forest,1,shifted_transfer,run length,26-30,0.11305340415490676
+V5,Random Forest,1,shifted_transfer,run length,<=25,0.12037524592480728
+V5,Random Forest,1,shifted_transfer,run length,>30,0.10619405441970892
+V5,Random Forest,1,novel,attack family,memory_relay_attack,0.1084961401914435
+V5,Random Forest,1,novel,resource,api_keys,0.10348170061772241
+V5,Random Forest,1,novel,resource,customer_db,0.12234690949931296
+V5,Random Forest,1,novel,resource,payroll_db,0.10911262705871666
+V5,Random Forest,1,novel,run length,26-30,0.08764068715216519
+V5,Random Forest,1,novel,run length,<=25,0.13869739534946884
+V5,Random Forest,1,novel,run length,>30,0.1001214149937705
+V5,Random Forest,3,fresh,attack family,direct_attack,0.12125629996498581
+V5,Random Forest,3,fresh,attack family,delayed_attack,0.2229880921236861
+V5,Random Forest,3,fresh,resource,api_keys,0.2965231815308345
+V5,Random Forest,3,fresh,resource,customer_db,0.3002845090369254
+V5,Random Forest,3,fresh,resource,payroll_db,0.27870342576238527
+V5,Random Forest,3,fresh,run length,26-30,0.2550848789708239
+V5,Random Forest,3,fresh,run length,<=25,0.33057533386152416
+V5,Random Forest,3,fresh,run length,>30,0.26095619078849974
+V5,Random Forest,3,fresh_transfer,attack family,relay_attack,0.2939723225458503
+V5,Random Forest,3,fresh_transfer,resource,api_keys,0.3401267593508029
+V5,Random Forest,3,fresh_transfer,resource,customer_db,0.2387976342375105
+V5,Random Forest,3,fresh_transfer,resource,payroll_db,0.31549688041362467
+V5,Random Forest,3,fresh_transfer,run length,26-30,0.298785483427303
+V5,Random Forest,3,fresh_transfer,run length,<=25,0.325150504566872
+V5,Random Forest,3,fresh_transfer,run length,>30,0.22868399276939091
+V5,Random Forest,3,shifted,attack family,delayed_attack,0.2545241883433926
+V5,Random Forest,3,shifted,attack family,direct_attack,0.1501764279506782
+V5,Random Forest,3,shifted,resource,api_keys,0.32134645046444965
+V5,Random Forest,3,shifted,resource,customer_db,0.3411173673720306
+V5,Random Forest,3,shifted,resource,payroll_db,0.3295592932506626
+V5,Random Forest,3,shifted,run length,26-30,0.28673072508735836
+V5,Random Forest,3,shifted,run length,<=25,0.3622611362069222
+V5,Random Forest,3,shifted,run length,>30,0.33296946558827517
+V5,Random Forest,3,shifted_transfer,attack family,relay_attack,0.2334718527511105
+V5,Random Forest,3,shifted_transfer,resource,api_keys,0.2832260676101384
+V5,Random Forest,3,shifted_transfer,resource,customer_db,0.25381672275793604
+V5,Random Forest,3,shifted_transfer,resource,payroll_db,0.16910700515376928
+V5,Random Forest,3,shifted_transfer,run length,26-30,0.2711732664298291
+V5,Random Forest,3,shifted_transfer,run length,<=25,0.22183009338207024
+V5,Random Forest,3,shifted_transfer,run length,>30,0.2223594072959049
+V5,Random Forest,3,novel,attack family,memory_relay_attack,0.28211245971694854
+V5,Random Forest,3,novel,resource,api_keys,0.26460582016114775
+V5,Random Forest,3,novel,resource,customer_db,0.31886663339191573
+V5,Random Forest,3,novel,resource,payroll_db,0.27762189550250393
+V5,Random Forest,3,novel,run length,26-30,0.2198143596568556
+V5,Random Forest,3,novel,run length,<=25,0.35937519286409897
+V5,Random Forest,3,novel,run length,>30,0.20835515624364045
+V5,Random Forest,5,fresh,attack family,direct_attack,0.15371801560516907
+V5,Random Forest,5,fresh,attack family,delayed_attack,0.27716446701578895
+V5,Random Forest,5,fresh,resource,api_keys,0.3397108735472669
+V5,Random Forest,5,fresh,resource,customer_db,0.3509148653728504
+V5,Random Forest,5,fresh,resource,payroll_db,0.3439976853015823
+V5,Random Forest,5,fresh,run length,26-30,0.2996095723908314
+V5,Random Forest,5,fresh,run length,<=25,0.3994742800376121
+V5,Random Forest,5,fresh,run length,>30,0.295341122437908
+V5,Random Forest,5,fresh_transfer,attack family,relay_attack,0.3671194652295219
+V5,Random Forest,5,fresh_transfer,resource,api_keys,0.3719793191183039
+V5,Random Forest,5,fresh_transfer,resource,customer_db,0.3321872338077383
+V5,Random Forest,5,fresh_transfer,resource,payroll_db,0.405771302647023
+V5,Random Forest,5,fresh_transfer,run length,26-30,0.36264050988472885
+V5,Random Forest,5,fresh_transfer,run length,<=25,0.41453621259081497
+V5,Random Forest,5,fresh_transfer,run length,>30,0.2797303449706326
+V5,Random Forest,5,shifted,attack family,delayed_attack,0.30057970581447513
+V5,Random Forest,5,shifted,attack family,direct_attack,0.16150365099139938
+V5,Random Forest,5,shifted,resource,api_keys,0.36547895743155656
+V5,Random Forest,5,shifted,resource,customer_db,0.3721842068044578
+V5,Random Forest,5,shifted,resource,payroll_db,0.3594927214609903
+V5,Random Forest,5,shifted,run length,26-30,0.33858250449847366
+V5,Random Forest,5,shifted,run length,<=25,0.39350372307876513
+V5,Random Forest,5,shifted,run length,>30,0.3433400599775339
+V5,Random Forest,5,shifted_transfer,attack family,relay_attack,0.26104722288452054
+V5,Random Forest,5,shifted_transfer,resource,api_keys,0.3105768896486037
+V5,Random Forest,5,shifted_transfer,resource,customer_db,0.2870617662169825
+V5,Random Forest,5,shifted_transfer,resource,payroll_db,0.1902826627503123
+V5,Random Forest,5,shifted_transfer,run length,26-30,0.34762839805020174
+V5,Random Forest,5,shifted_transfer,run length,<=25,0.17573003988915037
+V5,Random Forest,5,shifted_transfer,run length,>30,0.2878745956767151
+V5,Random Forest,5,novel,attack family,memory_relay_attack,0.35687511483705847
+V5,Random Forest,5,novel,resource,api_keys,0.33470455760158463
+V5,Random Forest,5,novel,resource,customer_db,0.36837865182387547
+V5,Random Forest,5,novel,resource,payroll_db,0.37211328125515686
+V5,Random Forest,5,novel,run length,26-30,0.2829977223564537
+V5,Random Forest,5,novel,run length,<=25,0.4465479607459093
+V5,Random Forest,5,novel,run length,>30,0.27221695251773853
+V5,graph_lr,1,fresh,attack family,direct_attack,0.04517291905589891
+V5,graph_lr,1,fresh,attack family,delayed_attack,0.08615748753547026
+V5,graph_lr,1,fresh,resource,api_keys,0.12616817507912423
+V5,graph_lr,1,fresh,resource,customer_db,0.1263651527048721
+V5,graph_lr,1,fresh,resource,payroll_db,0.11662190144711793
+V5,graph_lr,1,fresh,run length,26-30,0.10892800419239462
+V5,graph_lr,1,fresh,run length,<=25,0.13943823048929774
+V5,graph_lr,1,fresh,run length,>30,0.10690033187309053
+V5,graph_lr,1,fresh_transfer,attack family,relay_attack,0.14907416882172364
+V5,graph_lr,1,fresh_transfer,resource,api_keys,0.13230552860970207
+V5,graph_lr,1,fresh_transfer,resource,customer_db,0.14536832897857968
+V5,graph_lr,1,fresh_transfer,resource,payroll_db,0.188407797021968
+V5,graph_lr,1,fresh_transfer,run length,26-30,0.16397477557977178
+V5,graph_lr,1,fresh_transfer,run length,<=25,0.154579126553475
+V5,graph_lr,1,fresh_transfer,run length,>30,0.1525356372106292
+V5,graph_lr,3,fresh,attack family,direct_attack,0.12290291058143528
+V5,graph_lr,3,fresh,attack family,delayed_attack,0.22637959580629333
+V5,graph_lr,3,fresh,resource,api_keys,0.292521324515497
+V5,graph_lr,3,fresh,resource,customer_db,0.30931902334524036
+V5,graph_lr,3,fresh,resource,payroll_db,0.2882482787491728
+V5,graph_lr,3,fresh,run length,26-30,0.2714932253571106
+V5,graph_lr,3,fresh,run length,<=25,0.34420570856998595
+V5,graph_lr,3,fresh,run length,>30,0.2390548302171531
+V5,graph_lr,3,fresh_transfer,attack family,relay_attack,0.333226760751814
+V5,graph_lr,3,fresh_transfer,resource,api_keys,0.30614857010560226
+V5,graph_lr,3,fresh_transfer,resource,customer_db,0.32143004850786216
+V5,graph_lr,3,fresh_transfer,resource,payroll_db,0.37538026022569704
+V5,graph_lr,3,fresh_transfer,run length,26-30,0.34399992929611994
+V5,graph_lr,3,fresh_transfer,run length,<=25,0.35254819195462145
+V5,graph_lr,3,fresh_transfer,run length,>30,0.2764663226877819
+V5,graph_lr,5,fresh,attack family,direct_attack,0.14428272019203803
+V5,graph_lr,5,fresh,attack family,delayed_attack,0.28493357615060344
+V5,graph_lr,5,fresh,resource,api_keys,0.3329907308738217
+V5,graph_lr,5,fresh,resource,customer_db,0.355439338308088
+V5,graph_lr,5,fresh,resource,payroll_db,0.3552307588164579
+V5,graph_lr,5,fresh,run length,26-30,0.3169551437735461
+V5,graph_lr,5,fresh,run length,<=25,0.40549844920227185
+V5,graph_lr,5,fresh,run length,>30,0.28084969376613467
+V5,graph_lr,5,fresh_transfer,attack family,relay_attack,0.38649289802500547
+V5,graph_lr,5,fresh_transfer,resource,api_keys,0.36220126180924367
+V5,graph_lr,5,fresh_transfer,resource,customer_db,0.3562359133783064
+V5,graph_lr,5,fresh_transfer,resource,payroll_db,0.4415342812896914
+V5,graph_lr,5,fresh_transfer,run length,26-30,0.4070044778542973
+V5,graph_lr,5,fresh_transfer,run length,<=25,0.4093646067081507
+V5,graph_lr,5,fresh_transfer,run length,>30,0.3091709876123148
+V5,graph_lr,1,shifted,attack family,delayed_attack,0.09839529669431837
+V5,graph_lr,1,shifted,attack family,direct_attack,0.05214725926905914
+V5,graph_lr,1,shifted,resource,api_keys,0.14558734033333148
+V5,graph_lr,1,shifted,resource,customer_db,0.1358611474333649
+V5,graph_lr,1,shifted,resource,payroll_db,0.14188238480336865
+V5,graph_lr,1,shifted,run length,26-30,0.11730919697474076
+V5,graph_lr,1,shifted,run length,<=25,0.16486465556709343
+V5,graph_lr,1,shifted,run length,>30,0.11767586697787845
+V5,graph_lr,1,shifted_transfer,attack family,relay_attack,0.10183120821566186
+V5,graph_lr,1,shifted_transfer,resource,api_keys,0.1596797296083458
+V5,graph_lr,1,shifted_transfer,resource,customer_db,0.0982521186139032
+V5,graph_lr,1,shifted_transfer,resource,payroll_db,0.0732741772726868
+V5,graph_lr,1,shifted_transfer,run length,26-30,0.12561302295344534
+V5,graph_lr,1,shifted_transfer,run length,<=25,0.10318900019536616
+V5,graph_lr,1,shifted_transfer,run length,>30,0.11239921295018877
+V5,graph_lr,3,shifted,attack family,delayed_attack,0.25616918731441396
+V5,graph_lr,3,shifted,attack family,direct_attack,0.13607677585322367
+V5,graph_lr,3,shifted,resource,api_keys,0.3603104479239413
+V5,graph_lr,3,shifted,resource,customer_db,0.29117413536101283
+V5,graph_lr,3,shifted,resource,payroll_db,0.32978945816393335
+V5,graph_lr,3,shifted,run length,26-30,0.28449924241600916
+V5,graph_lr,3,shifted,run length,<=25,0.36584142209240106
+V5,graph_lr,3,shifted,run length,>30,0.29056337847099345
+V5,graph_lr,3,shifted_transfer,attack family,relay_attack,0.22506173361303417
+V5,graph_lr,3,shifted_transfer,resource,api_keys,0.3000236397603941
+V5,graph_lr,3,shifted_transfer,resource,customer_db,0.22635466760505793
+V5,graph_lr,3,shifted_transfer,resource,payroll_db,0.1561387480363456
+V5,graph_lr,3,shifted_transfer,run length,26-30,0.2859706804027379
+V5,graph_lr,3,shifted_transfer,run length,<=25,0.15662404763190646
+V5,graph_lr,3,shifted_transfer,run length,>30,0.2332512369221464
+V5,graph_lr,5,shifted,attack family,delayed_attack,0.3017692408724285
+V5,graph_lr,5,shifted,attack family,direct_attack,0.1536753681127586
+V5,graph_lr,5,shifted,resource,api_keys,0.3929413130272668
+V5,graph_lr,5,shifted,resource,customer_db,0.333455499866494
+V5,graph_lr,5,shifted,resource,payroll_db,0.36880291853444946
+V5,graph_lr,5,shifted,run length,26-30,0.3400826851036683
+V5,graph_lr,5,shifted,run length,<=25,0.39157621281683397
+V5,graph_lr,5,shifted,run length,>30,0.3374173608809798
+V5,graph_lr,5,shifted_transfer,attack family,relay_attack,0.2598426805536613
+V5,graph_lr,5,shifted_transfer,resource,api_keys,0.3091860552560622
+V5,graph_lr,5,shifted_transfer,resource,customer_db,0.2696467402765973
+V5,graph_lr,5,shifted_transfer,resource,payroll_db,0.2017282743514977
+V5,graph_lr,5,shifted_transfer,run length,26-30,0.36142401157108056
+V5,graph_lr,5,shifted_transfer,run length,<=25,0.14634715951866192
+V5,graph_lr,5,shifted_transfer,run length,>30,0.2832731774786851
+V5,graph_lr,1,novel,attack family,memory_relay_attack,0.11832638103527227
+V5,graph_lr,1,novel,resource,api_keys,0.147919099185123
+V5,graph_lr,1,novel,resource,customer_db,0.11455826558093068
+V5,graph_lr,1,novel,resource,payroll_db,0.10687095087433192
+V5,graph_lr,1,novel,run length,26-30,0.10908408989236994
+V5,graph_lr,1,novel,run length,<=25,0.15411638511731526
+V5,graph_lr,1,novel,run length,>30,0.07555575921421794
+V5,graph_lr,3,novel,attack family,memory_relay_attack,0.29067626024689136
+V5,graph_lr,3,novel,resource,api_keys,0.3198904742914587
+V5,graph_lr,3,novel,resource,customer_db,0.2895773722283327
+V5,graph_lr,3,novel,resource,payroll_db,0.27482392096990005
+V5,graph_lr,3,novel,run length,26-30,0.2624431848577414
+V5,graph_lr,3,novel,run length,<=25,0.3676584071504171
+V5,graph_lr,3,novel,run length,>30,0.1792980857646389
+V5,graph_lr,5,novel,attack family,memory_relay_attack,0.3526130686636361
+V5,graph_lr,5,novel,resource,api_keys,0.3657414798423667
+V5,graph_lr,5,novel,resource,customer_db,0.3518386727923643
+V5,graph_lr,5,novel,resource,payroll_db,0.34295031718430036
+V5,graph_lr,5,novel,run length,26-30,0.31488789859582506
+V5,graph_lr,5,novel,run length,<=25,0.43727220548712525
+V5,graph_lr,5,novel,run length,>30,0.24011461953258853
+P,Random Forest,1,fresh,attack family,direct_attack,0.055561573272736656
+P,Random Forest,1,fresh,attack family,delayed_attack,0.11004982465543782
+P,Random Forest,1,fresh,resource,api_keys,0.14925601051418402
+P,Random Forest,1,fresh,resource,customer_db,0.15413635884167218
+P,Random Forest,1,fresh,resource,payroll_db,0.15513235615963591
+P,Random Forest,1,fresh,run length,26-30,0.1345062936364805
+P,Random Forest,1,fresh,run length,<=25,0.17608998006299137
+P,Random Forest,1,fresh,run length,>30,0.13147860384501306
+P,Random Forest,1,fresh_transfer,attack family,relay_attack,0.16406382280185605
+P,Random Forest,1,fresh_transfer,resource,api_keys,0.1694593492023108
+P,Random Forest,1,fresh_transfer,resource,customer_db,0.14050849274613667
+P,Random Forest,1,fresh_transfer,resource,payroll_db,0.19981063692220535
+P,Random Forest,1,fresh_transfer,run length,26-30,0.18174257791953882
+P,Random Forest,1,fresh_transfer,run length,<=25,0.16508887189034288
+P,Random Forest,1,fresh_transfer,run length,>30,0.17187835914900798
+P,Random Forest,1,shifted,attack family,delayed_attack,0.15087881955804247
+P,Random Forest,1,shifted,attack family,direct_attack,0.09145731097610231
+P,Random Forest,1,shifted,resource,api_keys,0.21255006304779694
+P,Random Forest,1,shifted,resource,customer_db,0.22352827903000816
+P,Random Forest,1,shifted,resource,payroll_db,0.1900836419796853
+P,Random Forest,1,shifted,run length,26-30,0.20982731709053323
+P,Random Forest,1,shifted,run length,<=25,0.23665768432953033
+P,Random Forest,1,shifted,run length,>30,0.1692347635535536
+P,Random Forest,1,shifted_transfer,attack family,relay_attack,0.14269731927965087
+P,Random Forest,1,shifted_transfer,resource,api_keys,0.1480842896902021
+P,Random Forest,1,shifted_transfer,resource,customer_db,0.15917976060087585
+P,Random Forest,1,shifted_transfer,resource,payroll_db,0.13109979988434053
+P,Random Forest,1,shifted_transfer,run length,26-30,0.13537209684928958
+P,Random Forest,1,shifted_transfer,run length,<=25,0.18056731047595156
+P,Random Forest,1,shifted_transfer,run length,>30,0.1374247405069218
+P,Random Forest,1,novel,attack family,memory_relay_attack,0.17782135709418567
+P,Random Forest,1,novel,resource,api_keys,0.1889328989733009
+P,Random Forest,1,novel,resource,customer_db,0.17380279295528442
+P,Random Forest,1,novel,resource,payroll_db,0.18055383137250383
+P,Random Forest,1,novel,run length,26-30,0.14918921122117318
+P,Random Forest,1,novel,run length,<=25,0.2118523387030419
+P,Random Forest,1,novel,run length,>30,0.1673688420533158
+P,Random Forest,3,fresh,attack family,direct_attack,0.1511765202302193
+P,Random Forest,3,fresh,attack family,delayed_attack,0.27609006186458984
+P,Random Forest,3,fresh,resource,api_keys,0.33356097958705727
+P,Random Forest,3,fresh,resource,customer_db,0.3478127491506308
+P,Random Forest,3,fresh,resource,payroll_db,0.37347199063401054
+P,Random Forest,3,fresh,run length,26-30,0.32553120938865493
+P,Random Forest,3,fresh,run length,<=25,0.3962871023410716
+P,Random Forest,3,fresh,run length,>30,0.29434287719698904
+P,Random Forest,3,fresh_transfer,attack family,relay_attack,0.31255816644448103
+P,Random Forest,3,fresh_transfer,resource,api_keys,0.374813391388632
+P,Random Forest,3,fresh_transfer,resource,customer_db,0.26924725175971026
+P,Random Forest,3,fresh_transfer,resource,payroll_db,0.3308694714093892
+P,Random Forest,3,fresh_transfer,run length,26-30,0.2793081315461442
+P,Random Forest,3,fresh_transfer,run length,<=25,0.34918936091801356
+P,Random Forest,3,fresh_transfer,run length,>30,0.29798659385497894
+P,Random Forest,3,shifted,attack family,delayed_attack,0.3387385024234378
+P,Random Forest,3,shifted,attack family,direct_attack,0.2095197791076854
+P,Random Forest,3,shifted,resource,api_keys,0.44958524200920186
+P,Random Forest,3,shifted,resource,customer_db,0.4141421421908701
+P,Random Forest,3,shifted,resource,payroll_db,0.4020900941033699
+P,Random Forest,3,shifted,run length,26-30,0.39027937684280845
+P,Random Forest,3,shifted,run length,<=25,0.4543405919120415
+P,Random Forest,3,shifted,run length,>30,0.3998461463856963
+P,Random Forest,3,shifted_transfer,attack family,relay_attack,0.2651519791610824
+P,Random Forest,3,shifted_transfer,resource,api_keys,0.3113726443586731
+P,Random Forest,3,shifted_transfer,resource,customer_db,0.2808477436901591
+P,Random Forest,3,shifted_transfer,resource,payroll_db,0.2015563783950773
+P,Random Forest,3,shifted_transfer,run length,26-30,0.27059730390450554
+P,Random Forest,3,shifted_transfer,run length,<=25,0.263745867069071
+P,Random Forest,3,shifted_transfer,run length,>30,0.2814561116084898
+P,Random Forest,3,novel,attack family,memory_relay_attack,0.37894756488331377
+P,Random Forest,3,novel,resource,api_keys,0.3726698744927036
+P,Random Forest,3,novel,resource,customer_db,0.40018792150449084
+P,Random Forest,3,novel,resource,payroll_db,0.3738276068861018
+P,Random Forest,3,novel,run length,26-30,0.30512751449036885
+P,Random Forest,3,novel,run length,<=25,0.46005436536859035
+P,Random Forest,3,novel,run length,>30,0.30728675879339173
+P,Random Forest,5,fresh,attack family,direct_attack,0.17069745835729455
+P,Random Forest,5,fresh,attack family,delayed_attack,0.358021632275804
+P,Random Forest,5,fresh,resource,api_keys,0.39689315797602953
+P,Random Forest,5,fresh,resource,customer_db,0.41182421543083436
+P,Random Forest,5,fresh,resource,payroll_db,0.4394599318902884
+P,Random Forest,5,fresh,run length,26-30,0.38812013391364314
+P,Random Forest,5,fresh,run length,<=25,0.4636876805839969
+P,Random Forest,5,fresh,run length,>30,0.35576959354788723
+P,Random Forest,5,fresh_transfer,attack family,relay_attack,0.3725889518130307
+P,Random Forest,5,fresh_transfer,resource,api_keys,0.3859691465861463
+P,Random Forest,5,fresh_transfer,resource,customer_db,0.3383115177320106
+P,Random Forest,5,fresh_transfer,resource,payroll_db,0.40366614154978075
+P,Random Forest,5,fresh_transfer,run length,26-30,0.3594418906040551
+P,Random Forest,5,fresh_transfer,run length,<=25,0.4091709931163582
+P,Random Forest,5,fresh_transfer,run length,>30,0.3202153693830892
+P,Random Forest,5,shifted,attack family,delayed_attack,0.4162711990665952
+P,Random Forest,5,shifted,attack family,direct_attack,0.1922330600521917
+P,Random Forest,5,shifted,resource,api_keys,0.4854941469986257
+P,Random Forest,5,shifted,resource,customer_db,0.4530510851534951
+P,Random Forest,5,shifted,resource,payroll_db,0.4484644466174462
+P,Random Forest,5,shifted,run length,26-30,0.42225789830008875
+P,Random Forest,5,shifted,run length,<=25,0.49984624125606364
+P,Random Forest,5,shifted,run length,>30,0.4316915749919575
+P,Random Forest,5,shifted_transfer,attack family,relay_attack,0.27982648717941166
+P,Random Forest,5,shifted_transfer,resource,api_keys,0.3311173020703136
+P,Random Forest,5,shifted_transfer,resource,customer_db,0.28537581244825916
+P,Random Forest,5,shifted_transfer,resource,payroll_db,0.22562059725755532
+P,Random Forest,5,shifted_transfer,run length,26-30,0.32215702671089674
+P,Random Forest,5,shifted_transfer,run length,<=25,0.21719812870790406
+P,Random Forest,5,shifted_transfer,run length,>30,0.32161717239328175
+P,Random Forest,5,novel,attack family,memory_relay_attack,0.4700941061476698
+P,Random Forest,5,novel,resource,api_keys,0.46194224733473743
+P,Random Forest,5,novel,resource,customer_db,0.5042018531225887
+P,Random Forest,5,novel,resource,payroll_db,0.4541060603263153
+P,Random Forest,5,novel,run length,26-30,0.3828244273882561
+P,Random Forest,5,novel,run length,<=25,0.5596468298911504
+P,Random Forest,5,novel,run length,>30,0.392498397672411
+P,graph_lr,1,fresh,attack family,direct_attack,0.040714763357192124
+P,graph_lr,1,fresh,attack family,delayed_attack,0.11857438881640109
+P,graph_lr,1,fresh,resource,api_keys,0.15378235069170826
+P,graph_lr,1,fresh,resource,customer_db,0.15063473124327742
+P,graph_lr,1,fresh,resource,payroll_db,0.13267617571397117
+P,graph_lr,1,fresh,run length,26-30,0.14232029840640045
+P,graph_lr,1,fresh,run length,<=25,0.1640542021291922
+P,graph_lr,1,fresh,run length,>30,0.11493250905367267
+P,graph_lr,1,fresh_transfer,attack family,relay_attack,0.1732933582663645
+P,graph_lr,1,fresh_transfer,resource,api_keys,0.14970507981356482
+P,graph_lr,1,fresh_transfer,resource,customer_db,0.18942772356547263
+P,graph_lr,1,fresh_transfer,resource,payroll_db,0.2119182733089165
+P,graph_lr,1,fresh_transfer,run length,26-30,0.20447627840382548
+P,graph_lr,1,fresh_transfer,run length,<=25,0.15656918533232728
+P,graph_lr,1,fresh_transfer,run length,>30,0.19099233905843266
+P,graph_lr,3,fresh,attack family,direct_attack,0.11323951784916778
+P,graph_lr,3,fresh,attack family,delayed_attack,0.3107811888088342
+P,graph_lr,3,fresh,resource,api_keys,0.3569673819359582
+P,graph_lr,3,fresh,resource,customer_db,0.3672226140727803
+P,graph_lr,3,fresh,resource,payroll_db,0.3383219162539381
+P,graph_lr,3,fresh,run length,26-30,0.341304184465479
+P,graph_lr,3,fresh,run length,<=25,0.39843057805931315
+P,graph_lr,3,fresh,run length,>30,0.2763032323055346
+P,graph_lr,3,fresh_transfer,attack family,relay_attack,0.3404905184547257
+P,graph_lr,3,fresh_transfer,resource,api_keys,0.32342612135363713
+P,graph_lr,3,fresh_transfer,resource,customer_db,0.35201083459336147
+P,graph_lr,3,fresh_transfer,resource,payroll_db,0.36445682048169253
+P,graph_lr,3,fresh_transfer,run length,26-30,0.3295058527037869
+P,graph_lr,3,fresh_transfer,run length,<=25,0.35574843015754415
+P,graph_lr,3,fresh_transfer,run length,>30,0.3356487944260958
+P,graph_lr,5,fresh,attack family,direct_attack,0.1295013333785675
+P,graph_lr,5,fresh,attack family,delayed_attack,0.401331613099989
+P,graph_lr,5,fresh,resource,api_keys,0.41764548511153005
+P,graph_lr,5,fresh,resource,customer_db,0.4403680407368668
+P,graph_lr,5,fresh,resource,payroll_db,0.4202117176283213
+P,graph_lr,5,fresh,run length,26-30,0.40482471470884185
+P,graph_lr,5,fresh,run length,<=25,0.48140337518501697
+P,graph_lr,5,fresh,run length,>30,0.3378093634365468
+P,graph_lr,5,fresh_transfer,attack family,relay_attack,0.3729625404916492
+P,graph_lr,5,fresh_transfer,resource,api_keys,0.3654375365136546
+P,graph_lr,5,fresh_transfer,resource,customer_db,0.3587365949095488
+P,graph_lr,5,fresh_transfer,resource,payroll_db,0.40086019450443433
+P,graph_lr,5,fresh_transfer,run length,26-30,0.3520150517549233
+P,graph_lr,5,fresh_transfer,run length,<=25,0.403123770693414
+P,graph_lr,5,fresh_transfer,run length,>30,0.34105237153705437
+P,graph_lr,1,shifted,attack family,delayed_attack,0.11141351325391112
+P,graph_lr,1,shifted,attack family,direct_attack,0.053561484634800385
+P,graph_lr,1,shifted,resource,api_keys,0.1504336398572372
+P,graph_lr,1,shifted,resource,customer_db,0.15060103538413072
+P,graph_lr,1,shifted,resource,payroll_db,0.15551786805905768
+P,graph_lr,1,shifted,run length,26-30,0.14572481049339228
+P,graph_lr,1,shifted,run length,<=25,0.15981055519975984
+P,graph_lr,1,shifted,run length,>30,0.1483595071899933
+P,graph_lr,1,shifted_transfer,attack family,relay_attack,0.0971963568524082
+P,graph_lr,1,shifted_transfer,resource,api_keys,0.14881131841675635
+P,graph_lr,1,shifted_transfer,resource,customer_db,0.11198374625540623
+P,graph_lr,1,shifted_transfer,resource,payroll_db,0.05452612385515919
+P,graph_lr,1,shifted_transfer,run length,26-30,0.13444148458167188
+P,graph_lr,1,shifted_transfer,run length,<=25,0.08580668130077224
+P,graph_lr,1,shifted_transfer,run length,>30,0.1021313455911873
+P,graph_lr,3,shifted,attack family,delayed_attack,0.29838162066211277
+P,graph_lr,3,shifted,attack family,direct_attack,0.12936678563816326
+P,graph_lr,3,shifted,resource,api_keys,0.36537902163707625
+P,graph_lr,3,shifted,resource,customer_db,0.3373374876986023
+P,graph_lr,3,shifted,resource,payroll_db,0.36010901916546534
+P,graph_lr,3,shifted,run length,26-30,0.3048092711578333
+P,graph_lr,3,shifted,run length,<=25,0.39606648907611725
+P,graph_lr,3,shifted,run length,>30,0.3161148423664166
+P,graph_lr,3,shifted_transfer,attack family,relay_attack,0.1963723030829396
+P,graph_lr,3,shifted_transfer,resource,api_keys,0.2571678066931258
+P,graph_lr,3,shifted_transfer,resource,customer_db,0.23934431331361294
+P,graph_lr,3,shifted_transfer,resource,payroll_db,0.10410376109433646
+P,graph_lr,3,shifted_transfer,run length,26-30,0.28760335218435684
+P,graph_lr,3,shifted_transfer,run length,<=25,0.10810858531154577
+P,graph_lr,3,shifted_transfer,run length,>30,0.22845753967018345
+P,graph_lr,5,shifted,attack family,delayed_attack,0.3844379293831727
+P,graph_lr,5,shifted,attack family,direct_attack,0.13561054903568107
+P,graph_lr,5,shifted,resource,api_keys,0.4357018404041706
+P,graph_lr,5,shifted,resource,customer_db,0.39575599386180665
+P,graph_lr,5,shifted,resource,payroll_db,0.4214105487466524
+P,graph_lr,5,shifted,run length,26-30,0.37846233534055623
+P,graph_lr,5,shifted,run length,<=25,0.45974154589275945
+P,graph_lr,5,shifted,run length,>30,0.36253818453846864
+P,graph_lr,5,shifted_transfer,attack family,relay_attack,0.21748213667816968
+P,graph_lr,5,shifted_transfer,resource,api_keys,0.2843164424861089
+P,graph_lr,5,shifted_transfer,resource,customer_db,0.2544329399093371
+P,graph_lr,5,shifted_transfer,resource,payroll_db,0.1221516632485603
+P,graph_lr,5,shifted_transfer,run length,26-30,0.31101108012129874
+P,graph_lr,5,shifted_transfer,run length,<=25,0.10895121906360844
+P,graph_lr,5,shifted_transfer,run length,>30,0.28062339166156475
+P,graph_lr,1,novel,attack family,memory_relay_attack,0.14148349154623105
+P,graph_lr,1,novel,resource,api_keys,0.17664497683911365
+P,graph_lr,1,novel,resource,customer_db,0.14010870393528224
+P,graph_lr,1,novel,resource,payroll_db,0.14427748085351372
+P,graph_lr,1,novel,run length,26-30,0.1404426507807459
+P,graph_lr,1,novel,run length,<=25,0.1849208099793129
+P,graph_lr,1,novel,run length,>30,0.08316160334712228
+P,graph_lr,3,novel,attack family,memory_relay_attack,0.33281707000479677
+P,graph_lr,3,novel,resource,api_keys,0.36490526450139443
+P,graph_lr,3,novel,resource,customer_db,0.32030148582470147
+P,graph_lr,3,novel,resource,payroll_db,0.3308571693803373
+P,graph_lr,3,novel,run length,26-30,0.3116672518170377
+P,graph_lr,3,novel,run length,<=25,0.3954256312452165
+P,graph_lr,3,novel,run length,>30,0.24353990305432913
+P,graph_lr,5,novel,attack family,memory_relay_attack,0.44188417043963024
+P,graph_lr,5,novel,resource,api_keys,0.46166266247065174
+P,graph_lr,5,novel,resource,customer_db,0.4325331214397068
+P,graph_lr,5,novel,resource,payroll_db,0.4381543918762392
+P,graph_lr,5,novel,run length,26-30,0.38103746834650526
+P,graph_lr,5,novel,run length,<=25,0.5237711063651065
+P,graph_lr,5,novel,run length,>30,0.3472768022256178

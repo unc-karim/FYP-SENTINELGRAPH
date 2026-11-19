@@ -1,0 +1,3 @@
+block,feature,reason
+memory operations (v5),graphv5__memory_write_actions,duplicate of graph__relation_WROTE_TO_count
+armed egress (v5),graphv5__armed_blocked_egress,duplicate of graphv5__armed_egress_attempts

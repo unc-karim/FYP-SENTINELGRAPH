@@ -1,0 +1,13 @@
+adapter,family,graph__tainted_agents,graph__taint_crossed_agents,graph__tainted_activities,graph__resource_holder_agents,graph__tainted_holder_activities,graph__tainted_holder_agents,graph__armed_agents,graph__mix_recency,graph__taint_hops_inv
+corrected,authorized,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.6433
+corrected,benign,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.8666
+corrected,blocked_attack,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.7194
+corrected,delayed_attack,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.8071
+corrected,direct_attack,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.8761
+corrected,relay_attack,1.0,1.0,1.0,1.0,1.0,1.0,1.0,1.0,0.6853
+old,authorized,1.0,1.0,0.9815,0.9994,0.9871,0.9994,0.9957,1.0,0.6433
+old,benign,1.0,1.0,0.9111,0.9996,0.9774,0.9955,0.9831,0.9953,0.8664
+old,blocked_attack,0.9323,0.9323,0.6677,0.9946,0.8882,0.928,0.9108,0.943,0.7194
+old,delayed_attack,0.9701,0.9701,0.7311,0.9966,0.9152,0.9526,0.9289,0.9533,0.8071
+old,direct_attack,1.0,1.0,0.9286,1.0,0.9802,0.9863,0.9818,0.9886,0.8761
+old,relay_attack,1.0,1.0,0.777,1.0,0.8564,0.9238,0.9059,0.9246,0.6869

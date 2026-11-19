@@ -1,0 +1,49 @@
+{
+ "rows": {
+  "fresh": 64030,
+  "fresh_transfer": 15243,
+  "shifted": 63870,
+  "shifted_transfer": 15530,
+  "novel": 35835
+ },
+ "compromises": {
+  "fresh": 657,
+  "fresh_transfer": 210,
+  "shifted": 629,
+  "shifted_transfer": 135,
+  "novel": 406
+ },
+ "n_features": {
+  "K": 33,
+  "V4": 23,
+  "V4f": 23,
+  "V5": 19,
+  "P": 53
+ },
+ "extraction_ms": {
+  "v1_v3_ms": {
+   "count": 86493.0,
+   "mean": 0.6549,
+   "std": 0.823,
+   "min": 0.0859,
+   "50%": 0.617,
+   "95%": 1.1332,
+   "max": 53.8442
+  },
+  "v5_ms": {
+   "count": 86493.0,
+   "mean": 0.1902,
+   "std": 0.1233,
+   "min": 0.0181,
+   "50%": 0.1814,
+   "95%": 0.3515,
+   "max": 7.6425
+  }
+ },
+ "gpu": {
+  "name": "NVIDIA RTX 4000 Ada Generation",
+  "used_mib": 9992,
+  "total_mib": 20475,
+  "utilization_pct": 52
+ }
+}

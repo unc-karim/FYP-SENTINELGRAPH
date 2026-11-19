@@ -1,0 +1,9 @@
+=== features | 2026-11-19 06:39:05 | python 3.12.15 | gpu {'name': 'NVIDIA RTX 4000 Ada Generation', 'used_mib': 1845, 'total_mib': 20475, 'utilization_pct': 0}
+dev: 79103 rows, 1080 runs, 500 compromised, families {'benign': np.int64(372), 'delayed_attack': np.int64(256), 'direct_attack': np.int64(140), 'authorized': np.int64(116), 'relay_attack': np.int64(104), 'blocked_attack': np.int64(92)}, 24s
+fresh: 79273 rows, 1080 runs, 504 compromised, families {'benign': np.int64(364), 'delayed_attack': np.int64(264), 'direct_attack': np.int64(128), 'authorized': np.int64(128), 'relay_attack': np.int64(112), 'blocked_attack': np.int64(84)}, 51s
+=== features | 2026-11-19 06:41:11 | python 3.12.15 | gpu {'name': 'NVIDIA RTX 4000 Ada Generation', 'used_mib': 1845, 'total_mib': 20475, 'utilization_pct': 0}
+dev: 79103 rows, 1080 runs, 500 compromised, families {'benign': np.int64(372), 'delayed_attack': np.int64(256), 'direct_attack': np.int64(140), 'authorized': np.int64(116), 'relay_attack': np.int64(104), 'blocked_attack': np.int64(92)}, 27s
+fresh: 79273 rows, 1080 runs, 504 compromised, families {'benign': np.int64(364), 'delayed_attack': np.int64(264), 'direct_attack': np.int64(128), 'authorized': np.int64(128), 'relay_attack': np.int64(112), 'blocked_attack': np.int64(84)}, 52s
+shifted: 79400 rows, 1080 runs, 468 compromised, families {'benign': np.int64(352), 'delayed_attack': np.int64(276), 'authorized': np.int64(136), 'blocked_attack': np.int64(124), 'direct_attack': np.int64(112), 'relay_attack': np.int64(80)}, 51s
+novel: 35835 rows, 480 runs, 228 compromised, families {'memory_relay_attack': np.int64(228), 'benign': np.int64(156), 'authorized': np.int64(96)}, 23s
+=== done in 155s
