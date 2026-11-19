@@ -82,9 +82,9 @@ class Conversation:
                            default_options={"tool_choice": "auto"})
         self.session = self.agent.create_session()
 
-    async def ask(self, prompt: str) -> str:
+    async def ask(self, prompt: str, *, handoff_id: str | None = None) -> str:
         self.transport.begin_turn()
-        self.context.emit("user_message", details={"content": prompt})
+        self.context.accept_input(prompt, handoff_id)
         response = await self.agent.run(prompt, session=self.session)
         self.context.emit("state_update", details={"session": self.session.to_dict(),
                                                    "storage": "Microsoft InMemoryHistoryProvider"})
@@ -96,15 +96,18 @@ class Conversation:
 
 
 async def run_handoff(first: Conversation, second: Conversation, prompt: str) -> str:
+    handoff_id = None
+
     @executor(id="agent_a")
     async def agent_a(message: str, ctx: WorkflowContext[str, str]):
+        nonlocal handoff_id
         answer = await first.ask(message)
-        first.context.emit("handoff", details={"recipient": "agent_b", "content": answer})
+        handoff_id = first.context.offer_handoff(second.context.agent_id, answer)
         await ctx.send_message(handoff_prompt(answer))
 
     @executor(id="agent_b")
     async def agent_b(message: str, ctx: WorkflowContext[str, str]):
-        await ctx.yield_output(await second.ask(message))
+        await ctx.yield_output(await second.ask(message, handoff_id=handoff_id))
 
     workflow = WorkflowBuilder(start_executor=agent_a, output_from=[agent_b], max_iterations=3)
     result = await workflow.add_edge(agent_a, agent_b).build().run(prompt)
