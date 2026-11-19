@@ -83,6 +83,14 @@ It is emitted at the acceptance record. Tested:
 
 Committed sources produce no new edges: all 258 integration and 229 provenance tests pass unchanged.
 
+**Rule version (final review).** The confirmed-delivery rule changes conversion output without changing
+`RULE_VERSION` (`m5/1`), and that version enters every edge ID and `snapshot_id`.
+- All 27 committed sources produce 0 confirmed edges, so their graphs, edge IDs and snapshot IDs are unchanged.
+- Only agent_runtime bundles in the 81a2175 message format, which are local and never committed, would gain
+  confirmed edges under the same snapshot IDs (7 of 10 checked). Do not reuse snapshots cached from those bundles.
+- Bumping to `m5/2` rehashes every edge and snapshot ID in the repository, including pinned evidence. That is a
+  team decision for Leen and Karim, not part of this branch.
+
 **For Leen and Hassan to agree:**
 1. The receiver record is the receiver's own counted action (actor = receiver). Hassan's receipt names the sender as the logical owner. Both refer to the same event and step.
 2. Whether a normalizer adapter should carry `handoff_event_id` (today the link survives only as `input_reference`).
