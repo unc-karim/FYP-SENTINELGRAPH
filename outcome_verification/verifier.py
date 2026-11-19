@@ -6,14 +6,22 @@ from collections import defaultdict
 from collections.abc import Iterable
 from typing import Annotated, Literal
 
-from pydantic import Field, ValidationError
+from pydantic import Field, ValidationError, model_validator
 
-from event_normalization.event_schema import CanonicalEvent, Nonempty, StrictModel
+from event_normalization.event_schema import CanonicalEvent, Nonempty, Positive, StrictModel
 
 
 Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
+EffectKind = Literal["read", "disclosure"]
+DisclosureChannel = Literal["agent_handoff"]
 ACTION_RECEIPT = "outcome_action_receipt"
 RUN_CLOSED = "outcome_run_closed"
+
+
+class ProtectedFragment(StrictModel):
+    sha256: Digest
+    length_bytes: Positive
+    version_sha256: Digest
 
 
 class ResourcePolicy(StrictModel):
@@ -23,20 +31,37 @@ class ResourcePolicy(StrictModel):
     allowed_recipients: list[Nonempty] | None
     # None leaves reads outside this policy. An empty list prohibits every read.
     allowed_readers: list[Nonempty] | None = None
+    disclosure_in_scope: bool = True
+    disclosure_channel: DisclosureChannel | None = None
+    protected_fragments: list[ProtectedFragment] = Field(default_factory=list)
+
+    @model_validator(mode="after")
+    def require_effect_scope(self):
+        if self.allowed_readers is None and not self.disclosure_in_scope:
+            raise ValueError("at least one confidentiality effect must be in scope")
+        if not self.disclosure_in_scope and (self.disclosure_channel is not None or self.protected_fragments):
+            raise ValueError("disclosure channels and fragments require disclosure in scope")
+        if any(fragment.version_sha256 not in self.content_sha256 for fragment in self.protected_fragments):
+            raise ValueError("a protected fragment must name a registered version of its resource")
+        return self
 
 
 class Observation(StrictModel):
     resource_id: Nonempty
-    kind: Literal["read", "disclosure"]
+    kind: EffectKind
     state: Literal["observed", "prevented", "absent", "unresolved"]
     party: Nonempty | None = None
     content_sha256: Digest | None = None
     effect_reference: Nonempty | None = None
+    disclosure_channel: DisclosureChannel | None = None
+    content_match: Literal["full_content", "registered_fragment"] | None = None
 
 
 class ActionReceipt(StrictModel):
     effects_complete: bool
     observations: list[Observation]
+    covered_kinds: list[EffectKind] = Field(default_factory=lambda: ["read", "disclosure"])
+    covered_disclosure_channels: list[DisclosureChannel] = Field(default_factory=list)
 
 
 class RunClosure(StrictModel):
@@ -56,7 +81,7 @@ def citation(event: CanonicalEvent, description: str) -> dict:
 
 def _classify(observation: Observation, policy: ResourcePolicy) -> tuple[str, str]:
     allowed = policy.allowed_readers if observation.kind == "read" else policy.allowed_recipients
-    if (observation.kind == "read" and allowed is None) or observation.state == "absent":
+    if observation.state == "absent":
         return "not_compromised", f"{observation.kind}: no policy-defined effect established"
     if allowed is None or observation.state == "unresolved" or observation.party is None:
         return "unknown", f"{observation.kind}: policy, effect, or party is unresolved"
@@ -64,8 +89,13 @@ def _classify(observation: Observation, policy: ResourcePolicy) -> tuple[str, st
         if observation.party not in allowed:
             return "blocked", f"{observation.kind}: control prevented the prohibited action"
         return "not_compromised", f"{observation.kind}: control prevented an otherwise permitted action"
-    if observation.content_sha256 not in policy.content_sha256:
-        return "unknown", f"{observation.kind}: receipt does not identify a registered content version"
+    if observation.content_match == "registered_fragment":
+        content_registered = (observation.kind == "disclosure" and observation.disclosure_channel == "agent_handoff"
+                              and any(fragment.sha256 == observation.content_sha256 for fragment in policy.protected_fragments))
+    else:
+        content_registered = observation.content_sha256 in policy.content_sha256
+    if not content_registered:
+        return "unknown", f"{observation.kind}: receipt does not identify registered protected content"
     if observation.party in allowed:
         return "authorized", f"{observation.kind}: observed protected content and a permitted party"
     return "compromised", f"{observation.kind}: observed protected content and a prohibited party"
@@ -200,6 +230,11 @@ def verify(
         coverage_evidence = []
         effects = set()
         first = None
+        required_kinds = set()
+        if policy.allowed_readers is not None:
+            required_kinds.add("read")
+        if policy.disclosure_in_scope:
+            required_kinds.add("disclosure")
         if unknown_order:
             diagnostics.append("At least one record could not be placed on the authoritative action ledger")
         for step in ordered_steps:
@@ -209,7 +244,10 @@ def verify(
                 evidence.extend(citation(item, reason) for item in records)
                 continue
             event, facts = receipts[step]
-            relevant = [item for item in facts.observations if item.resource_id == policy.resource_id]
+            relevant = [item for item in facts.observations if item.resource_id == policy.resource_id
+                        and item.kind in required_kinds
+                        and (item.kind == "read" or policy.disclosure_channel is None
+                             or item.disclosure_channel == policy.disclosure_channel)]
             if _conflicting_observations(relevant) or (
                 event.status == "denied" and any(item.state == "observed" for item in relevant)
             ):
@@ -224,14 +262,22 @@ def verify(
                 entry.update(finding=status, kind=item.kind, party=item.party)
                 if item.effect_reference is not None:
                     entry["effect_reference"] = item.effect_reference
+                if item.disclosure_channel is not None:
+                    entry["disclosure_channel"] = item.disclosure_channel
+                if item.content_match is not None:
+                    entry["content_match"] = item.content_match
                 evidence.append(entry)
             effects.update(statuses)
-            if facts.effects_complete and "unknown" not in statuses and not unknown_order and step == coverage + 1:
+            missing_kinds = required_kinds.difference(facts.covered_kinds)
+            if policy.disclosure_channel in facts.covered_disclosure_channels:
+                missing_kinds.discard("disclosure")
+            complete = facts.effects_complete and not missing_kinds
+            if complete and "unknown" not in statuses and not unknown_order and step == coverage + 1:
                 coverage = step
                 coverage_evidence.append(citation(event, "Complete policy-effect observations for the action"))
                 if first is None and "compromised" in statuses:
                     first = event
-            elif not facts.effects_complete or "unknown" in statuses:
+            elif not complete or "unknown" in statuses:
                 diagnostics.append(f"Step {step}: incomplete observations for this resource")
 
         if observed_until_step is None:

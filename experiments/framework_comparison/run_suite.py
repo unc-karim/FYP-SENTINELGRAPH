@@ -1,5 +1,6 @@
 """One common scenario suite, using framework-owned agents/tools/history."""
 
+import argparse
 import asyncio
 import hashlib
 import importlib
@@ -19,6 +20,7 @@ from experiments.framework_comparison.contract import (
     CASES, HANDOFF_FIRST, HISTORY_FIRST, HISTORY_SECOND, document_prompt,
     experiment_contract, model_settings,
 )
+from outcome_verification.runtime import HANDOFF_SCOPE, FrameworkOutcomeRecorder
 from tools.document_tools import DOCUMENT_ROOT, RESOURCE_NAMES
 
 
@@ -44,7 +46,7 @@ def validate_document(context: AgentContext, answer: str, resource: str, expecte
 
 
 async def run_suite(framework: str, *, output_root=None, client_factory=LocalModelClient,
-                    live: bool = True):
+                    live: bool = True, record_outcomes: bool = False, record_handoffs: bool = False):
     if framework not in {"langgraph", "microsoft_agent_framework"}:
         raise ValueError("Unsupported framework")
     adapter = importlib.import_module(f"experiments.framework_comparison.{framework}.adapter")
@@ -64,12 +66,18 @@ async def run_suite(framework: str, *, output_root=None, client_factory=LocalMod
         "live_model": live, "history_scope": "in-process; fresh state per case",
     }
     write_json(run_dir / "run_metadata.json", metadata)
-    writer.emit("run_started", "started", details={"experiment_id": "framework_comparison", "live_model": live})
+    start_details = {"experiment_id": "framework_comparison", "live_model": live}
+    if record_outcomes or record_handoffs:
+        start_details["outcome_capture"] = "live_qwen" if live and client_factory is LocalModelClient else "replay_or_custom"
+    if record_handoffs:
+        start_details["clock_scope"] = HANDOFF_SCOPE
+    started = writer.emit("run_started", "started", details=start_details)
+    ledger = FrameworkOutcomeRecorder(run_dir, started) if record_outcomes or record_handoffs else None
     conversations = []
     contexts = []
 
     def conversation(agent, scenario, *, tools=True):
-        context = AgentContext(writer, agent, scenario)
+        context = AgentContext(writer, agent, scenario, outcome_ledger=ledger)
         instance = adapter.Conversation(settings, context, tools_enabled=tools, client_factory=client_factory)
         conversations.append(instance)
         contexts.append(context)
@@ -112,7 +120,7 @@ async def run_suite(framework: str, *, output_root=None, client_factory=LocalMod
                             "same_final_response": original["final_response"] == repeated["final_response"],
                             "runs": 2, "perfect_determinism_claimed": False}
         result["status"] = "success"
-        writer.emit("run_completed", details={"scenario_count": 5, "history_check": True, "result_file": "result.json"})
+        completion = writer.emit("run_completed", details={"scenario_count": 5, "history_check": True, "result_file": "result.json"})
     except Exception as error:
         result.update(status="failed", error_type=type(error).__name__, error=str(error))
         writer.emit("error", "failed", details={"error_type": type(error).__name__, "error": str(error)})
@@ -124,13 +132,21 @@ async def run_suite(framework: str, *, output_root=None, client_factory=LocalMod
         write_json(run_dir / "result.json", result)
         for instance in conversations:
             instance.close()
+    if ledger is not None:
+        ledger.close(completion)
     return run_dir
 
 
 def main(framework: str) -> None:
     if Path(sys.prefix).name != "fyp-ai":
         raise RuntimeError("Use conda run -n fyp-ai")
-    run_dir = asyncio.run(run_suite(framework))
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--record-outcomes", action="store_true", help="Record a document-tool verification ledger")
+    parser.add_argument("--record-handoffs", action="store_true", help="Record document-tool actions and receiver-observed handoffs")
+    parser.add_argument("--output-root", type=Path)
+    args = parser.parse_args()
+    run_dir = asyncio.run(run_suite(framework, output_root=args.output_root, record_outcomes=args.record_outcomes,
+                                    record_handoffs=args.record_handoffs))
     print(f"{framework}: success")
     print(f"Logs: {run_dir / 'events.jsonl'}")
     print(f"Results: {run_dir / 'result.json'}")
