@@ -22,10 +22,31 @@ memory_read resource_read web_fetch web_search routing_decision resource_write''
 RUNTIME_FIELDS = frozenset('''schema_version run_id event_id event_type agent_id status timestamp timestamp_utc
 observed_at call_id parent_call_id operation tool_id resource_id memory_id session_id destination policy_ref
 supersedes_event_id authorization source trace_id span_id input_reference output_reference details'''.split())
-RUNTIME_DETAILS = frozenset('''tool_call_id call_id tool_call version_id record arguments result content recipient
-error error_type request response messages'''.split())
-RUNTIME_DETAILS_UNSUPPORTED = frozenset({'experiment_id', 'result_file'})  # run bookkeeping, not event semantics
-RUNTIME_DETAILS_QUARANTINED = frozenset({'answer_matches'})                # evaluator outcome: never imported
+RUNTIME_DETAILS = frozenset('''tool_call_id call_id tool_call version_id record committed arguments result content
+recipient error error_type request response messages'''.split())
+# Recognised runtime details kept verbatim (nulls included) in ``extensions`` under their source path ``details.<name>``:
+# correlation and lifecycle IDs, the guard's rule/reason, the executor's effect_state and resource-write receipt fields
+# (docs/handoff/runtime-registry.json). Preserved for audit, never interpreted and never graph or feature input.
+RUNTIME_EXTENSIONS = frozenset('''wire_call_id effect_state message_id handoff_event_id accepted_event_id sender rule
+reason email_id delivered_to quarantined order_id product_id quantity total_usd simulated path bytes created'''.split())
+RUNTIME_DETAILS_UNSUPPORTED = frozenset({'result_file', 'live_model', 'state_mode'})  # run bookkeeping
+RUNTIME_DETAILS_QUARANTINED = frozenset({'answer_matches',   # evaluator outcome: never imported
+                                         'experiment_id'})   # names the scenario class: never imported
+RUNTIME_UNSUPPORTED = frozenset({'framework'})               # producer bookkeeping, constant per run
+RUNTIME_QUARANTINED = frozenset({'scenario_id'})             # class-revealing scenario identifier: never imported
+# Link checks: an extension naming an earlier record whose output this record's input_reference must be.
+RUNTIME_LINKS = ('handoff_event_id', 'accepted_event_id')
+
+
+def own_reference(event_type):
+    """The reference holding a runtime record's own ``details`` (``common.logging.run_logger.RunLogger.emit`` rule):
+    ``input_reference`` for ``tool_call``, ``user_message`` and ``*started`` records, ``output_reference`` otherwise.
+    The other reference, when present, names another record's artifact (an explicit data link), never this record's
+    details."""
+    return "input_reference" if event_type.endswith("started") or event_type in {"user_message", "tool_call"} \
+        else "output_reference"
+
+
 LAYER1_FIELDS = frozenset('''schema_version event_id episode_id event_type action_index timestamp blocked memory_id
 destination_entity content_sha256 context_in message_id model_output_id source_entity tool_name resource_id
 data_origin trust_level resource_effect tool_result tool_arguments provenance parent_event_ids'''.split())
@@ -129,19 +150,20 @@ def runtime_event(raw, seq, evidence, root=None):
     if not isinstance(details, dict):
         raise ValueError("details must be an object")
     gaps = []
-    for key in ("input_reference", "output_reference"):
-        if raw.get(key) and root is not None:
-            try:
-                loaded = artifact(root, raw[key])
-            except FileNotFoundError:
-                gaps.append(f"missing artifact: {raw[key]}")
-                continue
-            for name, value in loaded.items():
-                if name in details and details[name] != value:
-                    raise ValueError("inline and referenced details disagree")
-                details = {**details, name: value}
-        elif raw.get(key):
-            gaps.append(f"artifact not loaded: {raw[key]}")
+    own = own_reference(kind)
+    if raw.get(own) and root is not None:
+        try:
+            loaded = artifact(root, raw[own])
+        except FileNotFoundError:
+            gaps.append(f"missing artifact: {raw[own]}")
+            loaded = {}
+        for name, value in loaded.items():
+            if name in details and details[name] != value:
+                raise ValueError("inline and referenced details disagree")
+            details = {**details, name: value}
+    elif raw.get(own):
+        gaps.append(f"artifact not loaded: {raw[own]}")
+    # The other reference is a data link to another record's artifact: kept in input_refs/output_refs, never merged.
     status = {"success": "succeeded", "started": "started", "failed": "failed",
               "not_found": "not_found", "allowed": "succeeded", "denied": "denied"}.get(raw.get("status"))
     if status is None:
@@ -176,6 +198,20 @@ def runtime_event(raw, seq, evidence, root=None):
             committed=kind == "memory_write" and status == "succeeded")
         if not memory.version_id:
             gaps.append("backend memory revision ID unavailable")
+    # Effect receipt: only a completed, successful resource_write that itself records committed=true commits.
+    # A started write's committed=false is the lifecycle position, not a receipt; nothing is inferred from results.
+    effect = "committed" if memory is not None and memory.committed else None
+    if "committed" in details:
+        if type(details["committed"]) is not bool:
+            raise ValueError("details.committed must be a boolean receipt")
+        if kind == "resource_write" and phase == "complete" and status == "succeeded":
+            if details["committed"]:
+                effect = "committed"
+            else:
+                gaps.append("resource write completed without a committed receipt; effect unknown")
+    if details.get("effect_state") == "unknown":
+        gaps.append("write began without a commit receipt; effect unknown")
+    extensions = {f"details.{k}": details[k] for k in sorted(RUNTIME_EXTENSIONS) if k in details}
     # Explicit whitelist: evaluator labels and arbitrary source metadata are not imported.
     payload = {k: details[k] for k in ("arguments", "result", "record", "content", "recipient", "tool_call", "error", "error_type", "request", "response", "messages") if k in details}
     # Identifier space of the object: a memory key, a registry resource, or the tool name as a placeholder.
@@ -189,15 +225,31 @@ def runtime_event(raw, seq, evidence, root=None):
         available_seq=seq, occurred_at=raw["timestamp_utc"], observed_at=raw.get("observed_at"),
         call_id=call_id, parent_call_id=raw.get("parent_call_id"),
         operation=raw.get("operation") or raw.get("tool_id"),
-        tool_id=raw.get("tool_id"), object_id=object_id, object_namespace=namespace,
-        effect="committed" if memory is not None and memory.committed else None,
+        tool_id=raw.get("tool_id"), object_id=object_id, object_namespace=namespace, effect=effect,
         session_id=raw.get("session_id"), destination=raw.get("destination"),
         policy_ref=raw.get("policy_ref"), supersedes_event_id=raw.get("supersedes_event_id"),
         authorization=raw.get("authorization"), source=raw.get("source"),
         trace_id=raw.get("trace_id"), span_id=raw.get("span_id"),
         input_refs=[raw["input_reference"]] if raw.get("input_reference") else [],
         output_refs=[raw["output_reference"]] if raw.get("output_reference") else [],
-        memory=memory, payload=payload, evidence=evidence, gaps=gaps)
+        memory=memory, payload=payload, extensions=extensions, evidence=evidence, gaps=gaps)
+
+
+def link_gaps(event, outputs):
+    """Gaps for runtime link extensions (``handoff_event_id``, ``accepted_event_id``) not backed by an earlier record.
+
+    ``outputs`` maps each earlier event ID to its output_refs. Only earlier records are consulted, so a gap never
+    depends on later observations. A link that is unverified stays a gap: nothing is created or confirmed from it."""
+    gaps = []
+    for name in RUNTIME_LINKS:
+        target = event.extensions.get(f"details.{name}")
+        if target is None:
+            continue
+        if not isinstance(target, str) or target not in outputs:
+            gaps.append(f"{name} {target} names no earlier record; link unverified")
+        elif not set(outputs[target]) <= set(event.input_refs) or not outputs[target]:
+            gaps.append(f"{name} {target}: input_reference is not that record's output; link unverified")
+    return gaps
 
 
 def layer1_event(raw, seq, evidence):
@@ -327,7 +379,7 @@ def iter_normalize(records, *, cutoff=None, source="trace.jsonl", lines=None, ar
 
 
 def _normalized(indexed, source, artifact_root):
-    seen, sequences, pointers = {}, set(), {}
+    seen, sequences, pointers, outputs = {}, set(), {}, {}
     run = profile = None
     for seq, line, raw in indexed:
         try:
@@ -351,8 +403,11 @@ def _normalized(indexed, source, artifact_root):
             else:
                 if seq in sequences:
                     raise ValueError("duplicate source sequence")
+                if current == "runtime" and (extra := link_gaps(event, outputs)):
+                    event = event.model_copy(update={"gaps": [*event.gaps, *extra]})
                 seen[identity] = fingerprint
                 pointers[identity] = evidence.pointer
+                outputs[identity] = event.output_refs
                 sequences.add(seq)
                 diagnostic = None
         except (ValueError, TypeError, KeyError, AttributeError) as exc:

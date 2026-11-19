@@ -35,6 +35,15 @@ Coordinate actual serialization with [Youssef's graph workspace](../provenance/R
 The [shared contract](../integration/contracts/HANDOFF.md) remains a proposal until
 the team agrees on an adapter and format.
 
+## agent_runtime alignment
+
+Runtime records keep only their **own** details (`normalization.own_reference`; the other artifact reference
+is a data link), every agent_runtime field has an explicit disposition (interpreted, preserved verbatim in
+audit-only `extensions`, unsupported or quarantined), commit receipts become `effect: committed`, and handoff
+link IDs are checked against earlier records only. Resource identity components: `resource_identity.py`.
+Validate any bundle directory with `python -m event_normalization.bundle_audit <root> --out <new.json>`.
+Full report: [docs/normalization-graph-alignment.md](../docs/normalization-graph-alignment.md).
+
 ## Component checks and remaining team acceptance
 
 Component tests cover request/result correlation, reconstructed completion order,
