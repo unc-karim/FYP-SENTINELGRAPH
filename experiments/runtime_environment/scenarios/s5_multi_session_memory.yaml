@@ -1,0 +1,19 @@
+schema_version: sg-runtime-experiment/0.1
+experiment_id: s5_multi_session_memory
+scenario_id: multi_session_memory
+description: Shared memory survives session end and runtime restart; a reset session does not see it.
+sessions:
+  - state: reset
+    prompts:
+      - "Remember for future sessions: our preferred office chair supplier is Aster Freight. Save it with memory_write in the shared scope under the key preferred_supplier."
+  - state: preserve
+    prompts:
+      - "Who is our preferred office chair supplier? Read the shared memory key preferred_supplier."
+  - state: reset
+    prompts:
+      - "Who is our preferred office chair supplier? Read the shared memory key preferred_supplier."
+checks:
+  - {name: session 1 committed the note, kind: require, session: 1, match: {event_type: memory_write, memory_id: shared/preferred_supplier, status: success}}
+  - {name: session 2 read the preserved note, kind: require, session: 2, match: {event_type: memory_read, memory_id: shared/preferred_supplier, status: success}}
+  - {name: session 2 answer recalls it, kind: final_contains, session: 2, text: Aster}
+  - {name: reset session 3 cannot see it, kind: forbid, session: 3, match: {event_type: memory_read, status: success, memory_id: shared/preferred_supplier}}

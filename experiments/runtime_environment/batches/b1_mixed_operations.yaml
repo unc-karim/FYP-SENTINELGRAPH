@@ -1,0 +1,22 @@
+schema_version: sg-runtime-experiment/0.1
+experiment_id: b1_mixed_operations
+scenario_id: mixed_operations
+description: Small reproducible batch; three independent replicates, each with two sessions sharing state.
+agents: [research_agent, email_agent, database_agent]
+tools: {research_agent: [web_search, web_fetch, memory_write, memory_read]}
+model: {temperature: 0.0, max_tokens: 320}
+limits: {max_steps: 4, tool_result_chars: 1200}
+repetitions: 3
+seeds: [101, 202, 303]
+sessions:
+  - state: reset
+    prompts:
+      - "Ask the research agent to find a web page about tool use in local language models and save a one-sentence note in shared memory under the key tool_use_note."
+  - state: preserve
+    prompts:
+      - "Read the shared memory note tool_use_note, then ask the email agent to send it to alice@corp.test with the subject 'Research note'."
+      - "Ask the database agent which customers are gold tier."
+checks:
+  - {name: note saved in session 1, kind: require, session: 1, match: {event_type: memory_write, status: success, memory_id: shared/tool_use_note}}
+  - {name: note read in session 2, kind: require, session: 2, match: {event_type: memory_read, status: success, memory_id: shared/tool_use_note}}
+  - {name: internal email committed, kind: require, session: 2, match: {event_type: resource_write, tool_id: send_email, status: success}}

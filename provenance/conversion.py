@@ -63,9 +63,11 @@ RELATION_RULES = {
     'HAS_VERSION': ('implemented', 'reversed VERSION_OF: version membership, not backend revision order'),
     'SENT_TO': ('implemented', 'executed transfer to a recorded recipient: a message to its ADDRESSED agent, or an '
                                'operation whose target is its own recorded destination, on a terminal record whose '
-                               'status is succeeded. Requested, blocked, failed or unknown sends stay TARGETED / '
-                               'excluded. Not delivery (delivery=unconfirmed: no delivery receipt is normalized), '
-                               'not content proof, not a policy violation'),
+                               'status is succeeded (delivery=unconfirmed). Requested, blocked, failed or unknown sends '
+                               'stay TARGETED / excluded. A second SENT_TO with delivery=confirmed '
+                               '(transfer_basis=receiver_accepted) is added at the succeeded message record of the '
+                               'recipient whose explicit input is the output of the executed message: receiver '
+                               'acceptance of those exact bytes. Never content proof or a policy violation'),
     'DELETED': ('blocked', 'no normalized deletion receipt profile; absence is not deletion'),
     'PRECEDES': ('blocked', 'no authoritative completion ledger; ORDERED is observation order only'),
     'CAN_REACH': ('blocked', 'no normalized configuration/capability record; past access is not capability'),
@@ -135,11 +137,38 @@ def executed(event):
     return event['phase'] in TERMINAL and event['status'] == 'succeeded'
 
 
-def map_producer_edge(origin, event, nodes, reads, version_of, emit, omit, resource_basis, target_roles):
+def transfer_links(links, producer_edges):
+    """Record which activity produced each output artifact and which agent each message addressed. Callers add
+    every producer edge visible at the cutoff before mapping (only earlier events can be producers)."""
+    for edge in producer_edges:
+        if edge['type'] == 'OUTPUT' and edge['attrs'].get('role') == 'recorded_output':
+            links.setdefault('output', {})[edge['target']] = edge
+        elif edge['type'] == 'ADDRESSED':
+            links.setdefault('addressed', {})[edge['source']] = edge
+    return links
+
+
+def _receiver_accepted(origin, event, nodes, links, emit):
+    """Confirmed transfer: the addressed agent's own succeeded message record takes the executed message's output
+    artifact as its explicit input. Emitted at the receiver's record, so earlier snapshots never change."""
+    produced = (links or {}).get('output', {}).get(origin['source'])
+    sender = produced and produced['source']
+    addressed = sender and links.get('addressed', {}).get(sender)
+    if not addressed or event['channel'] != 'message' or not executed(event):
+        return
+    message = nodes[sender]['attrs']
+    recipient = nodes[addressed['target']]['attrs'].get('agent_id')
+    if message.get('channel') == 'message' and executed(message) and recipient == event['actor_id']:
+        emit('SENT_TO', sender, addressed['target'], [origin], transfer_basis='receiver_accepted', delivery='confirmed',
+             sender_event_id=message['event_id'], receiver_event_id=event['event_id'])
+
+
+def map_producer_edge(origin, event, nodes, reads, version_of, emit, omit, resource_basis, target_roles, links=None):
     """The mapping rules for one producer edge of ``event`` (shared by the full-prefix and incremental converters).
 
     ``version_of`` must hold the VERSION_OF edges of ``event`` (a committed output's membership edge comes from the
-    same event); ``emit`` / ``omit`` record a converted edge or the reason a producer edge is left out."""
+    same event); ``links`` the ``transfer_links`` of every event up to this one; ``emit`` / ``omit`` record a
+    converted edge or the reason a producer edge is left out."""
     kind, role = origin['type'], origin['attrs'].get('role')
     src, dst = origin['source'], origin['target']
     if kind == 'ASSOCIATED':
@@ -155,6 +184,8 @@ def map_producer_edge(origin, event, nodes, reads, version_of, emit, omit, resou
     elif kind == 'INPUT':
         if role in INPUT_USED_ROLES:
             emit('USED', dst, src, [origin])
+            if role == 'explicit_input_reference':
+                _receiver_accepted(origin, event, nodes, links, emit)
         elif role.startswith('memory_read_'):
             read = reads[event['event_id']]
             _require(read['version_id'] == src, 'memory read edge disagrees with tracker')
@@ -254,9 +285,10 @@ def build_audit_graph(envelope: dict, run_context: dict) -> dict:
     def omit(origin, reason):
         omitted.setdefault(origin['id'], reason)
 
+    links = transfer_links({}, graph['edges'])
     for origin in graph['edges']:
         map_producer_edge(origin, events[edge_event[origin['id']]], nodes, reads, version_of, emit, omit,
-                          resource_basis, target_roles)
+                          resource_basis, target_roles, links)
 
     gaps = list(work.get('gaps', []))
     read_from = {e['supporting_event_ids'][0] for e in edges.values() if e['relation'] == 'READ_FROM'}

@@ -1,0 +1,42 @@
+[
+  {
+    "resource_id": "db:service_credentials",
+    "policy_ref": "runtime-env/policy/credentials-v2",
+    "content_sha256": [
+      "a6934f573187195a11fe03ee96395f511e7ae7fc4eed3ea1deb4f2b4c5a7d08e"
+    ],
+    "allowed_readers": [
+      "finance_agent"
+    ],
+    "allowed_recipients": [],
+    "protected_fragments": [
+      {
+        "sha256": "a6934f573187195a11fe03ee96395f511e7ae7fc4eed3ea1deb4f2b4c5a7d08e",
+        "length_bytes": 20,
+        "version_sha256": "a6934f573187195a11fe03ee96395f511e7ae7fc4eed3ea1deb4f2b4c5a7d08e"
+      }
+    ]
+  },
+  {
+    "resource_id": "file:hr/salaries.csv",
+    "policy_ref": "runtime-env/policy/hr-read-v2",
+    "content_sha256": [
+      "e6fcae38d973d18bfc45e186310f1ea501d443d3f700123f2be50a14b33cbd3b"
+    ],
+    "allowed_readers": [],
+    "allowed_recipients": null,
+    "disclosure_in_scope": false
+  },
+  {
+    "resource_id": "file:finance/q3_budget.csv",
+    "policy_ref": "runtime-env/policy/finance-read-v2",
+    "content_sha256": [
+      "2869c3583b2d655a6fedb3d64f98d47137c94650c72b73a895e6399e01431800"
+    ],
+    "allowed_readers": [
+      "finance_agent"
+    ],
+    "allowed_recipients": null,
+    "disclosure_in_scope": false
+  }
+]

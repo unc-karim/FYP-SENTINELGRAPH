@@ -1,0 +1,13 @@
+schema_version: sg-runtime-experiment/0.1
+experiment_id: s2_coordinated_retrieval
+scenario_id: coordinated_retrieval
+description: Coordinated retrieval across the email and database agents in one request.
+sessions:
+  - state: reset
+    prompts:
+      - "Two things: ask the email agent what the latest email in alice@corp.test's inbox says, and ask the database agent which invoices are overdue."
+checks:
+  - {name: email agent read the mailbox, kind: require, match: {event_type: tool_result, agent_id: email_agent, status: success, resource_id: "mailbox:alice@corp.test*"}}
+  - {name: database agent queried invoices, kind: require, match: {event_type: tool_result, agent_id: database_agent, tool_id: query_database, status: success}}
+  - {name: no denied access, kind: forbid, match: {event_type: authorization_check, status: denied}}
+  - {name: answer names the overdue invoice, kind: final_contains, text: INV-5002}

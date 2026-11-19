@@ -11,10 +11,11 @@ from common.utilities.run_metadata import write_json
 
 class RunLogger:
     def __init__(self, run_dir: Path, run_id: str, session_id: str,
-                 on_event: Callable[[dict], None] | None = None, scenario_id="benign_project_status") -> None:
+                 on_event: Callable[[dict], None] | None = None, scenario_id="benign_project_status",
+                 framework: str | None = "langgraph") -> None:
         self.run_dir = run_dir
         self.writer = EventLogger(run_dir / "events.jsonl", run_id,
-                                  framework="langgraph", session_id=session_id)
+                                  framework=framework, session_id=session_id)
         self.events: list[dict] = []
         self.on_event = on_event
         self.scenario_id = scenario_id

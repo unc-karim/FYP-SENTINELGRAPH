@@ -18,6 +18,8 @@ Read in this order:
 13. [Experiment 002 upgrade report](experiment-002-upgrade-report.md): controlled writes, persistent visible context, native chat input, offline/browser/live evidence and exact backup paths.
 14. [Experiment 002 context/web report](experiment-002-context-web-report.md): schema-v2 working memory, full archive, migration, optional public GET and final cleanup evidence.
 15. [Experiment 002 manual testing](experiment-002-manual-testing.md): startup, prompts, state inspection, shared-memory-only deletion and full runtime cleanup.
+16. [Multi-agent runtime and synthetic environment](runtime-environment.md): configurable agents, tool registry, execution wrapper, synthetic environment, versioned memory, message lifecycle, config-driven runner and live smoke results.
+17. [Runtime and verifier integration](runtime-verification-integration.md): trusted completed-action ledger on Hassan's recorder, receiver-confirmed delivery in the graph, live validation, handoffs for Leen, Hassan and Karim.
 
 `environment-freeze.txt` is the earlier environment snapshot; Experiment 002
 dependency pins are recorded in the current requirements files.
