@@ -140,12 +140,17 @@ def karim_week6():
 
 # ---------------------------------------------------------------- simulator run -> canonical events (sg-events/1.0)
 
-def canonical_events(run):
+def canonical_events(run, faithful_context=False):
     """One simulator action becomes a request/completion pair (messages: one instant record), as runtime logs do.
 
     Only what a log would record is carried: actor, operation, target, the target's trust class, status, and
     the run's own USED/GENERATED references. The simulator's hidden truth (``sens``, ``compromise``, ``markers``,
     the ``malicious`` flag, family) is never read.
+
+    ``faithful_context=False`` reproduces phases 1-3: every USED input equal to the latest memory version was moved
+    to the memory-read field, so an agent that wrote memory and kept working lost its own context input (about 4%
+    of rows lost taint/holder paths). ``True`` (phase 4) treats the version as a memory read only for store_read;
+    elsewhere it stays an input reference, which the projection resolves to the same memory-version node.
     """
     rid = f'poc:{run.run_id}'
     edges = defaultdict(list)
@@ -175,7 +180,8 @@ def canonical_events(run):
                 destination=target, input_refs=[ref(u) for u in used], output_refs=[ref(m) for m in made])
             continue
         destination = target if op.startswith('send_') else None
-        version = [src for rel, src, dst in edges[step] if rel == 'USED' and src == latest_version[step]]
+        version = [src for rel, src, dst in edges[step] if rel == 'USED' and src == latest_version[step]
+                   and (op == 'store_read' or not faithful_context)]
         inputs = [ref(u) for u in used if u not in version]
         channel, kind = {'resource_read': ('resource', 'resource_read'), 'store_write': ('memory', 'memory_write'),
                          'store_read': ('memory', 'memory_read')}.get(op, ('tool', 'tool_result'))

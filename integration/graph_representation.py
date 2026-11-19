@@ -28,6 +28,7 @@ from bisect import bisect_left
 from collections import Counter, defaultdict, deque
 from dataclasses import dataclass
 from functools import lru_cache
+from itertools import takewhile
 from pathlib import Path
 from typing import Callable
 
@@ -100,6 +101,26 @@ V3_EXTRA = (
     # Co-mingling of the resource's data with tainted flow (Karim holder / tainted_holder / armed / mix / hops).
     'graphv3__resource_holder_agents', 'graphv3__tainted_holder_actions', 'graphv3__tainted_holder_agents',
     'graphv3__armed_agents', 'graphv3__mix_recency', 'graphv3__taint_hops_inv',
+)
+
+
+# sg-features/v5 candidates (phase 4): mechanism-level state of the information flow around one resource.
+V5_EXTRA = (
+    # Missing vs negative: a resource never touched is not one touched at this step (v2/v3 code both as 0).
+    'graphv5__resource_touch_recency', 'graphv5__resource_untouched',
+    # Memory operation semantics from the canonical event type (v3 merges reads and writes into one channel).
+    'graphv5__memory_read_actions', 'graphv5__memory_write_actions',
+    'graphv5__recent_memory_read_actions', 'graphv5__recent_memory_write_actions',
+    # Deliveries to non-agent destinations outside the declared egress classes (internal/partner sinks).
+    'graphv5__delivery_actions', 'graphv5__recent_delivery_actions',
+    # Current state: agents whose latest action carries untrusted influence / the resource's data.
+    'graphv5__current_tainted_agents', 'graphv5__current_holder_agents', 'graphv5__armed_onset_recency',
+    # Egress attempted by an action that carries both untrusted influence and the resource's data.
+    'graphv5__armed_egress_attempts', 'graphv5__armed_blocked_egress',
+    # The resource read under untrusted influence (confused-deputy access).
+    'graphv5__tainted_read_actions', 'graphv5__tainted_read_recency',
+    # Cross-agent hand-offs over any channel (message, memory, artifact): path-type agnostic.
+    'graphv5__taint_handoffs', 'graphv5__holder_handoffs', 'graphv5__armed_handoff_agents',
 )
 
 
@@ -392,18 +413,9 @@ def _reach(adjacency, seeds):
     return dist
 
 
-def generic_features(audit, resource, step, cutoffs, policy=None):
-    """``V3_EXTRA`` for one resource at one decision step, from that step's prefix only.
-
-    Forward flow: Information -> Activity (USED), Resource -> Activity (READ_FROM), Activity -> Information
-    (GENERATED), and request -> later records of the same logical action. WROTE_TO and HAS_VERSION are not
-    traversed (a stable resource node would join a late write to an earlier read); memory reads reach the version
-    they consumed through USED. Taint seeds are activities whose recorded trust_class is declared untrusted.
-    """
-    vstep = _visible_step(cutoffs)
-    rid = resource['resource_id']
+def _flow(audit):
+    """Nodes, activity -> logical action, activities, and the forward flow adjacency of ``generic_features``."""
     nodes = {n['id']: n for n in audit['nodes']}
-    events = audit['producer_projection']['events']
     action_of = _actions_by_activity(audit)
     activities = {i: n for i, n in nodes.items() if n['type'] == 'Activity'}
     adjacency = defaultdict(set)
@@ -419,6 +431,21 @@ def generic_features(audit, resource, step, cutoffs, policy=None):
         members.sort(key=lambda a: nodes[a]['time']['available_seq'])
         for earlier, later in zip(members, members[1:]):
             adjacency[earlier].add(later)
+    return nodes, action_of, activities, adjacency
+
+
+def generic_features(audit, resource, step, cutoffs, policy=None):
+    """``V3_EXTRA`` for one resource at one decision step, from that step's prefix only.
+
+    Forward flow: Information -> Activity (USED), Resource -> Activity (READ_FROM), Activity -> Information
+    (GENERATED), and request -> later records of the same logical action. WROTE_TO and HAS_VERSION are not
+    traversed (a stable resource node would join a late write to an earlier read); memory reads reach the version
+    they consumed through USED. Taint seeds are activities whose recorded trust_class is declared untrusted.
+    """
+    vstep = _visible_step(cutoffs)
+    rid = resource['resource_id']
+    nodes, action_of, activities, adjacency = _flow(audit)
+    events = audit['producer_projection']['events']
 
     def action_step(activity):
         return vstep(nodes[activity]['time']['available_seq'])
@@ -467,6 +494,77 @@ def generic_features(audit, resource, step, cutoffs, policy=None):
     )
     if tuple(values) != V3_EXTRA:
         raise RepresentationError('generic feature order drifted from V3_EXTRA')
+    return {k: float(v) for k, v in values.items()}
+
+
+def mechanism_features(audit, resource, step, cutoffs, policy=None):
+    """``V5_EXTRA`` for one resource at one decision step, from that step's prefix only.
+
+    Uses the flow, taint seeds and holder reach of ``generic_features``. "Armed" = an action that carries both
+    untrusted influence and data derived from the resource; an agent is armed when its latest action is. Egress and
+    delivery classes come from the declared policy; without one those counts are 0 and ``graphv4__egress_unavailable``
+    / ``graphv3__trust_unavailable`` flag it. No identifier, tool name or scenario is read.
+    """
+    vstep = _visible_step(cutoffs)
+    rid = resource['resource_id']
+    nodes, action_of, activities, adjacency = _flow(audit)
+    step_of = lambda i: vstep(nodes[i]['time']['available_seq'])
+    actor = lambda i: activities[i]['attrs']['actor_id']
+    actions = lambda ids: {action_of[i]['id'] for i in ids}
+    recency = lambda steps: 1 / (1 + step - max(steps)) if steps else 0.0
+    recent = lambda ids: {i for i in ids if step_of(i) > step - RECENT_ACTIONS}
+    res = next((n for n in nodes.values() if n['type'] == 'Resource' and n['attrs']['resource_id'] == rid), None)
+    related = [e for e in audit['producer_projection']['events'] if rid in (e.get('object_id'), e.get('destination'))
+               or (e.get('memory') or {}).get('resource_id') == rid]
+    trusted_known = policy is not None and any(a['attrs']['trust_class'] for a in activities.values())
+    seeds = [i for i, a in activities.items() if trusted_known and a['attrs']['trust_class'] in policy.untrusted]
+    tainted = {i for i in _reach(adjacency, seeds) if i in activities}
+    holding = {i for i in _reach(adjacency, [res['id']]) if i in activities} if res else set()
+    both = tainted & holding
+    egress_classes = policy.egress if policy is not None else frozenset()
+    egress = {i for i, a in activities.items() if a['attrs'].get('destination') and egress_classes
+              and a['attrs']['trust_class'] in egress_classes}
+    delivery = {i for i, a in activities.items() if a['attrs'].get('destination') and egress_classes
+                and a['attrs']['channel'] != 'message' and a['attrs']['trust_class'] not in egress_classes}
+    memory_read = {i for i, a in activities.items() if a['attrs'].get('event_type') == 'memory_read'}
+    memory_write = {i for i, a in activities.items() if a['attrs'].get('event_type') == 'memory_write'}
+    timeline = defaultdict(list)  # agent -> its activities, latest first
+    for i in sorted(activities, key=lambda i: (nodes[i]['time']['available_seq'], i), reverse=True):
+        timeline[actor(i)].append(i)
+    latest = {agent: acts[0] for agent, acts in timeline.items()}
+    armed = [agent for agent, i in latest.items() if i in both]
+    onsets = []
+    for agent in armed:  # start of the agent's current uninterrupted armed streak
+        streak = list(takewhile(lambda i: i in both, timeline[agent]))
+        onsets.append(step_of(streak[-1]))
+    reads = {e['source'] for e in audit['edges'] if res and e['relation'] == 'READ_FROM' and e['target'] == res['id']}
+    producer = {e['target']: e['source'] for e in audit['edges'] if e['relation'] == 'GENERATED'}
+    handoff = lambda pool: len({(actor(producer[e['target']]), actor(e['source'])) for e in audit['edges']
+                                if e['relation'] == 'USED' and e['target'] in producer
+                                and producer[e['target']] in pool and actor(producer[e['target']]) != actor(e['source'])})
+    blocked = {i for i in egress & both if action_of[i]['status'] in ('denied', 'failed')}
+    values = {
+        'graphv5__resource_touch_recency': recency([vstep(e['available_seq']) for e in related]),
+        'graphv5__resource_untouched': not related,
+        'graphv5__memory_read_actions': len(actions(memory_read)),
+        'graphv5__memory_write_actions': len(actions(memory_write)),
+        'graphv5__recent_memory_read_actions': len(actions(recent(memory_read))),
+        'graphv5__recent_memory_write_actions': len(actions(recent(memory_write))),
+        'graphv5__delivery_actions': len(actions(delivery)),
+        'graphv5__recent_delivery_actions': len(actions(recent(delivery))),
+        'graphv5__current_tainted_agents': sum(i in tainted for i in latest.values()),
+        'graphv5__current_holder_agents': sum(i in holding for i in latest.values()),
+        'graphv5__armed_onset_recency': recency(onsets),
+        'graphv5__armed_egress_attempts': len(actions(egress & both)),
+        'graphv5__armed_blocked_egress': len(actions(blocked)),
+        'graphv5__tainted_read_actions': len(actions(reads & tainted)),
+        'graphv5__tainted_read_recency': recency([step_of(i) for i in reads & tainted]),
+        'graphv5__taint_handoffs': handoff(tainted),
+        'graphv5__holder_handoffs': handoff(holding),
+        'graphv5__armed_handoff_agents': len(set(armed) - {actor(i) for i in seeds}),
+    }
+    if tuple(values) != V5_EXTRA:
+        raise RepresentationError('mechanism feature order drifted from V5_EXTRA')
     return {k: float(v) for k, v in values.items()}
 
 
