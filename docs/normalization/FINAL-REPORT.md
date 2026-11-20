@@ -59,8 +59,20 @@ The earlier commits were rebuilt unchanged on reviewed `main`. Trees are identic
 | Framework replays regenerated locally (`replay-call`) | handoff variant PASS (Hassan's `handoff_prompt` contract); read-only variant INCOMPLETE: it records no receiver, so it is honestly not counted as delivered |
 | 27 committed sources vs base | 24 byte-identical; 3 with event-dump changes only (snapshot IDs); edges, relations, boundaries and all feature rows identical |
 | Performance (same corpus, same load, 2 alternating repeats) | normalize 0.134–0.141 s vs base 0.139–0.144 s; `build_run` 0.657 s vs 0.651–0.654 s; artifact loads 437 vs 467 |
-| Team archive (774 runs) and Hassan's 10-session proof | to be produced on Leen's Mac by `scripts/leen_final_audit.sh` (data not available in this environment). The first Mac run (old code) gave 467/774; the fixes target all 307 diagnosed failures |
+| Team archive, run on Leen's Mac at `b55f902` (Hassan's nested `SentinelGraph-Team-Final-By-Task.zip`, sha256 `1a53727f…`) | **774 distinct runs** (144 byte-identical copies counted once): **469 PASS, 305 INCOMPLETE, 0 FAIL, 0 unmapped fields**. All 307 earlier failures are resolved as failures (before: 467 pass / 307 fail). The 305 INCOMPLETE are honest evidence gaps, below |
+| Hassan's new native disclosure proof (2 groups × 5 sessions) | **10/10 PASS** on every audit check (integrity, fields, normalization, clock, incremental = reference, ledger step = decision step, native handoffs) |
 | Live Qwen archive (43 executions), `leen-runtime-raw-bundles.zip`, evaluation code `e5c5ab1` | **not supplied**; no live validation is claimed |
+
+## Remaining INCOMPLETE runs in the team archive (evidence gaps, not normalization defects)
+
+| Runs | Check | Reason | Owner |
+|---:|---|---|---|
+| 303 synthetic (phase 1: 2, phase 2: 105, phase 3: 196) | `legacy_handoffs` | sender, recipient, receipt linkage and operation identity verify, but the generator's sender receipt (`agent_handoff`) does not record the content, so the delivered bytes cannot be compared from the sender side | Hassan (generator) |
+| 446 synthetic (all phases) | `ledger_alignment` UNSUPPORTED (does not block PASS) | `sg-synthetic-ledger/1.0` has no reader in the repository, so its clock cannot be checked | Hassan (reader or format note) |
+| 2 framework runtime replays | `framework_handoffs` | the older read-only replay format records a handoff with no receiver record | none: historical format, kept INCOMPLETE |
+
+Reproducer (any of the 303): `python -m event_normalization.bundle_audit <run folder> --out x.json` →
+`legacy_handoffs.unverified.content > 0`.
 
 ## Acceptance criteria
 
@@ -71,7 +83,7 @@ The earlier commits were rebuilt unchanged on reviewed `main`. Trees are identic
 | Reused call IDs: deterministic occurrences, original ID kept, ambiguity rejected | PASS | |
 | `bundle_audit` strengthened, no vacuous success, positive and negative tests | PASS | |
 | Legacy synthetic acceptance graph mapping | PARTIAL | validated as linkage; the channel decision belongs to Youssef and Hassan (quantified in YOUSSEF.md); no edge invented |
-| Original 774 runs re-audited once with the new code | PENDING (Mac) | run `scripts/leen_final_audit.sh` |
+| Original 774 runs re-audited once with the new code | PASS | 469 PASS / 305 INCOMPLETE / 0 FAIL; the remaining INCOMPLETE are source evidence gaps owned by Hassan (below) |
 | Hassan's verifier compatibility | PASS (pushed `f85e53d`) / PENDING (archive patches, 10-session proof) | the script checks whether his archive patches are already contained and replays the proof |
 | Hassan's finalized disclosure cohort | BLOCKED | not delivered |
 | Live Qwen frozen executions (43 / 215 pairs / 18 fixtures) | BLOCKED | archive not supplied (YOUSSEF.md) |
