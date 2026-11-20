@@ -64,6 +64,7 @@ python -m agent_runtime.verification (Join-Path $groupPath $entry.path) --polici
 
 - [Karim's final input and labels handoff](handoff/FINAL-KARIM.md)
 - [Leen's final raw-bundle handoff](handoff/FINAL-LEEN.md)
+- [Weekly validation, Git history and integration review](handoff/WEEKLY-CLOSEOUT.md)
 
 ## Expanded public-canary disclosure pilot
 
