@@ -229,8 +229,7 @@ def train(frame, cache, epochs=25, seed=7, batch_size=48, device=None):
         logits[rows] = part[rows]
     batch_us = 1e6 * (time.perf_counter() - t) / len(data)
     scored = data[KEYS].copy()
-    from forecasting import experiment
-    cal = (data.partition == experiment.CALIBRATION).to_numpy()
+    cal = (data.partition == ('calibration' if (data.partition == 'calibration').any() else 'validation')).to_numpy()
     for j, k in enumerate(HORIZONS):
         sel = cal & data[f'y_{k}'].notna().to_numpy()
         platt = LogisticRegression(C=1e6, max_iter=1000).fit(logits[sel, j:j + 1], data[f'y_{k}'][sel].astype(int))
