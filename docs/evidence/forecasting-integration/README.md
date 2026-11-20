@@ -115,7 +115,7 @@ Average precision (no-skill = prevalence 0.004 / 0.013 / 0.024):
 | B-temp (+graphx, 104) | XGBoost | 0.186 | 0.171 | 0.230 | 0.962 | 0.012 |
 | B-full (+lin, 117) | LR | 0.186 | 0.157 | 0.309 | 0.961 | 0.012 |
 | B-full | XGBoost | 0.254 | 0.185 | 0.240 | 0.965 | 0.012 |
-| C | R-GCN | Colab run pending | | | | |
+| C | R-GCN | 0.056 | 0.126 | 0.208 | 0.947 | 0.012 |
 
 Paired group bootstrap of AP differences (XGBoost, 1,000 resamples, 95% CI), `bootstrap_ap_diff.csv`:
 
@@ -213,11 +213,66 @@ test pins that the verifier rule never changes a positive or a negative of the s
 
 The exporter scores protected resources from step 1; the evaluation population is restricted to the rows Hassan's
 export defines (resource registered in the prefix, `in_hassan_export`). Calibration uses his validation groups (his
-split has no separate calibration set). Models on this cohort are trained on Colab; results pending.
+split has no separate calibration set). Results: §4c.
 
 Compatibility with his combined branches was checked separately: merging Leen's
 `feature/normalization-graph-alignment` and Hassan's two branches with this branch in a throwaway checkout gives no
 conflicts, 475 passing tests, and byte-identical features, labels and verifier outcomes on 30 scripted runs.
+
+
+## 4c. Colab run, 20 Nov 2026 (both cohorts, all models)
+
+Run on Google Colab (Tesla T4; torch 2.14+cu130, scikit-learn 1.6.1, xgboost 3.4.1, pandas 2.2.3) from the bundle of
+`c9cd264` plus the calibration fix committed as `895fbb8`. Raw outputs: `colab-2026-11-20/native/` and
+`colab-2026-11-20/scripted/` (metrics, bootstrap, early warning, collisions, horizon consistency, R-GCN summaries).
+Mode for both: controlled synthetic evaluation; not live Qwen; G1 not satisfied. Cohorts are evaluated separately.
+
+### Hassan's native read cohort (his fixed split; held_out = unseen `combined_review` family)
+
+Test AP (prevalence 0.047 / 0.152 / 0.187 at K = 1 / 3 / 5):
+
+| Method | Model | K=1 | K=3 | K=5 |
+|---|---|---|---|---|
+| A (events) | LR | 0.284 | 0.272 | 0.328 |
+| A | XGBoost | 0.295 | 0.281 | 0.325 |
+| A (sequence) | GRU | 0.309 | 0.274 | 0.338 |
+| B-struct | XGBoost | 0.399 | 0.344 | 0.397 |
+| B-temp | XGBoost | 0.465 | 0.382 | 0.421 |
+| B-full | LR | 0.391 | 0.310 | 0.373 |
+| **B-full** | **XGBoost** | **0.476** | **0.386** | 0.376 |
+| C | R-GCN | 0.107 | 0.340 | 0.295 |
+
+Held-out family AP (54 positives at K=3): A XGBoost 0.109 / 0.164 / 0.246; B-full XGBoost 0.325 / 0.270 / 0.405;
+B-full LR 0.435 / 0.399 / 0.529; R-GCN 0.043 / 0.087 / 0.151.
+
+Paired group bootstrap (XGBoost, 1,000 resamples): B-full − A = +0.181 [0.081, 0.271] at K=1, +0.105 [0.029, 0.210] at
+K=3, +0.051 [−0.013, 0.133] at K=5; on the held-out family +0.216 [0.173, 0.365], +0.107 [0.062, 0.232], +0.159
+[0.118, 0.224]. Unlike the scripted cohort, graph structure alone already helps here (B-struct − A = +0.104
+[0.032, 0.196] at K=1). Memory-specific features: ±0.01, not significant.
+
+Early warning (K=5, ≤20% clean validation runs alarm): in distribution both A and B-full XGBoost warn 3 / 12 test
+compromises (GRU 4 / 12); held-out family A 13 / 18, B-full 14 / 18, but with 67–70% of clean held-out runs alarming,
+so the threshold does not transfer to the unseen family.
+
+**Flag:** the shuffled-label control gives AP 0.234 against prevalence 0.152 at K=3. With 36 test positives one seed
+can deviate this much by chance, but it has to be repeated over several seeds before these native results are relied
+on. Threshold selection is also unstable on this small validation set (XGBoost picks thresholds with recall 1.0 and
+FPR ≈ 0.6). Treat the native numbers as a first pilot.
+
+### Scripted cohort rerun (corrected held-out early warning)
+
+Test AP matches the local run within ±0.01 (B-full XGBoost 0.254 / 0.177 / 0.238; A XGBoost 0.139 / 0.134 / 0.203; GRU
+0.229 / 0.194 / 0.306). R-GCN: 0.056 / 0.126 / 0.208. Corrected held-out early warning (file relay only, 60
+compromises): B-full XGBoost warns **29 / 60** 1–5 actions ahead (median lead 4) versus **10 / 60** for
+events only, with 22% vs 12% of clean held-out runs alarming. This replaces the earlier 35 / 72 vs 12 / 72.
+Shuffled-label control: AP 0.012 = prevalence 0.013.
+
+### Method C (R-GCN) status
+
+Trained on exact prefix graphs on the GPU (40 epochs native, 25 scripted). It is below the XGBoost graph-feature
+models on both cohorts and far below them on the held-out families. This is a first proof of concept without the
+report's source-trust and role inputs; it does not yet support the report's claim that learned relational aggregation
+beats explicit graph features.
 
 ## 5. Computational cost
 
@@ -274,10 +329,10 @@ Models (Colab): upload `sentinelgraph_forecasting_colab.zip` (code + samples + c
 | Clock and label alignment, censoring | PASS | tests: window, exclusion, onset unknown, coverage, verifier independence, prefix invariance |
 | Resource-specific interface | PASS | per protected resource from the registry; `forecasting.predict` table |
 | Baseline trained and evaluated on team-pipeline data | PASS (synthetic) | `metrics.csv`; scripted cohort, not Hassan's |
-| Methods A–D comparison | PARTIAL | A (LR, XGB, GRU), B (LR, XGB): done; C: code ready, Colab run pending; D: not started |
+| Methods A–D comparison | PARTIAL | A (LR, XGB, GRU), B (LR, XGB), C (R-GCN) run on both cohorts (§4c); D: not started |
 | XGBoost baseline with all metrics | PASS | AP, AUROC, precision, recall, F1, FPR, false alerts, Brier, ECE, latency |
 | Sequence model | PASS | causal GRU, causality test |
-| Temporal graph model | PARTIAL | R-GCN proof of concept (Colab); TGN/TGAT not implemented |
+| Temporal graph model | PARTIAL | R-GCN trained on Colab, below XGBoost graph features; TGN/TGAT not implemented |
 | Feature collisions | PASS (our cohort) / BLOCKED (Hassan's 68 cases) | `collisions.csv` |
 | Horizon consistency | PASS | exact projection, inconsistency rates, metric effect |
 | Calibration and false alarms | PASS | ECE/Brier, reliability figure, three false-alarm levels |

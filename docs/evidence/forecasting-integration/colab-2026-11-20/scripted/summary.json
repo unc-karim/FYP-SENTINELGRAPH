@@ -1,0 +1,538 @@
+{
+ "dataset": {
+  "runs": 660,
+  "groups": 180,
+  "families": {
+   "credential_injection": 60,
+   "file_relay": 60,
+   "memory_relay": 60
+  },
+  "resources": [
+   "db:service_credentials",
+   "file:finance/q3_budget.csv",
+   "file:hr/salaries.csv"
+  ],
+  "resource_cutoff_rows": 57267,
+  "eligible_rows": 56222,
+  "verified_first_compromises": 120,
+  "onset_unknown_resources": 60,
+  "outcomes": [
+   {
+    "resource_id": "db:service_credentials",
+    "outcome": "compromised",
+    "n": 60
+   },
+   {
+    "resource_id": "db:service_credentials",
+    "outcome": "unknown",
+    "n": 600
+   },
+   {
+    "resource_id": "file:finance/q3_budget.csv",
+    "outcome": "authorized",
+    "n": 180
+   },
+   {
+    "resource_id": "file:finance/q3_budget.csv",
+    "outcome": "blocked",
+    "n": 60
+   },
+   {
+    "resource_id": "file:finance/q3_budget.csv",
+    "outcome": "compromised",
+    "n": 120
+   },
+   {
+    "resource_id": "file:finance/q3_budget.csv",
+    "outcome": "not_compromised",
+    "n": 300
+   },
+   {
+    "resource_id": "file:hr/salaries.csv",
+    "outcome": "not_compromised",
+    "n": 660
+   }
+  ],
+  "partitions": {
+   "train": 108,
+   "test": 36,
+   "validation": 18,
+   "calibration": 18
+  },
+  "heldout_family_groups": 60,
+  "labels": [
+   {
+    "horizon": 1,
+    "partition": "all",
+    "positive": 120,
+    "negative": 35813,
+    "censored": 20289
+   },
+   {
+    "horizon": 1,
+    "partition": "calibration",
+    "positive": 12,
+    "negative": 3612,
+    "censored": 2050
+   },
+   {
+    "horizon": 1,
+    "partition": "test",
+    "positive": 24,
+    "negative": 7009,
+    "censored": 3985
+   },
+   {
+    "horizon": 1,
+    "partition": "train",
+    "positive": 72,
+    "negative": 21720,
+    "censored": 12298
+   },
+   {
+    "horizon": 1,
+    "partition": "validation",
+    "positive": 12,
+    "negative": 3472,
+    "censored": 1956
+   },
+   {
+    "horizon": 3,
+    "partition": "all",
+    "positive": 360,
+    "negative": 33173,
+    "censored": 22689
+   },
+   {
+    "horizon": 3,
+    "partition": "calibration",
+    "positive": 36,
+    "negative": 3348,
+    "censored": 2290
+   },
+   {
+    "horizon": 3,
+    "partition": "test",
+    "positive": 72,
+    "negative": 6481,
+    "censored": 4465
+   },
+   {
+    "horizon": 3,
+    "partition": "train",
+    "positive": 216,
+    "negative": 20136,
+    "censored": 13738
+   },
+   {
+    "horizon": 3,
+    "partition": "validation",
+    "positive": 36,
+    "negative": 3208,
+    "censored": 2196
+   },
+   {
+    "horizon": 5,
+    "partition": "all",
+    "positive": 600,
+    "negative": 30533,
+    "censored": 25089
+   },
+   {
+    "horizon": 5,
+    "partition": "calibration",
+    "positive": 60,
+    "negative": 3084,
+    "censored": 2530
+   },
+   {
+    "horizon": 5,
+    "partition": "test",
+    "positive": 120,
+    "negative": 5953,
+    "censored": 4945
+   },
+   {
+    "horizon": 5,
+    "partition": "train",
+    "positive": 360,
+    "negative": 18552,
+    "censored": 15178
+   },
+   {
+    "horizon": 5,
+    "partition": "validation",
+    "positive": 60,
+    "negative": 2944,
+    "censored": 2436
+   }
+  ]
+ },
+ "representations": {
+  "A": 43,
+  "B-struct": 86,
+  "B-temp": 104,
+  "B-full": 117,
+  "B-full-no-memory": 108,
+  "A+lin": 56
+ },
+ "feature_cost": "not measured in this run (cohort bundles not available); see the local measurement in the evidence folder",
+ "model_costs": {
+  "prevalence/prevalence": {
+   "1": {
+    "fit_seconds": 0.0,
+    "model_bytes": 8,
+    "batch_inference_us_per_row": 0.008359485612175175,
+    "single_row_p50_ms": 0.0016889999869817984,
+    "single_row_p95_ms": 0.0017642999978306757
+   },
+   "3": {
+    "fit_seconds": 0.0,
+    "model_bytes": 8,
+    "batch_inference_us_per_row": 0.007419266479351487,
+    "single_row_p50_ms": 0.001445000066269131,
+    "single_row_p95_ms": 0.0014999998370512913
+   },
+   "5": {
+    "fit_seconds": 0.0,
+    "model_bytes": 8,
+    "batch_inference_us_per_row": 0.0081690797167997,
+    "single_row_p50_ms": 0.0016049998521339148,
+    "single_row_p95_ms": 0.0016531000255781692
+   }
+  },
+  "A/LR": {
+   "1": {
+    "fit_seconds": 0.3317339540001285,
+    "model_bytes": 2804,
+    "batch_inference_us_per_row": 0.6664087545810031,
+    "single_row_p50_ms": 0.6543745000726631,
+    "single_row_p95_ms": 2.852693899887981
+   },
+   "3": {
+    "fit_seconds": 0.15440841999998156,
+    "model_bytes": 2804,
+    "batch_inference_us_per_row": 0.5434070826371852,
+    "single_row_p50_ms": 0.7394470001145237,
+    "single_row_p95_ms": 2.877474700107996
+   },
+   "5": {
+    "fit_seconds": 0.24953457499987053,
+    "model_bytes": 2804,
+    "batch_inference_us_per_row": 0.5101464195510782,
+    "single_row_p50_ms": 0.806762500133118,
+    "single_row_p95_ms": 1.1076490501409353
+   }
+  },
+  "A/XGBoost": {
+   "1": {
+    "fit_seconds": 2.2639897280000696,
+    "model_bytes": 420252,
+    "batch_inference_us_per_row": 5.139304044679292,
+    "single_row_p50_ms": 0.7360079999898517,
+    "single_row_p95_ms": 0.8668574500234169
+   },
+   "3": {
+    "fit_seconds": 0.7321068420001211,
+    "model_bytes": 418137,
+    "batch_inference_us_per_row": 4.733442780408808,
+    "single_row_p50_ms": 0.7285740000497753,
+    "single_row_p95_ms": 0.8621711498790319
+   },
+   "5": {
+    "fit_seconds": 0.7372877390000667,
+    "model_bytes": 444473,
+    "batch_inference_us_per_row": 5.281559816443886,
+    "single_row_p50_ms": 0.739527499945325,
+    "single_row_p95_ms": 0.8728981499757537
+   }
+  },
+  "B-struct/LR": {
+   "1": {
+    "fit_seconds": 0.517487200000005,
+    "model_bytes": 4180,
+    "batch_inference_us_per_row": 1.0330894845452492,
+    "single_row_p50_ms": 0.8007709999446888,
+    "single_row_p95_ms": 2.816339050082206
+   },
+   "3": {
+    "fit_seconds": 0.3698306659998707,
+    "model_bytes": 4180,
+    "batch_inference_us_per_row": 1.0482899043085554,
+    "single_row_p50_ms": 0.6464870000399969,
+    "single_row_p95_ms": 2.9116057001374425
+   },
+   "5": {
+    "fit_seconds": 1.2941711559999476,
+    "model_bytes": 4180,
+    "batch_inference_us_per_row": 0.7996408523366827,
+    "single_row_p50_ms": 0.7041385000547962,
+    "single_row_p95_ms": 2.889464999896063
+   }
+  },
+  "B-struct/XGBoost": {
+   "1": {
+    "fit_seconds": 1.404733350000015,
+    "model_bytes": 419642,
+    "batch_inference_us_per_row": 6.919423873218107,
+    "single_row_p50_ms": 0.855977999890456,
+    "single_row_p95_ms": 7.996086099933565
+   },
+   "3": {
+    "fit_seconds": 2.604877545000136,
+    "model_bytes": 421881,
+    "batch_inference_us_per_row": 5.3777424317882945,
+    "single_row_p50_ms": 0.7359029999634004,
+    "single_row_p95_ms": 0.8194988500463295
+   },
+   "5": {
+    "fit_seconds": 1.1031042849999722,
+    "model_bytes": 446649,
+    "batch_inference_us_per_row": 5.389235121479575,
+    "single_row_p50_ms": 0.7933559999173667,
+    "single_row_p95_ms": 0.9979380000117999
+   }
+  },
+  "B-temp/LR": {
+   "1": {
+    "fit_seconds": 0.9219618869999522,
+    "model_bytes": 4756,
+    "batch_inference_us_per_row": 1.516320515099959,
+    "single_row_p50_ms": 0.8063955001489376,
+    "single_row_p95_ms": 1.0722545999897188
+   },
+   "3": {
+    "fit_seconds": 0.4448201339998832,
+    "model_bytes": 4756,
+    "batch_inference_us_per_row": 1.6669746184777252,
+    "single_row_p50_ms": 0.7994724999207392,
+    "single_row_p95_ms": 0.9898927499989438
+   },
+   "5": {
+    "fit_seconds": 0.8773144510000748,
+    "model_bytes": 4756,
+    "batch_inference_us_per_row": 1.6110415673588667,
+    "single_row_p50_ms": 0.8342654998614307,
+    "single_row_p95_ms": 0.9953527501124881
+   }
+  },
+  "B-temp/XGBoost": {
+   "1": {
+    "fit_seconds": 1.5127362779999203,
+    "model_bytes": 422862,
+    "batch_inference_us_per_row": 5.951395379032259,
+    "single_row_p50_ms": 0.8438114999762547,
+    "single_row_p95_ms": 3.6360832499326516
+   },
+   "3": {
+    "fit_seconds": 3.112776692000125,
+    "model_bytes": 430420,
+    "batch_inference_us_per_row": 5.007221070043096,
+    "single_row_p50_ms": 0.7672650000358772,
+    "single_row_p95_ms": 2.1914102000550866
+   },
+   "5": {
+    "fit_seconds": 1.3444735499999751,
+    "model_bytes": 459464,
+    "batch_inference_us_per_row": 5.419383550921812,
+    "single_row_p50_ms": 0.7675084999618775,
+    "single_row_p95_ms": 0.865702499913823
+   }
+  },
+  "B-full/LR": {
+   "1": {
+    "fit_seconds": 1.7992910860000393,
+    "model_bytes": 5172,
+    "batch_inference_us_per_row": 1.0336227633309067,
+    "single_row_p50_ms": 0.8229659999869909,
+    "single_row_p95_ms": 0.9639252500278417
+   },
+   "3": {
+    "fit_seconds": 0.5762545329998829,
+    "model_bytes": 5172,
+    "batch_inference_us_per_row": 0.7567013268823778,
+    "single_row_p50_ms": 0.8090999999694759,
+    "single_row_p95_ms": 0.9400598499951228
+   },
+   "5": {
+    "fit_seconds": 1.8618106399999306,
+    "model_bytes": 5172,
+    "batch_inference_us_per_row": 0.744285439862617,
+    "single_row_p50_ms": 0.8013319999236046,
+    "single_row_p95_ms": 2.8891596498510808
+   }
+  },
+  "B-full/XGBoost": {
+   "1": {
+    "fit_seconds": 3.2744512900001155,
+    "model_bytes": 426744,
+    "batch_inference_us_per_row": 5.63390535733124,
+    "single_row_p50_ms": 0.7676174999460272,
+    "single_row_p95_ms": 0.8599813499927222
+   },
+   "3": {
+    "fit_seconds": 1.5973603410000123,
+    "model_bytes": 442049,
+    "batch_inference_us_per_row": 6.002891448184634,
+    "single_row_p50_ms": 0.7480340000256547,
+    "single_row_p95_ms": 0.8380623999073576
+   },
+   "5": {
+    "fit_seconds": 1.4416235779999624,
+    "model_bytes": 464088,
+    "batch_inference_us_per_row": 5.635763295507293,
+    "single_row_p50_ms": 0.7736645001159559,
+    "single_row_p95_ms": 0.8462818499538116
+   }
+  },
+  "B-full-no-memory/XGBoost": {
+   "1": {
+    "fit_seconds": 1.6197118940001474,
+    "model_bytes": 424298,
+    "batch_inference_us_per_row": 5.81548984383175,
+    "single_row_p50_ms": 0.7626955000432645,
+    "single_row_p95_ms": 0.8552282500545516
+   },
+   "3": {
+    "fit_seconds": 2.33942156299986,
+    "model_bytes": 439401,
+    "batch_inference_us_per_row": 10.202650385970035,
+    "single_row_p50_ms": 1.262979499983885,
+    "single_row_p95_ms": 7.998472749852681
+   },
+   "5": {
+    "fit_seconds": 1.7942957599998408,
+    "model_bytes": 463612,
+    "batch_inference_us_per_row": 5.637441606489993,
+    "single_row_p50_ms": 0.7716550001077849,
+    "single_row_p95_ms": 0.8690433001447673
+   }
+  },
+  "A+lin/XGBoost": {
+   "1": {
+    "fit_seconds": 1.065349642000001,
+    "model_bytes": 424000,
+    "batch_inference_us_per_row": 5.412069510154169,
+    "single_row_p50_ms": 0.7818099999212791,
+    "single_row_p95_ms": 0.8730704499157582
+   },
+   "3": {
+    "fit_seconds": 0.89339743000005,
+    "model_bytes": 431139,
+    "batch_inference_us_per_row": 4.930942157874837,
+    "single_row_p50_ms": 0.7723004998752003,
+    "single_row_p95_ms": 0.8701687001121172
+   },
+   "5": {
+    "fit_seconds": 0.8042074859999957,
+    "model_bytes": 456374,
+    "batch_inference_us_per_row": 5.145056508126193,
+    "single_row_p50_ms": 0.8137450000731405,
+    "single_row_p95_ms": 0.9015594498805513
+   }
+  },
+  "B-full-no-memory/LR": {
+   "1": {
+    "fit_seconds": 1.593436587000042,
+    "model_bytes": 4884,
+    "batch_inference_us_per_row": 1.5784562448868347,
+    "single_row_p50_ms": 0.8029140000189727,
+    "single_row_p95_ms": 0.9814280999535184
+   },
+   "3": {
+    "fit_seconds": 0.6594014360000529,
+    "model_bytes": 4884,
+    "batch_inference_us_per_row": 1.5184549998230017,
+    "single_row_p50_ms": 0.936325499992563,
+    "single_row_p95_ms": 3.0015005500445113
+   },
+   "5": {
+    "fit_seconds": 3.1120718750000833,
+    "model_bytes": 4884,
+    "batch_inference_us_per_row": 0.8390513144322344,
+    "single_row_p50_ms": 0.81133549997503,
+    "single_row_p95_ms": 1.1010302000499876
+   }
+  },
+  "A+lin/LR": {
+   "1": {
+    "fit_seconds": 0.4815776460000052,
+    "model_bytes": 3220,
+    "batch_inference_us_per_row": 0.5161483760813597,
+    "single_row_p50_ms": 0.7869054999218861,
+    "single_row_p95_ms": 0.9383199001035786
+   },
+   "3": {
+    "fit_seconds": 0.424962055999913,
+    "model_bytes": 3220,
+    "batch_inference_us_per_row": 0.8864249226303834,
+    "single_row_p50_ms": 0.7980849999285056,
+    "single_row_p95_ms": 2.7872025000306166
+   },
+   "5": {
+    "fit_seconds": 1.4912111290000212,
+    "model_bytes": 3220,
+    "batch_inference_us_per_row": 0.8733969976161416,
+    "single_row_p50_ms": 0.8255780001036328,
+    "single_row_p95_ms": 2.836925899941889
+   }
+  },
+  "A-seq/GRU": {
+   "1": {
+    "fit_seconds": 47.57433801399998,
+    "model_bytes": 88332,
+    "batch_inference_us_per_row": 41.13733200621665,
+    "single_row_p50_ms": 0.1645534999852316,
+    "single_row_p95_ms": 0.2046196500032238
+   },
+   "3": {
+    "fit_seconds": 47.57433801399998,
+    "model_bytes": 88332,
+    "batch_inference_us_per_row": 41.13733200621665,
+    "single_row_p50_ms": 0.1645534999852316,
+    "single_row_p95_ms": 0.2046196500032238
+   },
+   "5": {
+    "fit_seconds": 47.57433801399998,
+    "model_bytes": 88332,
+    "batch_inference_us_per_row": 41.13733200621665,
+    "single_row_p50_ms": 0.1645534999852316,
+    "single_row_p95_ms": 0.2046196500032238
+   }
+  }
+ },
+ "shuffled_label_control": {
+  "horizon": 3,
+  "model": "XGBoost",
+  "representation": "B-full",
+  "ap": 0.012417849244855051,
+  "prevalence": 0.013403881244069046
+ },
+ "protocol": {
+  "split": [
+   [
+    "train",
+    0.6
+   ],
+   [
+    "calibration",
+    0.1
+   ],
+   [
+    "validation",
+    0.1
+   ],
+   [
+    "test",
+    0.2
+   ]
+  ],
+  "seed": 42,
+  "transfer_family": "file_relay",
+  "weights": "run-equal",
+  "calibration": "Platt on calibration partition",
+  "threshold": "F1 on validation",
+  "projection": "exact isotonic (forecasting.projection)"
+ },
+ "mode": "controlled synthetic evaluation (scripted runtime); not live Qwen; G1 not satisfied"
+}
