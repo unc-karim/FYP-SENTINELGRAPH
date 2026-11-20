@@ -87,7 +87,7 @@ def potential_flow(audit, resource, step, cutoffs):
     for mapping in audit['event_mapping']:
         status[mapping['activity_id']] = mapping.get('logical_action_id')
     action_status = {a['id']: a['status'] for a in audit['actions']}
-    ok = lambda act: action_status.get(status.get(act)) in ('succeeded', None)
+    ok = lambda act: action_status.get(status.get(act)) == 'succeeded'  # pending or unmapped: not evidence
     rnode = next((n['id'] for n in nodes.values() if n['type'] == 'Resource'
                   and n['attrs']['resource_id'] == resource['resource_id']), None)
     agent_names = {n['id']: n['label'] for n in nodes.values() if n['type'] == 'Agent'}
