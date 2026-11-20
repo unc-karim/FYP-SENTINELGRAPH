@@ -283,22 +283,37 @@ class CallOccurrences:
 
     def __init__(self):
         self.current, self.count, self.closed = {}, {}, set()
+        self.seen, self.generated = {}, {}  # per scope (run, session, actor): source IDs seen / IDs this class generated
 
     def assign(self, event):
+        """The event with its canonical call ID. A suffixed event keeps the producer's own ID verbatim in
+        ``extensions['source_call_id']`` (the correspondence source ID -> canonical ID is recoverable per record).
+        A source ID that equals an occurrence ID generated earlier in the same scope is rejected, never merged."""
         if event.call_id is None:
             return event
-        key = (event.run_id, event.session_id, event.actor_id, event.call_id)
+        scope = (event.run_id, event.session_id, event.actor_id)
+        if event.call_id in self.generated.get(scope, ()):
+            raise ValueError(f"source call ID {event.call_id} collides with a generated occurrence ID")
+        self.seen.setdefault(scope, set()).add(event.call_id)
+        key = (*scope, event.call_id)
         current, gaps = self.current.get(key, event.call_id), []
         if event.phase == "request" and key in self.current and (key, current) in self.closed:
-            self.count[key] = self.count.get(key, 1) + 1
-            current = f"{event.call_id}#{self.count[key]}"
+            n = self.count.get(key, 1)
+            while True:  # skip any literal source ID already used in this scope
+                n += 1
+                current = f"{event.call_id}#{n}"
+                if current not in self.seen[scope]:
+                    break
+            self.count[key] = n
+            self.generated.setdefault(scope, set()).add(current)
             gaps.append(f"tool call ID {event.call_id} reused after its earlier call completed; kept distinct as {current}")
         self.current[key] = current
         if event.channel == "tool" and event.phase in {"complete", "instant"}:
             self.closed.add((key, current))  # the call's own terminal record (nested receipts use other channels)
         if current == event.call_id:
             return event
-        return event.model_copy(update={"call_id": current, "gaps": [*event.gaps, *gaps]})
+        return event.model_copy(update={"call_id": current, "gaps": [*event.gaps, *gaps],
+                                        "extensions": {**event.extensions, "source_call_id": event.call_id}})
 
 
 def layer1_event(raw, seq, evidence):

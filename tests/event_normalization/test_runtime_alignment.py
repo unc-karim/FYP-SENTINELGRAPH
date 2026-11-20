@@ -534,10 +534,11 @@ def test_bundle_audit_rejects_truncated_and_empty_ledgers(corpus, tmp_path):
     ledger = run_dir / 'outcome_ledger.jsonl'
     rows = ledger.read_text(encoding='utf-8').splitlines(keepends=True)
     ledger.write_text(''.join(rows[:-3]), encoding='utf-8')  # trailing completions and the closure lost
-    assert audit_run(run_dir, 'x')['ok'] is False
+    report = audit_run(run_dir, 'x')
+    assert report['ok'] is False and report['checks']['ledger_alignment']['status'] == 'INCOMPLETE'
     ledger.write_text('', encoding='utf-8')
     report = audit_run(run_dir, 'x')
-    assert report['ok'] is False and any('empty' in p for p in report['problems'])
+    assert report['status'] == 'FAIL' and 'empty' in report['checks']['ledger_alignment']['reason']
 
 
 # --- formats seen in the team handoff ZIP (Mac audit): framework replays and the synthetic generator -----------------
@@ -597,8 +598,15 @@ def test_framework_replays_with_one_reused_call_id_pass_the_full_audit(replays):
     from event_normalization.bundle_audit import audit
     root, runs = replays
     report = audit(root)
-    assert report['summary']['runs'] == len(runs) == report['summary']['ok'], [r['problems'] for r in report['runs']]
-    assert report['summary']['unmapped_paths'] == []
+    assert report['summary']['runs'] == len(runs) and report['summary']['unmapped_paths'] == []
+    for run in report['runs']:
+        checks = {name: check['status'] for name, check in run['checks'].items()}
+        assert {checks[name] for name in ('field_accounting', 'normalization', 'clock', 'incremental_equals_reference',
+                                          'ledger_alignment')} == {'PASS'}, run['checks']
+        # record_handoffs logs bind the receiver (Hassan's handoff_prompt contract); the older read-only format never
+        # recorded the receiver, so its handoff stays INCOMPLETE rather than being counted as delivered.
+        expected = 'PASS' if 'record_handoffs' in run['run'] else 'INCOMPLETE'
+        assert checks['framework_handoffs'] == expected and run['status'] == expected, run['checks']['framework_handoffs']
     for run_dir in runs:
         normalized = events(run_dir)
         assert any('#2' in (e.call_id or '') for e in normalized)
@@ -642,3 +650,132 @@ def test_synthetic_handoff_fields_are_classified_and_generator_provenance_is_qua
     ahead = copy.deepcopy(rows)
     ahead[2]['details']['receiver_event_id'] = 'e9'
     assert any('receiver_event_id e9 names no earlier record' in g for g in normalize(ahead)[2].gaps)
+
+
+def test_occurrences_keep_the_source_id_and_reject_collisions_orphans_and_foreign_actors():
+    rows = call_records(('tool_call', 'started', 'replay-call'), ('tool_result', 'success', 'replay-call'),
+                        ('tool_call', 'started', 'replay-call'), ('tool_result', 'failed', 'replay-call'))
+    normalized = normalize(rows)
+    assert [e.extensions.get('source_call_id') for e in normalized] == [None, None, 'replay-call', 'replay-call']
+    actions = [a for a in build_actions(normalized)['actions'] if a['completion_index']]
+    assert [(a['call_id'], a['status']) for a in actions] == [('replay-call', 'succeeded'), ('replay-call#2', 'failed')]
+    # A later literal source ID equal to a generated one is rejected, never merged into the occurrence.
+    collision = rows + call_records(('tool_call', 'started', 'replay-call#2'))[0:1]
+    collision[-1]['event_id'] = 'e99'
+    with pytest.raises(ValueError, match='collides with a generated occurrence ID'):
+        normalize(collision)
+    # A literal '#2' seen earlier is skipped by the generator.
+    literal = call_records(('tool_call', 'started', 'x#2'), ('tool_result', 'success', 'x#2'),
+                           ('tool_call', 'started', 'x'), ('tool_result', 'success', 'x'),
+                           ('tool_call', 'started', 'x'), ('tool_result', 'success', 'x'))
+    assert [e.call_id for e in normalize(literal)][-2:] == ['x#3', 'x#3']
+    # Orphan result (no request) and a foreign actor's record with the same ID are marked, not joined.
+    orphan = call_records(('tool_result', 'success', 'lonely'))
+    history = build_actions(normalize(orphan))
+    assert any('completion has no observed request' in g for g in history['gaps'])
+    foreign = call_records(('tool_call', 'started', 'c1'))
+    foreign += [runtime_record(5, 'tool_result', 'success', agent='agent_b', tool_id='read_document',
+                               operation='read_document', details={'tool_call_id': 'c1'})]
+    history = build_actions(normalize(foreign))
+    owner = next(a for a in history['actions'] if a['actor_id'] == 'agent_a')
+    assert owner['status'] == 'pending' and any('completion has no observed request' in g for g in history['gaps'])
+
+
+# --- bundle audit: negative cases (handoff §6) -------------------------------------------------------------------
+
+def audited(run_dir):
+    from event_normalization.bundle_audit import audit_run
+    return audit_run(run_dir, 'x')
+
+
+def edit_own(run_dir, record, **changes):
+    path = Path(run_dir) / record[own_reference(record['event_type'])]
+    path.write_text(json.dumps({**json.loads(path.read_text(encoding='utf-8')), **changes}), encoding='utf-8')
+
+
+def test_audit_integrity_and_ledger_failures(corpus, tmp_path):
+    run_dir = copy_run(corpus['c2_finance_orders'][0], tmp_path / 'a')
+    raw, _ = records(run_dir)
+    assert audited(run_dir)['status'] == 'PASS'
+    (run_dir / next(r for r in raw if r['event_type'] == 'tool_call')['input_reference']).unlink()  # missing artifact
+    report = audited(run_dir)
+    assert report['status'] == 'FAIL' and report['checks']['artifact_integrity']['missing'] == 1
+    run_dir = copy_run(corpus['c2_finance_orders'][0], tmp_path / 'b')
+    result_record = next(r for r in records(run_dir)[0] if r['event_type'] == 'tool_result')
+    edit_own(run_dir, result_record, result={'tampered': True})  # bytes no longer match the ledger fingerprint
+    assert audited(run_dir)['checks']['ledger_alignment']['status'] == 'FAIL'
+    run_dir = copy_run(corpus['c2_finance_orders'][0], tmp_path / 'c')
+    ledger = run_dir / 'outcome_ledger.jsonl'
+    rows = ledger.read_text(encoding='utf-8').splitlines(keepends=True)
+    completions = [i for i, row in enumerate(rows) if '"completion"' in row]
+    rows[completions[0]], rows[completions[1]] = rows[completions[1]], rows[completions[0]]  # clock disagreement
+    ledger.write_text(''.join(rows), encoding='utf-8')
+    assert audited(run_dir)['checks']['ledger_alignment']['status'] == 'FAIL'
+    (run_dir / 'outcome_ledger.jsonl').write_text('{"type": "header", "schema_version": "other/9"}\n', encoding='utf-8')
+    assert audited(run_dir)['checks']['ledger_alignment']['status'] == 'UNSUPPORTED'
+
+
+def test_audit_native_handoff_failures(corpus, tmp_path):
+    def fresh(name):
+        run_dir = copy_run(corpus['c4_handoffs'][0], tmp_path / name)
+        raw, _ = records(run_dir)
+        return run_dir, raw, [r for r in raw if r.get('operation') == 'accept_message']
+    run_dir, raw, accepts = fresh('ok')
+    assert audited(run_dir)['checks']['native_handoffs']['status'] == 'PASS'
+    run_dir, raw, accepts = fresh('content')
+    edit_own(run_dir, accepts[0], content='something else')
+    assert 'content' in audited(run_dir)['checks']['native_handoffs']['reason']
+    run_dir, raw, accepts = fresh('sender')
+    edit_own(run_dir, accepts[0], sender='web_agent')
+    assert 'sender mismatch' in audited(run_dir)['checks']['native_handoffs']['reason']
+    run_dir, raw, accepts = fresh('link')
+    accepts[0].pop('input_reference')  # no data link: sender statement alone never confirms
+    write_records(run_dir / 'events.jsonl', raw)
+    assert audited(run_dir)['checks']['native_handoffs']['status'] == 'FAIL'
+    run_dir, raw, accepts = fresh('future')
+    later = next(r for r in raw[raw.index(accepts[0]) + 1:] if r['event_type'] == 'handoff')
+    edit_own(run_dir, accepts[0], handoff_event_id=later['event_id'])
+    assert 'no earlier record' in audited(run_dir)['checks']['native_handoffs']['reason']
+    run_dir, raw, accepts = fresh('duplicate')
+    copy_ref = accepts[0]['output_reference'].replace('.json', '-copy.json')
+    shutil.copy(run_dir / accepts[0]['output_reference'], run_dir / copy_ref)
+    dup = dict(accepts[0], event_id='dup-acceptance', output_reference=copy_ref)
+    raw.insert(raw.index(accepts[0]) + 1, dup)
+    write_records(run_dir / 'events.jsonl', raw)
+    native = audited(run_dir)['checks']['native_handoffs']
+    assert native['status'] == 'FAIL' and native['acceptances'] == len(accepts) + 1 and 'accepted 2 times' in native['reason']
+    run_dir, raw, accepts = fresh('missing')
+    raw = [r for r in raw if r is not accepts[0] and not (r.get('operation') == 'delivery_receipt')]
+    write_records(run_dir / 'events.jsonl', raw)  # a send with no acceptance in a closed run
+    assert audited(run_dir)['checks']['native_handoffs']['status'] == 'FAIL'
+
+
+def test_audit_legacy_and_orphan_handoffs(tmp_path):
+    from event_normalization.bundle_audit import audit_run
+    rows = synthetic_handoff()
+    path = tmp_path / 'legacy' / 'events.jsonl'
+    path.parent.mkdir()
+    write_records(path, rows)
+    legacy = audit_run(path.parent, 'x')['checks']['legacy_handoffs']
+    assert legacy['status'] == 'INCOMPLETE' and legacy['unverified'] == {'content': 1, 'operation_identity': 1}
+    assert audit_run(path.parent, 'x')['checks']['native_handoffs']['status'] == 'NOT_APPLICABLE'
+    rows[2]['details']['call_id'] = 'op-1'
+    rows[2]['details']['content'] = 'PROTECTED-BYTES-0123456789-abcdefghij'
+    write_records(path, rows)
+    assert audit_run(path.parent, 'x')['checks']['legacy_handoffs']['status'] == 'PASS'
+    rows[2]['agent_id'] = 'agent_c'  # receipt by someone other than the delivery sender
+    write_records(path, rows)
+    assert 'sender' in audit_run(path.parent, 'x')['checks']['legacy_handoffs']['reason']
+    orphan = synthetic_handoff()
+    orphan[2]['details']['receiver_event_id'] = 'e1'  # names a record that is not an acceptance
+    write_records(path, orphan)
+    assert audit_run(path.parent, 'x')['checks']['legacy_handoffs']['status'] == 'FAIL'
+
+
+def test_audit_counts_identical_copies_once(corpus, tmp_path):
+    from event_normalization.bundle_audit import audit
+    root = tmp_path / 'root'
+    for name in ('a', 'b'):
+        shutil.copytree(corpus['c4_handoffs'][0], root / name / 'run')
+    report = audit(root)
+    assert report['summary']['runs'] == 1 and report['summary']['duplicates'] == 1
