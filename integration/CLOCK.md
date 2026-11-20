@@ -35,8 +35,9 @@ Consequences:
   unknown outcome counts (Layer-1 `memory_read`), and its boundary records the action's `status`.
 - **Concurrent operations.** They complete in arrival order. Without call IDs, an ambiguous match is not guessed:
   the completion becomes its own action and a gap is recorded.
-- **Repeated tool calls.** Reusing a call ID after completion is rejected. AgentDojo's reused IDs get an occurrence
-  suffix.
+- **Repeated tool calls.** The action tracker rejects a call ID reused after completion. The AgentDojo and runtime
+  adapters give a source ID reused after its earlier call (same run, session and actor) completed an occurrence
+  suffix (`replay-call#2`), with a gap; reuse while the earlier call is open stays ambiguous and is rejected.
 - **Mixed bases.** A run never mixes source-recorded and reconstructed completion indices; this is rejected.
 - **Unfinished status on a terminal record.** An `instant` record with status `requested`/`started` is rejected by
   the schema. It used to receive a completion index (D3).

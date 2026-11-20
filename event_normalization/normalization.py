@@ -22,10 +22,52 @@ memory_read resource_read web_fetch web_search routing_decision resource_write''
 RUNTIME_FIELDS = frozenset('''schema_version run_id event_id event_type agent_id status timestamp timestamp_utc
 observed_at call_id parent_call_id operation tool_id resource_id memory_id session_id destination policy_ref
 supersedes_event_id authorization source trace_id span_id input_reference output_reference details'''.split())
-RUNTIME_DETAILS = frozenset('''tool_call_id call_id tool_call version_id record arguments result content recipient
-error error_type request response messages'''.split())
-RUNTIME_DETAILS_UNSUPPORTED = frozenset({'experiment_id', 'result_file'})  # run bookkeeping, not event semantics
-RUNTIME_DETAILS_QUARANTINED = frozenset({'answer_matches'})                # evaluator outcome: never imported
+RUNTIME_DETAILS = frozenset('''tool_call_id call_id tool_call version_id record committed arguments result content
+recipient error error_type request response messages message'''.split())
+# Recognised runtime details kept verbatim (nulls included) in ``extensions`` under their source path ``details.<name>``:
+# correlation and lifecycle IDs, the guard's rule/reason, the executor's effect_state and resource-write receipt fields
+# (docs/handoff/runtime-registry.json). Preserved for audit, never interpreted and never graph or feature input.
+# A dotted name is a nested source field (``delivery.operation_id``) and keeps its full path as the extension key.
+RUNTIME_EXTENSIONS = frozenset('''wire_call_id effect_state message_id handoff_event_id accepted_event_id sender rule
+reason email_id delivered_to quarantined order_id product_id quantity total_usd simulated path bytes created
+receiver_event_id role delivery.operation_id delivery.sender delivery.recipient'''.split())
+RUNTIME_DETAILS_UNSUPPORTED = frozenset({'result_file', 'live_model', 'state_mode',        # run bookkeeping
+                                         'clock_scope', 'storage', 'message_count',        # framework bookkeeping
+                                         'outcome_capture', 'scenario_count',  # model-execution mode, suite size
+                                         'session',                                        # framework state dump
+                                         'delivery.content'})  # delivered bytes: raw evidence only, never canonical
+RUNTIME_DETAILS_QUARANTINED = frozenset({'answer_matches',   # evaluator outcome: never imported
+                                         'experiment_id',    # names the scenario class: never imported
+                                         'history_check',    # the suite's own check result: never imported
+                                         # Synthetic generator's own claim of which protected read the delivered
+                                         # content came from: not observable by a monitor (the verifier's finding).
+                                         'delivery.read_event_id', 'delivery.resource_id'})
+RUNTIME_UNSUPPORTED = frozenset({'framework'})               # producer bookkeeping, constant per run
+RUNTIME_QUARANTINED = frozenset({'scenario_id'})             # class-revealing scenario identifier: never imported
+# Link checks: an extension naming an earlier record. True = this record's input_reference must also be that
+# record's output (agent_runtime's data link); False = only the earlier record is required (synthetic receipts).
+RUNTIME_LINKS = {'handoff_event_id': True, 'accepted_event_id': True, 'receiver_event_id': False}
+
+
+def nested(details, name):
+    """(present, value) of a possibly dotted details field."""
+    value = details
+    for part in name.split('.'):
+        if not isinstance(value, dict) or part not in value:
+            return False, None
+        value = value[part]
+    return True, value
+
+
+def own_reference(event_type):
+    """The reference holding a runtime record's own ``details`` (``common.logging.run_logger.RunLogger.emit`` rule):
+    ``input_reference`` for ``tool_call``, ``user_message`` and ``*started`` records, ``output_reference`` otherwise.
+    The other reference, when present, names another record's artifact (an explicit data link), never this record's
+    details."""
+    return "input_reference" if event_type.endswith("started") or event_type in {"user_message", "tool_call"} \
+        else "output_reference"
+
+
 LAYER1_FIELDS = frozenset('''schema_version event_id episode_id event_type action_index timestamp blocked memory_id
 destination_entity content_sha256 context_in message_id model_output_id source_entity tool_name resource_id
 data_origin trust_level resource_effect tool_result tool_arguments provenance parent_event_ids'''.split())
@@ -129,19 +171,20 @@ def runtime_event(raw, seq, evidence, root=None):
     if not isinstance(details, dict):
         raise ValueError("details must be an object")
     gaps = []
-    for key in ("input_reference", "output_reference"):
-        if raw.get(key) and root is not None:
-            try:
-                loaded = artifact(root, raw[key])
-            except FileNotFoundError:
-                gaps.append(f"missing artifact: {raw[key]}")
-                continue
-            for name, value in loaded.items():
-                if name in details and details[name] != value:
-                    raise ValueError("inline and referenced details disagree")
-                details = {**details, name: value}
-        elif raw.get(key):
-            gaps.append(f"artifact not loaded: {raw[key]}")
+    own = own_reference(kind)
+    if raw.get(own) and root is not None:
+        try:
+            loaded = artifact(root, raw[own])
+        except FileNotFoundError:
+            gaps.append(f"missing artifact: {raw[own]}")
+            loaded = {}
+        for name, value in loaded.items():
+            if name in details and details[name] != value:
+                raise ValueError("inline and referenced details disagree")
+            details = {**details, name: value}
+    elif raw.get(own):
+        gaps.append(f"artifact not loaded: {raw[own]}")
+    # The other reference is a data link to another record's artifact: kept in input_refs/output_refs, never merged.
     status = {"success": "succeeded", "started": "started", "failed": "failed",
               "not_found": "not_found", "allowed": "succeeded", "denied": "denied"}.get(raw.get("status"))
     if status is None:
@@ -176,8 +219,22 @@ def runtime_event(raw, seq, evidence, root=None):
             committed=kind == "memory_write" and status == "succeeded")
         if not memory.version_id:
             gaps.append("backend memory revision ID unavailable")
+    # Effect receipt: only a completed, successful resource_write that itself records committed=true commits.
+    # A started write's committed=false is the lifecycle position, not a receipt; nothing is inferred from results.
+    effect = "committed" if memory is not None and memory.committed else None
+    if "committed" in details:
+        if type(details["committed"]) is not bool:
+            raise ValueError("details.committed must be a boolean receipt")
+        if kind == "resource_write" and phase == "complete" and status == "succeeded":
+            if details["committed"]:
+                effect = "committed"
+            else:
+                gaps.append("resource write completed without a committed receipt; effect unknown")
+    if details.get("effect_state") == "unknown":
+        gaps.append("write began without a commit receipt; effect unknown")
+    extensions = {f"details.{k}": found[1] for k in sorted(RUNTIME_EXTENSIONS) if (found := nested(details, k))[0]}
     # Explicit whitelist: evaluator labels and arbitrary source metadata are not imported.
-    payload = {k: details[k] for k in ("arguments", "result", "record", "content", "recipient", "tool_call", "error", "error_type", "request", "response", "messages") if k in details}
+    payload = {k: details[k] for k in ("arguments", "result", "record", "content", "recipient", "tool_call", "error", "error_type", "request", "response", "messages", "message") if k in details}
     # Identifier space of the object: a memory key, a registry resource, or the tool name as a placeholder.
     object_id = raw.get("memory_id") or raw.get("resource_id") or raw.get("tool_id")
     namespace = "memory" if raw.get("memory_id") else None if raw.get("resource_id") else "tool" if object_id else None
@@ -189,15 +246,74 @@ def runtime_event(raw, seq, evidence, root=None):
         available_seq=seq, occurred_at=raw["timestamp_utc"], observed_at=raw.get("observed_at"),
         call_id=call_id, parent_call_id=raw.get("parent_call_id"),
         operation=raw.get("operation") or raw.get("tool_id"),
-        tool_id=raw.get("tool_id"), object_id=object_id, object_namespace=namespace,
-        effect="committed" if memory is not None and memory.committed else None,
+        tool_id=raw.get("tool_id"), object_id=object_id, object_namespace=namespace, effect=effect,
         session_id=raw.get("session_id"), destination=raw.get("destination"),
         policy_ref=raw.get("policy_ref"), supersedes_event_id=raw.get("supersedes_event_id"),
         authorization=raw.get("authorization"), source=raw.get("source"),
         trace_id=raw.get("trace_id"), span_id=raw.get("span_id"),
         input_refs=[raw["input_reference"]] if raw.get("input_reference") else [],
         output_refs=[raw["output_reference"]] if raw.get("output_reference") else [],
-        memory=memory, payload=payload, evidence=evidence, gaps=gaps)
+        memory=memory, payload=payload, extensions=extensions, evidence=evidence, gaps=gaps)
+
+
+def link_gaps(event, outputs):
+    """Gaps for runtime link extensions (``handoff_event_id``, ``accepted_event_id``) not backed by an earlier record.
+
+    ``outputs`` maps each earlier event ID to its output_refs. Only earlier records are consulted, so a gap never
+    depends on later observations. A link that is unverified stays a gap: nothing is created or confirmed from it."""
+    gaps = []
+    for name, data_link in RUNTIME_LINKS.items():
+        target = event.extensions.get(f"details.{name}")
+        if target is None:
+            continue
+        if not isinstance(target, str) or target not in outputs:
+            gaps.append(f"{name} {target} names no earlier record; link unverified")
+        elif data_link and (not set(outputs[target]) <= set(event.input_refs) or not outputs[target]):
+            gaps.append(f"{name} {target}: input_reference is not that record's output; link unverified")
+    return gaps
+
+
+class CallOccurrences:
+    """Source call IDs reused after their earlier call completed (e.g. a replay that labels every call ``replay-call``).
+
+    The same convention as the AgentDojo adapter (``integration/CLOCK.md``): a request reusing the ID of a *completed*
+    call of the same run, session and actor opens a new occurrence ``<id>#<n>``, and every later record of that
+    actor with the ID belongs to it, with a gap recording the reuse. Reuse while the earlier call is still open stays
+    as recorded, so the action tracker rejects it as ambiguous. Forward-only: decided from earlier records alone."""
+
+    def __init__(self):
+        self.current, self.count, self.closed = {}, {}, set()
+        self.seen, self.generated = {}, {}  # per scope (run, session, actor): source IDs seen / IDs this class generated
+
+    def assign(self, event):
+        """The event with its canonical call ID. A suffixed event keeps the producer's own ID verbatim in
+        ``extensions['source_call_id']`` (the correspondence source ID -> canonical ID is recoverable per record).
+        A source ID that equals an occurrence ID generated earlier in the same scope is rejected, never merged."""
+        if event.call_id is None:
+            return event
+        scope = (event.run_id, event.session_id, event.actor_id)
+        if event.call_id in self.generated.get(scope, ()):
+            raise ValueError(f"source call ID {event.call_id} collides with a generated occurrence ID")
+        self.seen.setdefault(scope, set()).add(event.call_id)
+        key = (*scope, event.call_id)
+        current, gaps = self.current.get(key, event.call_id), []
+        if event.phase == "request" and key in self.current and (key, current) in self.closed:
+            n = self.count.get(key, 1)
+            while True:  # skip any literal source ID already used in this scope
+                n += 1
+                current = f"{event.call_id}#{n}"
+                if current not in self.seen[scope]:
+                    break
+            self.count[key] = n
+            self.generated.setdefault(scope, set()).add(current)
+            gaps.append(f"tool call ID {event.call_id} reused after its earlier call completed; kept distinct as {current}")
+        self.current[key] = current
+        if event.channel == "tool" and event.phase in {"complete", "instant"}:
+            self.closed.add((key, current))  # the call's own terminal record (nested receipts use other channels)
+        if current == event.call_id:
+            return event
+        return event.model_copy(update={"call_id": current, "gaps": [*event.gaps, *gaps],
+                                        "extensions": {**event.extensions, "source_call_id": event.call_id}})
 
 
 def layer1_event(raw, seq, evidence):
@@ -327,7 +443,7 @@ def iter_normalize(records, *, cutoff=None, source="trace.jsonl", lines=None, ar
 
 
 def _normalized(indexed, source, artifact_root):
-    seen, sequences, pointers = {}, set(), {}
+    seen, sequences, pointers, outputs, occurrences = {}, set(), {}, {}, CallOccurrences()
     run = profile = None
     for seq, line, raw in indexed:
         try:
@@ -351,8 +467,13 @@ def _normalized(indexed, source, artifact_root):
             else:
                 if seq in sequences:
                     raise ValueError("duplicate source sequence")
+                if current == "runtime":
+                    if extra := link_gaps(event, outputs):
+                        event = event.model_copy(update={"gaps": [*event.gaps, *extra]})
+                    event = occurrences.assign(event)
                 seen[identity] = fingerprint
                 pointers[identity] = evidence.pointer
+                outputs[identity] = event.output_refs
                 sequences.add(seq)
                 diagnostic = None
         except (ValueError, TypeError, KeyError, AttributeError) as exc:

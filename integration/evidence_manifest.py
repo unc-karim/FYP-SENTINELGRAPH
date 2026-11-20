@@ -31,7 +31,9 @@ from functools import lru_cache
 from pathlib import Path
 
 from event_normalization.event_schema import CanonicalEvent
-from event_normalization.normalization import artifact, digest, record_profile, strict_json
+from event_normalization.normalization import (RUNTIME_DETAILS_QUARANTINED, RUNTIME_DETAILS_UNSUPPORTED,
+                                               RUNTIME_EXTENSIONS, RUNTIME_QUARANTINED, RUNTIME_UNSUPPORTED, artifact,
+                                               digest, own_reference, record_profile, strict_json)
 
 SCHEMA_VERSION = 'sg-evidence/0.1'
 CATEGORIES = ('interpreted', 'preserved', 'unsupported', 'quarantined', 'unmapped')
@@ -74,11 +76,13 @@ FIELD_MAPS = {
                         'resource_id', 'memory_id', 'session_id', 'destination', 'policy_ref', 'supersedes_event_id',
                         'authorization', 'source', 'trace_id', 'span_id', 'input_reference', 'output_reference',
                         'details', 'details.tool_call_id', 'details.call_id', 'details.tool_call.id',
-                        'details.version_id', 'details.record.**'),
+                        'details.version_id', 'details.record.**', 'details.committed'),
+        # payload whitelist, then normalization.RUNTIME_EXTENSIONS (verbatim in ``extensions``, audit only)
         'preserved': tuple(f'details.{k}.**' for k in ('arguments', 'result', 'content', 'recipient', 'tool_call', 'error',
-                                                        'error_type', 'request', 'response', 'messages')),
-        'unsupported': ('details.experiment_id', 'details.result_file'),
-        'quarantined': ('details.answer_matches',),
+                                                        'error_type', 'request', 'response', 'messages', 'message',
+                                                        *sorted(RUNTIME_EXTENSIONS))),
+        'unsupported': (*(f'details.{k}.**' for k in sorted(RUNTIME_DETAILS_UNSUPPORTED)), *sorted(RUNTIME_UNSUPPORTED)),
+        'quarantined': (*(f'details.{k}.**' for k in sorted(RUNTIME_DETAILS_QUARANTINED)), *sorted(RUNTIME_QUARANTINED)),
     },
     'canonical': {
         'interpreted': tuple(sorted(f + ('.**' if f in _NESTED else '') for f in CanonicalEvent.model_fields
@@ -218,6 +222,7 @@ def build_manifest(path, *, profile, locator, store=None):
         if profile == 'jsonl':
             entry['profile'] = record_profile
         refs = [record[k] for k in ('input_reference', 'output_reference') if record_profile == 'runtime' and record.get(k)]
+        own = record.get(own_reference(str(record.get('event_type', '')))) if record_profile == 'runtime' else None
         for ref in refs:
             loaded = _artifact(path.parent, ref)
             if loaded is None:
@@ -225,10 +230,13 @@ def build_manifest(path, *, profile, locator, store=None):
                 continue
             raw, parsed = loaded
             artifacts[ref] = dict(path=ref, status='present', bytes=len(raw), sha256=_put(store, raw), content_digest=digest(parsed))
-            for leaf in leaves(parsed, 'details'):
-                accounting[classify(leaf)][leaf] += 1
+            if ref == own:  # a linked artifact is another record's details: accounted once, at that record
+                for leaf in leaves(parsed, 'details'):
+                    accounting[classify(leaf)][leaf] += 1
         if refs:
             entry['artifacts'] = refs
+        if [r for r in refs if r != own]:
+            entry['linked_artifacts'] = [r for r in refs if r != own]
         records.append(entry)
     field_accounting = {c: dict(sorted(accounting[c].items())) for c in CATEGORIES}
     manifest = dict(
