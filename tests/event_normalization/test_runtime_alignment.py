@@ -583,6 +583,12 @@ def test_reuse_while_the_call_is_open_stays_ambiguous_and_actors_are_independent
 @pytest.fixture(scope='module')
 def replays(tmp_path_factory):
     import asyncio
+    from importlib.metadata import PackageNotFoundError, version
+    for package in ('langgraph', 'agent-framework-core', 'torch'):  # run_suite records these package versions
+        try:
+            version(package)
+        except PackageNotFoundError:
+            pytest.skip(f'framework replay generation needs {package} installed (environment dependency)')
     from experiments.framework_comparison.run_suite import run_suite
     from tests.test_framework_comparison import ReplayClient
     out = tmp_path_factory.mktemp('replays')
