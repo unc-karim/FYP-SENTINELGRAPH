@@ -104,15 +104,21 @@ class FrameworkLedger:
     observable_events: list[CanonicalEvent]
     received_handoffs: dict[str, ReceivedHandoff]
 
-    def report(self, policies: list[ResourcePolicy]) -> dict:
+    def report(self, policies: list[ResourcePolicy], *, exposure_assessments=(), trusted_exposure_sources=(),
+               include_onset_details=False) -> dict:
+        from .exposure import exclusions_for
+
+        excluded = exclusions_for(self, policies, exposure_assessments, set(trusted_exposure_sources))
         receipts = []
         for event in self.receipts:
             if event.event_id in self.received_handoffs:
-                observations = handoff_observations(self.received_handoffs[event.event_id], policies)
+                observations = handoff_observations(self.received_handoffs[event.event_id], policies,
+                                                    excluded_resources=excluded.get(event.event_id))
                 event = event.model_copy(update={"payload": {**event.payload, "observations": observations,
                                                              "covered_disclosure_channels": [HANDOFF_CHANNEL]}})
             receipts.append(event)
-        results = verify(receipts, run_id=self.run_id, policies=policies, trusted_sources={LEDGER_NAME})
+        results = verify(receipts, run_id=self.run_id, policies=policies, trusted_sources={LEDGER_NAME},
+                         include_onset_details=include_onset_details)
         return {"run_id": self.run_id, "model_execution": self.model_execution, "clock_scope": self.clock_scope,
                 "verification": results,
                 "forecasting_outcomes": [forecasting_outcome(item) for item in results if item["observed_until_step"]]}
