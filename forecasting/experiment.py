@@ -69,11 +69,25 @@ def representations(columns):
             'B-full-no-memory': [c for c in full if c not in memory], 'A+lin': event + lin}
 
 
+CALIBRATION = 'calibration'  # partition used for Platt calibration; 'validation' for a cohort with a fixed 3-way split
+
+
 def load(samples: Path, transfer: bool):
+    """Samples joined with labels. A cohort that carries a fixed ``split`` (Hassan's native cohort) keeps it: then
+    calibration uses the validation groups, ``held_out`` is the unseen family, and only rows present in Hassan's
+    own label export are eligible (``in_hassan_export``), so counts match his reported dataset."""
+    global CALIBRATION
     features = pd.read_parquet(samples / 'features.parquet')
     labels = pd.read_parquet(samples / 'labels.parquet')
     frame = features.merge(labels[KEYS + [c for c in labels.columns if c not in features.columns]], on=KEYS,
                            validate='one_to_one')
+    if 'split' in frame.columns:
+        frame['partition'] = frame.split
+        if 'in_hassan_export' in frame.columns:
+            frame['eligible'] = frame.eligible & frame.in_hassan_export
+        CALIBRATION = 'validation'
+        return frame
+    CALIBRATION = 'calibration'
     if transfer:  # the held-out family never enters fitting, calibration or threshold selection
         fit = frame[frame.family != TRANSFER_FAMILY]
         parts = {}
@@ -128,8 +142,8 @@ class Calibrated:
 
 def fit_horizon(model_name, cols, rows):
     """Fit on train, Platt-calibrate on calibration. Returns a scorer x -> calibrated probability."""
-    train, cal = rows[rows.partition == 'train'], rows[rows.partition == 'calibration']
-    for name, part in (('train', train), ('calibration', cal)):
+    train, cal = rows[rows.partition == 'train'], rows[rows.partition == CALIBRATION]
+    for name, part in (('train', train), (CALIBRATION, cal)):
         if part.y.nunique() < 2:
             raise ValueError(f'{name} partition has one class')
     started = time.perf_counter()
@@ -258,7 +272,7 @@ def bootstrap_diff(frame, scored_a, scored_b, k, part='test', repeats=1000, seed
     return dict(horizon=k, partition=part, diff=float(point), ci_low=float(lo), ci_high=float(hi), repeats=len(diffs))
 
 
-def lead_times(frame, scored, k=5, budgets=(0.1, 0.2, 0.4)):
+def lead_times(frame, scored, k=5, budgets=(0.1, 0.2, 0.4), parts=('test',)):
     """Early warning with thresholds set on validation clean runs (share of clean runs that ever alarm)."""
     data = frame[frame.eligible][KEYS + ['partition', 'first_compromise_step', 'outcome']].merge(
         scored[KEYS + [f'p_{k}']], on=KEYS)
@@ -268,7 +282,7 @@ def lead_times(frame, scored, k=5, budgets=(0.1, 0.2, 0.4)):
     for budget in budgets:
         per_run = clean[clean.partition == 'validation'].groupby('run_id')[f'p_{k}'].max().sort_values()
         thr = float(np.quantile(per_run, 1 - budget)) if len(per_run) else 1.0
-        test = data[data.partition.isin(['test', 'heldout_family'])]
+        test = data[data.partition.isin(parts)]
         positives = test[test.first_compromise_step.notna()]
         caught, leads, no_opportunity = 0, [], 0
         events = positives.groupby(['run_id', 'resource_id'])
@@ -358,7 +372,8 @@ def run(samples: Path, out: Path, cohort: Path, gru: bool = True):
     work.mkdir(exist_ok=True)
     results, boot, leads, info_rows, costs = [], [], [], [], {}
     frame = load(samples, transfer=False)
-    transfer = load(samples, transfer=True)
+    native = 'split' in frame.columns  # Hassan's fixed split: held_out (combined_review) is already the unseen family
+    transfer = frame if native else load(samples, transfer=True)
     sets = representations(frame.columns)
     log = lambda *a: print(time.strftime('%H:%M:%S'), *a, flush=True)
     scored_all = {}
@@ -382,11 +397,11 @@ def run(samples: Path, out: Path, cohort: Path, gru: bool = True):
     for method in ('A', 'B-struct', 'B-temp', 'B-full'):
         for model_name in ('LR', 'XGBoost'):
             log('transfer', method, model_name)
-            scored, _ = score_all(transfer, method, model_name, sets[method])
+            scored = scored_all[(method, model_name)] if native else score_all(transfer, method, model_name, sets[method])[0]
             scored_all[(f'{method}@transfer', model_name)] = scored
             results += evaluate(transfer, scored, method, model_name, parts=('heldout_family',))
             leads += [dict(method=method, model=model_name, evaluation='held-out family', **r)
-                      for r in lead_times(transfer, scored)]
+                      for r in lead_times(transfer, scored, parts=('heldout_family',))]
     for model_name in ('LR', 'XGBoost'):
         for a, b in (('A', 'B-struct'), ('A', 'B-full'), ('B-temp', 'B-full'), ('B-full-no-memory', 'B-full'), ('A', 'A+lin')):
             for k in HORIZONS:
@@ -420,10 +435,12 @@ def run(samples: Path, out: Path, cohort: Path, gru: bool = True):
     pd.DataFrame(info_rows).to_csv(out / 'horizon_consistency.csv', index=False)
     summary = dict(dataset=dataset_summary(frame, transfer), representations={k: len(v) for k, v in sets.items()},
                    feature_cost=fcost, model_costs=costs, shuffled_label_control=shuffled,
-                   protocol=dict(split=FRACTIONS, seed=SEED, transfer_family=TRANSFER_FAMILY, weights='run-equal',
-                                 calibration='Platt on calibration partition', threshold='F1 on validation',
-                                 projection='exact isotonic (forecasting.projection)'),
-                   mode='controlled synthetic evaluation (scripted runtime); not live Qwen; G1 not satisfied')
+                   protocol=dict(split="Hassan's fixed split (train/validation/test/held_out)" if native else FRACTIONS,
+                                 seed=SEED, transfer_family='combined_review' if native else TRANSFER_FAMILY,
+                                 weights='run-equal', calibration=f'Platt on {CALIBRATION} partition',
+                                 threshold='F1 on validation', projection='exact isotonic (forecasting.projection)'),
+                   mode=('controlled synthetic evaluation (Hassan native read cohort)' if native else
+                         'controlled synthetic evaluation (scripted runtime)') + '; not live Qwen; G1 not satisfied')
     (out / 'summary.json').write_text(json.dumps(summary, indent=1, default=float))
     log('done')
     return summary

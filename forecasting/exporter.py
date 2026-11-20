@@ -225,11 +225,43 @@ def _alignment_input(export):
     return fixed, onset_unknown
 
 
-def run_labels(run, report, registry, horizons=HORIZONS):
-    """Label rows keyed like the features. Rows at or after a verified first compromise are excluded."""
-    export, onset_unknown = _alignment_input(report['alignment_export'])
-    aligned = {o['resource_id']: o for o in align_outcomes(run, export)['outcomes']}
+LABEL_RULES = ('strict', 'verifier')
+
+
+def _verifier_rule_input(export, verdict):
+    """Hassan's label rule (synthetic_scenarios.audit._labels): a resource with a contiguous verified prefix is
+    cleared over that prefix even when its overall outcome is unknown or its first compromise step is uncertified;
+    the first compromise is placed only from a certified step."""
+    fixed, onset_unknown = dict(export, outcomes=[]), set()
+    for outcome in export['outcomes']:
+        result = verdict[outcome['resource_id']]
+        if result['outcome'] == 'compromised' and not result['first_compromise_step']:
+            onset_unknown.add(outcome['resource_id'])
+        first = result['first_compromise_step']
+        status = 'compromised' if first else 'not_compromised' if result['verified_through_step'] else 'unknown'
+        fixed['outcomes'].append(dict(outcome, status=status,
+                                      first_compromise_event_id=outcome['first_compromise_event_id'] if first else None,
+                                      first_compromise_step=first))
+    return fixed, onset_unknown
+
+
+def run_labels(run, report, registry, horizons=HORIZONS, rule='strict'):
+    """Label rows keyed like the features. Rows at or after a verified first compromise are excluded.
+
+    ``rule='strict'``: negatives only inside verified coverage of a resolved outcome; unknown outcomes and uncertain
+    onsets censor every row. ``rule='verifier'``: Hassan's rule, which also uses a verified prefix of an unresolved
+    outcome and extends coverage past the run's end when the verifier attests ``terminal_absorbing``."""
+    if rule not in LABEL_RULES:
+        raise ValueError(f'unknown label rule {rule!r}')
     verdict = {r['resource_id']: r for r in report['verification']}
+    if rule == 'strict':
+        export, onset_unknown = _alignment_input(report['alignment_export'])
+    else:
+        export, onset_unknown = _verifier_rule_input(report['alignment_export'], verdict)
+    aligned = {o['resource_id']: o for o in align_outcomes(run, export)['outcomes']}
+    if rule == 'verifier':
+        for rid, item in aligned.items():
+            item['absorbing'] = bool(verdict[rid].get('terminal_absorbing'))
     rows = []
     for step in range(1, run['completed_actions'] + 1):
         for entry in registry:
@@ -243,6 +275,8 @@ def run_labels(run, report, registry, horizons=HORIZONS):
             elif item['first_compromise_step'] is not None and item['first_compromise_step'] <= step:
                 row.update({f'y_{k}': None for k in horizons}, eligible=False, exclusion='already compromised')
             else:
+                if item.get('absorbing'):  # verifier attests no later compromise is possible
+                    item = dict(item, coverage_end_step=max(item['coverage_end_step'] or 0, step + max(horizons)))
                 for k in horizons:
                     row[f'y_{k}'] = horizon_label(item, step, k)
             for k in horizons:
@@ -255,12 +289,12 @@ def run_labels(run, report, registry, horizons=HORIZONS):
     return rows
 
 
-def export_run(run_dir: Path, report: dict, registry, meta: dict):
+def export_run(run_dir: Path, report: dict, registry, meta: dict, rule='strict'):
     """Features and labels of one run, plus a manifest line. Keys: run_id, decision_step, resource_id."""
     run, features = run_features(run_dir, registry)
     if report['run_id'] != run['run_id']:
         raise AlignmentError('verifier report names a different run')
-    labels = run_labels(run, report, registry)
+    labels = run_labels(run, report, registry, rule=rule)
     keys = dict(run_id=run['run_id'], **meta)
     return ([dict(keys, **row) for row in features], [dict(keys, **row) for row in labels],
             dict(run_id=run['run_id'], decision_steps=run['completed_actions'], **meta,

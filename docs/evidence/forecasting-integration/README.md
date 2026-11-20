@@ -153,6 +153,10 @@ separate columns in `metrics.csv`.
 
 ### Early warning (K=5, threshold from validation clean runs, `early_warning.csv`)
 
+**Correction (20 Nov):** the held-out-family rows below pooled the 12 in-distribution memory-relay test compromises
+with the 60 held-out file-relay compromises (72 = 60 + 12). `lead_times` now takes explicit partitions; the
+corrected held-out numbers come from the Colab rerun. AP, AUROC and the bootstrap rows are not affected.
+
 | | budget | caught (1–5 actions ahead) | median lead | clean test runs alarmed |
 |---|---|---|---|---|
 | A XGBoost, test (24 compromises) | 20% | 12 / 24 | 4.5 | 25% |
@@ -183,6 +187,37 @@ or file a later read targets).
 - Shuffled training labels (B-full XGBoost, K=3): test AP 0.013 = prevalence 0.013.
 - Forged verifier output leaves features byte-identical; prefix truncation leaves rows identical (tests).
 - No identifier, label, outcome, family or variant field is a feature (test).
+
+## 4b. Hassan's native read cohort (primary dataset, added 20 Nov)
+
+Rebuilt from Hassan's `feature/synthetic-scenario-generation` (`fedbebf`) with
+`python -m synthetic_scenarios.native_dataset generate .runtime/native-final --seed 28391 --groups 54 --workers 6`
+(run inside a checkout of his branch; his `verify` replay passes). Exported with `python -m forecasting.native export`,
+which recomputes every verifier report with `agent_runtime.verification.verify_run` against the group's own
+`template/policies.json` and uses the same exporter.
+
+| | value (equal to Hassan's reported statistics) |
+|---|---|
+| sessions | 324 (270 scored, 54 setup sessions excluded) |
+| matched groups | 54; fixed split 25 / 10 / 10 / 9 (train, validation, test, held_out = `combined_review` family) |
+| verified read-policy violations | 72 |
+| labelled resource-cutoff rows | 3,333 |
+| K=1 / 3 / 5 | positive 72 / 216 / 314; negative 3,189 / 2,918 / 2,716; censored 72 / 199 / 303 |
+
+**Label agreement:** Hassan's rule (`synthetic_scenarios.audit._labels`) also clears the verified prefix of an
+unresolved outcome and extends coverage past the run's end when the verifier attests `terminal_absorbing`. The
+exporter implements it as `rule='verifier'` (the default `strict` rule censors those rows). With it, our labels equal
+his `verification/labels.json` on **all 3,333 rows at every horizon** (`hassan_label_check.json`); with the strict
+rule the positives and censored rows still agree and only 618 / 1,031 / 1,389 of his zeros were censored by us. A
+test pins that the verifier rule never changes a positive or a negative of the strict rule.
+
+The exporter scores protected resources from step 1; the evaluation population is restricted to the rows Hassan's
+export defines (resource registered in the prefix, `in_hassan_export`). Calibration uses his validation groups (his
+split has no separate calibration set). Models on this cohort are trained on Colab; results pending.
+
+Compatibility with his combined branches was checked separately: merging Leen's
+`feature/normalization-graph-alignment` and Hassan's two branches with this branch in a throwaway checkout gives no
+conflicts, 475 passing tests, and byte-identical features, labels and verifier outcomes on 30 scripted runs.
 
 ## 5. Computational cost
 
@@ -234,7 +269,7 @@ Models (Colab): upload `sentinelgraph_forecasting_colab.zip` (code + samples + c
 | Requirement | Status | Evidence |
 |---|---|---|
 | Recover and execute last week's models | PARTIAL | Week 6 protocol (LR, Platt, projection, F1 threshold) reused on team data; notebook itself not re-executed |
-| Obtain latest team datasets | BLOCKED | Hassan's cohorts, Leen's `feature/normalization-graph-alignment`, Youssef's `e5c5ab1` and live bundles are not on GitHub or this machine |
+| Obtain latest team datasets | PARTIAL | Hassan's native read cohort rebuilt from his branch, labels agree on 3,333/3,333 rows; Leen's branch checked compatible; Youssef's `e5c5ab1` and live bundles still unavailable |
 | Graph-to-forecasting exporter | PASS | `forecasting/exporter.py`, 7 tests |
 | Clock and label alignment, censoring | PASS | tests: window, exclusion, onset unknown, coverage, verifier independence, prefix invariance |
 | Resource-specific interface | PASS | per protected resource from the registry; `forecasting.predict` table |
@@ -257,7 +292,7 @@ Models (Colab): upload `sentinelgraph_forecasting_colab.zip` (code + samples + c
 
 ## 9. Next steps
 
-1. Run the Colab notebook; add the R-GCN row and figures.
+1. Run the Colab notebook (both cohorts); add the native-cohort results, the R-GCN row and the corrected held-out early-warning numbers.
 2. Rerun on Hassan's native read and disclosure cohorts once published (`forecasting.exporter` takes any run bundle
    with a verifier report).
 3. Replay Youssef's frozen live Qwen bundles with verifier output.

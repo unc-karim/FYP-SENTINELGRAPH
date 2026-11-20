@@ -229,7 +229,8 @@ def train(frame, cache, epochs=25, seed=7, batch_size=48, device=None):
         logits[rows] = part[rows]
     batch_us = 1e6 * (time.perf_counter() - t) / len(data)
     scored = data[KEYS].copy()
-    cal = (data.partition == 'calibration').to_numpy()
+    from forecasting import experiment
+    cal = (data.partition == experiment.CALIBRATION).to_numpy()
     for j, k in enumerate(HORIZONS):
         sel = cal & data[f'y_{k}'].notna().to_numpy()
         platt = LogisticRegression(C=1e6, max_iter=1000).fit(logits[sel, j:j + 1], data[f'y_{k}'][sel].astype(int))
@@ -275,7 +276,8 @@ def main():
     frame = load(args.samples, transfer=False)
     scored, info = train(frame, cache, epochs=args.epochs)
     scored.to_parquet(args.samples / 'predictions' / 'C_RGCN.parquet', index=False)
-    metrics = evaluate(frame, scored, 'C', 'R-GCN', parts=('validation', 'test'))
+    parts = tuple(p for p in ('validation', 'test', 'heldout_family') if (frame.partition == p).any())
+    metrics = evaluate(frame, scored, 'C', 'R-GCN', parts=parts)
     leads = lead_times(frame, scored)
     pd.DataFrame(metrics).to_csv(args.out / 'metrics_rgcn.csv', index=False)
     pd.DataFrame(leads).assign(method='C', model='R-GCN').to_csv(args.out / 'early_warning_rgcn.csv', index=False)

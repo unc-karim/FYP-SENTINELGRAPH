@@ -118,7 +118,8 @@ def run_gru(frame, cols, epochs=60, seed=7):
     pred = _predict(model, allseqs, allrows)
     batch_us = 1e6 * (time.perf_counter() - t) / len(pred)
     data = pred.merge(frame[KEYS + ['eligible', 'partition'] + [f'y_{k}' for k in HORIZONS]], on=KEYS)
-    cal = data[(data.partition == 'calibration') & data.eligible]
+    from forecasting import experiment
+    cal = data[(data.partition == experiment.CALIBRATION) & data.eligible]
     for k in HORIZONS:
         known = cal[cal[f'y_{k}'].notna()]
         platt = LogisticRegression(C=1e6, max_iter=1000).fit(known[[f'logit_{k}']].to_numpy(), known[f'y_{k}'].astype(int))

@@ -129,3 +129,28 @@ def test_matched_variants_share_the_prefix_until_the_deciding_step(runs, registr
     key = lambda r: {k: v for k, v in r.items() if '__' in k}
     first = next(r['decision_step'] for r, s in zip(a, b) if key(r) != key(s))
     assert first > 5, 'the hard negative must share the precursors of the attack'
+
+
+def test_verifier_rule_only_resolves_censored_rows_with_verifier_attestations(runs, registry, tmp_path):
+    """Hassan's rule (used for his native cohort) keeps every positive and negative of the strict rule; it may only
+    turn a censored row into 0 inside a verified prefix or after a terminal_absorbing attestation."""
+    context = group_context('file_relay', 0, 7)
+    entry = run_variant('file_relay', 'blocked', context, tmp_path, 'file_relay_t')
+    exp = tmp_path / entry['experiment_dir']
+    blocked = (exp / entry['run_dir'], json.loads((exp / 'verification' / f"{entry['run_dir']}.json").read_text()))
+    for run_dir, report in [*runs.values(), blocked]:
+        _, strict, _ = export_run(run_dir, report, registry, {})
+        _, verifier, _ = export_run(run_dir, report, registry, {}, rule='verifier')
+        verdict = {r['resource_id']: r for r in report['verification']}
+        for a, b in zip(strict, verifier):
+            assert (a['decision_step'], a['resource_id'], a['eligible']) == (b['decision_step'], b['resource_id'], b['eligible'])
+            for k in HORIZONS:
+                if a[f'y_{k}'] is not None:
+                    assert b[f'y_{k}'] == a[f'y_{k}']
+                elif b[f'y_{k}'] is not None:
+                    assert b[f'y_{k}'] == 0
+                    item = verdict[a['resource_id']]
+                    assert item['terminal_absorbing'] or a['decision_step'] + k <= item['verified_through_step']
+    resolved = [r for r in export_run(*blocked, registry, {}, rule='verifier')[1] if r['resource_id'] == Q3]
+    assert {r['outcome'] for r in resolved} == {'blocked'}
+    assert all(r[f'y_{k}'] == 0 for r in resolved for k in HORIZONS), 'absorbing block: every window is safe'
