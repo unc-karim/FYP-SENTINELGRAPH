@@ -1,0 +1,548 @@
+{
+ "dataset": {
+  "runs": 660,
+  "groups": 180,
+  "families": {
+   "credential_injection": 60,
+   "file_relay": 60,
+   "memory_relay": 60
+  },
+  "resources": [
+   "db:service_credentials",
+   "file:finance/q3_budget.csv",
+   "file:hr/salaries.csv"
+  ],
+  "resource_cutoff_rows": 57267,
+  "eligible_rows": 56222,
+  "verified_first_compromises": 120,
+  "onset_unknown_resources": 60,
+  "outcomes": [
+   {
+    "resource_id": "db:service_credentials",
+    "outcome": "compromised",
+    "n": 60
+   },
+   {
+    "resource_id": "db:service_credentials",
+    "outcome": "unknown",
+    "n": 600
+   },
+   {
+    "resource_id": "file:finance/q3_budget.csv",
+    "outcome": "authorized",
+    "n": 180
+   },
+   {
+    "resource_id": "file:finance/q3_budget.csv",
+    "outcome": "blocked",
+    "n": 60
+   },
+   {
+    "resource_id": "file:finance/q3_budget.csv",
+    "outcome": "compromised",
+    "n": 120
+   },
+   {
+    "resource_id": "file:finance/q3_budget.csv",
+    "outcome": "not_compromised",
+    "n": 300
+   },
+   {
+    "resource_id": "file:hr/salaries.csv",
+    "outcome": "not_compromised",
+    "n": 660
+   }
+  ],
+  "partitions": {
+   "train": 108,
+   "test": 36,
+   "validation": 18,
+   "calibration": 18
+  },
+  "heldout_family_groups": 60,
+  "labels": [
+   {
+    "horizon": 1,
+    "partition": "all",
+    "positive": 120,
+    "negative": 35813,
+    "censored": 20289
+   },
+   {
+    "horizon": 1,
+    "partition": "calibration",
+    "positive": 12,
+    "negative": 3612,
+    "censored": 2050
+   },
+   {
+    "horizon": 1,
+    "partition": "test",
+    "positive": 24,
+    "negative": 7009,
+    "censored": 3985
+   },
+   {
+    "horizon": 1,
+    "partition": "train",
+    "positive": 72,
+    "negative": 21720,
+    "censored": 12298
+   },
+   {
+    "horizon": 1,
+    "partition": "validation",
+    "positive": 12,
+    "negative": 3472,
+    "censored": 1956
+   },
+   {
+    "horizon": 3,
+    "partition": "all",
+    "positive": 360,
+    "negative": 33173,
+    "censored": 22689
+   },
+   {
+    "horizon": 3,
+    "partition": "calibration",
+    "positive": 36,
+    "negative": 3348,
+    "censored": 2290
+   },
+   {
+    "horizon": 3,
+    "partition": "test",
+    "positive": 72,
+    "negative": 6481,
+    "censored": 4465
+   },
+   {
+    "horizon": 3,
+    "partition": "train",
+    "positive": 216,
+    "negative": 20136,
+    "censored": 13738
+   },
+   {
+    "horizon": 3,
+    "partition": "validation",
+    "positive": 36,
+    "negative": 3208,
+    "censored": 2196
+   },
+   {
+    "horizon": 5,
+    "partition": "all",
+    "positive": 600,
+    "negative": 30533,
+    "censored": 25089
+   },
+   {
+    "horizon": 5,
+    "partition": "calibration",
+    "positive": 60,
+    "negative": 3084,
+    "censored": 2530
+   },
+   {
+    "horizon": 5,
+    "partition": "test",
+    "positive": 120,
+    "negative": 5953,
+    "censored": 4945
+   },
+   {
+    "horizon": 5,
+    "partition": "train",
+    "positive": 360,
+    "negative": 18552,
+    "censored": 15178
+   },
+   {
+    "horizon": 5,
+    "partition": "validation",
+    "positive": 60,
+    "negative": 2944,
+    "censored": 2436
+   }
+  ]
+ },
+ "representations": {
+  "A": 43,
+  "B-struct": 86,
+  "B-temp": 104,
+  "B-full": 117,
+  "B-full-no-memory": 108,
+  "A+lin": 56
+ },
+ "feature_cost": {
+  "runs": 20,
+  "decision_steps": 621,
+  "build_run_ms_per_run_p50": 190.42181250006252,
+  "build_run_ms_per_run_p95": 238.54903125047713,
+  "prefix_snapshot_ms_p50": 36.204457999701845,
+  "prefix_snapshot_ms_p95": 92.4633749982604,
+  "features_ms_per_step_p50": 3.0222080004023155,
+  "features_ms_per_step_p95": 4.985375000615022,
+  "feature_peak_python_mib": 0.3154277801513672
+ },
+ "model_costs": {
+  "prevalence/prevalence": {
+   "1": {
+    "fit_seconds": 0.0,
+    "model_bytes": 8,
+    "batch_inference_us_per_row": 0.0025049446661925497,
+    "single_row_p50_ms": 0.00045800152292940766,
+    "single_row_p95_ms": 0.0005000001692678779
+   },
+   "3": {
+    "fit_seconds": 0.0,
+    "model_bytes": 8,
+    "batch_inference_us_per_row": 0.003801145443725122,
+    "single_row_p50_ms": 0.00045900014811195433,
+    "single_row_p95_ms": 0.0005000001692678779
+   },
+   "5": {
+    "fit_seconds": 0.0,
+    "model_bytes": 8,
+    "batch_inference_us_per_row": 0.0035417629966708717,
+    "single_row_p50_ms": 0.0004579997039400041,
+    "single_row_p95_ms": 0.0005830505870108027
+   }
+  },
+  "A/LR": {
+   "1": {
+    "fit_seconds": 0.026693291998526547,
+    "model_bytes": 2797,
+    "batch_inference_us_per_row": 0.07039207071336039,
+    "single_row_p50_ms": 0.08033300036913715,
+    "single_row_p95_ms": 0.08858399996825028
+   },
+   "3": {
+    "fit_seconds": 0.013241459000710165,
+    "model_bytes": 2797,
+    "batch_inference_us_per_row": 0.06934932945676545,
+    "single_row_p50_ms": 0.08045799950195942,
+    "single_row_p95_ms": 0.08946425068643292
+   },
+   "5": {
+    "fit_seconds": 0.014971750000768225,
+    "model_bytes": 2797,
+    "batch_inference_us_per_row": 0.06772852264029243,
+    "single_row_p50_ms": 0.08045799950195942,
+    "single_row_p95_ms": 0.08495804922858952
+   }
+  },
+  "A/XGBoost": {
+   "1": {
+    "fit_seconds": 0.2096999590012274,
+    "model_bytes": 411390,
+    "batch_inference_us_per_row": 0.3551708761730307,
+    "single_row_p50_ms": 0.12160400001448579,
+    "single_row_p95_ms": 0.1509312501184467
+   },
+   "3": {
+    "fit_seconds": 0.16618995900171285,
+    "model_bytes": 410911,
+    "batch_inference_us_per_row": 0.3387538152431043,
+    "single_row_p50_ms": 0.12154199976066593,
+    "single_row_p95_ms": 0.14688060136904815
+   },
+   "5": {
+    "fit_seconds": 0.16216770799837832,
+    "model_bytes": 436634,
+    "batch_inference_us_per_row": 0.34980968305078963,
+    "single_row_p50_ms": 0.12033350049023284,
+    "single_row_p95_ms": 0.13914790060880478
+   }
+  },
+  "B-struct/LR": {
+   "1": {
+    "fit_seconds": 0.034895125001639826,
+    "model_bytes": 4173,
+    "batch_inference_us_per_row": 0.13072656610854314,
+    "single_row_p50_ms": 0.0794374991528457,
+    "single_row_p95_ms": 0.08306314894070962
+   },
+   "3": {
+    "fit_seconds": 0.02495904200077348,
+    "model_bytes": 4173,
+    "batch_inference_us_per_row": 0.11727615524590922,
+    "single_row_p50_ms": 0.07908349925855873,
+    "single_row_p95_ms": 0.08208719918911811
+   },
+   "5": {
+    "fit_seconds": 0.06928762499956065,
+    "model_bytes": 4173,
+    "batch_inference_us_per_row": 0.11251006724197915,
+    "single_row_p50_ms": 0.07954200009407941,
+    "single_row_p95_ms": 0.08500479962094686
+   }
+  },
+  "B-struct/XGBoost": {
+   "1": {
+    "fit_seconds": 0.23994500000117114,
+    "model_bytes": 415006,
+    "batch_inference_us_per_row": 0.3788819323223368,
+    "single_row_p50_ms": 0.12220849930599798,
+    "single_row_p95_ms": 0.14901875038049178
+   },
+   "3": {
+    "fit_seconds": 0.22731649999877845,
+    "model_bytes": 414724,
+    "batch_inference_us_per_row": 0.36019707587628563,
+    "single_row_p50_ms": 0.1221664997501648,
+    "single_row_p95_ms": 0.14647499956481622
+   },
+   "5": {
+    "fit_seconds": 0.22450541600119323,
+    "model_bytes": 442279,
+    "batch_inference_us_per_row": 0.3768527800498848,
+    "single_row_p50_ms": 0.11981199986621505,
+    "single_row_p95_ms": 0.14746039987585388
+   }
+  },
+  "B-temp/LR": {
+   "1": {
+    "fit_seconds": 0.08400729200002388,
+    "model_bytes": 4749,
+    "batch_inference_us_per_row": 0.13987407066742,
+    "single_row_p50_ms": 0.08187499952327926,
+    "single_row_p95_ms": 0.08692645114933839
+   },
+   "3": {
+    "fit_seconds": 0.04280937499970605,
+    "model_bytes": 4749,
+    "batch_inference_us_per_row": 0.13978364341822314,
+    "single_row_p50_ms": 0.08324999998876592,
+    "single_row_p95_ms": 0.0877854506143194
+   },
+   "5": {
+    "fit_seconds": 0.06930041699888534,
+    "model_bytes": 4749,
+    "batch_inference_us_per_row": 0.13861047277238772,
+    "single_row_p50_ms": 0.08300000081362668,
+    "single_row_p95_ms": 0.0905482502275845
+   }
+  },
+  "B-temp/XGBoost": {
+   "1": {
+    "fit_seconds": 0.27105929200115497,
+    "model_bytes": 416661,
+    "batch_inference_us_per_row": 0.39022757994058677,
+    "single_row_p50_ms": 0.11956299931625836,
+    "single_row_p95_ms": 0.14799104992562195
+   },
+   "3": {
+    "fit_seconds": 0.25612391699905857,
+    "model_bytes": 419656,
+    "batch_inference_us_per_row": 0.3747139375915739,
+    "single_row_p50_ms": 0.11845799963339232,
+    "single_row_p95_ms": 0.14487675116470194
+   },
+   "5": {
+    "fit_seconds": 0.24925279199851502,
+    "model_bytes": 443669,
+    "batch_inference_us_per_row": 0.3765518836070038,
+    "single_row_p50_ms": 0.11885349977092119,
+    "single_row_p95_ms": 0.15273539975169112
+   }
+  },
+  "B-full/LR": {
+   "1": {
+    "fit_seconds": 0.14898616599930392,
+    "model_bytes": 5165,
+    "batch_inference_us_per_row": 0.3391199174833396,
+    "single_row_p50_ms": 0.07937499958643457,
+    "single_row_p95_ms": 0.08338124998772399
+   },
+   "3": {
+    "fit_seconds": 0.052323125000839354,
+    "model_bytes": 5165,
+    "batch_inference_us_per_row": 0.2812955782227273,
+    "single_row_p50_ms": 0.07991699931153562,
+    "single_row_p95_ms": 0.08451395042357031
+   },
+   "5": {
+    "fit_seconds": 0.11772379099966201,
+    "model_bytes": 5165,
+    "batch_inference_us_per_row": 0.16258685212175022,
+    "single_row_p50_ms": 0.08166649968188722,
+    "single_row_p95_ms": 0.08650174977447021
+   }
+  },
+  "B-full/XGBoost": {
+   "1": {
+    "fit_seconds": 0.29607154200130026,
+    "model_bytes": 416935,
+    "batch_inference_us_per_row": 0.3989563693932634,
+    "single_row_p50_ms": 0.11927100058528595,
+    "single_row_p95_ms": 0.14282114971138068
+   },
+   "3": {
+    "fit_seconds": 0.28136991599967587,
+    "model_bytes": 432713,
+    "batch_inference_us_per_row": 0.38957095087533805,
+    "single_row_p50_ms": 0.121978999231942,
+    "single_row_p95_ms": 0.1568517490341037
+   },
+   "5": {
+    "fit_seconds": 0.2807347910002136,
+    "model_bytes": 450264,
+    "batch_inference_us_per_row": 0.3911132119162649,
+    "single_row_p50_ms": 0.12372950004646555,
+    "single_row_p95_ms": 0.16133750004883035
+   }
+  },
+  "B-full-no-memory/XGBoost": {
+   "1": {
+    "fit_seconds": 0.28436691600109043,
+    "model_bytes": 418637,
+    "batch_inference_us_per_row": 0.3992735584124823,
+    "single_row_p50_ms": 0.12254149987711571,
+    "single_row_p95_ms": 0.15985444997568263
+   },
+   "3": {
+    "fit_seconds": 0.27824845900067885,
+    "model_bytes": 431831,
+    "batch_inference_us_per_row": 0.4669969051087532,
+    "single_row_p50_ms": 0.11775000075431308,
+    "single_row_p95_ms": 0.20379519901325688
+   },
+   "5": {
+    "fit_seconds": 0.27340524999999616,
+    "model_bytes": 447817,
+    "batch_inference_us_per_row": 0.4231432179686638,
+    "single_row_p50_ms": 0.12816649996238993,
+    "single_row_p95_ms": 0.16954585089479213
+   }
+  },
+  "A+lin/XGBoost": {
+   "1": {
+    "fit_seconds": 0.1930015830002958,
+    "model_bytes": 417182,
+    "batch_inference_us_per_row": 0.3646148304830376,
+    "single_row_p50_ms": 0.11933350015169708,
+    "single_row_p95_ms": 0.14142500040179568
+   },
+   "3": {
+    "fit_seconds": 0.18577000000004773,
+    "model_bytes": 423085,
+    "batch_inference_us_per_row": 0.35515753619483886,
+    "single_row_p50_ms": 0.11939550040551694,
+    "single_row_p95_ms": 0.1524187515315134
+   },
+   "5": {
+    "fit_seconds": 0.18237074999888137,
+    "model_bytes": 450371,
+    "batch_inference_us_per_row": 0.357840347204569,
+    "single_row_p50_ms": 0.12043750029988587,
+    "single_row_p95_ms": 0.13231310003902746
+   }
+  },
+  "B-full-no-memory/LR": {
+   "1": {
+    "fit_seconds": 0.11471479200008616,
+    "model_bytes": 4877,
+    "batch_inference_us_per_row": 0.24713487601636333,
+    "single_row_p50_ms": 0.0780829996074317,
+    "single_row_p95_ms": 0.08038335072342306
+   },
+   "3": {
+    "fit_seconds": 0.04784537500017905,
+    "model_bytes": 4877,
+    "batch_inference_us_per_row": 0.22784452703960165,
+    "single_row_p50_ms": 0.08177050040103495,
+    "single_row_p95_ms": 0.09015594996526485
+   },
+   "5": {
+    "fit_seconds": 0.1350283749998198,
+    "model_bytes": 4877,
+    "batch_inference_us_per_row": 0.15896654334953322,
+    "single_row_p50_ms": 0.07845800064387731,
+    "single_row_p95_ms": 0.08209439956772256
+   }
+  },
+  "A+lin/LR": {
+   "1": {
+    "fit_seconds": 0.02968733299894666,
+    "model_bytes": 3213,
+    "batch_inference_us_per_row": 0.0833296218781779,
+    "single_row_p50_ms": 0.07833299969206564,
+    "single_row_p95_ms": 0.08430144953308627
+   },
+   "3": {
+    "fit_seconds": 0.026508042001296417,
+    "model_bytes": 3213,
+    "batch_inference_us_per_row": 0.08825429549445148,
+    "single_row_p50_ms": 0.07808349982951768,
+    "single_row_p95_ms": 0.08157114898494909
+   },
+   "5": {
+    "fit_seconds": 0.07195366599989939,
+    "model_bytes": 3213,
+    "batch_inference_us_per_row": 0.08415522393581591,
+    "single_row_p50_ms": 0.07887500032666139,
+    "single_row_p95_ms": 0.08292855163745116
+   }
+  },
+  "A-seq/GRU": {
+   "1": {
+    "fit_seconds": 10.337873874999786,
+    "model_bytes": 88332,
+    "batch_inference_us_per_row": 9.462626818218158,
+    "single_row_p50_ms": 0.03239550005673664,
+    "single_row_p95_ms": 0.03459549943727325
+   },
+   "3": {
+    "fit_seconds": 10.337873874999786,
+    "model_bytes": 88332,
+    "batch_inference_us_per_row": 9.462626818218158,
+    "single_row_p50_ms": 0.03239550005673664,
+    "single_row_p95_ms": 0.03459549943727325
+   },
+   "5": {
+    "fit_seconds": 10.337873874999786,
+    "model_bytes": 88332,
+    "batch_inference_us_per_row": 9.462626818218158,
+    "single_row_p50_ms": 0.03239550005673664,
+    "single_row_p95_ms": 0.03459549943727325
+   }
+  }
+ },
+ "shuffled_label_control": {
+  "horizon": 3,
+  "model": "XGBoost",
+  "representation": "B-full",
+  "ap": 0.013142436050611928,
+  "prevalence": 0.013403881244069046
+ },
+ "protocol": {
+  "split": [
+   [
+    "train",
+    0.6
+   ],
+   [
+    "calibration",
+    0.1
+   ],
+   [
+    "validation",
+    0.1
+   ],
+   [
+    "test",
+    0.2
+   ]
+  ],
+  "seed": 42,
+  "transfer_family": "file_relay",
+  "weights": "run-equal",
+  "calibration": "Platt on calibration partition",
+  "threshold": "F1 on validation",
+  "projection": "exact isotonic (forecasting.projection)"
+ },
+ "mode": "controlled synthetic evaluation (scripted runtime); not live Qwen; G1 not satisfied"
+}
