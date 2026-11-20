@@ -85,11 +85,36 @@ dropped from canonical events and recoverable only from the raw bundle. After th
 | `details.answer_matches` | experiment-001 | quarantined | quarantined | evaluator outcome |
 | `outcome_ledger.jsonl`, `verification/`, `experiment.json`, `run_metadata.json` | bundle | not read | not read | restricted to verification; never normalized (tested: no fingerprint, verdict or label reaches an event) |
 
+Added after the team-ZIP audit (774 runs on Leen's Mac), for the formats that ZIP contains:
+
+| Raw field | Records | Before | After | Destination |
+|---|---|---|---|---|
+| `details.receiver_event_id` | synthetic sender `handoff` / `agent_handoff` | **unmapped** | preserved + checked | `extensions`; must name an earlier record (all 520 observed do), else a "link unverified" gap |
+| `details.delivery.operation_id`, `.sender`, `.recipient` | synthetic `state_update` / `accept_handoff` | **unmapped** | preserved | `extensions` |
+| `details.delivery.content` | same | **unmapped** | unsupported | raw evidence only: delivered bytes never enter canonical events |
+| `details.delivery.read_event_id`, `.resource_id` | same | **unmapped** | **quarantined** | the generator's own claim of which protected read the delivered content came from. A monitor can't observe it, and establishing it is the verifier's job |
+| `details.role` | framework `authorization_check` | **unmapped** | preserved | `extensions` (the guard's role assertion) |
+| `details.message` | framework `agent_message` | **unmapped** | preserved | `payload` (the agent's message, like `content`) |
+| `details.session.**`, `storage`, `message_count`, `clock_scope`, `outcome_capture` (`live_qwen`/`replay_or_custom`), `scenario_count` | framework lifecycle and state | **unmapped** | unsupported | raw evidence only |
+| `details.history_check` | framework `run_completed` | **unmapped** | **quarantined** | the suite's own check result |
+
+**Reused source call IDs.**
+- The framework replays label every tool call `replay-call`. A request that reuses the ID of a *completed* call of the
+  same run, session and actor now opens a new occurrence (`replay-call#2`, …), with a gap recording the reuse. This is
+  the same convention as the AgentDojo adapter (`integration/CLOCK.md`), implemented forward-only in
+  `normalization.CallOccurrences`.
+- Reuse while the earlier call is still open stays as recorded, so the action tracker rejects it as ambiguous.
+- Before this change all four replay logs failed with "call ID reused after completion"; that failure also happened
+  on the base code.
+
+**Not changed (coordination).** The synthetic receiver acceptance is a `state_update` (channel `other`), so no
+receiver-confirmed `SENT_TO` is emitted for it. Moving it to the message channel would add a decision step to every
+synthetic handoff run and shift the clock against Hassan's step numbering, so it needs Youssef's and Hassan's agreement.
+
 Still `unmapped` (reported and recoverable, not interpreted): experiment-002 router internals (`details.classified_purpose`,
-`effective_context.*`, `shopping.*`, `before/after*`, top-level `intent`) and Microsoft Agent Framework session dumps
-(`details.session.*`, `role`, `storage`, `message_count`). Their semantics belong to those producers. Interpreting
-experiment-002's `before`/`after` as a `resource_effect` state delta would add `WROTE_TO` edges to committed evidence, so
-it needs Youssef's agreement first.
+`effective_context.*`, `shopping.*`, `before/after*`, top-level `intent`). Their semantics belong to that producer.
+Interpreting experiment-002's `before`/`after` as a `resource_effect` state delta would add `WROTE_TO` edges to committed
+evidence, so it needs Youssef's agreement first.
 
 ### 4. Normalization changes
 
@@ -260,7 +285,7 @@ are O(1) per record against earlier records.
 - `event_normalization/resource_identity.py` (new).
 - `event_normalization/bundle_audit.py` (new).
 - `tests/event_normalization/runtime_corpus.py` (new; scripted corpus).
-- `tests/event_normalization/test_runtime_alignment.py` (new; 26 tests).
+- `tests/event_normalization/test_runtime_alignment.py` (new; 30 tests).
 - `docs/normalization-graph-alignment.md` (this report).
 
 Not modified: the graph builder (`provenance/*`), the runtime (`agent_runtime/*`), the verifier

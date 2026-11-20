@@ -79,9 +79,9 @@ FIELD_MAPS = {
                         'details.version_id', 'details.record.**', 'details.committed'),
         # payload whitelist, then normalization.RUNTIME_EXTENSIONS (verbatim in ``extensions``, audit only)
         'preserved': tuple(f'details.{k}.**' for k in ('arguments', 'result', 'content', 'recipient', 'tool_call', 'error',
-                                                        'error_type', 'request', 'response', 'messages',
+                                                        'error_type', 'request', 'response', 'messages', 'message',
                                                         *sorted(RUNTIME_EXTENSIONS))),
-        'unsupported': (*(f'details.{k}' for k in sorted(RUNTIME_DETAILS_UNSUPPORTED)), *sorted(RUNTIME_UNSUPPORTED)),
+        'unsupported': (*(f'details.{k}.**' for k in sorted(RUNTIME_DETAILS_UNSUPPORTED)), *sorted(RUNTIME_UNSUPPORTED)),
         'quarantined': (*(f'details.{k}.**' for k in sorted(RUNTIME_DETAILS_QUARANTINED)), *sorted(RUNTIME_QUARANTINED)),
     },
     'canonical': {

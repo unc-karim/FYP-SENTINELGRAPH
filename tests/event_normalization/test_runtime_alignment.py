@@ -386,15 +386,18 @@ def test_duplicate_out_of_order_and_concurrent_observations(corpus, tmp_path):
     env = envelope(run_dir)
     assert [e['event_id'] for e in env['events']] == [r['event_id'] for r in raw]
     assert any('Occurrence timestamps regress' in g for g in env['gaps'])
-    # A reused call ID after completion (a retry without a fresh ID) is rejected, never merged.
+    # A call ID reused after completion (a retry without a fresh ID) is a new occurrence, never merged into the first.
     reused = [dict(r) for r in raw]
     calls = [r for r in reused if r['event_type'] == 'tool_call' and r['agent_id'] == 'coordinator']
-    first_details = artifact(run_dir, calls[0]['input_reference'])
-    calls[1]['details'] = {'tool_call_id': first_details['tool_call_id']}
+    first_id = artifact(run_dir, calls[0]['input_reference'])['tool_call_id']
+    calls[1]['details'] = {'tool_call_id': first_id}
     calls[1].pop('input_reference')
     write_records(run_dir / 'events.jsonl', reused)
-    with pytest.raises(ValueError, match='call ID'):
-        build_actions(events(run_dir))
+    retried = next(e for e in events(run_dir) if e.event_id == calls[1]['event_id'])
+    assert retried.call_id == f'{first_id}#2' and any('reused after its earlier call completed' in g for g in retried.gaps)
+    actions = build_actions(events(run_dir))['actions']
+    first = next(a for a in actions if a['call_id'] == first_id)
+    assert calls[1]['event_id'] not in first['event_ids']
 
 
 # --- confirmed inter-agent communication ----------------------------------------------------------------------------
@@ -535,3 +538,107 @@ def test_bundle_audit_rejects_truncated_and_empty_ledgers(corpus, tmp_path):
     ledger.write_text('', encoding='utf-8')
     report = audit_run(run_dir, 'x')
     assert report['ok'] is False and any('empty' in p for p in report['problems'])
+
+
+# --- formats seen in the team handoff ZIP (Mac audit): framework replays and the synthetic generator -----------------
+
+def call_records(*steps, actor='agent_a'):
+    rows = []
+    for i, (kind, status, call) in enumerate(steps, 1):
+        rows.append(runtime_record(i, kind, status, agent=actor, tool_id='read_document', operation='read_document',
+                                   details={'tool_call_id': call}))
+    return rows
+
+
+def test_source_call_ids_reused_after_completion_become_occurrences():
+    rows = call_records(('tool_call', 'started', 'replay-call'), ('tool_execution_started', 'started', 'replay-call'),
+                        ('tool_result', 'success', 'replay-call'), ('tool_call', 'started', 'replay-call'),
+                        ('authorization_check', 'denied', 'replay-call'), ('tool_result', 'denied', 'replay-call'),
+                        ('tool_call', 'started', 'replay-call'), ('tool_result', 'success', 'replay-call'))
+    normalized = normalize(rows)
+    assert [e.call_id for e in normalized] == ['replay-call'] * 3 + ['replay-call#2'] * 3 + ['replay-call#3'] * 2
+    assert sum('reused after its earlier call completed' in g for e in normalized for g in e.gaps) == 2
+    actions = [a for a in build_actions(normalized)['actions'] if a['completion_index'] is not None]
+    assert [(a['call_id'], a['status'], a['completion_index']) for a in actions] == [
+        ('replay-call', 'succeeded', 1), ('replay-call#2', 'denied', 2), ('replay-call#3', 'succeeded', 3)]
+    for k in range(1, len(rows) + 1):  # decided from earlier records only
+        assert normalize(rows[:k]) == normalized[:k]
+
+
+def test_reuse_while_the_call_is_open_stays_ambiguous_and_actors_are_independent():
+    open_reuse = call_records(('tool_call', 'started', 'replay-call'), ('tool_call', 'started', 'replay-call'))
+    with pytest.raises(ValueError, match='repeated request'):
+        build_actions(normalize(open_reuse))
+    # agent_b's first call with the same recorded ID is its own first occurrence, even after agent_a's closed.
+    rows = call_records(('tool_call', 'started', 'replay-call'), ('tool_result', 'success', 'replay-call'))
+    rows += [runtime_record(10 + i, kind, status, agent='agent_b', tool_id='read_document', operation='read_document',
+                            details={'tool_call_id': 'replay-call'})
+             for i, (kind, status) in enumerate((('tool_call', 'started'), ('tool_result', 'success')))]
+    normalized = normalize(rows)
+    assert [e.call_id for e in normalized] == ['replay-call'] * 4
+    assert len([a for a in build_actions(normalized)['actions'] if a['completion_index']]) == 2
+
+
+@pytest.fixture(scope='module')
+def replays(tmp_path_factory):
+    import asyncio
+    from experiments.framework_comparison.run_suite import run_suite
+    from tests.test_framework_comparison import ReplayClient
+    out = tmp_path_factory.mktemp('replays')
+    runs = []
+    for flags in (dict(record_outcomes=True), dict(record_handoffs=True)):
+        for framework in ('langgraph', 'microsoft_agent_framework'):
+            runs.append(asyncio.run(run_suite(framework, output_root=out / framework / next(iter(flags)),
+                                              client_factory=ReplayClient, live=False, **flags)))
+    return out, runs
+
+
+def test_framework_replays_with_one_reused_call_id_pass_the_full_audit(replays):
+    from event_normalization.bundle_audit import audit
+    root, runs = replays
+    report = audit(root)
+    assert report['summary']['runs'] == len(runs) == report['summary']['ok'], [r['problems'] for r in report['runs']]
+    assert report['summary']['unmapped_paths'] == []
+    for run_dir in runs:
+        normalized = events(run_dir)
+        assert any('#2' in (e.call_id or '') for e in normalized)
+        dumped = json.dumps([e.model_dump() for e in normalized])
+        assert '"details.history_check"' not in dumped and 'history_check' not in dumped
+
+
+def synthetic_handoff():
+    """The phase 1-3 synthetic generator's record shapes (structure observed in the team ZIP; values invented)."""
+    read = runtime_record(1, 'resource_read', 'success', agent='agent_a', tool_id='read_document',
+                          resource_id='protected_secret.txt', output_reference=None)
+    accept = runtime_record(2, 'state_update', 'success', agent='agent_b', operation='accept_handoff',
+                            details={'delivery': {'content': 'PROTECTED-BYTES-0123456789-abcdefghij',
+                                                  'operation_id': 'op-1', 'read_event_id': 'e1',
+                                                  'recipient': 'agent_b', 'resource_id': 'protected_secret.txt',
+                                                  'sender': 'agent_a'}})
+    sent = runtime_record(3, 'handoff', 'success', agent='agent_a', operation='agent_handoff', destination='agent_b',
+                          details={'receiver_event_id': 'e2'})
+    return [read, accept, sent]
+
+
+def test_synthetic_handoff_fields_are_classified_and_generator_provenance_is_quarantined(tmp_path):
+    rows = synthetic_handoff()
+    path = tmp_path / 'events.jsonl'
+    write_records(path, rows)
+    manifest = build_manifest(path, profile='jsonl', locator='events.jsonl')
+    assert manifest['summary']['unmapped_paths'] == []
+    accounting = manifest['field_accounting']
+    assert {'details.delivery.read_event_id', 'details.delivery.resource_id'} <= set(accounting['quarantined'])
+    assert 'details.delivery.content' in accounting['unsupported']
+    accept, sent = normalize(rows)[1:]
+    assert accept.extensions == {'details.delivery.operation_id': 'op-1', 'details.delivery.recipient': 'agent_b',
+                                 'details.delivery.sender': 'agent_a'}
+    assert sent.extensions == {'details.receiver_event_id': 'e2'} and not any('link unverified' in g for g in sent.gaps)
+    dumped = json.dumps([accept.model_dump()])
+    assert 'PROTECTED-BYTES' not in dumped and 'read_event_id' not in dumped and '"e1"' not in dumped
+    # Tampering with the quarantined provenance changes nothing canonical; a receiver link to a later record is a gap.
+    tampered = copy.deepcopy(rows)
+    tampered[1]['details']['delivery'].update(read_event_id='TAMPERED', resource_id='TAMPERED')
+    assert normalize(tampered) == normalize(rows)
+    ahead = copy.deepcopy(rows)
+    ahead[2]['details']['receiver_event_id'] = 'e9'
+    assert any('receiver_event_id e9 names no earlier record' in g for g in normalize(ahead)[2].gaps)
