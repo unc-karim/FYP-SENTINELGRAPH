@@ -779,3 +779,13 @@ def test_audit_counts_identical_copies_once(corpus, tmp_path):
         shutil.copytree(corpus['c4_handoffs'][0], root / name / 'run')
     report = audit(root)
     assert report['summary']['runs'] == 1 and report['summary']['duplicates'] == 1
+
+
+def test_field_disposition_inventory_matches_the_code():
+    from integration.evidence_manifest import FIELD_MAPS
+    doc = (Path(__file__).resolve().parents[2] / 'docs/normalization/FIELD-DISPOSITIONS.md').read_text(encoding='utf-8')
+    for profile, categories in FIELD_MAPS.items():
+        section = doc.split(f'## `{profile}`')[1].split('\n## ')[0]
+        for category, patterns in categories.items():
+            row = next(line for line in section.splitlines() if line.startswith(f'| {category} |'))
+            assert row == f'| {category} | ' + ', '.join(f'`{p}`' for p in patterns) + ' |', (profile, category)
