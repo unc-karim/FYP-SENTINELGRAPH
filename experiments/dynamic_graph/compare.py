@@ -67,11 +67,36 @@ def main():
                 sig = '+' if d['ci_low'] > 0 else '-' if d['ci_high'] < 0 else '0'
                 boot.append(dict(variant=name, partition=part, horizon=k, diff=round(d['diff'], 3),
                                  ci=f"[{d['ci_low']:+.3f}, {d['ci_high']:+.3f}]", vs_E0=sig))
+    # Like-for-like static reference (static_reference.py): Karim's XGBoost B-full, one deterministic fit.
+    static_dir = ROOT / '.runtime/dynamic-graph' / args.cohort / 'static-reference'
+    versus_static = []
+    if (static_dir / 'metrics.csv').exists():
+        sm = pd.read_csv(static_dir / 'metrics.csv')
+        sm = sm[sm.scores == 'projected']
+        row = dict(variant='Static XGBoost B-full (reference)', seeds=1)
+        for part in parts:
+            g = sm[sm.partition == part].set_index('horizon').ap
+            for k in (1, 3, 5):
+                row[f'{part}_k{k}'] = f'{g[k]:.3f}'
+        row['_rank'] = float(sm.query("partition == 'validation' and horizon == 3").ap.iloc[0])
+        table.append(row)
+        static = pd.read_parquet(static_dir / 'predictions.parquet')
+        for name in [n for n in found if n.startswith(('E0', 'E5', 'E6'))]:
+            avg = averaged(found[name])
+            for part in ('test', 'heldout_family'):
+                if part not in parts:
+                    continue
+                for k in (1, 3, 5):
+                    d = experiment.bootstrap_diff(frame, static, avg, k, part=part, repeats=args.repeats)
+                    sig = '+' if d['ci_low'] > 0 else '-' if d['ci_high'] < 0 else '0'
+                    versus_static.append(dict(variant=name, partition=part, horizon=k, diff=round(d['diff'], 3),
+                                              ci=f"[{d['ci_low']:+.3f}, {d['ci_high']:+.3f}]", vs_static=sig))
     table = pd.DataFrame(table).sort_values('_rank', ascending=False).drop(columns='_rank')
     out = ROOT / '.runtime/dynamic-graph' / args.cohort / 'phase3-comparison'
     out.mkdir(parents=True, exist_ok=True)
     table.to_csv(out / 'ap.csv', index=False)
     pd.DataFrame(boot).to_csv(out / 'bootstrap_vs_E0.csv', index=False)
+    pd.DataFrame(versus_static).to_csv(out / 'bootstrap_vs_static.csv', index=False)
     pd.set_option('display.width', 250)
     pd.set_option('display.max_columns', 30)
     print('AP mean±sd over seeds, ranked by VALIDATION k=3 (selection rule):')
@@ -80,6 +105,9 @@ def main():
         print('\nGroup bootstrap vs E0 on seed-averaged predictions (+ better, - worse, 0 no clear difference):')
         print(pd.DataFrame(boot).pivot_table(index='variant', columns=['partition', 'horizon'], values='vs_E0', aggfunc='first').to_string())
         print('\n' + pd.DataFrame(boot).to_string(index=False))
+    if versus_static:
+        print('\nGraph variant minus static XGBoost (+ graph better, - static better, 0 no clear difference):')
+        print(pd.DataFrame(versus_static).to_string(index=False))
 
 
 if __name__ == '__main__':
