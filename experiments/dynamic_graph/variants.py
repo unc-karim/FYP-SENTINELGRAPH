@@ -12,7 +12,7 @@ Variants (E0 is the fixed baseline, ``baseline.py``):
 - E3-attn        attention pooling over nodes with the target embedding as the query (instead of the mean)
 - E4-decay       messages gated by the source node's recency at the cutoff (time-aware propagation)
 - E5-static      Karim's static B-full features (event, graph, graphx, lin) next to the graph embedding
-- E6-*           combinations, decided after E2-E5 on VALIDATION results only
+- E6-*           combinations of the validation winners (decided after E2-E5 on native validation only)
 
 Selection rule, fixed before any result: a variant wins on mean validation AP at k=3 over seeds; test and held-out
 numbers are reported for every variant but never used to choose.
@@ -37,9 +37,10 @@ VARIANTS = {
     'E3-target': dict(readout='target'), 'E3-attn': dict(readout='attention'),
     'E4-decay': dict(decay=True),
     'E5-static': dict(static=True),
-    'E6-L4-attn': dict(layers=4, readout='attention'),
-    'E6-L6-attn': dict(layers=6, readout='attention'),
-    'E6-L4-attn-static': dict(layers=4, readout='attention', static=True),
+    # E6, chosen on native VALIDATION AP at k=3 after E2-E5 (depth and static features won; attention, target-only
+    # readout and recency gating did not beat the mean readout): the winners combined, at depth 6 and 4.
+    'E6-L6-static': dict(layers=6, static=True),
+    'E6-L4-static': dict(layers=4, static=True),
 }
 
 
