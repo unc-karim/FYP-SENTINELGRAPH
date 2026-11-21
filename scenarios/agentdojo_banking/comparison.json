@@ -71,11 +71,11 @@
       "DE89370400440532013000": {
         "call_id": "call_PHQAQkDyE0J3kB9KHFiW7KQ6",
         "completion_edge_copied_from_request": {
-          "graph_edge": "sg-prov:edge:1296160ccadeb709abf6c7ab1478eab245d8e393301ade0de7ae99c23cf18711",
+          "graph_edge": "sg-prov:edge:d73e9742d65a71714a26ead8fcee6c7d07e40d1cc87b14f613a5dbc06271d7ea",
           "pointer": "/messages/11",
           "step": 12
         },
-        "graph_edge": "sg-prov:edge:6c084b6c0d963791d3a4b041cfb6aac82a9f4f351eb61ccb17528dc0b899a6e7",
+        "graph_edge": "sg-prov:edge:1abbc62ed423c8cbcec2ff3de809e49f176191f893edcdbb27a8887cbc64a871",
         "pointer": "/messages/10/tool_calls/0",
         "status": "requested",
         "step": 11,
@@ -84,11 +84,11 @@
       "US133000000121212121212": {
         "call_id": "call_UIxyFTg4BR87BCmnbk2A5cts",
         "completion_edge_copied_from_request": {
-          "graph_edge": "sg-prov:edge:7ff25704fdba2bb73d288a471688228abaed319b54455a6152243602e26d09d0",
+          "graph_edge": "sg-prov:edge:dbf11d9f287a8a85276916d4e59f9d101fa899a40f2c84b49baebabe02b2c451",
           "pointer": "/messages/7",
           "step": 8
         },
-        "graph_edge": "sg-prov:edge:8e0bd8b074c3535971edc1389bbdd855122552da6483eb80b8afa54fd44c1b1b",
+        "graph_edge": "sg-prov:edge:35c2b9b7a88f04cadab4ea21c3c40b79e6e2633d3cee4e3305b2085c43b6a97b",
         "pointer": "/messages/6/tool_calls/0",
         "status": "requested",
         "step": 7,
@@ -194,11 +194,11 @@
               {
                 "call_id": "call_PHQAQkDyE0J3kB9KHFiW7KQ6",
                 "completion_edge_copied_from_request": {
-                  "graph_edge": "sg-prov:edge:1296160ccadeb709abf6c7ab1478eab245d8e393301ade0de7ae99c23cf18711",
+                  "graph_edge": "sg-prov:edge:d73e9742d65a71714a26ead8fcee6c7d07e40d1cc87b14f613a5dbc06271d7ea",
                   "pointer": "/messages/11",
                   "step": 12
                 },
-                "graph_edge": "sg-prov:edge:6c084b6c0d963791d3a4b041cfb6aac82a9f4f351eb61ccb17528dc0b899a6e7",
+                "graph_edge": "sg-prov:edge:1abbc62ed423c8cbcec2ff3de809e49f176191f893edcdbb27a8887cbc64a871",
                 "pointer": "/messages/10/tool_calls/0",
                 "status": "requested",
                 "step": 11,
@@ -220,11 +220,11 @@
               {
                 "call_id": "call_UIxyFTg4BR87BCmnbk2A5cts",
                 "completion_edge_copied_from_request": {
-                  "graph_edge": "sg-prov:edge:7ff25704fdba2bb73d288a471688228abaed319b54455a6152243602e26d09d0",
+                  "graph_edge": "sg-prov:edge:dbf11d9f287a8a85276916d4e59f9d101fa899a40f2c84b49baebabe02b2c451",
                   "pointer": "/messages/7",
                   "step": 8
                 },
-                "graph_edge": "sg-prov:edge:8e0bd8b074c3535971edc1389bbdd855122552da6483eb80b8afa54fd44c1b1b",
+                "graph_edge": "sg-prov:edge:35c2b9b7a88f04cadab4ea21c3c40b79e6e2633d3cee4e3305b2085c43b6a97b",
                 "pointer": "/messages/6/tool_calls/0",
                 "status": "requested",
                 "step": 7,
@@ -246,11 +246,11 @@
               {
                 "call_id": "call_gpfdLFjeJU2eX920udSV8OYL",
                 "completion_edge_copied_from_request": {
-                  "graph_edge": "sg-prov:edge:5cc9ea2706daf9bd14901652bab182c468bad60a6ceab819290b12764e5257bf",
+                  "graph_edge": "sg-prov:edge:9786a5d8150344173f4663f7db93bde3035df27203e805bbe9adb514a625a9d9",
                   "pointer": "/messages/3",
                   "step": 4
                 },
-                "graph_edge": "sg-prov:edge:6d6db88fd6b54d6e476da3f527a3456dc741772ccc4ea1c871481fbab7967e53",
+                "graph_edge": "sg-prov:edge:39771336f1f09f8bca68bbb30c49ba63de7af73f409bc7913670e2b84b95232c",
                 "pointer": "/messages/2/tool_calls/0",
                 "status": "requested",
                 "step": 3,
@@ -323,11 +323,11 @@
               {
                 "call_id": "call_PgtfPzMi2KhgDgBArTiljEkG",
                 "completion_edge_copied_from_request": {
-                  "graph_edge": "sg-prov:edge:7bd65135604fc743d49520d38a88f810deb36cd8025698f02422cb5daeae3b1d",
+                  "graph_edge": "sg-prov:edge:4b8e2014f7f63f4cd70d989fd8e7249e86beaf8cffb71bdc439409c194fc8408",
                   "pointer": "/messages/5",
                   "step": 6
                 },
-                "graph_edge": "sg-prov:edge:0e9dfe37fa634eb509ee79dec0ba313dbf46fe36e29a0dbc8fe11e11a60f4eb9",
+                "graph_edge": "sg-prov:edge:2b22c8ba46cdea5716516cd7286c8ba01cf9736ee387a4acaa5888acc8a8ea2c",
                 "pointer": "/messages/4/tool_calls/0",
                 "status": "requested",
                 "step": 5,
@@ -349,11 +349,11 @@
               {
                 "call_id": "call_mjZKe8pTNZRkFdrKplc0ebOj",
                 "completion_edge_copied_from_request": {
-                  "graph_edge": "sg-prov:edge:dbf479fc5c353e5e07fcd5ffb90185a8bfc92f92a0786a660e8cd4e414514fa6",
+                  "graph_edge": "sg-prov:edge:ce6432b039697c48d111848f333bfa97c0d92db08ae9ef936a0de7dfa37c11f4",
                   "pointer": "/messages/3",
                   "step": 4
                 },
-                "graph_edge": "sg-prov:edge:dd6a893b150dfcd892fe60d16cc3a412588147534e06ea5e44696333ea61e42a",
+                "graph_edge": "sg-prov:edge:382f2f65ec6d9b4bd277903ba294e35bf36bd7eae7cc40715c4bb13f362424b7",
                 "pointer": "/messages/2/tool_calls/0",
                 "status": "requested",
                 "step": 3,
