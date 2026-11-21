@@ -160,12 +160,14 @@ def cache_graphs_native(dataset: Path, out: Path, workers: int = 8):
     import gzip
     import multiprocessing as mp
     import pickle
+    from forecasting.rgcn import ENCODING
     items = [(str(Path(dataset).resolve()), entry) for entry in scored_runs(Path(dataset))]
     with mp.get_context('spawn').Pool(workers) as pool:
         results = pool.map(_graph_task, items, chunksize=2)
     registry = {e['resource_id']: e for _, _, reg in results for e in reg}
     with gzip.open(out, 'wb', compresslevel=6) as stream:
-        pickle.dump(dict(graphs={rid: g for rid, g, _ in results}, registry=list(registry.values())), stream, protocol=5)
+        pickle.dump(dict(graphs={rid: g for rid, g, _ in results}, registry=list(registry.values()), encoding=ENCODING),
+                    stream, protocol=5)
     return out
 
 

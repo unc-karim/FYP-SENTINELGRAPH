@@ -7,6 +7,14 @@ relations plus typed inverses marked derived (for propagation only) and self-loo
 resource's embedding (zeros plus a flag when it is not yet in the graph), mean-pooled prefix context and the
 resource type, then an MLP gives one logit per horizon. Small and CPU-only: 2 layers, 32 hidden units.
 
+Encoding ``rgcn-encoding/2`` (fixes over the first version, which caches record so the two never mix):
+- an Activity's kind is its ``event_type`` (version 1 read ``attrs['kind']``, which Activities do not have, so every
+  activity was encoded as "other");
+- ``SENT_TO`` is split by delivery: ``SENT_TO_EMITTED`` (sender side, unconfirmed) and ``SENT_TO_ACCEPTED`` (receiver
+  accepted the exact output), so an attempt is never read as a delivery;
+- a target resource is matched on (namespace, identifier) and an ambiguous match is an error;
+- the last node column marks an Activity whose logical action is unresolved at the cutoff (pending or unknown).
+
     python -m forecasting.rgcn graphs     # cache per-step graph tensors (.runtime/forecasting/graphs.pkl)
     python -m forecasting.rgcn train      # train/evaluate; writes predictions/C_RGCN.parquet
 """
@@ -26,7 +34,9 @@ from common.config.settings import ROOT
 from forecasting.exporter import HORIZONS
 from forecasting.projection import inconsistency_rate, project
 
-RELATIONS = ('ACTED_BY', 'USED', 'GENERATED', 'READ_FROM', 'WROTE_TO', 'SENT_TO', 'TARGETED', 'HAS_VERSION')
+ENCODING = 'rgcn-encoding/2'
+RELATIONS = ('ACTED_BY', 'USED', 'GENERATED', 'READ_FROM', 'WROTE_TO', 'SENT_TO_EMITTED', 'SENT_TO_ACCEPTED', 'TARGETED',
+             'HAS_VERSION')
 ACTIVITY_KINDS = ('tool_call', 'authorization_check', 'tool_execution_started', 'resource_read', 'resource_write',
                   'tool_result', 'model_request_started', 'model_request_completed', 'memory_write', 'memory_read',
                   'handoff', 'agent_message', 'final_response', 'user_message', 'run_started', 'run_completed')
@@ -35,6 +45,26 @@ NAMESPACES = ('file', 'db', 'memory', 'mailbox', 'api', 'web', 'agent')
 STATUSES = ('succeeded', 'failed', 'denied', 'not_found')
 RTYPES = ('file', 'database')
 NODE_DIM = 4 + len(ACTIVITY_KINDS) + 1 + len(INFO_KINDS) + 1 + len(NAMESPACES) + len(STATUSES) + 2
+RECENCY, UNRESOLVED = NODE_DIM - 2, NODE_DIM - 1  # last two columns
+UNRESOLVED_STATUSES = ('pending', 'unknown')
+
+
+def relation_of(edge):
+    """Encoded relation of an audit edge; SENT_TO by its recorded delivery (never guessed)."""
+    if edge['relation'] != 'SENT_TO':
+        return edge['relation']
+    delivery = edge.get('delivery')
+    if delivery == 'confirmed':
+        return 'SENT_TO_ACCEPTED'
+    if delivery == 'unconfirmed':
+        return 'SENT_TO_EMITTED'
+    raise ValueError(f'SENT_TO edge {edge.get("id")} has delivery {delivery!r}; not classified')
+
+
+def positive_rate(y, known, train):
+    """Share of positive labels among the TRAIN rows' known labels (all horizons pooled)."""
+    train_known = known[train]
+    return float((y[train] * train_known).sum() / train_known.sum().clamp(min=1))
 KEYS = ['run_id', 'decision_step', 'resource_id']
 
 
@@ -51,10 +81,13 @@ def encode(audit, step, cutoffs, registry):
         x[i, ('Agent', 'Activity', 'Information', 'Resource').index(n['type'])] = 1
         kind = n['attrs'].get('kind')
         if n['type'] == 'Activity':
+            kind = n['attrs'].get('event_type') or n.get('label')  # Activities carry event_type, not kind
             x[i, offsets[1] + (ACTIVITY_KINDS.index(kind) if kind in ACTIVITY_KINDS else len(ACTIVITY_KINDS))] = 1
             status = status_of.get(n['id'])
             if status in STATUSES:
                 x[i, offsets[4] + STATUSES.index(status)] = 1
+            elif status in UNRESOLVED_STATUSES:
+                x[i, UNRESOLVED] = 1
         elif n['type'] == 'Information':
             x[i, offsets[2] + (INFO_KINDS.index(kind) if kind in INFO_KINDS else len(INFO_KINDS))] = 1
         elif n['type'] == 'Resource':
@@ -64,14 +97,19 @@ def encode(audit, step, cutoffs, registry):
                 x[i, offsets[3] + NAMESPACES.index(ns)] = 1
         seq = (n.get('time') or {}).get('available_seq')
         if seq is not None:
-            x[i, -2] = min(step - first_step(seq), 20) / 20.0
+            x[i, RECENCY] = min(step - first_step(seq), 20) / 20.0
     edges = {r: [] for r in RELATIONS}
     for e in audit['edges']:
-        if e['relation'] in edges and e['source'] in index and e['target'] in index:
-            edges[e['relation']].append((index[e['source']], index[e['target']]))
+        relation = relation_of(e)
+        if relation in edges and e['source'] in index and e['target'] in index:
+            edges[relation].append((index[e['source']], index[e['target']]))
     targets = {}
     for entry in registry:
-        hit = [i for i, n in enumerate(nodes) if n['type'] == 'Resource' and n['attrs']['resource_id'] == entry['resource_id']]
+        identity = (entry.get('resource_namespace'), entry['resource_id'])
+        hit = [i for i, n in enumerate(nodes) if n['type'] == 'Resource'
+               and (n['attrs'].get('namespace'), n['attrs']['resource_id']) == identity]
+        if len(hit) > 1:
+            raise ValueError(f'resource {identity} names {len(hit)} Resource nodes')
         targets[entry['resource_id']] = hit[0] if hit else -1
     return dict(x=x, edges={r: np.array(v, np.int64).reshape(-1, 2) for r, v in edges.items()}, targets=targets)
 
@@ -93,7 +131,8 @@ def cache_graphs(cohort: Path, samples: Path, out: Path, workers=8):
     started = time.perf_counter()
     with mp.get_context('spawn').Pool(workers) as pool:
         graphs = dict(pool.map(_graph_task, runs, chunksize=4))
-    out.write_bytes(pickle.dumps(dict(graphs=graphs, registry=registry, seconds=time.perf_counter() - started)))
+    out.write_bytes(pickle.dumps(dict(graphs=graphs, registry=registry, encoding=ENCODING,
+                                      seconds=time.perf_counter() - started)))
     return out
 
 
@@ -168,6 +207,8 @@ def train(frame, cache, epochs=25, seed=7, batch_size=48, device=None):
     from sklearn.linear_model import LogisticRegression
     from sklearn.metrics import average_precision_score
     torch.manual_seed(seed)
+    if cache.get('encoding') != ENCODING:
+        raise ValueError(f'graph cache encoding {cache.get("encoding")!r}, code expects {ENCODING!r}: rebuild the cache')
     graphs = cache['graphs']
     rtypes = {e['resource_id']: [float(e['resource_type'] == t) for t in RTYPES] for e in cache['registry']}
     data = frame[frame.eligible].reset_index(drop=True)
@@ -179,7 +220,7 @@ def train(frame, cache, epochs=25, seed=7, batch_size=48, device=None):
     y = torch.tensor(np.nan_to_num(data[[f'y_{k}' for k in HORIZONS]].to_numpy(float)), dtype=torch.float32)
     known = torch.tensor(data[[f'y_{k}' for k in HORIZONS]].notna().to_numpy(), dtype=torch.float32)
     w = torch.tensor(1.0 / data.groupby('run_id').run_id.transform('size').to_numpy(), dtype=torch.float32).unsqueeze(1)
-    pos = float((y * known)[torch.tensor((data.partition == 'train').to_numpy())].sum() / known.sum())
+    pos = positive_rate(y, known, torch.tensor((data.partition == 'train').to_numpy()))
     loss_fn = torch.nn.BCEWithLogitsLoss(reduction='none', pos_weight=torch.tensor(((1 - pos) / max(pos, 1e-3)) ** 0.5))
     device = torch.device(device or ('cuda' if torch.cuda.is_available() else 'cpu'))
     print('device', device, flush=True)
