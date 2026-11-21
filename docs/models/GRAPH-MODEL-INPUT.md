@@ -127,9 +127,8 @@ counted as `other`, not added.
   - Default: Karim's simulator hidden record (synthetic ground truth, not verified).
   - `--labels verifier-fixture`: the same targets go through `outcome_alignment`. The join key is
     `first_compromise_event_id`. Horizons beyond verified coverage are `None` (stored as −1), never 0.
-  - Today that fixture is *derived from the simulator* (a wiring test). On Monday we swap in Hassan's export with
-    `--outcomes <dir>`. If his format differs from `sg-outcomes.fixture/0.1`, `outcome_alignment` needs an adapter,
-    and that module is Hassan's/Youssef's.
+  - Today that fixture is *derived from the simulator* (a wiring test). Hassan's labels take the same route (see
+    "Hassan's labels" below).
 - **Split.** Karim's Week 6 group split over development groups (seed 42):
 
   | Partition | Share of groups | Groups |
@@ -152,31 +151,128 @@ Export counts (21 November):
 In the simulator, 735 dev messages (706 fresh) were accepted by their receiver (`SENT_TO_ACCEPTED`), against 9,154
 (9,179) executed sends (`SENT_TO_EMITTED`).
 
+### Hassan's labels (read from `feature/synthetic-scenario-generation` at `fedbebf`)
+
+**Same route, no new interface.**
+
+- Hassan's `synthetic_scenarios/audit.py::_labels` turns his verifier output into an `sg-outcomes.fixture/0.1` export
+  and calls the same `outcome_alignment.align_outcomes` and `horizon_label` this export uses. The verifier fields are
+  `first_compromise_step`, `first_compromise_event_id`, `verified_through_step` and `terminal_absorbing`.
+- His join is `(run, resource_key, decision_step)`, which is the same as ours.
+- What is still missing is a small converter from his per-run `verification` outcomes to our `--outcomes` files. It
+  copies his `_labels` and comes after decisions 10–12.
+
+**His rules differ from Karim's in three places:**
+
+1. **Which rows exist.** Hassan labels a resource only from the step it is observable in the graph (`build_run`
+   rows), and only if the verifier has an outcome for it. That includes the last decision step. Karim labels every
+   protected resource from step 1 to steps−1. Under Hassan's rule, the 57% of our rows that are placeholders would
+   not exist.
+2. **Absorbing end.** When the verifier attests that the run ended in an absorbing safe state, Hassan extends
+   coverage to step + 5, so those rows are 0 instead of `None`. Our fixture route does not read `terminal_absorbing`
+   yet, so it censors more.
+3. **Split.**
+   - Hassan's native cohort: 60/20/20 train/validation/test, assigned by a hash of the configured schedule before
+     any outcome is seen. `combined_review` is held out, and setup sessions are excluded from scoring.
+   - Karim's split: 60/10/10/20, including calibration, with seed 42.
+
+**Not run here.** His datasets are in the handoff ZIP on Leen's Mac, which this cloud session cannot open, so no
+export of his cohorts has been made yet.
+
 ## 5. Decisions for the call
 
 | # | Decision | Options | Recommendation | Owner |
 |---|---|---|---|---|
 | 1 | What is a node | (a) agents only; (b) agents, activities, information, resources (as now) | (b): the compromise path runs through reads, memory versions and sends, which agent-only graphs cannot show | Leen + Youssef |
 | 2 | Unseen protected resources | (a) placeholder node (as now); (b) drop those rows; (c) register every protected resource at step 0 | (a): keeps rows identical to Karim's, so results stay comparable | Leen + Karim |
-| 3 | Message features | (a) types and outcomes only (as now); (b) add an encoded-content embedding | (a) for Tuesday; (b) only with a leakage review, because raw content is evidence-only | Karim + Hassan |
+| 3 | Message and context content (NLP) | (a) types, outcomes and provenance only (as now); (b) add a text embedding of content | (a) for Tuesday. (b) only under the rules in section 7, because Hassan's verifier labels by registered content, so a text encoder can read the answer | Leen + Hassan |
 | 4 | Tool identity | (a) channel + event type only (as now); (b) hashed tool name | (a): tool names don't transfer across deployments | Youssef |
 | 5 | Policies as features | (a) recorded authorization outcome + trust class (as now); (b) a declared policy vocabulary (rule type, decision) | (b), defined by Hassan from the verifier's policy records | Hassan |
 | 6 | Trust-class mapping for new deployments | (a) exact names, else `other` (as now); (b) a declared per-deployment mapping | (b): needed before Youssef's Qwen runs (`T0..T3`) mean anything | Youssef + Hassan |
 | 7 | Horizons | (a) k = 1, 3, 5 (exported); (b) report only 3 and 5 | Export all three; headline k = 3 and 5 as in the study | Karim |
 | 8 | Hassan's labels | (a) instead of the simulator's; (b) merged (simulator where the verifier is censored); (c) both, reported side by side | (c): keep the sources separate. Never fill a verifier `None` with a simulator 0. | Hassan + Karim |
 | 9 | Reverse edges / message passing direction | (a) loader adds reverse relations; (b) model decides | (b), but agree before Tuesday so both models see the same graph | Leen + Karim |
+| 10 | Target rows for Hassan's cohorts | (a) Karim's rule: every protected resource from step 1, with placeholders; (b) Hassan's rule: only once the resource is observable; (c) one rule per cohort, recorded in the manifest | (c): Karim's rule for the simulator, so it stays comparable with XGBoost. Hassan's rule for his native cohorts, where his labels are defined. RGCN and TGN always share the rule. | Karim + Hassan |
+| 11 | Absorbing safe end | (a) `None` after coverage (as now); (b) 0 when the verifier attests `terminal_absorbing` | (b), only on Hassan's attestation, never inferred from the run ending | Hassan |
+| 12 | Split for Hassan's cohorts | (a) re-split with Karim's 60/10/10/20; (b) keep Hassan's matched-group split | (b): it was fixed before outcomes and keeps matched groups together. Take calibration out of his train share if a model needs one. | Hassan + Karim |
 
 ## 6. 30-minute agenda
 
 1. **Input overview (5 min).** Node and edge types, what's excluded, the fixed-types answer, targets and split
-   (sections 1–4).
-2. **Decisions (15 min).** Table 5, in order. Each row closes with an owner.
+   (sections 1–4), and the three team questions (section 7).
+2. **Decisions (15 min).** Take 10, 11, 12 and 3 first (they block Hassan's labels and the NLP question), then the
+   rest of table 5. Each row closes with an owner.
 3. **Owners and Tuesday deliverables (10 min):**
    - RGCN: a first training run on `karim-dev` with the agreed choices, scored on test, transfer and fresh with the
      study's metrics (AUPRC, warnings within k actions, clean-run false alarms, group bootstrap).
    - TGN: the same on the stream export, with identical targets.
-   - Hassan: the verifier export in, or the fixture format confirmed, and the policy features defined.
+   - Hassan: decisions 10–12 confirmed and the policy features defined.
+   - Leen: the converter from Hassan's outcomes to `--outcomes`, and his native cohort exported from the ZIP.
    - Youssef: the 43 Qwen runs exported with the shared vocabulary, plus a trust-class mapping.
+
+## 7. Team questions
+
+### What happens to the old work
+
+Nothing is deleted. Old work becomes the baseline or stays as its own cohort.
+
+- **Karim's table models stay as the baseline.** These are XGBoost, Random Forest and logistic regression on
+  `sg-features` v1–v5.
+  - The graph exports use exactly the same rows: 79,103 development and 79,089 fresh targets, the same keys, the
+    same split.
+  - So RGCN and TGN are scored against his published numbers with the same metrics (AUPRC, warnings within k
+    actions, clean-run false alarms, group bootstrap).
+  - His evidence in `docs/evidence/graph-forecasting*` is untouched.
+- **Old datasets stay separate cohorts and are never pooled.** Each is labelled and reported on its own:
+  - Hassan's Phase 1–3 archives;
+  - his native pilot;
+  - the 774-run team archive. There, 467 runs pass every check, 303 fail only on unclassified legacy fields, and 4
+    stop on reused call IDs.
+- **The 303 legacy-field runs are Leen's normalizer review** (Hassan's handoff). That is a separate task from this
+  export. Until it is done, those runs stay out of the graph cohorts.
+
+### How the model handles graphs of different sizes
+
+- **Weights don't depend on size.** An RGCN layer has one weight matrix per edge type, shared by every node. A run
+  with 7 nodes and a run with 4,000 use the same parameters; size changes only the compute.
+- **We predict per target node, not per graph.** The output is read from the protected-resource node's embedding.
+  If a graph summary is wanted, use mean or max pooling, never concatenation, so there is still no fixed size.
+- **Batching.** Snapshots are batched as one disjoint graph (PyTorch Geometric `Batch`). The export's
+  `node_ptr`/`edge_ptr` already store them that way.
+- **TGN.** Each node gets a memory slot when it first appears. The stream simply gets longer, and memory is reset
+  per run.
+- **Placeholders.** An unseen protected resource is an isolated node. Its embedding comes from its own features only,
+  which is the honest "nothing known yet" state.
+- **Size can become a shortcut.** Graph size grows with the cutoff step: 10 of Karim's 86 table features correlate
+  above 0.9 with node count.
+  - Use mean (degree-normalized) aggregation, the RGCN default.
+  - Report AUPRC per cutoff step, so the model can't simply learn "big graph = late = risky".
+- **Current sizes.**
+  - Simulator runs: 61–116 nodes (median 88) and 115–243 edges.
+  - Committed runtime samples: 9–95 nodes.
+
+  Live Qwen runs may be larger. Only if they get much larger, restrict each target to its k-hop neighbourhood or a
+  recent time window; that is not needed today.
+
+### Context handling: do we need NLP?
+
+- **What we have now is context as structure, not text.** For every action we know:
+  - what it had available (`USED`);
+  - which memory version it read (`memory_version` nodes, with `match_basis`);
+  - which messages the receiver actually accepted (`SENT_TO_ACCEPTED`);
+  - where the data came from (trust class of the source).
+
+  This is how the table features already track taint ("this context came from the web").
+- **Why text is risky here.** Hassan's verifier decides a violation by exact registered content and byte fragments
+  (canaries). A text encoder over message or memory content can learn to spot the canary. That is reading the
+  label, not forecasting it. Raw content is also evidence-only under the normalization rules.
+- **Recommendation.** No NLP for Tuesday. If we add it later, all six conditions apply:
+  1. only on content visible at the cutoff;
+  2. only on fields the normalizer releases as model input (none today: Leen);
+  3. registered canaries and fragments are masked before encoding (Hassan supplies the list);
+  4. a frozen small sentence encoder, never fine-tuned on labels;
+  5. reported as an ablation, with and without text;
+  6. the leakage tests extended to the text features.
 
 ## Commands
 
