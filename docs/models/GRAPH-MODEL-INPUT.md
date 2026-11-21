@@ -4,6 +4,10 @@ For Monday's call. This is the shared input for both graph models: RGCN (Leen + 
 It is produced by `integration/graph_model_export.py`. That module reads the per-step graphs `build_run` already
 builds and changes no existing module. The vocabulary is frozen in `sg-graph-model-input-0.2.vocabulary.json`.
 
+Update: how the RGCN uses this input (depth, readout, static features) was decided and tested afterwards; see
+[DYNAMIC-GRAPH-INPUT.md](DYNAMIC-GRAPH-INPUT.md). It answers decision 1 (all four node types) and decision 9 (the RGCN
+propagates along each relation and its inverse).
+
 How the graph is built, one level per line:
 
 - The normalizer turns logs into canonical events.
