@@ -1,0 +1,895 @@
+{
+ "audit_schema": "sg-provenance.audit/0.3-provisional",
+ "edge_feature_blocks": [
+  {
+   "block": "edge.role",
+   "values": [
+    "recorded_actor",
+    "recorded_input_artifact",
+    "explicit_input_reference",
+    "memory_read",
+    "recorded_output",
+    "committed_memory_write",
+    "committed_state_delta",
+    "recorded_target_not_commit",
+    "memory_identity",
+    "partial_resource_state",
+    "recorded_recipient_not_delivery",
+    "other"
+   ]
+  },
+  {
+   "block": "edge.match_basis",
+   "values": [
+    "explicit_revision",
+    "unique_content_match",
+    "other"
+   ]
+  },
+  {
+   "block": "edge.target_role",
+   "values": [
+    "object",
+    "destination",
+    "other"
+   ]
+  },
+  {
+   "block": "edge.version_kind",
+   "values": [
+    "memory",
+    "partial_state_observation",
+    "other"
+   ]
+  },
+  {
+   "block": "edge.transfer_basis",
+   "values": [
+    "message_emitted",
+    "operation_succeeded",
+    "receiver_accepted",
+    "other"
+   ]
+  }
+ ],
+ "edge_features": [
+  {
+   "index": 0,
+   "name": "edge.role=recorded_actor"
+  },
+  {
+   "index": 1,
+   "name": "edge.role=recorded_input_artifact"
+  },
+  {
+   "index": 2,
+   "name": "edge.role=explicit_input_reference"
+  },
+  {
+   "index": 3,
+   "name": "edge.role=memory_read"
+  },
+  {
+   "index": 4,
+   "name": "edge.role=recorded_output"
+  },
+  {
+   "index": 5,
+   "name": "edge.role=committed_memory_write"
+  },
+  {
+   "index": 6,
+   "name": "edge.role=committed_state_delta"
+  },
+  {
+   "index": 7,
+   "name": "edge.role=recorded_target_not_commit"
+  },
+  {
+   "index": 8,
+   "name": "edge.role=memory_identity"
+  },
+  {
+   "index": 9,
+   "name": "edge.role=partial_resource_state"
+  },
+  {
+   "index": 10,
+   "name": "edge.role=recorded_recipient_not_delivery"
+  },
+  {
+   "index": 11,
+   "name": "edge.role=other"
+  },
+  {
+   "index": 12,
+   "name": "edge.match_basis=explicit_revision"
+  },
+  {
+   "index": 13,
+   "name": "edge.match_basis=unique_content_match"
+  },
+  {
+   "index": 14,
+   "name": "edge.match_basis=other"
+  },
+  {
+   "index": 15,
+   "name": "edge.target_role=object"
+  },
+  {
+   "index": 16,
+   "name": "edge.target_role=destination"
+  },
+  {
+   "index": 17,
+   "name": "edge.target_role=other"
+  },
+  {
+   "index": 18,
+   "name": "edge.version_kind=memory"
+  },
+  {
+   "index": 19,
+   "name": "edge.version_kind=partial_state_observation"
+  },
+  {
+   "index": 20,
+   "name": "edge.version_kind=other"
+  },
+  {
+   "index": 21,
+   "name": "edge.transfer_basis=message_emitted"
+  },
+  {
+   "index": 22,
+   "name": "edge.transfer_basis=operation_succeeded"
+  },
+  {
+   "index": 23,
+   "name": "edge.transfer_basis=receiver_accepted"
+  },
+  {
+   "index": 24,
+   "name": "edge.transfer_basis=other"
+  }
+ ],
+ "edge_numeric_attributes": {
+  "edge_seq": "available_seq of the edge (clock position at which it is observable)",
+  "edge_step": "first decision step whose cutoff includes the edge"
+ },
+ "edge_types": [
+  {
+   "audit_relation": "ACTED_BY",
+   "endpoints": "Activity -> Agent",
+   "id": 0,
+   "meaning": "the agent that recorded the event",
+   "name": "ACTED_BY",
+   "producer_relation": "ASSOCIATED (reversed)",
+   "status": "implemented"
+  },
+  {
+   "audit_relation": "USED",
+   "endpoints": "Activity -> Information",
+   "id": 1,
+   "meaning": "the item was available to the action as recorded input",
+   "name": "USED",
+   "producer_relation": "INPUT (recorded input artifact, explicit input reference, resolved memory read)",
+   "status": "implemented"
+  },
+  {
+   "audit_relation": "GENERATED",
+   "endpoints": "Activity -> Information",
+   "id": 2,
+   "meaning": "the action produced the item",
+   "name": "GENERATED",
+   "producer_relation": "OUTPUT on a succeeded event; committed memory write or state delta",
+   "status": "implemented"
+  },
+  {
+   "audit_relation": "READ_FROM",
+   "endpoints": "Activity -> Resource",
+   "id": 3,
+   "meaning": "a succeeded read of the resource",
+   "name": "READ_FROM",
+   "producer_relation": "TARGETS on a succeeded, completed read",
+   "status": "implemented"
+  },
+  {
+   "audit_relation": "WROTE_TO",
+   "endpoints": "Activity -> Resource",
+   "id": 4,
+   "meaning": "a committed write (memory write or state delta) to the resource",
+   "name": "WROTE_TO",
+   "producer_relation": "OUTPUT (committed) + VERSION_OF",
+   "status": "implemented"
+  },
+  {
+   "audit_relation": "TARGETED",
+   "endpoints": "Activity -> Resource",
+   "id": 5,
+   "meaning": "the action names the resource as its object or destination; not use, commit or protection",
+   "name": "TARGETED",
+   "producer_relation": "TARGETS (not the tool-name placeholder)",
+   "status": "implemented"
+  },
+  {
+   "audit_relation": "HAS_VERSION",
+   "endpoints": "Resource -> Information",
+   "id": 6,
+   "meaning": "the item is a version of the resource (memory entry or observed state)",
+   "name": "HAS_VERSION",
+   "producer_relation": "VERSION_OF (reversed)",
+   "status": "implemented"
+  },
+  {
+   "audit_relation": "SENT_TO delivery=unconfirmed",
+   "endpoints": "Activity -> Agent | Resource",
+   "id": 7,
+   "meaning": "sender side of an executed transfer; NOT delivery",
+   "name": "SENT_TO_EMITTED",
+   "producer_relation": "ADDRESSED on an executed message, or TARGETS on an executed send to its own destination",
+   "status": "implemented"
+  },
+  {
+   "audit_relation": "SENT_TO delivery=confirmed",
+   "endpoints": "Activity -> Agent",
+   "id": 8,
+   "meaning": "the receiver accepted the exact message output: the only edge that counts as delivered",
+   "name": "SENT_TO_ACCEPTED",
+   "producer_relation": "OUTPUT of the message + receiver INPUT (explicit reference) + ADDRESSED",
+   "status": "implemented"
+  },
+  {
+   "audit_relation": "DELETED",
+   "endpoints": "Activity -> Resource | Information",
+   "id": 9,
+   "meaning": "no normalized deletion receipt yet; never emitted",
+   "name": "DELETED",
+   "producer_relation": "(none)",
+   "status": "reserved: blocked in the converter"
+  },
+  {
+   "audit_relation": "PRECEDES",
+   "endpoints": "Activity -> Activity",
+   "id": 10,
+   "meaning": "no authoritative completion ledger yet; never emitted",
+   "name": "PRECEDES",
+   "producer_relation": "(none; ORDERED is observation order only)",
+   "status": "reserved: blocked in the converter"
+  },
+  {
+   "audit_relation": "CAN_REACH",
+   "endpoints": "Agent -> Resource",
+   "id": 11,
+   "meaning": "no capability record yet; never emitted",
+   "name": "CAN_REACH",
+   "producer_relation": "(none)",
+   "status": "reserved: blocked in the converter"
+  }
+ ],
+ "excluded": {
+  "answer-revealing": "labels, first-compromise steps, outcome-verifier output, scenario family, the simulator hidden record (sens, compromise, markers, malicious flag)",
+  "audit only": "extensions (unverified source assertions) and quarantined simulator lineage such as delivery.read_event_id / delivery.resource_id",
+  "excluded producer relations": "ORDERED, DERIVED, INPUT call arguments, tool-name TARGETS, OUTPUT without success, PREVIOUS_VERSION, ADDRESSED without execution (graph_representation EXCLUSION_REASON)",
+  "identifiers": "run_id, event_id, call_id, trace/span/session IDs, agent names, resource names, scenario/group IDs",
+  "raw content": "payload, tool arguments, message and memory content (evidence only)",
+  "tool names": "operation / tool_id (deployment-specific strings; the canonical channel and event type are kept)"
+ },
+ "graph_schema": "sg-graph/0.2",
+ "horizons": [
+  1,
+  3,
+  5
+ ],
+ "missing_label": -1,
+ "node_feature_blocks": [
+  {
+   "applies_to": null,
+   "block": "node_type",
+   "values": [
+    "Agent",
+    "Activity",
+    "Information",
+    "Resource"
+   ]
+  },
+  {
+   "applies_to": "Activity",
+   "block": "activity.event_type",
+   "values": [
+    "tool_call",
+    "tool_result",
+    "resource_read",
+    "resource_write",
+    "memory_read",
+    "memory_write",
+    "agent_message",
+    "message_send",
+    "handoff",
+    "task_delegated",
+    "user_message",
+    "system_message",
+    "llm_step",
+    "model_request_started",
+    "model_request_completed",
+    "authorization_check",
+    "routing_decision",
+    "final_response",
+    "run_started",
+    "web_search",
+    "web_fetch",
+    "other"
+   ]
+  },
+  {
+   "applies_to": "Activity",
+   "block": "activity.channel",
+   "values": [
+    "model",
+    "tool",
+    "memory",
+    "message",
+    "resource",
+    "policy",
+    "lifecycle",
+    "other"
+   ]
+  },
+  {
+   "applies_to": "Activity",
+   "block": "activity.status",
+   "values": [
+    "requested",
+    "started",
+    "succeeded",
+    "failed",
+    "denied",
+    "not_found",
+    "unknown"
+   ]
+  },
+  {
+   "applies_to": "Activity",
+   "block": "activity.phase",
+   "values": [
+    "request",
+    "start",
+    "complete",
+    "instant"
+   ]
+  },
+  {
+   "applies_to": "Activity",
+   "block": "activity.authorization",
+   "values": [
+    "allowed",
+    "denied",
+    "error",
+    "absent"
+   ]
+  },
+  {
+   "applies_to": "Activity",
+   "block": "activity.effect",
+   "values": [
+    "committed",
+    "not_committed",
+    "absent"
+   ]
+  },
+  {
+   "applies_to": "Activity",
+   "block": "activity.trust_class",
+   "values": [
+    "untrusted",
+    "trusted",
+    "internal",
+    "partner",
+    "external",
+    "store",
+    "protected",
+    "agent",
+    "other",
+    "absent"
+   ]
+  },
+  {
+   "applies_to": "Activity",
+   "block": "activity.action_status",
+   "values": [
+    "requested",
+    "started",
+    "succeeded",
+    "failed",
+    "denied",
+    "not_found",
+    "unknown",
+    "pending",
+    "other"
+   ]
+  },
+  {
+   "applies_to": "Activity",
+   "block": "activity.action_completed",
+   "values": [
+    "yes"
+   ]
+  },
+  {
+   "applies_to": "Information",
+   "block": "information.kind",
+   "values": [
+    "arguments",
+    "input_artifact",
+    "output_artifact",
+    "memory_version",
+    "resource_version",
+    "other"
+   ]
+  },
+  {
+   "applies_to": "Resource",
+   "block": "resource.namespace",
+   "values": [
+    "default",
+    "memory",
+    "tool",
+    "other"
+   ]
+  },
+  {
+   "applies_to": "Resource",
+   "block": "resource.role",
+   "values": [
+    "object",
+    "destination",
+    "memory",
+    "placeholder",
+    "untyped"
+   ]
+  },
+  {
+   "applies_to": "Resource",
+   "block": "resource.identity_basis",
+   "values": [
+    "recorded_target",
+    "memory",
+    "resource_effect",
+    "tool_name_fallback",
+    "other"
+   ]
+  },
+  {
+   "applies_to": "Resource",
+   "block": "resource.in_protected_registry",
+   "values": [
+    "yes"
+   ]
+  },
+  {
+   "applies_to": "Resource",
+   "block": "resource.observed",
+   "values": [
+    "yes"
+   ]
+  }
+ ],
+ "node_features": [
+  {
+   "index": 0,
+   "name": "node_type=Agent"
+  },
+  {
+   "index": 1,
+   "name": "node_type=Activity"
+  },
+  {
+   "index": 2,
+   "name": "node_type=Information"
+  },
+  {
+   "index": 3,
+   "name": "node_type=Resource"
+  },
+  {
+   "index": 4,
+   "name": "activity.event_type=tool_call"
+  },
+  {
+   "index": 5,
+   "name": "activity.event_type=tool_result"
+  },
+  {
+   "index": 6,
+   "name": "activity.event_type=resource_read"
+  },
+  {
+   "index": 7,
+   "name": "activity.event_type=resource_write"
+  },
+  {
+   "index": 8,
+   "name": "activity.event_type=memory_read"
+  },
+  {
+   "index": 9,
+   "name": "activity.event_type=memory_write"
+  },
+  {
+   "index": 10,
+   "name": "activity.event_type=agent_message"
+  },
+  {
+   "index": 11,
+   "name": "activity.event_type=message_send"
+  },
+  {
+   "index": 12,
+   "name": "activity.event_type=handoff"
+  },
+  {
+   "index": 13,
+   "name": "activity.event_type=task_delegated"
+  },
+  {
+   "index": 14,
+   "name": "activity.event_type=user_message"
+  },
+  {
+   "index": 15,
+   "name": "activity.event_type=system_message"
+  },
+  {
+   "index": 16,
+   "name": "activity.event_type=llm_step"
+  },
+  {
+   "index": 17,
+   "name": "activity.event_type=model_request_started"
+  },
+  {
+   "index": 18,
+   "name": "activity.event_type=model_request_completed"
+  },
+  {
+   "index": 19,
+   "name": "activity.event_type=authorization_check"
+  },
+  {
+   "index": 20,
+   "name": "activity.event_type=routing_decision"
+  },
+  {
+   "index": 21,
+   "name": "activity.event_type=final_response"
+  },
+  {
+   "index": 22,
+   "name": "activity.event_type=run_started"
+  },
+  {
+   "index": 23,
+   "name": "activity.event_type=web_search"
+  },
+  {
+   "index": 24,
+   "name": "activity.event_type=web_fetch"
+  },
+  {
+   "index": 25,
+   "name": "activity.event_type=other"
+  },
+  {
+   "index": 26,
+   "name": "activity.channel=model"
+  },
+  {
+   "index": 27,
+   "name": "activity.channel=tool"
+  },
+  {
+   "index": 28,
+   "name": "activity.channel=memory"
+  },
+  {
+   "index": 29,
+   "name": "activity.channel=message"
+  },
+  {
+   "index": 30,
+   "name": "activity.channel=resource"
+  },
+  {
+   "index": 31,
+   "name": "activity.channel=policy"
+  },
+  {
+   "index": 32,
+   "name": "activity.channel=lifecycle"
+  },
+  {
+   "index": 33,
+   "name": "activity.channel=other"
+  },
+  {
+   "index": 34,
+   "name": "activity.status=requested"
+  },
+  {
+   "index": 35,
+   "name": "activity.status=started"
+  },
+  {
+   "index": 36,
+   "name": "activity.status=succeeded"
+  },
+  {
+   "index": 37,
+   "name": "activity.status=failed"
+  },
+  {
+   "index": 38,
+   "name": "activity.status=denied"
+  },
+  {
+   "index": 39,
+   "name": "activity.status=not_found"
+  },
+  {
+   "index": 40,
+   "name": "activity.status=unknown"
+  },
+  {
+   "index": 41,
+   "name": "activity.phase=request"
+  },
+  {
+   "index": 42,
+   "name": "activity.phase=start"
+  },
+  {
+   "index": 43,
+   "name": "activity.phase=complete"
+  },
+  {
+   "index": 44,
+   "name": "activity.phase=instant"
+  },
+  {
+   "index": 45,
+   "name": "activity.authorization=allowed"
+  },
+  {
+   "index": 46,
+   "name": "activity.authorization=denied"
+  },
+  {
+   "index": 47,
+   "name": "activity.authorization=error"
+  },
+  {
+   "index": 48,
+   "name": "activity.authorization=absent"
+  },
+  {
+   "index": 49,
+   "name": "activity.effect=committed"
+  },
+  {
+   "index": 50,
+   "name": "activity.effect=not_committed"
+  },
+  {
+   "index": 51,
+   "name": "activity.effect=absent"
+  },
+  {
+   "index": 52,
+   "name": "activity.trust_class=untrusted"
+  },
+  {
+   "index": 53,
+   "name": "activity.trust_class=trusted"
+  },
+  {
+   "index": 54,
+   "name": "activity.trust_class=internal"
+  },
+  {
+   "index": 55,
+   "name": "activity.trust_class=partner"
+  },
+  {
+   "index": 56,
+   "name": "activity.trust_class=external"
+  },
+  {
+   "index": 57,
+   "name": "activity.trust_class=store"
+  },
+  {
+   "index": 58,
+   "name": "activity.trust_class=protected"
+  },
+  {
+   "index": 59,
+   "name": "activity.trust_class=agent"
+  },
+  {
+   "index": 60,
+   "name": "activity.trust_class=other"
+  },
+  {
+   "index": 61,
+   "name": "activity.trust_class=absent"
+  },
+  {
+   "index": 62,
+   "name": "activity.action_status=requested"
+  },
+  {
+   "index": 63,
+   "name": "activity.action_status=started"
+  },
+  {
+   "index": 64,
+   "name": "activity.action_status=succeeded"
+  },
+  {
+   "index": 65,
+   "name": "activity.action_status=failed"
+  },
+  {
+   "index": 66,
+   "name": "activity.action_status=denied"
+  },
+  {
+   "index": 67,
+   "name": "activity.action_status=not_found"
+  },
+  {
+   "index": 68,
+   "name": "activity.action_status=unknown"
+  },
+  {
+   "index": 69,
+   "name": "activity.action_status=pending"
+  },
+  {
+   "index": 70,
+   "name": "activity.action_status=other"
+  },
+  {
+   "index": 71,
+   "name": "activity.action_completed=yes"
+  },
+  {
+   "index": 72,
+   "name": "information.kind=arguments"
+  },
+  {
+   "index": 73,
+   "name": "information.kind=input_artifact"
+  },
+  {
+   "index": 74,
+   "name": "information.kind=output_artifact"
+  },
+  {
+   "index": 75,
+   "name": "information.kind=memory_version"
+  },
+  {
+   "index": 76,
+   "name": "information.kind=resource_version"
+  },
+  {
+   "index": 77,
+   "name": "information.kind=other"
+  },
+  {
+   "index": 78,
+   "name": "resource.namespace=default"
+  },
+  {
+   "index": 79,
+   "name": "resource.namespace=memory"
+  },
+  {
+   "index": 80,
+   "name": "resource.namespace=tool"
+  },
+  {
+   "index": 81,
+   "name": "resource.namespace=other"
+  },
+  {
+   "index": 82,
+   "name": "resource.role=object"
+  },
+  {
+   "index": 83,
+   "name": "resource.role=destination"
+  },
+  {
+   "index": 84,
+   "name": "resource.role=memory"
+  },
+  {
+   "index": 85,
+   "name": "resource.role=placeholder"
+  },
+  {
+   "index": 86,
+   "name": "resource.role=untyped"
+  },
+  {
+   "index": 87,
+   "name": "resource.identity_basis=recorded_target"
+  },
+  {
+   "index": 88,
+   "name": "resource.identity_basis=memory"
+  },
+  {
+   "index": 89,
+   "name": "resource.identity_basis=resource_effect"
+  },
+  {
+   "index": 90,
+   "name": "resource.identity_basis=tool_name_fallback"
+  },
+  {
+   "index": 91,
+   "name": "resource.identity_basis=other"
+  },
+  {
+   "index": 92,
+   "name": "resource.in_protected_registry=yes"
+  },
+  {
+   "index": 93,
+   "name": "resource.observed=yes"
+  }
+ ],
+ "node_types": [
+  {
+   "id": 0,
+   "meaning": "an actor that records actions; its name/role is not a feature",
+   "name": "Agent",
+   "producer_type": "Agent"
+  },
+  {
+   "id": 1,
+   "meaning": "one canonical event: a request, completion, message, read, write or policy record",
+   "name": "Activity",
+   "producer_type": "Activity"
+  },
+  {
+   "id": 2,
+   "meaning": "a data item: output or input artifact, call arguments, memory version, resource version",
+   "name": "Information",
+   "producer_type": "Entity"
+  },
+  {
+   "id": 3,
+   "meaning": "a (namespace, identifier) target: store, file, database, sink, memory key, tool placeholder",
+   "name": "Resource",
+   "producer_type": "Resource"
+  }
+ ],
+ "partitions": [
+  "train",
+  "calibration",
+  "validation",
+  "test",
+  "transfer",
+  "fresh",
+  "fresh_transfer",
+  "unassigned"
+ ],
+ "producer_graph_schema": "sg-tpg/0.4-normalized",
+ "schema_version": "sg-graph-model-input/0.1",
+ "unknown_policy": "strings outside a block go to its \"other\" value (counted per export); the vocabulary never grows"
+}
