@@ -16,7 +16,8 @@ both team cohorts. Each variant was run with 5 seeds.
   the usual average over the whole graph, **plus Karim's static features next to the graph embedding**
   (variant `E6-L4-static`). It wins on validation on both cohorts and roughly doubles the R-GCN at k = 1.
 - **Still honest about the gap.** On native it is now statistically level with Karim's static XGBoost (ahead on the
-  unseen attack family and at k = 5). On scripted, XGBoost still wins clearly at k = 1 and k = 3.
+  unseen attack family and at k = 5). On scripted, XGBoost still wins clearly at k = 1; at k = 3 and k = 5 the
+  difference is not significant (k = 5 is a tie).
 - **What does not help:** extra residual connections alone, attention pooling, time-gated messages, and reading the
   target node alone.
 
@@ -104,12 +105,15 @@ Significance against E0: `+` better, `0` no clear difference, `-` worse (k = 1, 
 | E2-L4 | 4 layers | 0.200 | 0.073 / 0.140 / 0.214 | `+00` |
 | E0 | Karim's R-GCN, fixed | 0.190 | 0.055 / 0.128 / 0.205 | — |
 | E2-L2 | residuals only (control) | 0.180 | 0.054 / 0.124 / 0.205 | `000` |
-{{SCRIPTED_E3_E4_ROWS}}
+| E3-attn | attention instead of average | 0.180 | 0.124 / 0.131 / 0.216 | `+00` |
+| E4-decay | time-gated messages | 0.164 | 0.059 / 0.123 / 0.200 | `000` |
 | E3-target | target node only | 0.157 | 0.043 / 0.120 / 0.194 | `-00` |
 | Static XGBoost (Karim) | 117 static features | 0.198 | 0.254 / 0.177 / 0.238 | reference |
 
 Scripted gains are consistent across seeds (at k = 5 the E6-L4-static seeds, 0.228 ± 0.005, do not overlap the E0
 seeds, 0.205 ± 0.006), but with 36 test groups the group bootstrap cannot rule out chance for every horizon.
+E3-attn has the best scripted test AP at k = 1 (0.124), but it is below E0 on validation and gives no gain on native,
+so the selection rule does not pick it.
 
 ## 5. Against Karim's static model
 
@@ -117,11 +121,13 @@ Group bootstrap, graph minus static XGBoost (`+` graph better, `-` static better
 
 | | Native test | Native held-out | Scripted test |
 |---|---|---|---|
-| E0 (R-GCN, fixed) | `000` | `---` | {{SCRIPTED_E0_VS_STATIC}} |
-| **E6-L4-static** | `000` (−0.124, −0.049, +0.032) | `000` (+0.026, +0.109, +0.063) | {{SCRIPTED_E6_VS_STATIC}} |
+| E0 (R-GCN, fixed) | `000` | `---` | `-00` (−0.192, −0.050, −0.029) |
+| **E6-L4-static** | `000` (−0.124, −0.049, +0.032) | `000` (+0.026, +0.109, +0.063) | `-00` (−0.163, −0.031, −0.002) |
 
 On native the winner closes the gap: E0 was significantly worse than XGBoost on the unseen family, the winner is
-level with it everywhere. On validation the winner is ahead of XGBoost at k = 3 and k = 5 on both cohorts.
+level with it everywhere. On scripted, every R-GCN is significantly behind XGBoost at k = 1; at k = 3 and k = 5 the
+winner is not significantly different (k = 5: −0.002). On validation the winner is ahead of XGBoost at k = 3 and
+k = 5 on both cohorts.
 
 ## 6. Decision: how the RGCN takes dynamic graphs
 
@@ -143,7 +149,7 @@ Model size: 87,619 parameters; CPU training about 1 minute per seed on native an
 
 - The scripted test split is small (24 / 72 / 120 positives in 36 groups); several scripted gains are consistent
   but not significant. Native is a pilot cohort.
-- XGBoost still leads at k = 1 and k = 3 on scripted test. The probe shows the graph holds that information
+- XGBoost still leads clearly at k = 1 on scripted test. The probe shows the graph holds that information
   (scripted k = 1: 0.346 with unlimited reach); learning it needs propagation that follows the data from agent to
   agent over time (as Karim's static flow features do), or the TGN on the event stream.
 - The runtime records no trust class; if it did, untrusted inputs could be marked directly.
