@@ -1,4 +1,4 @@
-"""sg-graph-model-input/0.1: fixed vocabulary, leakage rules and shared RGCN/TGN targets (integration.graph_model_export)."""
+"""sg-graph-model-input/0.2: fixed vocabulary, leakage rules and shared RGCN/TGN targets (integration.graph_model_export)."""
 import hashlib
 import json
 from pathlib import Path
@@ -16,7 +16,7 @@ from integration.graph_representation import committed_sources, events_source, r
 from provenance.conversion import RELATION_TYPES  # noqa: E402
 
 ROOT = Path(__file__).resolve().parents[2]
-VOCABULARY_FILE = ROOT / 'docs/models/sg-graph-model-input-0.1.vocabulary.json'
+VOCABULARY_FILE = ROOT / 'docs/models/sg-graph-model-input-0.2.vocabulary.json'
 
 @pytest.fixture(scope='module')
 def ns():
@@ -60,7 +60,7 @@ def _compromised(sample):
 
 def test_vocabulary_is_fixed_versioned_and_committed():
     vocab = gme.vocabulary()
-    assert vocab['schema_version'] == 'sg-graph-model-input/0.1'
+    assert vocab['schema_version'] == 'sg-graph-model-input/0.2'
     assert json.loads(VOCABULARY_FILE.read_text(encoding='utf-8')) == vocab  # frozen: a change needs a new version
     assert [t['name'] for t in vocab['node_types']] == ['Agent', 'Activity', 'Information', 'Resource']
     assert [t['id'] for t in vocab['edge_types']] == list(range(len(vocab['edge_types'])))
@@ -341,3 +341,45 @@ def test_committed_runs_use_the_same_vocabulary_and_verifier_fixtures_label_them
     assert label[9] == 1 and label[8] == 0 and max(label) == 11  # rows end before the first compromise step
     assert set(g['query_partition'].tolist()) == {gme.PARTITION_ID['unassigned']}
     assert manifest['counts']['vocabulary_other']  # runtime trust classes are counted, never added to the vocabulary
+
+
+def test_rows_from_another_pipeline_are_kept_exactly(tmp_path):
+    """--runs targets:<table>: Karim's rows, labels and partition; each run keeps its own registry."""
+    source = next(s for s in committed_sources() if 'ATK-1/' in s.locator)
+    path = ROOT / source.locator
+    from integration.graph_representation import build_run
+    steps = build_run(source)['completed_actions']
+    rows = []
+    for step in range(1, steps + 1):
+        for rid, eligible, y in (('R1', step < 12, (0, 1, None)), ('file:never-seen', True, (0, 0, 0))):
+            rows.append(dict(run_id=source.run_id, decision_step=step, resource_id=rid, eligible=eligible,
+                             partition='heldout_family', group_id='g-atk', events_path=str(path),
+                             first_compromise_step=12.0 if rid == 'R1' else float('nan'),
+                             y_1=y[0], y_3=y[1], y_5=float('nan') if y[2] is None else y[2]))
+    table = tmp_path / 'targets.parquet'
+    pd.DataFrame(rows).to_parquet(table, index=False)
+    gme.write_export(gme.targets_population(table), tmp_path / 'out')
+    data = gme.load(tmp_path / 'out')
+    g, r, keys = data['tgn'], data['rgcn'], data['keys']
+    expected = [(row['resource_id'], row['decision_step']) for row in rows if row['eligible']]
+    got = sorted((json.loads(keys['resources'][i])[1], int(t)) for i, t in zip(g['query_resource'], g['query_t']))
+    assert got == sorted(expected)  # exactly the eligible rows, nothing added or dropped
+    assert set(g['query_partition'].tolist()) == {gme.PARTITION_ID['heldout_family']}
+    r1 = g['query_resource'] == keys['resources'].index('[null, "R1"]')
+    assert (g['query_y_5'][r1] == gme.MISSING).all() and (g['query_y_3'][r1] == 1).all()  # censored stays missing
+    never = ~r1
+    assert (g['query_node'][never] == -1).all()  # a registry resource never observed: placeholder, no stable index
+    assert data['manifest']['label_source']['label_source'] == 'table'
+    assert np.array_equal(r['target_y_3'], g['query_y_3'])
+    bad = pd.DataFrame(rows).assign(run_id='another-run')
+    bad.to_parquet(tmp_path / 'bad.parquet', index=False)
+    with pytest.raises(ValueError, match='run_id'):
+        gme.targets_population(tmp_path / 'bad.parquet')
+    pd.concat([pd.DataFrame(rows)] * 2).to_parquet(tmp_path / 'dup.parquet', index=False)
+    with pytest.raises(ValueError, match='duplicate'):
+        gme.targets_population(tmp_path / 'dup.parquet')
+
+
+def test_runtime_event_types_are_in_the_vocabulary():
+    for kind in ('tool_execution_started', 'run_completed', 'run_failed', 'error', 'model_request_failed'):
+        assert f'activity.event_type={kind}' in gme.NODE_FEATURE_NAMES

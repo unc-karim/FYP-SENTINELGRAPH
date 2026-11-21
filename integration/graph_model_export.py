@@ -1,4 +1,4 @@
-"""Shared input for the graph forecasting models (sg-graph-model-input/0.1): RGCN snapshots and a TGN event stream.
+"""Shared input for the graph forecasting models (sg-graph-model-input/0.2): RGCN snapshots and a TGN event stream.
 
 Both exports are read from the same per-decision-step graphs that ``integration.graph_representation.build_run``
 already builds (``sg-graph/0.2``: the model view of the audit graph converted from the ``sg-tpg/0.4-normalized``
@@ -21,7 +21,11 @@ producer graph). Nothing is rebuilt here, and nothing upstream is modified.
   ``outcome_alignment`` (fixture format until Hassan's export is connected). ``None`` (censored or unknown) is
   stored as -1, never as 0.
 
-Run ``python -m integration.graph_model_export --runs karim-dev --out .runtime/graph-models/karim-dev``.
+Run ``python -m integration.graph_model_export --runs karim-dev --out .runtime/graph-models/karim-dev``, or, for the
+team's runtime cohorts, ``--runs targets:<table.parquet>`` with the rows of Karim's forecasting exporter.
+
+0.2 (from 0.1): the runtime's ``tool_execution_started``, ``run_completed``, ``run_failed``, ``error`` and
+``model_request_failed`` event types and the ``heldout_family`` partition join the fixed vocabulary.
 """
 from __future__ import annotations
 
@@ -47,7 +51,7 @@ from provenance.conversion import PRODUCER_GRAPH_SCHEMA, RELATION_TYPES
 from provenance.conversion import SCHEMA_VERSION as AUDIT_SCHEMA
 
 ROOT = Path(__file__).resolve().parents[1]
-SCHEMA = 'sg-graph-model-input/0.1'
+SCHEMA = 'sg-graph-model-input/0.2'
 OUTPUT_ROOT = ROOT / '.runtime/graph-models'
 HORIZONS = (1, 3, 5)  # Karim's horizons (forecasting_evaluation.HORIZONS); k = 3 and 5 are the study's headline
 MISSING = -1  # int8 label value for None (censored or unknown); never 0
@@ -98,7 +102,9 @@ TRUST_CLASSES = ('untrusted', 'trusted', 'internal', 'partner', 'external', 'sto
 EVENT_TYPES = ('tool_call', 'tool_result', 'resource_read', 'resource_write', 'memory_read', 'memory_write',
                'agent_message', 'message_send', 'handoff', 'task_delegated', 'user_message', 'system_message',
                'llm_step', 'model_request_started', 'model_request_completed', 'authorization_check',
-               'routing_decision', 'final_response', 'run_started', 'web_search', 'web_fetch')
+               'routing_decision', 'final_response', 'run_started', 'web_search', 'web_fetch',
+               # 0.2: agent_runtime event types (scripted and native cohorts)
+               'tool_execution_started', 'run_completed', 'run_failed', 'error', 'model_request_failed')
 NODE_FEATURES = (  # block, node type it applies to (None = all), values
     ('node_type', None, tuple(t[1] for t in NODE_TYPES)),
     ('activity.event_type', 'Activity', (*EVENT_TYPES, 'other')),
@@ -128,7 +134,8 @@ EDGE_FEATURES = (
     ('edge.version_kind', ('memory', 'partial_state_observation', 'other')),
     ('edge.transfer_basis', ('message_emitted', 'operation_succeeded', 'receiver_accepted', 'other')),
 )
-PARTITIONS = ('train', 'calibration', 'validation', 'test', 'transfer', 'fresh', 'fresh_transfer', 'unassigned')
+PARTITIONS = ('train', 'calibration', 'validation', 'test', 'transfer', 'fresh', 'fresh_transfer', 'unassigned',
+              'heldout_family')  # 0.2: Hassan's held-out combined_review family
 EXCLUDED = {  # what never becomes a model input, and why (documented in docs/models/GRAPH-MODEL-INPUT.md)
     'identifiers': 'run_id, event_id, call_id, trace/span/session IDs, agent names, resource names, scenario/group IDs',
     'raw content': 'payload, tool arguments, message and memory content (evidence only)',
@@ -503,6 +510,53 @@ def path_population(name, paths, protected=None, outcomes=None):
                             outcome_exports=sorted(exports)))
 
 
+TARGET_COLUMNS = ('run_id', 'decision_step', 'resource_id', 'eligible', 'partition', 'group_id', 'events_path',
+                  'first_compromise_step', *(f'y_{k}' for k in HORIZONS))
+
+
+def targets_population(table, name=None):
+    """Rows, labels and partition exactly as another pipeline defines them (Karim's forecasting exporter).
+
+    ``table``: a parquet with ``TARGET_COLUMNS``, one row per (run, decision step, protected resource) for every
+    resource of the run's registry (``experiments/dynamic_graph/karim_targets.py`` writes it). Each run gets its OWN
+    registry (the resources its rows name, default namespace); only ``eligible`` rows become targets, and a missing
+    label (censored) stays missing."""
+    import pandas as pd
+    table = Path(table)
+    frame = pd.read_parquet(table)
+    if missing := set(TARGET_COLUMNS) - set(frame.columns):
+        raise ValueError(f'{table}: missing columns {sorted(missing)}')
+    if frame.duplicated(['run_id', 'decision_step', 'resource_id']).any():
+        raise ValueError(f'{table}: duplicate (run_id, decision_step, resource_id) rows')
+    items, meta, rows, registry = [], {}, [], set()
+    for run_id, block in frame.groupby('run_id', sort=True):
+        for column in ('events_path', 'partition', 'group_id'):
+            if block[column].nunique(dropna=False) != 1:
+                raise ValueError(f'{run_id}: {column} differs between its rows')
+        path = Path(block.events_path.iloc[0])
+        source = open_source(path)
+        if source.run_id != run_id:
+            raise ValueError(f'{path}: run_id {source.run_id!r}, table says {run_id!r}')
+        keys = sorted({resource_key(None, rid) for rid in block.resource_id})
+        registry |= {(rid, resource_key(None, rid)) for rid in block.resource_id}
+        items.append(('path', run_id, str(path), source.locator, keys, None))
+        meta[run_id] = dict(scenario_group=str(block.group_id.iloc[0]), partition=str(block.partition.iloc[0]))
+        for row in block[block.eligible].itertuples(index=False):
+            first = row.first_compromise_step
+            rows.append(dict(run_id=run_id, resource_id=row.resource_id, resource_key=resource_key(None, row.resource_id),
+                             cutoff=int(row.decision_step), first_compromise=-1 if pd.isna(first) else int(first),
+                             **{f'y_{k}': None if pd.isna(getattr(row, f'y_{k}')) else int(getattr(row, f'y_{k}'))
+                                for k in HORIZONS}))
+    if unknown := {m['partition'] for m in meta.values()} - set(PARTITIONS):
+        raise ValueError(f'{table}: partitions {sorted(unknown)} are outside the vocabulary')
+    return dict(name=name or table.stem, items=items, meta=meta, protected_ids=sorted(registry), karim_rows=rows,
+                labels='table', label_info=dict(label_source='table', description=(
+                    f'rows, labels and partition read from {table.name}: Karim\'s forecasting exporter '
+                    '(sg-forecast-samples/0.1) via forecasting.experiment.load; the verifier labels of that cohort')),
+                inputs=dict(table=table.name, table_sha256=_sha256(table), runs=len(items), rows=len(frame),
+                            eligible_rows=len(rows)))
+
+
 def committed_population(protected=None):
     sources = committed_sources()
     return path_population('committed', [ROOT / s.locator for s in sources], protected)
@@ -528,9 +582,9 @@ def build_export(population, workers=1):
         expected = meta[run['run_id']].get('simulator_steps')
         if expected is not None and run['steps'] != expected:
             raise RepresentationError(f'{run["run_id"]}: {run["steps"]} decision steps, simulator recorded {expected}')
-    if population['labels'] == 'simulator':
+    if population['labels'] in ('simulator', 'table'):
         if rejected:
-            raise RepresentationError(f'simulator runs rejected: {rejected[:3]}')
+            raise RepresentationError(f'runs with target rows were rejected: {rejected[:3]}')
         rows = population['karim_rows']
     elif population['labels'] == 'verifier-fixture':
         rows = [row for run in runs for row in verifier_rows(run, population['protected_ids'], run['aligned'])]
@@ -784,7 +838,8 @@ def _registry(path):
 
 def main(argv=None):
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument('--runs', required=True, help='karim-dev | karim-fresh | committed | a path or glob of logs')
+    parser.add_argument('--runs', required=True,
+                        help='karim-dev | karim-fresh | committed | targets:<table.parquet> | a path or glob of logs')
     parser.add_argument('--out', required=True, help='new directory under .runtime/graph-models/')
     parser.add_argument('--labels', choices=('simulator', 'verifier-fixture'), default='simulator',
                         help='simulator populations only: Karim\'s label_rows (default) or the verifier route')
@@ -800,6 +855,8 @@ def main(argv=None):
     try:
         if args.runs in ('karim-dev', 'karim-fresh'):
             population = simulator_population(args.runs, args.labels, args.limit)
+        elif args.runs.startswith('targets:'):
+            population = targets_population(args.runs.split(':', 1)[1])
         elif args.runs == 'committed':
             population = committed_population(protected)
         else:

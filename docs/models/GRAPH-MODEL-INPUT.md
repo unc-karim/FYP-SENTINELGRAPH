@@ -1,8 +1,8 @@
-# Graph model input (sg-graph-model-input/0.1)
+# Graph model input (sg-graph-model-input/0.2)
 
 For Monday's call. This is the shared input for both graph models: RGCN (Leen + Youssef) and TGN (Karim + Hassan).
 It is produced by `integration/graph_model_export.py`. That module reads the per-step graphs `build_run` already
-builds and changes no existing module. The vocabulary is frozen in `sg-graph-model-input-0.1.vocabulary.json`.
+builds and changes no existing module. The vocabulary is frozen in `sg-graph-model-input-0.2.vocabulary.json`.
 
 How the graph is built, one level per line:
 
@@ -59,7 +59,8 @@ Every feature is a categorical multi-hot `uint8` vector built from a fixed list 
 goes to `other` and is counted in the manifest; the vocabulary never grows.
 
 - **Activity** (tools used, messages, context):
-  - `event_type`: 21 canonical types plus `other`;
+  - `event_type`: 26 canonical types plus `other`. Version 0.2 added the runtime's `tool_execution_started`,
+    `run_completed`, `run_failed`, `error` and `model_request_failed`;
   - `channel`: model, tool, memory, message, resource, policy, lifecycle, other;
   - `status` and `phase`;
   - `authorization`: allowed, denied or error;
@@ -100,7 +101,7 @@ features stay identical, and so do they when the label source is swapped.
 
 Yes. **The types are FIXED and the number of nodes is DYNAMIC per run.**
 
-- Every run and every deployment uses the same 4 node types, 12 edge types (3 of them reserved), 94 node-feature
+- Every run and every deployment uses the same 4 node types, 12 edge types (3 of them reserved), 99 node-feature
   columns and 25 edge-feature columns.
 - A run with more agents, tools or memory writes has more nodes and edges, not new types.
 - A new deployment only has to map its trust classes onto the declared list (see the decisions below).
@@ -281,6 +282,14 @@ python -m integration.graph_model_export --runs karim-dev --out .runtime/graph-m
 python -m integration.graph_model_export --runs karim-fresh --out .runtime/graph-models/karim-fresh
 python -m integration.graph_model_export --runs karim-dev --labels verifier-fixture --out .runtime/graph-models/karim-dev-verifier-fixture
 python -m integration.graph_model_export --runs 'path/to/runs/*.jsonl' --protected registry.json --outcomes hassan-exports/ --out .runtime/graph-models/qwen
+```
+
+For the team's runtime cohorts (Karim's scripted cohort and Hassan's native cohort), take Karim's exact rows, labels and
+split, so the graph models and his table models are scored on identical targets:
+
+```bash
+python experiments/dynamic_graph/karim_targets.py --cohort native
+python -m integration.graph_model_export --runs targets:.runtime/dynamic-graph/native/targets.parquet --out .runtime/graph-models/native
 ```
 
 Each export directory contains:
