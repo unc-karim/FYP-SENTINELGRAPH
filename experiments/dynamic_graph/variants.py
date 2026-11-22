@@ -13,6 +13,7 @@ Variants (E0 is the fixed baseline, ``baseline.py``):
 - E4-decay       messages gated by the source node's recency at the cutoff (time-aware propagation)
 - E5-static      Karim's static B-full features (event, graph, graphx, lin) next to the graph embedding
 - E6-*           combinations of the validation winners (decided after E2-E5 on native validation only)
+- E7-L4-static-policy  E6-L4-static plus the deployment-policy context of the target (meeting review)
 
 Selection rule, fixed before any result: a variant wins on mean validation AP at k=3 over seeds; test and held-out
 numbers are reported for every variant but never used to choose.
@@ -41,6 +42,9 @@ VARIANTS = {
     # readout and recency gating did not beat the mean readout): the winners combined, at depth 6 and 4.
     'E6-L6-static': dict(layers=6, static=True),
     'E6-L4-static': dict(layers=4, static=True),
+    # E7 (meeting review): the E6 winner plus the deployment-policy context of the target resource
+    # (integration.policy_context, built by policy_features.py from the policy file and the event log only).
+    'E7-L4-static-policy': dict(layers=4, static=True, policy=True),
 }
 
 
@@ -124,6 +128,21 @@ def static_matrix(frame, exporter):
     return np.nan_to_num((x - mean) / np.where(std > 0, std, 1)).astype(np.float32), cols
 
 
+def policy_matrix(frame, cohort):
+    """The policy context of the rows train() iterates (frame[eligible], same order), standardized on train."""
+    data = frame[frame.eligible].reset_index(drop=True)
+    table = pd.read_parquet(ROOT / '.runtime/dynamic-graph' / cohort / 'policy_context.parquet')
+    keys = ['run_id', 'decision_step', 'resource_id']
+    joined = data[keys + ['partition']].merge(table, on=keys, how='left', validate='one_to_one')
+    cols = [c for c in table.columns if c.startswith('pol__')]
+    if len(joined) != len(data) or joined[cols].isna().any().any():
+        raise SystemExit('policy context does not cover every eligible row; run policy_features.py first')
+    x = joined[cols].to_numpy(np.float32)
+    train = (joined.partition == 'train').to_numpy()
+    mean, std = x[train].mean(0), x[train].std(0)
+    return np.nan_to_num((x - mean) / np.where(std > 0, std, 1)).astype(np.float32), cols
+
+
 def run_variant(name, cohort, seeds, threads, karim=KARIM, smoke=False):
     import torch
     torch.set_num_threads(threads)
@@ -138,6 +157,9 @@ def run_variant(name, cohort, seeds, threads, karim=KARIM, smoke=False):
     static = None
     if config.pop('static', False):
         static, cols = static_matrix(frame, exporter)
+        if config.pop('policy', False):
+            policy, _ = policy_matrix(frame, cohort)
+            static = np.concatenate([static, policy], axis=1)
         config['static_dim'] = static.shape[1]
     out = ROOT / '.runtime/dynamic-graph' / cohort / ('phase3-smoke' if smoke else 'phase3') / name / tag(code)
     out.mkdir(parents=True, exist_ok=True)
