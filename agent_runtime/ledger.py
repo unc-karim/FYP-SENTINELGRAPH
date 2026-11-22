@@ -36,13 +36,15 @@ STORAGE_TOOLS = {"memory_write": "value", "write_file": "content"}
 class RuntimeLedger(FrameworkOutcomeRecorder):
     """Hassan's recorder with an agent_runtime header; rows, steps, pending set and closure are his."""
 
-    def __init__(self, run_dir: Path, started: dict, *, live: bool) -> None:
+    def __init__(self, run_dir: Path, started: dict, *, live: bool, policy_sha256: str | None = None) -> None:
         self.path = Path(run_dir) / LEDGER_NAME
         self.lock, self.pending, self.step, self.closed, self.record_handoffs = Lock(), set(), 0, False, True
+        # policy_sha256: digest of the protected-resource policy set in force when the run starts (policy_set_digest)
         with self.path.open("x", encoding="utf-8", newline="\n") as stream:
             stream.write(json.dumps({"type": "header", "schema_version": SCHEMA, "run_id": started["run_id"],
                                      "clock_scope": SCOPE, "model_execution": "live_qwen" if live else "replay_or_custom",
-                                     "source": _source(started)}) + "\n")
+                                     "source": _source(started),
+                                     **({"policy_sha256": policy_sha256} if policy_sha256 is not None else {})}) + "\n")
 
     def complete_tool(self, operation_id: str, record: dict, details: dict, supporting: list[dict]) -> None:
         # The fingerprint covers the exact tool_result details artifact (result or error) the agent received.
@@ -154,6 +156,7 @@ def read_runtime_ledger(run_dir: Path, policies: list[ResourcePolicy] | None = N
 
     receipts, received = [], {}
     pending, completed_sources, closed = {}, [], False
+    policy_at_close = None
     for row, line in zip(ledger[1:], lines[1:], strict=True):
         if closed:
             raise ValueError("ledger has records after closure")
@@ -169,6 +172,7 @@ def read_runtime_ledger(run_dir: Path, policies: list[ResourcePolicy] | None = N
                 channel="lifecycle", status="succeeded", phase="instant", available_seq=line, observed_at=row["observed_at"],
                 evidence=basis, payload={key: row[key] for key in ("completed_actions", "pending_actions", "scheduled_actions")}))
             closed = True
+            policy_at_close = row.get("policy_sha256")
             continue
         operation_id = row["operation_id"]
         if kind in {"request", "handoff_request"}:
@@ -258,7 +262,8 @@ def read_runtime_ledger(run_dir: Path, policies: list[ResourcePolicy] | None = N
                                        payload={"effects_complete": complete, "observations": facts}))
     if completed_sources != expected[:len(completed_sources)] or (closed and completed_sources != expected):
         raise ValueError("ledger completed-action clock disagrees with the normalized action clock")
-    return FrameworkLedger(run_id, header["model_execution"], SCOPE, receipts, observable, received)
+    return FrameworkLedger(run_id, header["model_execution"], SCOPE, receipts, observable, received,
+                           policy_sha256_at_start=header.get("policy_sha256"), policy_sha256_at_close=policy_at_close)
 
 
 def verify_run(run_dir: Path, policies_path: Path) -> dict:

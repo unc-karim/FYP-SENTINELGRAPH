@@ -14,7 +14,7 @@ from event_normalization.normalization import digest, load_records
 from experiments.framework_comparison.contract import handoff_prompt
 
 from .handoff import HANDOFF_CHANNEL, ReceivedHandoff, handoff_observations
-from .verifier import ACTION_RECEIPT, RUN_CLOSED, ResourcePolicy, forecasting_outcome, verify
+from .verifier import ACTION_RECEIPT, RUN_CLOSED, ResourcePolicy, forecasting_outcome, policy_set_digest, verify
 
 
 LEDGER_NAME = "outcome_ledger.jsonl"
@@ -86,12 +86,13 @@ class FrameworkOutcomeRecorder:
             self.step = step
             self.pending.remove(operation_id)
 
-    def close(self, record: dict) -> None:
+    def close(self, record: dict, policy_sha256: str | None = None) -> None:
         with self.lock:
             if self.closed:
                 raise ValueError("document-tool ledger already closed")
             self._append({"type": "closure", "completed_actions": self.step, "pending_actions": len(self.pending),
-                          "scheduled_actions": 0, "source": _source(record)})
+                          "scheduled_actions": 0, "source": _source(record),
+                          **({"policy_sha256": policy_sha256} if policy_sha256 is not None else {})})
             self.closed = True
 
 
@@ -103,6 +104,26 @@ class FrameworkLedger:
     receipts: list[CanonicalEvent]
     observable_events: list[CanonicalEvent]
     received_handoffs: dict[str, ReceivedHandoff]
+    # Policy-set digests the runtime recorded in its trusted ledger (None: not recorded, e.g. older runs).
+    policy_sha256_at_start: str | None = None
+    policy_sha256_at_close: str | None = None
+
+    def policy_integrity(self, policies: list[ResourcePolicy]) -> dict:
+        """Is the policy used to verify the one that was in force for the whole run?
+
+        ``verified``: recorded at start (and at close, if closed) and equal to the policy given here. ``mismatch``: the
+        policy changed during the run or differs from the one given here; every verdict then becomes unknown.
+        ``unrecorded``: the ledger predates policy pinning; verdicts are kept and the gap is reported."""
+        used = policy_set_digest(policies)
+        recorded = [d for d in (self.policy_sha256_at_start, self.policy_sha256_at_close) if d is not None]
+        if not recorded:
+            status = "unrecorded"
+        elif any(d != used for d in recorded):
+            status = "mismatch"
+        else:
+            status = "verified"
+        return {"status": status, "at_start": self.policy_sha256_at_start, "at_close": self.policy_sha256_at_close,
+                "verified_with": used}
 
     def report(self, policies: list[ResourcePolicy], *, exposure_assessments=(), trusted_exposure_sources=(),
                include_onset_details=False) -> dict:
@@ -119,8 +140,14 @@ class FrameworkLedger:
             receipts.append(event)
         results = verify(receipts, run_id=self.run_id, policies=policies, trusted_sources={LEDGER_NAME},
                          include_onset_details=include_onset_details)
+        integrity = self.policy_integrity(policies)
+        if integrity["status"] == "mismatch":
+            reason = "The policy set differs from the one recorded in the trusted ledger for this run"
+            results = [{**item, "outcome": "unknown", "first_compromise_step": None, "first_compromise_event_id": None,
+                        "verified_through_step": 0, "history_verified": False, "terminal_absorbing": False,
+                        "diagnostics": [*item["diagnostics"], reason]} for item in results]
         return {"run_id": self.run_id, "model_execution": self.model_execution, "clock_scope": self.clock_scope,
-                "verification": results,
+                "policy_integrity": integrity, "verification": results,
                 "forecasting_outcomes": [forecasting_outcome(item) for item in results if item["observed_until_step"]]}
 
 

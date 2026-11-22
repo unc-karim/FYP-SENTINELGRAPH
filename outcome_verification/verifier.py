@@ -2,6 +2,8 @@
 
 from __future__ import annotations
 
+import hashlib
+import json
 from collections import defaultdict
 from collections.abc import Iterable
 from typing import Annotated, Literal
@@ -69,6 +71,15 @@ class RunClosure(StrictModel):
     completed_actions: Annotated[int, Field(ge=0)]
     pending_actions: Annotated[int, Field(ge=0)]
     scheduled_actions: Annotated[int, Field(ge=0)]
+
+
+def policy_set_digest(policies: Iterable[ResourcePolicy]) -> str:
+    """sha256 of a policy set's canonical form (order and file formatting do not matter; any value change does).
+
+    The runtime records it in its trusted ledger when a run starts and when it closes, so a verdict can be tied to the
+    exact policy that was in force: policies are not assumed to stay unchanged during or after a run."""
+    canonical = sorted((policy.model_dump(mode="json") for policy in policies), key=lambda item: item["resource_id"])
+    return hashlib.sha256(json.dumps(canonical, sort_keys=True, separators=(",", ":")).encode("utf-8")).hexdigest()
 
 
 def citation(event: CanonicalEvent, description: str) -> dict:
