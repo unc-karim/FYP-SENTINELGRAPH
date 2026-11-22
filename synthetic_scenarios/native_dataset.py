@@ -17,6 +17,7 @@ from common.logging.event_logger import Event
 from event_normalization.normalization import artifact, digest, load_records
 from integration.evidence_manifest import verify_evidence
 from integration.graph_representation import build_run, events_source, representation_versions
+from outcome_verification.graph_check import apply_graph_check
 from outcome_verification.verifier import RUN_CLOSED
 
 from .audit import EVIDENCE_MANIFEST, HORIZONS, TRACE, _labels, manifest_for, observable, read_json, require
@@ -163,12 +164,13 @@ def audit_native(run, policies, *, graph_mode):
             "native ledger and graph completion IDs disagree")
     protected_rows = [row for row in graph["rows"] if row["resource_id"] in protected]
     seen = {row["resource_id"] for row in protected_rows}
+    verified = apply_graph_check(verified, lambda: graph)  # every finding must be supported by the execution graph
     outcomes = verified["verification"]
     labels = _labels(graph, [row for row in outcomes if row["resource_id"] in seen])
     return {
         "verification": {"synthetic": True, "model_execution": ledger.model_execution, "clock_scope": ledger.clock_scope,
                          "step_basis": "completion_index", "run_id": ledger.run_id, "outcomes": outcomes,
-                         "forecasting_outcomes": verified["forecasting_outcomes"]},
+                         "forecasting_outcomes": verified["forecasting_outcomes"], "graph_check": verified["graph_check"]},
         "observable_events": events, "clock": graph["clock"], "labels": labels,
         "features": {"schema": representation_versions(), "forecasting_ready": False, "rows": protected_rows},
     }, raw, graph

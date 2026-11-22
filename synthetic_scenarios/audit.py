@@ -13,6 +13,7 @@ from integration.graph_representation import build_run, events_source, represent
 from integration.normalization_pipeline import project
 from integration.outcome_alignment import OUTCOME_FIXTURE_SCHEMA, align_outcomes, horizon_label
 from outcome_verification import ResourcePolicy, forecasting_outcome, verify
+from outcome_verification.graph_check import graph_check
 from outcome_verification.runtime import text_fingerprint
 from outcome_verification.verifier import ACTION_RECEIPT, RUN_CLOSED
 
@@ -332,10 +333,12 @@ def audit_run(run: Path, *, graph_mode="verify") -> dict:
     observed_events = observable(events)
     graph_run = build_run(events_source(observed_events, TRACE), protected=dict.fromkeys(policies, True), mode=graph_mode)
     protected_rows = [row for row in graph_run["rows"] if row["resource_id"] in policies]
+    outcomes, graph_summary = graph_check(outcomes, graph_run)  # every finding must be supported by the graph
     return {
         "verification": {"model_execution": "synthetic", "verified_effect_origin": "simulated_state_transitions",
                          "step_basis": "completion_index", "run_id": metadata["run_id"], "outcomes": outcomes,
-                         "forecasting_outcomes": [forecasting_outcome(result) for result in outcomes]},
+                         "forecasting_outcomes": [forecasting_outcome(result) for result in outcomes],
+                         "graph_check": graph_summary},
         "observable_events": observed_events,
         "features": {"schema": representation_versions(), "forecasting_ready": False, "rows": protected_rows},
         "labels": _labels(graph_run, outcomes),
