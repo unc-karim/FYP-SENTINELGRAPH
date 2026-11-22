@@ -202,7 +202,7 @@ becomes `unknown`:
 report carries `graph_check` (`status`, `findings_checked`, `supported_by`,
 `unsupported`). If the graph cannot be built, the status is `unavailable` and
 no compromised or blocked verdict is kept. Results on the existing data: the
-930 native runtime runs (Karim's cohort and `native-final`) give 2,610 verdicts
+930 runtime runs (Karim's 660 scripted-client runs and Hassan's 270 `native-final` runs) give 2,610 verdicts
 and 366 checked findings, all supported, and every verdict is identical to the
 verifier before the check; the scripted `phase2-pilot`, `phase3-pilot` and
 `pilot` datasets (430 runs) are all consistent.

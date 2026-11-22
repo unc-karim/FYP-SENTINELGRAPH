@@ -153,18 +153,47 @@ Model size: 87,619 parameters; CPU training about 1 minute per seed on native an
   (scripted k = 1: 0.346 with unlimited reach); learning it needs propagation that follows the data from agent to
   agent over time (as Karim's static flow features do), or the TGN on the event stream.
 - The runtime records no trust class; if it did, untrusted inputs could be marked directly.
-- Context beyond the graph (Youssef) and memory-change detection and authorization (Hassan) would enter as extra
-  node features; the vocabulary has room for them.
+- Context beyond the graph (Youssef) would enter as extra node features; the vocabulary has room for it.
+- Write authorization (who may change a file or a shared-memory entry) is now checked by the verifier
+  (`allowed_writers`, meeting fixes); detecting contradictory or poisoned *content* needs message and memory content
+  as input, which is a team decision (see [HOW-THE-GRAPHS-ARE-BUILT.md](HOW-THE-GRAPHS-ARE-BUILT.md), section 7).
+- The deployment-policy context was tested as input (section 9) and is not adopted.
 
 ## 8. Hand-offs
 
 - **Karim:** merge or review `leen/forecasting-fixes`; rebuild the caches; your static features stay useful next to
   the graph; for comparisons use the 5-seed means (your native 0.340 at k = 3 was a high seed).
 - **Youssef:** context features go in as node features; trust class is not recorded by the runtime in either cohort.
-- **Hassan:** memory-change and authorization signals become node or edge features in the same vocabulary.
+- **Hassan:** the verifier now pins the policy in the ledger, checks writes (`allowed_writers`) and is cross-checked
+  against the execution graph (`outcome_verification/README.md`); your native labels are unchanged (270 / 270 runs).
 - **TGN (Karim + Hassan):** the shared export `--runs targets:<table>` gives exactly these rows and labels.
 
-## 9. Reproduce
+## 9. Deployment-policy context (meeting review, 22 November)
+
+Hafez asked whether the model should know the policy it is forecasting against. `integration/policy_context.py`
+gives each row the policy of its resource (which read, disclosure and write rules exist and how many parties they
+allow) and, at step *k*, active agents outside each allowed set, tool calls naming the resource by outsiders, reads by
+allowed readers and accepted messages from a reader to an outsider (13 columns; inputs: the policy file and the event
+log only, never the ledger, a verdict or a label). It was added next to the static features of the winner
+(`E7-L4-static-policy`, 5 seeds) and to XGBoost, same rows, split and protocol.
+
+| | Val k = 3 | Test k = 1 / 3 / 5 | Held-out k = 1 / 3 / 5 | With minus without policy |
+|---|---|---|---|---|
+| Native E6-L4-static | **0.324** | 0.345 / 0.330 / 0.399 | 0.292 / 0.385 / 0.457 | |
+| Native E7-L4-static-policy | 0.317 | 0.296 / 0.319 / 0.394 | 0.197 / 0.331 / 0.398 | test `000`, held-out `---` |
+| Native XGBoost + policy | 0.259 | 0.459 / 0.393 / 0.379 | 0.321 / 0.270 / 0.387 | test `000`, held-out `00-` |
+| Scripted E6-L4-static | **0.260** | 0.102 / 0.143 / 0.228 | — | |
+| Scripted E7-L4-static-policy | 0.252 | 0.114 / 0.142 / 0.222 | — | test `+0-` |
+| Scripted XGBoost + policy | 0.207 | 0.262 / 0.190 / 0.248 | — | test `0+0` |
+
+**Decision: not adopted.** By the selection rule (validation k = 3) the policy context loses on both cohorts, and on
+native it makes the R-GCN significantly worse on the unseen attack family. On scripted, the effects are small and
+mixed (R-GCN +0.049 at k = 1 and −0.012 at k = 5; XGBoost +0.013 at k = 3). In Karim's cohort every run has the same
+policy file, so the static facts only repeat the resource type the model already has. In Hassan's cohort the
+policies differ by group; that the unseen family's policies differ from the training ones is a likely reason for the
+held-out loss, not a measured one. The context stays available (`policy_features.py`) for a cohort whose policies vary within the training families.
+
+## 10. Reproduce
 
 Code: `feature/dynamic-graph-input` (`experiments/dynamic_graph/`) with Karim's code from `leen/forecasting-fixes`
 checked out in `.runtime/worktrees/karim` and Hassan's from `feature/synthetic-scenario-generation` in
@@ -175,6 +204,9 @@ python experiments/dynamic_graph/diagnostics.py --cohort scripted
 python experiments/dynamic_graph/baseline.py --cohort scripted
 python experiments/dynamic_graph/variants.py --cohort scripted --variant E2-L4 E5-static E6-L4-static
 python experiments/dynamic_graph/static_reference.py --cohort scripted
+python experiments/dynamic_graph/policy_features.py --cohort scripted
+python experiments/dynamic_graph/variants.py --cohort scripted --variant E7-L4-static-policy
+python experiments/dynamic_graph/static_reference.py --cohort scripted --policy
 python experiments/dynamic_graph/compare.py --cohort scripted
 ```
 

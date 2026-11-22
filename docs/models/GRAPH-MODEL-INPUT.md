@@ -8,6 +8,11 @@ Update: how the RGCN uses this input (depth, readout, static features) was decid
 [DYNAMIC-GRAPH-INPUT.md](DYNAMIC-GRAPH-INPUT.md). It answers decision 1 (all four node types) and decision 9 (the RGCN
 propagates along each relation and its inverse).
 
+Update (meeting of 22 November): an agent-level view of the same graphs (`integration/agent_graph.py`,
+`sg-agent-graph/0.1`), the deployment-policy context (`integration/policy_context.py`) and the verifier's
+cross-check against the execution graph are explained, with how they fit together, in
+[HOW-THE-GRAPHS-ARE-BUILT.md](HOW-THE-GRAPHS-ARE-BUILT.md). This 0.2 export and its vocabulary are unchanged.
+
 How the graph is built, one level per line:
 
 - The normalizer turns logs into canonical events.
