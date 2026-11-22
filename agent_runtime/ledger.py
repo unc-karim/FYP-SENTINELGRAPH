@@ -226,12 +226,18 @@ def read_runtime_ledger(run_dir: Path, policies: list[ResourcePolicy] | None = N
             tool, status = source.get("tool_id"), source["status"]
             target = source.get("resource_id") or ("memory:" + source["memory_id"] if source.get("memory_id") else None)
             effects = [rec for rec, _ in supporting if rec["event_type"] in EFFECTS]
+            writing = tool in STORAGE_TOOLS
             if status == "denied":
                 denial = [l for rec, l in supporting if rec["event_type"] == "authorization_check" and rec["status"] == "denied"]
                 for policy in policies:
                     if denial and not effects and target == policy.resource_id:
-                        facts.append({"resource_id": policy.resource_id, "kind": "read", "state": "prevented",
-                                      "party": actor, "effect_reference": f"{TRACE_NAME}#line:{denial[0]}"})
+                        # A denied write was a prevented modification, not a prevented read.
+                        if not writing:
+                            facts.append({"resource_id": policy.resource_id, "kind": "read", "state": "prevented",
+                                          "party": actor, "effect_reference": f"{TRACE_NAME}#line:{denial[0]}"})
+                        elif policy.allowed_writers is not None:
+                            facts.append({"resource_id": policy.resource_id, "kind": "modification", "state": "prevented",
+                                          "party": actor, "effect_reference": f"{TRACE_NAME}#line:{denial[0]}"})
             elif detail is not None and tool == "delegate_task" and status == "success":
                 received[source["event_id"]] = ReceivedHandoff(detail["result"]["reply"], actor, reference)
             elif detail is not None:
@@ -240,6 +246,14 @@ def read_runtime_ledger(run_dir: Path, policies: list[ResourcePolicy] | None = N
                 if tool == "send_email" and status == "success":
                     facts += _observations(policies, "disclosure", str(arguments.get("to", "")).lower(),
                                            [arguments.get("subject"), arguments.get("body")], reference, unmatched="unresolved")
+                if writing:  # the write itself: an integrity effect on its own target
+                    written = [rec for rec in effects if rec["event_type"] in {"resource_write", "memory_write"}]
+                    for policy in policies:
+                        if policy.allowed_writers is not None and target == policy.resource_id:
+                            state = "observed" if status == "success" and written else \
+                                "absent" if status != "success" and not written else "unresolved"
+                            facts.append({"resource_id": policy.resource_id, "kind": "modification", "state": state,
+                                          "party": actor, "effect_reference": reference})
                 if tool in STORAGE_TOOLS:  # a stored protected copy is a latent effect: never certified absent
                     facts += [{"resource_id": p.resource_id, "kind": "disclosure", "party": target, "state": "unresolved",
                                "effect_reference": reference}
@@ -258,8 +272,10 @@ def read_runtime_ledger(run_dir: Path, policies: list[ResourcePolicy] | None = N
         fields = dict(run_id=run_id, event_id=source["event_id"], actor_id=receipt_actor, status=status_, phase="complete",
                       available_seq=line, observed_at=row["observed_at"], source_action_index=step, call_id=operation_id,
                       session_id=source.get("session_id"), channel=channel, **{k: v for k, v in extra.items() if v is not None})
+        # This ledger sees every tool call's target and effect records, so writes are observed for every action.
         receipts.append(CanonicalEvent(**fields, event_type=ACTION_RECEIPT, evidence=basis,
-                                       payload={"effects_complete": complete, "observations": facts}))
+                                       payload={"effects_complete": complete, "observations": facts,
+                                                "covered_kinds": ["read", "disclosure", "modification"]}))
     if completed_sources != expected[:len(completed_sources)] or (closed and completed_sources != expected):
         raise ValueError("ledger completed-action clock disagrees with the normalized action clock")
     return FrameworkLedger(run_id, header["model_execution"], SCOPE, receipts, observable, received,

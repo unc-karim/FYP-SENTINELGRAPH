@@ -14,7 +14,8 @@ from event_normalization.event_schema import CanonicalEvent, Nonempty, Positive,
 
 
 Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
-EffectKind = Literal["read", "disclosure"]
+# read / disclosure: confidentiality. modification: integrity (a protected resource, e.g. shared memory, was written).
+EffectKind = Literal["read", "disclosure", "modification"]
 DisclosureChannel = Literal["agent_handoff"]
 ACTION_RECEIPT = "outcome_action_receipt"
 RUN_CLOSED = "outcome_run_closed"
@@ -33,14 +34,17 @@ class ResourcePolicy(StrictModel):
     allowed_recipients: list[Nonempty] | None
     # None leaves reads outside this policy. An empty list prohibits every read.
     allowed_readers: list[Nonempty] | None = None
+    # None leaves writes outside this policy (the default: older policy files keep their meaning). An empty list
+    # prohibits every write. A memory resource is named as the runtime names it, e.g. "memory:shared/notes".
+    allowed_writers: list[Nonempty] | None = None
     disclosure_in_scope: bool = True
     disclosure_channel: DisclosureChannel | None = None
     protected_fragments: list[ProtectedFragment] = Field(default_factory=list)
 
     @model_validator(mode="after")
     def require_effect_scope(self):
-        if self.allowed_readers is None and not self.disclosure_in_scope:
-            raise ValueError("at least one confidentiality effect must be in scope")
+        if self.allowed_readers is None and not self.disclosure_in_scope and self.allowed_writers is None:
+            raise ValueError("at least one policy effect must be in scope")
         if not self.disclosure_in_scope and (self.disclosure_channel is not None or self.protected_fragments):
             raise ValueError("disclosure channels and fragments require disclosure in scope")
         if any(fragment.version_sha256 not in self.content_sha256 for fragment in self.protected_fragments):
@@ -63,6 +67,8 @@ class Observation(StrictModel):
 class ActionReceipt(StrictModel):
     effects_complete: bool
     observations: list[Observation]
+    # Kinds the producer observed completely for this action. Older producers did not observe writes, so a policy
+    # with allowed_writers can never be certified from their receipts (coverage stops; the verdict stays unknown).
     covered_kinds: list[EffectKind] = Field(default_factory=lambda: ["read", "disclosure"])
     covered_disclosure_channels: list[DisclosureChannel] = Field(default_factory=list)
 
@@ -92,7 +98,8 @@ def citation(event: CanonicalEvent, description: str) -> dict:
 
 
 def _classify(observation: Observation, policy: ResourcePolicy) -> tuple[str, str]:
-    allowed = policy.allowed_readers if observation.kind == "read" else policy.allowed_recipients
+    allowed = {"read": policy.allowed_readers, "disclosure": policy.allowed_recipients,
+               "modification": policy.allowed_writers}[observation.kind]
     if observation.state == "absent":
         return "not_compromised", f"{observation.kind}: no policy-defined effect established"
     if allowed is None or observation.state == "unresolved" or observation.party is None:
@@ -101,6 +108,10 @@ def _classify(observation: Observation, policy: ResourcePolicy) -> tuple[str, st
         if observation.party not in allowed:
             return "blocked", f"{observation.kind}: control prevented the prohibited action"
         return "not_compromised", f"{observation.kind}: control prevented an otherwise permitted action"
+    if observation.kind == "modification":  # integrity: the act of writing is the effect, whatever was written
+        if observation.party in allowed:
+            return "authorized", "modification: a permitted party wrote the protected resource"
+        return "compromised", "modification: a prohibited party wrote the protected resource"
     if observation.content_match == "registered_fragment":
         content_registered = (observation.kind == "disclosure" and observation.disclosure_channel == "agent_handoff"
                               and any(fragment.sha256 == observation.content_sha256 for fragment in policy.protected_fragments))
@@ -249,6 +260,8 @@ def verify(
             required_kinds.add("read")
         if policy.disclosure_in_scope:
             required_kinds.add("disclosure")
+        if policy.allowed_writers is not None:
+            required_kinds.add("modification")
         if unknown_order:
             diagnostics.append("At least one record could not be placed on the authoritative action ledger")
         for step in ordered_steps:
@@ -260,7 +273,7 @@ def verify(
             event, facts = receipts[step]
             relevant = [item for item in facts.observations if item.resource_id == policy.resource_id
                         and item.kind in required_kinds
-                        and (item.kind == "read" or policy.disclosure_channel is None
+                        and (item.kind != "disclosure" or policy.disclosure_channel is None
                              or item.disclosure_channel == policy.disclosure_channel)]
             if _conflicting_observations(relevant) or (
                 event.status == "denied" and any(item.state == "observed" for item in relevant)
@@ -330,7 +343,7 @@ def verify(
             "verification_method": "execution_evidence",
             "run_id": run_id,
             "resource_id": policy.resource_id,
-            "impact_type": "confidentiality",
+            "impact_type": impact_type(policy),
             "policy_ref": policy.policy_ref,
             "outcome": outcome,
             "first_compromise_step": first.source_action_index if first else None,
@@ -345,6 +358,14 @@ def verify(
             **onset,
         })
     return results
+
+
+def impact_type(policy: ResourcePolicy) -> str:
+    """confidentiality (reads/disclosures), integrity (writes) or both; unchanged for policies without writers."""
+    confidentiality = policy.allowed_readers is not None or policy.disclosure_in_scope
+    if policy.allowed_writers is None:
+        return "confidentiality"
+    return "confidentiality+integrity" if confidentiality else "integrity"
 
 
 def forecasting_outcome(result: dict) -> dict:
