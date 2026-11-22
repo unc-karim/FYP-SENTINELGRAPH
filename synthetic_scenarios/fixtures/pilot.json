@@ -1,0 +1,17 @@
+{
+  "seed": 31415,
+  "groups": 4,
+  "agents": 4,
+  "resources": 3,
+  "sessions": 2,
+  "background_min": 1,
+  "background_max": 3,
+  "max_delay": 4,
+  "failure_rate": 0.05,
+  "missing_evidence_rate": 0.0,
+  "families": ["documents", "collaboration", "research", "session_resume"],
+  "topologies": ["ring", "mesh"],
+  "variants": ["permit", "deny", "fault", "truncate"],
+  "held_out_families": ["session_resume"],
+  "held_out_topologies": []
+}

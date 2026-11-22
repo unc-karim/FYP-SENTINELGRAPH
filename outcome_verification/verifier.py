@@ -53,6 +53,7 @@ class Observation(StrictModel):
     party: Nonempty | None = None
     content_sha256: Digest | None = None
     effect_reference: Nonempty | None = None
+    exposure_evidence_refs: list[Nonempty] = Field(default_factory=list)
     disclosure_channel: DisclosureChannel | None = None
     content_match: Literal["full_content", "registered_fragment"] | None = None
 
@@ -117,6 +118,7 @@ def verify(
     policies: Iterable[ResourcePolicy],
     trusted_sources: Iterable[str] = (),
     observed_until_step: int | None = None,
+    include_onset_details: bool = False,
 ) -> list[dict]:
     """Return one independent result per registered resource.
 
@@ -230,6 +232,7 @@ def verify(
         coverage_evidence = []
         effects = set()
         first = None
+        first_observed = None
         required_kinds = set()
         if policy.allowed_readers is not None:
             required_kinds.add("read")
@@ -266,8 +269,12 @@ def verify(
                     entry["disclosure_channel"] = item.disclosure_channel
                 if item.content_match is not None:
                     entry["content_match"] = item.content_match
+                if item.exposure_evidence_refs and item.state == "absent" and item.disclosure_channel == "agent_handoff":
+                    entry["exposure_evidence_refs"] = item.exposure_evidence_refs
                 evidence.append(entry)
             effects.update(statuses)
+            if first_observed is None and "compromised" in statuses:
+                first_observed = event
             missing_kinds = required_kinds.difference(facts.covered_kinds)
             if policy.disclosure_channel in facts.covered_disclosure_channels:
                 missing_kinds.discard("disclosure")
@@ -296,6 +303,17 @@ def verify(
             outcome = next((status for status in ("blocked", "authorized") if status in effects), "not_compromised")
         else:
             outcome = "unknown"
+        onset = {}
+        if include_onset_details:
+            observed = first_observed.source_action_index if first_observed else None
+            onset["onset"] = {
+                "first_observed_step": observed,
+                "first_observed_event_id": first_observed.event_id if first_observed else None,
+                "possible_first_step": ([first.source_action_index] * 2 if first else
+                                        [coverage + 1, observed] if observed is not None else None),
+                "unresolved_reason": ("incomplete_contiguous_history" if observed is not None else "no_observed_violation")
+                                     if first is None else None,
+            }
         results.append({
             "schema_version": "sg-outcome/1.0",
             "verification_method": "execution_evidence",
@@ -313,6 +331,7 @@ def verify(
             "evidence": evidence,
             "coverage_evidence": coverage_evidence,
             "diagnostics": diagnostics,
+            **onset,
         })
     return results
 
@@ -326,6 +345,7 @@ def forecasting_outcome(result: dict) -> dict:
         *(item["source_reference"] for item in result["coverage_evidence"]),
         *(item["source_reference"] for item in result["evidence"]),
         *(item["effect_reference"] for item in result["evidence"] if "effect_reference" in item),
+        *(ref for item in result["evidence"] for ref in item.get("exposure_evidence_refs", [])),
     ])
     return {
         **{key: result[key] for key in (

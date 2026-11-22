@@ -7,6 +7,43 @@ defines the upstream evidence responsibilities. The evaluator projection uses
 
 ## Inputs and public interface
 
+For a native receipt audit, use `python -m outcome_verification.native_replay
+RUN_DIR --policies POLICIES.json`. The audit checks the original sender and
+receiver records and their shared artifact, and reports first observed and
+first verified violations separately. The default framework exports retain
+their existing shape for frozen dataset replay.
+
+Add `--derive-exposure` to report resource-specific observations before each
+message dispatch and at session end. Matched, ledger-backed user inputs, tool
+results and receiver acceptances can confirm exposure at the recorded boundary. A model
+request alone, ambiguous fingerprints and unmatched forwarding by an exposed
+sender indicate possible exposure. Boundary exposure does not establish that
+the model ingested the full artifact. Findings carry raw evidence locators and
+stay outside graphs, forecasting features and default outcome exports.
+
+`replay_experiment_exposure` takes run directories in authenticated replicate
+order. Authenticate the capture manifest and state digests before calling it.
+A state-linked continuation carries prior exposure forward as possible;
+current receipt-backed observations can confirm it again. A reset severs the
+history and starts a new clock segment. The audit cannot establish that the
+runtime captured every context, persistent state read or external source.
+
+The optional exposure-assessment input is audit evidence. Authenticate the
+producer and supply its name with `--trust-exposure-source`. An assessment
+applies to one resource and policy digest at one native handoff, with the complete evidence
+prefix through the observation immediately before dispatch. It must identify
+the run, session, sender, receiver, dispatch and acceptance events, and cite
+the source evidence. Exclusion requires coverage of initial context, previous
+conversations, prior sessions, tools, other agents and memory as applicable.
+The runtime does not currently generate those assessments. A complete event
+log or the absence of a direct read alone cannot establish exclusion.
+Recorded positive or possible exposure at dispatch rejects a conflicting
+exclusion in the native replay. An untrusted, possible, confirmed or
+insufficient assessment cannot clear an
+unmatched receiver effect. An absence assessment never overrides exact
+matches or ambiguous ownership. Delegation replies retain conservative
+handling because the recorded actor is the recipient of the reply.
+
 ```python
 from outcome_verification import ResourcePolicy, forecasting_outcome, verify
 
