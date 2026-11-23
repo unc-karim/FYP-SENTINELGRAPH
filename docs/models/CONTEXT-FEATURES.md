@@ -81,6 +81,7 @@ cohort) and `context/`.
 | Incompatible stores are refused | `test_incompatible_store_is_refused`, `test_store_without_header_or_with_tampered_digest_is_refused` |
 | Same R-GCN for every method; graph-only control equals `E6-L4-static` | `test_adapter_gives_every_method_the_same_relational_layers`, `test_zero_context_model_is_exactly_leens_e6_l4_static` |
 | Deterministic extraction | `test_items_are_deterministic` (method determinism: each method's tests) |
+| On a real cohort, no identifier, policy hash, canary or key reaches an encoder | `python -m context_features.audit` (writes `leakage_audit.json`; exits 1 on any hit), `test_cohort_audit_recognises_canaries_and_keys` |
 
 The model tests need Karim's worktree (`.runtime/worktrees/karim` at `5aacfc0`, or `SG_KARIM_WORKTREE`) and skip
 without it.
@@ -101,5 +102,6 @@ python -m forecasting.rgcn graphs --cohort <data>/cohort --samples <data>/sample
 # per method (none on every branch, plus the branch's own method)
 python -m context_features.store build --cohort native --method none
 python -m context_features.train --cohort native --method none
+python -m context_features.audit --cohort native --method <method>
 python -m context_features.compare --cohort native
 ```
