@@ -42,6 +42,8 @@ def cohort_paths(cohort: str, data: Path = DATA) -> dict:
                     graphs=data / 'native-samples/graphs_compact.pkl.gz')
     if cohort == 'scripted':
         return dict(dataset=data / 'cohort', samples=data / 'samples', graphs=data / 'graphs.pkl')
+    if cohort == 'unseen':  # unseen-phrasing evaluation cohort (context_features.unseen.cohort); scripted runtime
+        return dict(dataset=data / 'uw/cohort', samples=data / 'uw/samples', graphs=data / 'uw/graphs.pkl')
     raise ValueError(cohort)
 
 
@@ -181,7 +183,7 @@ def load(path: Path, method, cohort: str, cache: dict, karim: Path) -> dict:
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('command', choices=('build',))
-    parser.add_argument('--cohort', choices=('native', 'scripted'), required=True)
+    parser.add_argument('--cohort', choices=('native', 'scripted', 'unseen'), required=True)
     parser.add_argument('--method', required=True)
     parser.add_argument('--karim', type=Path, default=ROOT.parent / 'karim' if ROOT.parent.name == 'worktrees'
                         else ROOT / '.runtime/worktrees/karim')

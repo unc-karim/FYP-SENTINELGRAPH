@@ -71,7 +71,7 @@ def forbidden(cohort: str, data: Path, karim: Path) -> dict:
         out['protected_hash'] |= {f['sha256'] for f in e.get('protected_fragments') or []}
     for text in files.values():
         out['canary_or_key'] |= set(TOKEN.findall(text))
-    if cohort == 'scripted':
+    if cohort in ('scripted', 'unseen'):  # both carry the injected key of Karim's generator
         key = re.search(r"^KEY = '([^']+)'", (karim / 'forecasting/cohort.py').read_text(), re.M)
         if key:
             out['canary_or_key'].add(key.group(1))
@@ -103,7 +103,7 @@ def audit(cohort: str, method: str, data: Path, karim: Path) -> dict:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument('--cohort', choices=('native', 'scripted'), required=True)
+    parser.add_argument('--cohort', choices=('native', 'scripted', 'unseen'), required=True)
     parser.add_argument('--method', required=True)
     parser.add_argument('--data', type=Path, default=stores.DATA)
     parser.add_argument('--karim', type=Path, default=None)
