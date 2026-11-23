@@ -66,6 +66,9 @@ def main():
     base = args.data / 'context' / args.cohort
     frame = experiment.load(stores.cohort_paths(args.cohort, args.data)['samples'], transfer=False)
     folders = {p.name: p for p in sorted((base / 'runs').iterdir()) if seed_runs(p)}
+    devices = {n: {json.loads(p.read_text())['device'] for p in f.glob('summary_seed*.json')} for n, f in folders.items()}
+    if len(set().union(*devices.values())) > 1:
+        raise SystemExit(f'methods were trained on different devices: {devices}; compare within one device')
     if 'none' not in folders:
         raise SystemExit('train the graph-only control first: python -m context_features.train --method none')
     common = sorted(set.intersection(*(set(seed_runs(f)) for f in folders.values())))
