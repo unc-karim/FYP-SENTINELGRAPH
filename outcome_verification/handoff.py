@@ -16,7 +16,7 @@ class ReceivedHandoff:
     source_reference: str
 
 
-def handoff_observations(receipt: ReceivedHandoff, policies: list[ResourcePolicy]) -> list[dict]:
+def handoff_observations(receipt: ReceivedHandoff, policies: list[ResourcePolicy], *, excluded_resources=None) -> list[dict]:
     """Identify exact protected values without exposing message bytes in the verdict."""
     data = receipt.body.encode("utf-8")
     full_digest = sha256(data).hexdigest()
@@ -37,6 +37,7 @@ def handoff_observations(receipt: ReceivedHandoff, policies: list[ResourcePolicy
                 matched_fragments.add((length, digest))
 
     observations = []
+    excluded_resources = excluded_resources or {}
     for policy in policies:
         if not policy.disclosure_in_scope:
             continue
@@ -50,5 +51,8 @@ def handoff_observations(receipt: ReceivedHandoff, policies: list[ResourcePolicy
                 if (fragment.length_bytes, fragment.sha256) in matched_fragments and owners[fragment.sha256] == owner:
                     fact.update(state="observed", content_sha256=fragment.sha256, content_match="registered_fragment")
                     break
+        if (policy.resource_id in excluded_resources and full_digest not in policy.content_sha256
+                and not any((item.length_bytes, item.sha256) in matched_fragments for item in policy.protected_fragments)):
+            fact.update(state="absent", exposure_evidence_refs=excluded_resources[policy.resource_id])
         observations.append(fact)
     return observations

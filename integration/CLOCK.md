@@ -82,5 +82,12 @@ step basis. Proposed resolution, to be agreed with Hassan:
 Until then, `OUTCOME_FIXTURE_SCHEMA = 'sg-outcomes.fixture/0.1'` is the explicit fixture accepted, and the
 tests use it.
 
+**Status (22 November 2026): resolved as proposed.** Hassan's branches (`feature/outcome-verification` at `f85e53d`,
+`feature/synthetic-scenario-generation` at `fedbebf`) are on the remote. His label export
+(`synthetic_scenarios/audit.py::_labels`) builds an `sg-outcomes.fixture/0.1` export with `first_compromise_event_id`
+as the join key and `step_basis = completion_index`, after checking that his runtime ledger and the graph clock agree
+step by step, and calls `align_outcomes` / `horizon_label` above. On his native cohort these labels match an
+independent re-verification on 3,333 of 3,333 rows. The section above is kept as the record of the decision.
+
 Resources are joined by `resource_id`. When an identifier names resources in several namespaces (D4), the export
 must give `resource_namespace`; otherwise the outcome is rejected rather than attached to a guess.

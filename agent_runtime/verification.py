@@ -12,15 +12,19 @@ from pathlib import Path
 from common.config.settings import ROOT
 from event_normalization.normalization import load_records
 from agent_runtime.ledger import alignment_export, load_policies, read_runtime_ledger
+from outcome_verification.graph_check import apply_graph_check
 
 POLICIES = ROOT / "resources/runtime_environment/policies/protected_resources.json"
 TRACE = "events.jsonl"
 
 
 def verify_run(run_dir: Path, policies_path: Path = POLICIES) -> dict:
-    """Hassan's report (``FrameworkLedger.report``) plus the outcome-alignment export for Karim's clock."""
+    """Hassan's report (``FrameworkLedger.report``), cross-checked against the execution graph built from the run's
+    event log (``outcome_verification.graph_check``), plus the outcome-alignment export for Karim's clock."""
+    from integration.graph_representation import build_run, open_source
     policies = load_policies(policies_path)
     report = read_runtime_ledger(run_dir, policies).report(policies)
+    report = apply_graph_check(report, lambda: build_run(open_source(Path(run_dir) / TRACE)))
     return {**report, "alignment_export": alignment_export(report)}
 
 

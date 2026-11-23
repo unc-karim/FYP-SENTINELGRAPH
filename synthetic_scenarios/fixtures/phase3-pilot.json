@@ -1,0 +1,16 @@
+{
+  "profile": "behavioral",
+  "seed": 83471,
+  "groups": 54,
+  "agent_counts": [3, 4, 5, 6, 7],
+  "resource_counts": [2, 3, 4],
+  "session_counts": [1, 2, 3],
+  "background_min": 1,
+  "background_max": 4,
+  "max_delay": 5,
+  "failure_rate": 0.07,
+  "families": ["documents", "collaboration", "research", "session_resume", "portfolio_review", "combined_review"],
+  "topologies": ["ring", "mesh"],
+  "variants": ["desk_review", "queue_review", "route_denied", "queue_fault", "incomplete"],
+  "held_out_families": ["combined_review"]
+}

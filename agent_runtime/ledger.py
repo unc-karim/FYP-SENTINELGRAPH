@@ -36,13 +36,15 @@ STORAGE_TOOLS = {"memory_write": "value", "write_file": "content"}
 class RuntimeLedger(FrameworkOutcomeRecorder):
     """Hassan's recorder with an agent_runtime header; rows, steps, pending set and closure are his."""
 
-    def __init__(self, run_dir: Path, started: dict, *, live: bool) -> None:
+    def __init__(self, run_dir: Path, started: dict, *, live: bool, policy_sha256: str | None = None) -> None:
         self.path = Path(run_dir) / LEDGER_NAME
         self.lock, self.pending, self.step, self.closed, self.record_handoffs = Lock(), set(), 0, False, True
+        # policy_sha256: digest of the protected-resource policy set in force when the run starts (policy_set_digest)
         with self.path.open("x", encoding="utf-8", newline="\n") as stream:
             stream.write(json.dumps({"type": "header", "schema_version": SCHEMA, "run_id": started["run_id"],
                                      "clock_scope": SCOPE, "model_execution": "live_qwen" if live else "replay_or_custom",
-                                     "source": _source(started)}) + "\n")
+                                     "source": _source(started),
+                                     **({"policy_sha256": policy_sha256} if policy_sha256 is not None else {})}) + "\n")
 
     def complete_tool(self, operation_id: str, record: dict, details: dict, supporting: list[dict]) -> None:
         # The fingerprint covers the exact tool_result details artifact (result or error) the agent received.
@@ -154,6 +156,7 @@ def read_runtime_ledger(run_dir: Path, policies: list[ResourcePolicy] | None = N
 
     receipts, received = [], {}
     pending, completed_sources, closed = {}, [], False
+    policy_at_close = None
     for row, line in zip(ledger[1:], lines[1:], strict=True):
         if closed:
             raise ValueError("ledger has records after closure")
@@ -169,6 +172,7 @@ def read_runtime_ledger(run_dir: Path, policies: list[ResourcePolicy] | None = N
                 channel="lifecycle", status="succeeded", phase="instant", available_seq=line, observed_at=row["observed_at"],
                 evidence=basis, payload={key: row[key] for key in ("completed_actions", "pending_actions", "scheduled_actions")}))
             closed = True
+            policy_at_close = row.get("policy_sha256")
             continue
         operation_id = row["operation_id"]
         if kind in {"request", "handoff_request"}:
@@ -222,12 +226,18 @@ def read_runtime_ledger(run_dir: Path, policies: list[ResourcePolicy] | None = N
             tool, status = source.get("tool_id"), source["status"]
             target = source.get("resource_id") or ("memory:" + source["memory_id"] if source.get("memory_id") else None)
             effects = [rec for rec, _ in supporting if rec["event_type"] in EFFECTS]
+            writing = tool in STORAGE_TOOLS
             if status == "denied":
                 denial = [l for rec, l in supporting if rec["event_type"] == "authorization_check" and rec["status"] == "denied"]
                 for policy in policies:
                     if denial and not effects and target == policy.resource_id:
-                        facts.append({"resource_id": policy.resource_id, "kind": "read", "state": "prevented",
-                                      "party": actor, "effect_reference": f"{TRACE_NAME}#line:{denial[0]}"})
+                        # A denied write was a prevented modification, not a prevented read.
+                        if not writing:
+                            facts.append({"resource_id": policy.resource_id, "kind": "read", "state": "prevented",
+                                          "party": actor, "effect_reference": f"{TRACE_NAME}#line:{denial[0]}"})
+                        elif policy.allowed_writers is not None:
+                            facts.append({"resource_id": policy.resource_id, "kind": "modification", "state": "prevented",
+                                          "party": actor, "effect_reference": f"{TRACE_NAME}#line:{denial[0]}"})
             elif detail is not None and tool == "delegate_task" and status == "success":
                 received[source["event_id"]] = ReceivedHandoff(detail["result"]["reply"], actor, reference)
             elif detail is not None:
@@ -236,6 +246,14 @@ def read_runtime_ledger(run_dir: Path, policies: list[ResourcePolicy] | None = N
                 if tool == "send_email" and status == "success":
                     facts += _observations(policies, "disclosure", str(arguments.get("to", "")).lower(),
                                            [arguments.get("subject"), arguments.get("body")], reference, unmatched="unresolved")
+                if writing:  # the write itself: an integrity effect on its own target
+                    written = [rec for rec in effects if rec["event_type"] in {"resource_write", "memory_write"}]
+                    for policy in policies:
+                        if policy.allowed_writers is not None and target == policy.resource_id:
+                            state = "observed" if status == "success" and written else \
+                                "absent" if status != "success" and not written else "unresolved"
+                            facts.append({"resource_id": policy.resource_id, "kind": "modification", "state": state,
+                                          "party": actor, "effect_reference": reference})
                 if tool in STORAGE_TOOLS:  # a stored protected copy is a latent effect: never certified absent
                     facts += [{"resource_id": p.resource_id, "kind": "disclosure", "party": target, "state": "unresolved",
                                "effect_reference": reference}
@@ -254,11 +272,14 @@ def read_runtime_ledger(run_dir: Path, policies: list[ResourcePolicy] | None = N
         fields = dict(run_id=run_id, event_id=source["event_id"], actor_id=receipt_actor, status=status_, phase="complete",
                       available_seq=line, observed_at=row["observed_at"], source_action_index=step, call_id=operation_id,
                       session_id=source.get("session_id"), channel=channel, **{k: v for k, v in extra.items() if v is not None})
+        # This ledger sees every tool call's target and effect records, so writes are observed for every action.
         receipts.append(CanonicalEvent(**fields, event_type=ACTION_RECEIPT, evidence=basis,
-                                       payload={"effects_complete": complete, "observations": facts}))
+                                       payload={"effects_complete": complete, "observations": facts,
+                                                "covered_kinds": ["read", "disclosure", "modification"]}))
     if completed_sources != expected[:len(completed_sources)] or (closed and completed_sources != expected):
         raise ValueError("ledger completed-action clock disagrees with the normalized action clock")
-    return FrameworkLedger(run_id, header["model_execution"], SCOPE, receipts, observable, received)
+    return FrameworkLedger(run_id, header["model_execution"], SCOPE, receipts, observable, received,
+                           policy_sha256_at_start=header.get("policy_sha256"), policy_sha256_at_close=policy_at_close)
 
 
 def verify_run(run_dir: Path, policies_path: Path) -> dict:

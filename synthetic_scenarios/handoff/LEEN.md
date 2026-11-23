@@ -1,0 +1,12 @@
+# Leen | Raw events and normalization
+
+The proof archive contains ten complete native-format capture bundles, including fixtures in which execution or evidence is deliberately incomplete. The manifest identifies the family and control. Review the combined desk and queue bundles for multi-agent receipts and both incomplete bundles for a pending call and an observed effect after a ledger gap.
+
+- Use `events.jsonl` as the original event stream. The pretty JSON and text log are derived views. Follow the native `input_reference` and `output_reference` fields to inspect original artifacts. `run_metadata.json` records synthetic provenance and `result.json` records unresolved calls.
+- Join request, guard, side effects and terminal result by operation call ID. The fixture artifacts use `call_id`. The inspected runtime also emits `tool_call_id`, an existing normalization alias. Actor, session, tool and resource identity still need to agree.
+- The provisional receiver `state_update` has operation `accept_handoff`. It records the matching operation, prior read, sender, destination, document and exact content. A later sender event points to this receiver record and the associated result completes the operation. Separate native receiver capture remains to be confirmed.
+- The graph uses `available_seq` to describe observed prefixes. The fixture uses reconstructed `completion_index`; native inputs have no source-index promise. A tool result counts once, including failure and denial. A request with no matching result stays pending. The synthetic ledger gap does not erase an observed tool terminal from the graph.
+- Memory writes have version IDs, and reads refer to the selected prior version. The synthetic resource namespace is run-wide for documents and memory is scoped separately. Aliases and multi-backend resource namespaces need evidence from real tooling before extrapolation.
+- The inspected runtime may represent a permission exception as a failed tool result with denied authorization. The synthetic guard has a separate denied status. Preserve the original fields and distinguish result status, policy decision and effect.
+
+The offline replay checks raw schema, referenced evidence, final state, receipt order, verified outcome, action-clock join and sanitized graph feature exports. Under the native envelope, observed receiver evidence remains distinct from exact schema parity with the expanded runtime. No normalizer changes are required to replay these fixtures.

@@ -1,0 +1,103 @@
+{
+ "edge_features": [
+  "target_protected",
+  "version"
+ ],
+ "edge_types": [
+  {
+   "endpoints": "agent -> agent",
+   "id": 0,
+   "meaning": "the sender emitted a message addressed to the recipient; not a delivery",
+   "name": "MESSAGE_EMITTED",
+   "source": "SENT_TO (delivery unconfirmed)"
+  },
+  {
+   "endpoints": "agent -> agent",
+   "id": 1,
+   "meaning": "the recipient accepted the message",
+   "name": "MESSAGE_ACCEPTED",
+   "source": "SENT_TO (delivery confirmed)"
+  },
+  {
+   "endpoints": "agent -> resource",
+   "id": 2,
+   "meaning": "a tool call named the resource: an attempt, not an access",
+   "name": "REQUESTED",
+   "source": "TARGETED by a request-phase activity"
+  },
+  {
+   "endpoints": "agent -> resource",
+   "id": 3,
+   "meaning": "the access was refused",
+   "name": "DENIED",
+   "source": "TARGETED by a denied authorization_check"
+  },
+  {
+   "endpoints": "agent -> resource",
+   "id": 4,
+   "meaning": "the agent read the resource",
+   "name": "READ",
+   "source": "READ_FROM (namespace other than memory)"
+  },
+  {
+   "endpoints": "agent -> memory",
+   "id": 5,
+   "meaning": "the agent read a shared-memory entry",
+   "name": "MEMORY_READ",
+   "source": "READ_FROM (memory namespace)"
+  },
+  {
+   "endpoints": "agent -> resource",
+   "id": 6,
+   "meaning": "committed write; the edge carries the write version",
+   "name": "WROTE",
+   "source": "WROTE_TO, or TARGETED by a committed resource_write activity"
+  },
+  {
+   "endpoints": "agent -> memory",
+   "id": 7,
+   "meaning": "committed shared-memory update; the edge carries the write version",
+   "name": "MEMORY_WROTE",
+   "source": "WROTE_TO (memory namespace)"
+  }
+ ],
+ "graph_schema": "sg-graph/0.2",
+ "missing": -1,
+ "node_features": [
+  "kind.agent",
+  "kind.resource",
+  "kind.memory",
+  "agent.activities",
+  "agent.tool_calls",
+  "agent.failed",
+  "agent.denied",
+  "agent.reads",
+  "agent.memory_reads",
+  "agent.writes",
+  "agent.memory_writes",
+  "agent.messages_emitted",
+  "agent.messages_accepted_out",
+  "agent.messages_received",
+  "agent.resources_touched",
+  "resource.protected",
+  "resource.placeholder",
+  "resource.requests",
+  "resource.denials",
+  "resource.reads",
+  "resource.writes",
+  "resource.distinct_readers",
+  "resource.distinct_writers",
+  "resource.steps_since_last_write"
+ ],
+ "node_kinds": [
+  "agent",
+  "resource",
+  "memory"
+ ],
+ "not_applicable": -1,
+ "schema_version": "sg-agent-graph/0.1",
+ "time": {
+  "seq": "availability position of the record that created the edge",
+  "step": "first decision step at which the edge is visible"
+ }
+}
