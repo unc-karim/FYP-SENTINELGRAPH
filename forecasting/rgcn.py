@@ -15,8 +15,13 @@ Encoding ``rgcn-encoding/2`` (fixes over the first version, which caches record 
 - a target resource is matched on (namespace, identifier) and an ambiguous match is an error;
 - the last node column marks an Activity whose logical action is unresolved at the cutoff (pending or unknown).
 
+Options (``RGCNVariant``, Leen's Phase 3 decision, docs/models/DYNAMIC-GRAPH-INPUT.md): ``--e6`` trains E6-L4-static
+(4 layers, residuals from the 2nd layer, static B-full features next to the graph embedding); report it over seeds
+7-11. Without options the original 2-layer model and its output files are unchanged.
+
     python -m forecasting.rgcn graphs     # cache per-step graph tensors (.runtime/forecasting/graphs.pkl)
     python -m forecasting.rgcn train      # train/evaluate; writes predictions/C_RGCN.parquet
+    python -m forecasting.rgcn train --e6 --seeds 7 8 9 10 11 --out <dir>   # writes <dir>/rgcn-L4-res-static/
 """
 from __future__ import annotations
 
@@ -172,6 +177,55 @@ class RGCN(torch.nn.Module):
         return self.head(z)
 
 
+class RGCNVariant(torch.nn.Module):
+    """Configurable R-GCN (Leen's Phase 3 layout, ``experiments/dynamic_graph/variants.py``; decision in
+    ``docs/models/DYNAMIC-GRAPH-INPUT.md``). E6-L4-static = ``layers=4, residual=True, static_dim=117``: 4 relational
+    layers, residual connections from the second layer on, readout = target embedding + graph mean + "not yet in the
+    graph" flag + resource type, plus the standardized static B-full features of the row.
+    With ``layers=2, residual=False, static_dim=0`` and ``RGCN``'s weights it computes exactly ``RGCN``'s logits."""
+
+    def __init__(self, layers=2, residual=False, static_dim=0, hidden=32):
+        super().__init__()
+        relations = 2 * len(RELATIONS)
+        dims = [NODE_DIM] + [hidden] * layers
+        self.layers = torch.nn.ModuleList(RGCNLayer(a, b, relations) for a, b in zip(dims, dims[1:]))
+        self.residual, self.static_dim = residual, static_dim
+        self.head = torch.nn.Sequential(torch.nn.Linear(2 * hidden + 1 + len(RTYPES) + static_dim, hidden),
+                                        torch.nn.ReLU(), torch.nn.Linear(hidden, len(HORIZONS)))
+
+    def forward(self, batch):
+        h = batch['x']
+        for i, layer in enumerate(self.layers):
+            new = layer(h, batch['edges'])
+            h = new if i == 0 or not self.residual else h + new
+        pooled = h.new_zeros(batch['graphs'], h.shape[1]).index_add_(0, batch['graph_of'], h)
+        pooled = pooled / torch.bincount(batch['graph_of'], minlength=batch['graphs']).clamp(min=1).unsqueeze(1)
+        t = batch['target']
+        emb = torch.where((t >= 0).unsqueeze(1), h[t.clamp(min=0)], h.new_zeros(len(t), h.shape[1]))
+        parts = [emb, pooled[batch['sample_graph']], (t < 0).float().unsqueeze(1), batch['rtype']]
+        if self.static_dim:
+            parts.append(batch['static'])
+        return self.head(torch.cat(parts, 1))
+
+
+STATIC_BLOCKS = ('event', 'graph', 'graphx', 'lin')  # B-full: 117 static features
+
+
+def model_name(layers, residual, static):
+    """'R-GCN L4-res-static' for E6-L4-static; the plain 'R-GCN' name stays reserved for the original model."""
+    return 'R-GCN ' + '-'.join([f'L{layers or 2}'] + (['res'] if residual else []) + (['static'] if static else []))
+
+
+def static_matrix(frame):
+    """Static B-full features of the rows ``train`` iterates (frame[eligible], same order), standardized on train."""
+    from forecasting.exporter import feature_columns
+    data = frame[frame.eligible].reset_index(drop=True)
+    x = data[feature_columns(data.columns, STATIC_BLOCKS)].to_numpy(np.float32)
+    train_rows = (data.partition == 'train').to_numpy()
+    mean, std = x[train_rows].mean(0), x[train_rows].std(0)
+    return np.nan_to_num((x - mean) / np.where(std > 0, std, 1)).astype(np.float32)
+
+
 def collate(items):
     """items: (graph dict, [(resource_id, rtype one-hot, row index)])."""
     xs, edges, graph_of, target, sample_graph, rtype, rows = [], [[[], []] for _ in range(2 * len(RELATIONS))], [], [], [], [], []
@@ -203,10 +257,20 @@ def to_device(batch, device):
             for k, v in batch.items()}
 
 
-def train(frame, cache, epochs=25, seed=7, batch_size=48, device=None):
+def train(frame, cache, epochs=25, seed=7, batch_size=48, device=None, layers=None, residual=False, static=False):
+    """``layers``/``residual``/``static`` select ``RGCNVariant`` (E6-L4-static: layers=4, residual=True, static=True).
+    Left at their defaults, training is exactly the original 2-layer ``RGCN`` (same model, batches and results)."""
     from sklearn.linear_model import LogisticRegression
     from sklearn.metrics import average_precision_score
     torch.manual_seed(seed)
+    variant = layers is not None or residual or static
+    static_x = static_matrix(frame) if static else None
+
+    def make_batch(items):
+        batch, rows = collate(items)  # module-global name, looked up per call (experiment harnesses swap it)
+        if static_x is not None:
+            batch['static'] = torch.from_numpy(static_x[np.asarray(rows, dtype=int)])
+        return batch, rows
     if cache.get('encoding') != ENCODING:
         raise ValueError(f'graph cache encoding {cache.get("encoding")!r}, code expects {ENCODING!r}: rebuild the cache')
     graphs = cache['graphs']
@@ -226,7 +290,8 @@ def train(frame, cache, epochs=25, seed=7, batch_size=48, device=None):
     print('device', device, flush=True)
     y, known, w = y.to(device), known.to(device), w.to(device)
     loss_fn.pos_weight = loss_fn.pos_weight.to(device)
-    model = RGCN().to(device)
+    model = (RGCNVariant(layers=layers or 2, residual=residual, static_dim=0 if static_x is None else static_x.shape[1])
+             if variant else RGCN()).to(device)
     optimizer = torch.optim.Adam(model.parameters(), lr=3e-3, weight_decay=1e-4)
 
     def logits_for(split):
@@ -235,7 +300,7 @@ def train(frame, cache, epochs=25, seed=7, batch_size=48, device=None):
         with torch.no_grad():
             for i in range(0, len(keys[split]), 256):
                 chunk = keys[split][i:i + 256]
-                batch, rows = collate([(graphs[r][s - 1], by_graph[(r, s)]) for r, s in chunk])
+                batch, rows = make_batch([(graphs[r][s - 1], by_graph[(r, s)]) for r, s in chunk])
                 out[rows] = model(to_device(batch, device)).cpu().numpy()
         return out
 
@@ -246,7 +311,7 @@ def train(frame, cache, epochs=25, seed=7, batch_size=48, device=None):
         order = rng.permutation(len(keys['train']))
         for i in range(0, len(order), batch_size):
             chunk = [keys['train'][j] for j in order[i:i + batch_size]]
-            batch, rows = collate([(graphs[r][s - 1], by_graph[(r, s)]) for r, s in chunk])
+            batch, rows = make_batch([(graphs[r][s - 1], by_graph[(r, s)]) for r, s in chunk])
             rows = torch.tensor(rows, device=device)
             batch = to_device(batch, device)
             optimizer.zero_grad()
@@ -279,8 +344,8 @@ def train(frame, cache, epochs=25, seed=7, batch_size=48, device=None):
     projected = project(raw)
     for j, k in enumerate(HORIZONS):
         scored[f'p_{k}'] = projected[:, j]
-    scored['method'], scored['model'] = 'C', 'R-GCN'
-    one = to_device(collate([(graphs[keys['test'][0][0]][keys['test'][0][1] - 1], by_graph[keys['test'][0]])])[0], device)
+    scored['method'], scored['model'] = 'C', 'R-GCN' if not variant else model_name(layers, residual, static)
+    one = to_device(make_batch([(graphs[keys['test'][0][0]][keys['test'][0][1] - 1], by_graph[keys['test'][0]])])[0], device)
     times = []
     model.eval()
     with torch.no_grad():
@@ -291,7 +356,8 @@ def train(frame, cache, epochs=25, seed=7, batch_size=48, device=None):
                      single_row_p50_ms=1e3 * float(np.median(times)), single_row_p95_ms=1e3 * float(np.quantile(times, .95)))
              for k in HORIZONS}
     return scored, dict(raw_inconsistency=inconsistency_rate(raw), best_validation_ap_k3=best, parameters=params,
-                        costs=costs, epochs=epochs, device=str(device))
+                        costs=costs, epochs=epochs, device=str(device), seed=seed, encoding=ENCODING,
+                        model=dict(layers=layers or 2, residual=residual, static=static))
 
 
 def main():
@@ -303,7 +369,15 @@ def main():
     parser.add_argument('--out', type=Path, default=ROOT / 'docs/evidence/forecasting-integration')
     parser.add_argument('--graphs', type=Path, help='graph cache (.pkl or compact .pkl.gz); default next to samples')
     parser.add_argument('--epochs', type=int, default=25)
+    parser.add_argument('--layers', type=int, help='relational layers (E6: 4); omit for the original 2-layer RGCN')
+    parser.add_argument('--residual', action='store_true', help='residual connections from the 2nd layer on (E6)')
+    parser.add_argument('--static', action='store_true', help='static B-full features next to the graph embedding (E6)')
+    parser.add_argument('--e6', action='store_true', help='shorthand for --layers 4 --residual --static')
+    parser.add_argument('--seeds', type=int, nargs='+', default=[7], help='E6 protocol: 7 8 9 10 11')
+    parser.add_argument('--device', help="'cpu' or 'cuda' (default: cuda when available)")
     args = parser.parse_args()
+    if args.e6:
+        args.layers, args.residual, args.static = 4, True, True
     cache_path = args.graphs or args.samples.parent / 'graphs.pkl'
     if args.command == 'graphs':
         cache_graphs(args.cohort, args.samples, cache_path)
@@ -314,15 +388,34 @@ def main():
     with opener(cache_path, 'rb') as stream:
         cache = pickle.load(stream)
     frame = load(args.samples, transfer=False)
-    scored, info = train(frame, cache, epochs=args.epochs)
-    scored.to_parquet(args.samples / 'predictions' / 'C_RGCN.parquet', index=False)
     parts = tuple(p for p in ('validation', 'test', 'heldout_family') if (frame.partition == p).any())
-    metrics = evaluate(frame, scored, 'C', 'R-GCN', parts=parts)
-    leads = lead_times(frame, scored)
-    pd.DataFrame(metrics).to_csv(args.out / 'metrics_rgcn.csv', index=False)
-    pd.DataFrame(leads).assign(method='C', model='R-GCN').to_csv(args.out / 'early_warning_rgcn.csv', index=False)
-    (args.out / 'rgcn_summary.json').write_text(json.dumps(info, indent=1, default=float))
-    print(pd.DataFrame(metrics).query("partition=='test' and scores=='projected'")[['horizon', 'ap', 'auroc', 'brier']])
+    if not (args.layers or args.residual or args.static):  # the original model: same files as before
+        scored, info = train(frame, cache, epochs=args.epochs, seed=args.seeds[0], device=args.device)
+        scored.to_parquet(args.samples / 'predictions' / 'C_RGCN.parquet', index=False)
+        metrics = evaluate(frame, scored, 'C', 'R-GCN', parts=parts)
+        leads = lead_times(frame, scored)
+        pd.DataFrame(metrics).to_csv(args.out / 'metrics_rgcn.csv', index=False)
+        pd.DataFrame(leads).assign(method='C', model='R-GCN').to_csv(args.out / 'early_warning_rgcn.csv', index=False)
+        (args.out / 'rgcn_summary.json').write_text(json.dumps(info, indent=1, default=float))
+        print(pd.DataFrame(metrics).query("partition=='test' and scores=='projected'")[['horizon', 'ap', 'auroc', 'brier']])
+        return
+    # Variants (E6 and others): one folder per configuration, one file set per seed, never the original files.
+    name = model_name(args.layers, args.residual, args.static)
+    out = args.out / name.replace('R-GCN ', 'rgcn-')
+    out.mkdir(parents=True, exist_ok=True)
+    all_metrics = []
+    for seed in args.seeds:
+        scored, info = train(frame, cache, epochs=args.epochs, seed=seed, device=args.device,
+                             layers=args.layers, residual=args.residual, static=args.static)
+        metrics = pd.DataFrame(evaluate(frame, scored, 'C', name, parts=parts)).assign(seed=seed)
+        scored.to_parquet(out / f'predictions_seed{seed}.parquet', index=False)
+        metrics.to_csv(out / f'metrics_seed{seed}.csv', index=False)
+        (out / f'summary_seed{seed}.json').write_text(json.dumps(info, indent=1, default=float))
+        all_metrics.append(metrics)
+    m = pd.concat(all_metrics).query("scores == 'projected' and partition in @parts")
+    mean = m.groupby(['partition', 'horizon']).ap.agg(['mean', 'std', 'count']).reset_index()
+    mean.to_csv(out / 'ap_mean_over_seeds.csv', index=False)
+    print(name, f'{len(args.seeds)} seeds\n', mean.round(3).to_string(index=False))
 
 
 if __name__ == '__main__':
