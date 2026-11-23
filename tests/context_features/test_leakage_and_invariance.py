@@ -121,3 +121,11 @@ def test_node_slots_only_attach_items_visible_at_the_step():
         nodes, owners = node_slots(audit, items)
         assert all(items[j].seq <= cutoffs[step - 1] for j in owners)
         assert len(set(owners)) == len(context_items(audit))  # every visible item, and only those
+
+
+def test_cohort_audit_recognises_canaries_and_keys():
+    from context_features.audit import TOKEN
+    text = 'Synthetic review canary 83fe9f1e-cfab-5b4d-9375-6fbd5f632402. key bgw-7f3a9c21e84d4b06; product P-1, Q3'
+    found = set(TOKEN.findall(text))
+    assert {'83fe9f1e-cfab-5b4d-9375-6fbd5f632402', 'bgw-7f3a9c21e84d4b06'} <= found
+    assert not found & {'P-1', 'Q3', 'Synthetic', 'review'}
