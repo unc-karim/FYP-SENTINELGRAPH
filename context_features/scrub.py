@@ -10,7 +10,7 @@ from __future__ import annotations
 
 import re
 
-SCRUBBER_VERSION = 'context-scrub/1'
+SCRUBBER_VERSION = 'context-scrub/2'  # 2: a short prefix joined to a masked token is masked too (bgw-<id>)
 
 # Dataset-construction artifacts: the synthetic cohorts mark protected content with these words.
 MARKER_TERMS = ('canary',)
@@ -21,6 +21,8 @@ _HEX = re.compile(r'\b(?=[0-9a-fA-F]*\d)(?=[0-9a-fA-F]*[a-fA-F])[0-9a-fA-F]{8,}\
 # Alphanumeric runs with mixed letters and digits: random keys, call ids, canary-like tokens (not "Q3", "P-1").
 _TOKEN = re.compile(r'[A-Za-z0-9]{6,}')
 _LONG_DIGITS = re.compile(r'\b\d{9,}\b')
+# A short letter prefix fused to a masked token is part of the secret's format (key prefixes such as 'bgw-', 'sk-').
+_PREFIXED = re.compile(r'\b[A-Za-z]{1,4}-<id>')
 _MARKERS = re.compile(r'\b(' + '|'.join(MARKER_TERMS) + r')\b\s*', re.IGNORECASE)
 _SPACE = re.compile(r'[ \t]+')
 
@@ -41,5 +43,6 @@ def scrub(text: str) -> str:
     text = _HEX.sub('<id>', text)
     text = _TOKEN.sub(_token, text)
     text = _LONG_DIGITS.sub('<num>', text)
+    text = _PREFIXED.sub('<id>', text)
     text = _MARKERS.sub('', text)
     return _SPACE.sub(' ', text).strip()
