@@ -1,0 +1,30 @@
+{
+ "raw_inconsistency": 0.0,
+ "best_validation_ap_k3": 0.17108410638434993,
+ "parameters": 40419,
+ "costs": {
+  "1": {
+   "fit_seconds": 178.88497066499986,
+   "model_bytes": 161676,
+   "batch_inference_us_per_row": 70.33068005407077,
+   "single_row_p50_ms": 3.3448125000177242,
+   "single_row_p95_ms": 4.701994399977138
+  },
+  "3": {
+   "fit_seconds": 178.88497066499986,
+   "model_bytes": 161676,
+   "batch_inference_us_per_row": 70.33068005407077,
+   "single_row_p50_ms": 3.3448125000177242,
+   "single_row_p95_ms": 4.701994399977138
+  },
+  "5": {
+   "fit_seconds": 178.88497066499986,
+   "model_bytes": 161676,
+   "batch_inference_us_per_row": 70.33068005407077,
+   "single_row_p50_ms": 3.3448125000177242,
+   "single_row_p95_ms": 4.701994399977138
+  }
+ },
+ "epochs": 25,
+ "device": "cuda"
+}

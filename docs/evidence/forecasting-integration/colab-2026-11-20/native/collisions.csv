@@ -1,0 +1,13 @@
+representation,dimension,horizon,conflicting_pairs,structurally_identical,structurally_different,conflicting_vectors
+A,43,1,197,100,97,72
+A,43,3,579,424,155,216
+A,43,5,856,643,213,314
+B-struct,86,1,138,100,38,58
+B-struct,86,3,490,424,66,174
+B-struct,86,5,752,643,109,267
+B-temp,104,1,138,100,38,58
+B-temp,104,3,490,424,66,174
+B-temp,104,5,752,643,109,267
+B-full,117,1,128,100,28,55
+B-full,117,3,475,424,51,165
+B-full,117,5,734,643,91,257

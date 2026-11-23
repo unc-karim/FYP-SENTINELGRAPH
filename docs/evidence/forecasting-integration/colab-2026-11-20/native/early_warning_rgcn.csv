@@ -1,0 +1,4 @@
+horizon,budget,threshold,compromises,with_opportunity,caught,missed,catch_rate,median_lead,mean_lead,lead_distribution,clean_runs,clean_runs_alarmed_share,method,model
+5,0.1,0.23898978610629085,12,12,3,9,0.25,3.0,3.3333333333333335,"{""3"": 2, ""4"": 1}",30,0.3,C,R-GCN
+5,0.2,0.23429179008634102,12,12,5,7,0.4166666666666667,3.0,3.2,"{""3"": 4, ""4"": 1}",30,0.5,C,R-GCN
+5,0.4,0.23127909492038873,12,12,5,7,0.4166666666666667,3.0,3.2,"{""3"": 4, ""4"": 1}",30,0.5,C,R-GCN
