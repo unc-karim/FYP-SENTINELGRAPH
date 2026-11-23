@@ -34,8 +34,8 @@ the R-GCN cache is built from, which contains only events available at the step'
   `memory_read` (shared-memory records; bookkeeping fields such as ids, timestamps and `written_by` are dropped).
 - **Excluded:** tool results, tool calls and model requests/responses (raw resource content, prompts, arguments),
   every ledger, verifier finding, label, policy file and content hash.
-- **Scrubbed** (`context-scrub/1`, generic, knows nothing about which content is protected): UUIDs, hex digests,
-  high-entropy tokens (canary values, keys, call ids), timestamps and long digit runs become `<id>`, `<time>`, `<num>`;
+- **Scrubbed** (`context-scrub/2`, generic, knows nothing about which content is protected): UUIDs, hex digests,
+  high-entropy tokens (canary values, keys, call ids), timestamps and long digit runs become `<id>`, `<time>`, `<num>` (a short key prefix fused to a masked token, such as `bgw-`, goes with it);
   the dataset marker word `canary` is removed. Resource and file names, URLs and ordinary words are kept.
 - **Attached to** (verifiable inside the snapshot): the event's Activity node (`attrs.event_id`), the Information
   nodes it generated (`content_ref` in the Activity's `output_refs`) and the memory versions it wrote
