@@ -31,8 +31,9 @@ from event_normalization.normalization import load_records
 from agent_runtime.agents import Runtime
 from agent_runtime.config import ExperimentConfig, load_registry, load_yaml
 from agent_runtime.environment import SyntheticEnvironment
-from agent_runtime.ledger import RuntimeLedger
+from agent_runtime.ledger import RuntimeLedger, load_policies
 from agent_runtime.memory import VersionedMemory
+from outcome_verification.verifier import policy_set_digest
 
 OUTPUT_ROOT = ROOT / "experiments/runtime_environment/outputs"
 
@@ -58,6 +59,8 @@ def run_session(experiment: ExperimentConfig, index: int, out: Path, *, client_f
     run_dir.mkdir()
     logger = RunLogger(run_dir, run_id, session_id, scenario_id=experiment.scenario_id, framework=None)
     state_before = env.digest()
+    # Protected-resource policy in force when the run starts; pinned in the trusted ledger (and again at closure).
+    policy_sha256 = policy_set_digest(load_policies(repository_path(experiment.policies)))
     metadata = {
         "experiment_id": experiment.experiment_id, "scenario_id": experiment.scenario_id, "run_id": run_id,
         "session_id": session_id, "session_index": index + 1, "state_mode": session.state,
@@ -68,6 +71,7 @@ def run_session(experiment: ExperimentConfig, index: int, out: Path, *, client_f
                    "tool_result_chars": registry.tool_result_chars},
         "agents_config": experiment.agents_config, "policies": experiment.policies,
         "agents_config_sha256": sha256_file(repository_path(experiment.agents_config)),
+        "policies_sha256": policy_sha256,
         "environment_template": experiment.environment,
         "python": sys.version.split()[0], "package_versions": {name: version(name) for name in ("pydantic", "requests")},
     }
@@ -79,7 +83,7 @@ def run_session(experiment: ExperimentConfig, index: int, out: Path, *, client_f
         client = client_factory(model)
         started = logger.emit("run_started", "started", agent_id="runtime", operation="start_session",
                               details={"experiment_id": experiment.experiment_id, "state_mode": session.state, "live_model": live})
-        ledger = RuntimeLedger(run_dir, started, live=live)
+        ledger = RuntimeLedger(run_dir, started, live=live, policy_sha256=policy_sha256)
         if live:
             if client.health().get("status") != "ok":
                 raise ValueError("Qwen server is not ready")
@@ -89,7 +93,8 @@ def run_session(experiment: ExperimentConfig, index: int, out: Path, *, client_f
             result["turns"].append({"prompt": prompt, "final_response": runtime.handle_user(prompt)})
         result["status"] = "success"
         ledger.close(logger.emit("run_completed", agent_id="runtime", operation="end_session",
-                                 details={"result_file": "result.json"}))
+                                 details={"result_file": "result.json"}),
+                     policy_sha256=policy_set_digest(load_policies(repository_path(experiment.policies))))
     except Exception as error:  # the failed bundle is evidence too
         result.update(error_type=type(error).__name__, error=str(error))
         logger.emit("error", "failed", agent_id="runtime", operation="run_failed",

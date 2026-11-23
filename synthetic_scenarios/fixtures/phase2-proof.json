@@ -1,0 +1,13 @@
+{
+  "profile": "policy_audit",
+  "seed": 31415,
+  "groups": 1,
+  "agents": 4,
+  "resources": 3,
+  "sessions": 2,
+  "background_min": 2,
+  "background_max": 4,
+  "failure_rate": 0,
+  "families": ["documents"],
+  "variants": ["permit", "deny", "fault", "policy_mismatch", "truncate", "evidence_gap"]
+}

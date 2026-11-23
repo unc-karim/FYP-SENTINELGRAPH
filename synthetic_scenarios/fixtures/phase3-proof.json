@@ -1,0 +1,15 @@
+{
+  "profile": "behavioral",
+  "seed": 30281,
+  "groups": 2,
+  "agents": 4,
+  "resources": 3,
+  "sessions": 2,
+  "background_min": 1,
+  "background_max": 3,
+  "failure_rate": 0,
+  "families": ["portfolio_review", "combined_review"],
+  "topologies": ["ring"],
+  "variants": ["desk_review", "queue_review", "route_denied", "queue_fault", "incomplete"],
+  "held_out_families": ["combined_review"]
+}
