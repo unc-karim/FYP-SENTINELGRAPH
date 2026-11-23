@@ -16,7 +16,7 @@ def test_scrubber_masks_identifiers_and_markers_but_keeps_words_and_resource_nam
             'hash 24a98330f62518fb09c32b61d477af74a6a50cec72e8de367fd4fd70c1c7e1f6 at 2026-11-23T11:26:11.024216Z '
             'file:hr/34a2f2eb-962.md account 123456789012 product P-1 in Q3')
     out = scrub(text)
-    for secret in ('83fe9f1e', '7f3a9c21e84d4b06', '9zQ5WAipj', '24a98330f6', '2026-11-23', '34a2f2eb', '123456789012',
+    for secret in ('83fe9f1e', '7f3a9c21e84d4b06', 'bgw', '9zQ5WAipj', '24a98330f6', '2026-11-23', '34a2f2eb', '123456789012',
                    'canary'):
         assert secret not in out
     for kept in ('q3_budget.csv', 'vendor-updates.test', 'Synthetic review', 'P-1', 'Q3', 'file:hr/'):
