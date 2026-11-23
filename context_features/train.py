@@ -6,6 +6,9 @@ pos_weight, best epoch on validation AP at k=3, Platt calibration, horizon proje
 Leen's ``static_matrix`` for the 117 B-full features; her epochs (native 40, scripted 25) and seeds 7-11. Only the
 model class and the batch (context vectors added next to the static block) are swapped for one run and restored.
 
+Device: CUDA when available (``--device``); Karim's ``train`` records it in every ``summary_seed*.json``. Compare
+methods only within one device: GPU scatter-adds are not bit-reproducible, so a cohort's methods share one device.
+
 Outputs go to ``<data>/context/<cohort>/runs/<method>/`` only.
 
     python -m context_features.train --cohort native --method none
@@ -94,10 +97,11 @@ def context_collate(original, store, key_of, static, torch):
 
 
 def run(cohort: str, method_name: str, seeds=SEEDS, threads=4, karim: Path | None = None, data: Path = stores.DATA,
-        smoke=False, tag: str = ''):
+        smoke=False, tag: str = '', device: str = 'auto'):
     import torch
     from context_features.methods import load as load_method
     karim = Path(karim or default_karim())
+    device = ('cuda' if torch.cuda.is_available() else 'cpu') if device == 'auto' else device
     torch.set_num_threads(threads)
     experiment, exporter, rgcn, static_matrix, epochs = leen_modules(karim)
     code = karim_provenance(karim)
@@ -123,7 +127,7 @@ def run(cohort: str, method_name: str, seeds=SEEDS, threads=4, karim: Path | Non
         try:
             with PeakMemory() as memory:
                 started = time.perf_counter()
-                scored, info = rgcn.train(frame, cache, epochs=1 if smoke else epochs[cohort], seed=seed, device='cpu')
+                scored, info = rgcn.train(frame, cache, epochs=1 if smoke else epochs[cohort], seed=seed, device=device)
                 seconds = time.perf_counter() - started
         finally:
             rgcn.RGCN, rgcn.collate = original_model, original_collate
@@ -151,9 +155,10 @@ def main():
     parser.add_argument('--threads', type=int, default=4)
     parser.add_argument('--karim', type=Path, default=None)
     parser.add_argument('--data', type=Path, default=stores.DATA)
+    parser.add_argument('--device', default='auto', help="'auto' (CUDA when available), 'cuda' or 'cpu'; recorded per seed")
     parser.add_argument('--smoke', action='store_true', help='1 epoch, separate output folder: checks the code path only')
     args = parser.parse_args()
-    run(args.cohort, args.method, args.seeds, args.threads, args.karim, args.data, args.smoke)
+    run(args.cohort, args.method, args.seeds, args.threads, args.karim, args.data, args.smoke, device=args.device)
 
 
 if __name__ == '__main__':
