@@ -103,7 +103,7 @@ def audit(cohort: str, method: str, data: Path, karim: Path) -> dict:
 
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    parser.add_argument('--cohort', choices=('native', 'scripted', 'unseen'), required=True)
+    parser.add_argument('--cohort', choices=stores.COHORTS, required=True)
     parser.add_argument('--method', required=True)
     parser.add_argument('--data', type=Path, default=stores.DATA)
     parser.add_argument('--karim', type=Path, default=None)

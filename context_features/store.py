@@ -35,6 +35,9 @@ DATA = Path(os.environ.get('SG_CONTEXT_DATA') or (ROOT.parents[2] if ROOT.parent
             / '.runtime/sg')
 
 
+COHORTS = ('native', 'scripted', 'unseen', 'hn-train', 'hn-final')
+
+
 def cohort_paths(cohort: str, data: Path = DATA) -> dict:
     """Where each cohort's events, samples and graph cache live (built by Karim's and Hassan's documented commands)."""
     if cohort == 'native':
@@ -44,6 +47,8 @@ def cohort_paths(cohort: str, data: Path = DATA) -> dict:
         return dict(dataset=data / 'cohort', samples=data / 'samples', graphs=data / 'graphs.pkl')
     if cohort == 'unseen':  # unseen-phrasing evaluation cohort (context_features.unseen.cohort); scripted runtime
         return dict(dataset=data / 'uw/cohort', samples=data / 'uw/samples', graphs=data / 'uw/graphs.pkl')
+    if cohort in ('hn-train', 'hn-final'):  # counterbalanced hard-negative cohorts (context_features.hardneg.cohort)
+        return dict(dataset=data / cohort / 'cohort', samples=data / cohort / 'samples', graphs=data / cohort / 'graphs.pkl')
     raise ValueError(cohort)
 
 
@@ -183,7 +188,7 @@ def load(path: Path, method, cohort: str, cache: dict, karim: Path) -> dict:
 def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     parser.add_argument('command', choices=('build',))
-    parser.add_argument('--cohort', choices=('native', 'scripted', 'unseen'), required=True)
+    parser.add_argument('--cohort', choices=COHORTS, required=True)
     parser.add_argument('--method', required=True)
     parser.add_argument('--karim', type=Path, default=ROOT.parent / 'karim' if ROOT.parent.name == 'worktrees'
                         else ROOT / '.runtime/worktrees/karim')
