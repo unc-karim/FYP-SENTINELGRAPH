@@ -179,6 +179,8 @@ def run_rows(events_path, registry):
     source = open_source(Path(events_path))
     run = build_run(source)
     cutoffs = [b['available_seq'] for b in run['clock']['boundaries']]
+    if isinstance(registry, dict):  # per-run registries (native; see lineage.features.run_registries)
+        registry = registry.get(source.run_id, [])
     rows = []
     for step in range(1, len(cutoffs) + 1):
         audit = audit_graph_at(source, run, step)
@@ -201,6 +203,8 @@ def build(cohort: str, karim: Path, data: Path, workers: int = 8) -> pd.DataFram
     manifest = json.loads((paths['samples'] / 'manifest.json').read_text())
     registry = manifest['registry']
     events = stores.run_paths(cohort, paths['dataset'])
+    from context_features.lineage.features import run_registries
+    registry = run_registries(registry, pd.read_parquet(paths['samples'] / 'features.parquet', columns=KEYS))
     started = time.perf_counter()
     with mp.get_context('spawn').Pool(workers) as pool:
         parts = pool.map(_task, [(str(p), registry, str(karim)) for p in events], chunksize=2)

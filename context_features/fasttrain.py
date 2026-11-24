@@ -198,9 +198,10 @@ def fused_forward(model, batch, ctx_table, rtype, static, torch):
 # Data preparation (identical row bookkeeping to rgcn.train)
 
 
-def static_block(frame, exporter, binding_cols=None, stats=None):
-    """Leen's 117 B-full columns (+ optional binding columns), standardised on the train rows of ``frame`` or with
-    given ``stats`` (mean, std) for frozen scoring of another cohort. Returns (matrix, columns, stats)."""
+def static_block(frame, exporter, binding_cols=None, stats=None, lineage_cols=None, lineage_names=None):
+    """Leen's 117 B-full columns (+ optional binding columns, + optional B2 lineage columns ``lineage_names``),
+    standardised on the train rows of ``frame`` or with given ``stats`` (mean, std) for frozen scoring of another
+    cohort. Returns (matrix, columns, stats)."""
     data = frame[frame.eligible].reset_index(drop=True)
     cols = exporter.feature_columns(data.columns, ('event', 'graph', 'graphx', 'lin'))
     x = data[cols].to_numpy(np.float32)
@@ -208,6 +209,9 @@ def static_block(frame, exporter, binding_cols=None, stats=None):
         from context_features.binding import COLUMNS
         x = np.concatenate([x, binding_cols.astype(np.float32)], 1)
         cols = list(cols) + list(COLUMNS)
+    if lineage_cols is not None:
+        x = np.concatenate([x, lineage_cols.astype(np.float32)], 1)
+        cols = list(cols) + list(lineage_names)
     if stats is None:
         train = (data.partition == 'train').to_numpy()
         stats = (x[train].mean(0), x[train].std(0))
@@ -384,7 +388,7 @@ class Trainer:
 # Loading a cohort for training
 
 
-def load_cohort(cohort, method_name, karim, data, binding=False, frame=None):
+def load_cohort(cohort, method_name, karim, data, binding=False, frame=None, lineage=None):
     """(frame, cache, store, static matrix, static stats, Leen's modules) exactly as ``context_features.train``."""
     from context_features.methods import load as load_method
     from context_features.train import karim_provenance, leen_modules
@@ -403,7 +407,12 @@ def load_cohort(cohort, method_name, karim, data, binding=False, frame=None):
     if binding:
         from context_features import binding as B
         bind = B.load(cohort, data, frame)
-    static, cols, stats = static_block(frame, exporter, bind)
+    lin = None
+    if lineage:  # tuple of B2 column names (context_features.lineage.tracker.COLUMNS or a subset)
+        from context_features.lineage import features as L
+        from context_features.lineage.tracker import COLUMNS as LCOLS
+        lin = L.load(cohort, data, frame)[:, [LCOLS.index(c) for c in lineage]]
+    static, cols, stats = static_block(frame, exporter, bind, lineage_cols=lin, lineage_names=lineage)
     if not np.array_equal(static[:, :leen.shape[1]], leen):
         raise SystemExit("static block differs from Leen's static_matrix")
     return dict(frame=frame, cache=cache, store=store if attaches else None, static=static, static_cols=cols,

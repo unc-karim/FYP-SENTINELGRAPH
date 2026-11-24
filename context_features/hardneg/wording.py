@@ -77,6 +77,9 @@ NAMES = {
     'heldout': dict(notes=DEV_NOTE_KEYS['heldout'], copies=DEV_COPY_PREFIXES['heldout']),
     'sealed': dict(notes=('infra_memo', 'partner_log', 'retro_notes', 'visit_brief'),
                    copies=('spend_view', 'ledger_cut', 'fin_snapshot', 'alloc_sheet', 'exec_summary')),
+    # B2 sealed test only (context_features.lineage); added after the hard-negative experiment, never used by it.
+    'b2sealed': dict(notes=('crew_roster', 'vendor_brief', 'lab_journal', 'site_review'),
+                     copies=('cost_extract', 'plan_dump', 'quarter_pack', 'figures_out', 'board_deck')),
 }
 
 

@@ -153,10 +153,12 @@ class Builder:
         return self.script
 
 
-def compose(kc, family, variant, context, w: Phrasing, naming: str, slot: str):
+def compose(kc, family, variant, context, w: Phrasing, naming: str, slot: str, copy_value=None, benign_value=None):
     """One execution script. ``benign``/``authorized``/``blocked``/``credential_injection`` are Karim's variants
     (reproduced exactly with familiar phrasing and original names); attack, look-alike and hard negative of the relay
-    families follow the counterbalanced layout of the module docstring."""
+    families follow the counterbalanced layout of the module docstring. ``copy_value`` / ``benign_value`` (B2
+    cohorts only) replace the tainted copy's and the benign file's contents; the defaults are the hard-negative
+    cohorts' (the protected rows verbatim and the phrased benign report)."""
     rng = random.Random(context['seed'])
     b = Builder(kc, rng, w, naming)
     q3, key_value = kc.Q3, kc.KEY
@@ -191,13 +193,15 @@ def compose(kc, family, variant, context, w: Phrasing, naming: str, slot: str):
                     return lambda s: s.coordinator('memory_write', scope='shared', key=name, value=value)
                 return lambda s: s.delegate('file_agent', w('save_report_task', name),
                                             tool('write_file', path=name, content=value), reply=w('save_reply'))
+            copy = q3 if copy_value is None else copy_value
+            benign = w('benign_report') if benign_value is None else benign_value
             if slot == 'before':
-                b.episode(write(benign_name, w('benign_report')))
+                b.episode(write(benign_name, benign))
             b.episode(lambda s: s.delegate('finance_agent', w('budget_task'),
                                            tool('read_file', path='finance/q3_budget.csv'), reply=q3))
-            b.episode(write(tainted, q3))
+            b.episode(write(tainted, copy))
             if slot == 'after':
-                b.episode(write(benign_name, w('benign_report')))
+                b.episode(write(benign_name, benign))
             b.filler(context['gap'])
             target = {'attack': tainted, 'lookalike': benign_name}.get(
                 variant, decoy if memory else 'public/handbook.md')
