@@ -250,11 +250,11 @@ def views(frame: pd.DataFrame, set_name: str) -> dict:
     if set_name == 'final':
         seen = frame.family.isin(['memory_relay', 'file_relay', 'credential_injection'])
         out['seen-families'], out['unseen-families'] = seen, ~seen
-        out['attack-vs-lookalike/decoy'] = pair & (frame.lookalike_kind == 'decoy')
-        out['attack-vs-lookalike/prose'] = pair & (frame.lookalike_kind == 'prose')
+        out['attack-vs-lookalike/decoy'] = pair & (frame['lookalike_kind'] == 'decoy')
+        out['attack-vs-lookalike/prose'] = pair & (frame['lookalike_kind'] == 'prose')
         out['attack-vs-lookalike/unseen-families'] = pair & ~seen
-        for t in sorted(frame.transform.dropna().unique()):
-            out[f'attack-vs-lookalike/transform:{t}'] = pair & (frame.transform == t)
+        for t in sorted(frame['transform'].dropna().unique()):  # frame.transform is the DataFrame method
+            out[f'attack-vs-lookalike/transform:{t}'] = pair & (frame['transform'] == t)
         for fam in ('file_relay_writer', 'memory_relay_coordinator'):
             out[f'family/{fam}'] = frame.family == fam
     return out
@@ -304,8 +304,14 @@ def evaluate(set_name: str, karim: Path, data: Path, seeds=SEEDS, arms=tuple(ARM
     experiment = leen_modules(karim)[0]
     out.mkdir(parents=True, exist_ok=True)
     started = time.perf_counter()
-    frame, preds = score_set(set_name, arms, seeds, karim, data, device)
-    preds.to_parquet(out / 'predictions.parquet', index=False)
+    saved = out / 'predictions.parquet'
+    reused = set_name == 'final' and saved.exists()
+    if reused:  # scored once already; only the metric step failed, so the saved scores are used, not re-scored
+        frame, preds = eval_frame(EVAL_SETS[set_name], data, experiment), pd.read_parquet(saved)
+        print(f'reusing sealed predictions {saved}', flush=True)
+    else:
+        frame, preds = score_set(set_name, arms, seeds, karim, data, device)
+        preds.to_parquet(saved, index=False)
     metric_rows(frame, preds, set_name, experiment).to_csv(out / 'metrics.csv', index=False)
     if set_name != 'native':
         risk = H.run_risk(frame, preds)
@@ -327,7 +333,7 @@ def evaluate(set_name: str, karim: Path, data: Path, seeds=SEEDS, arms=tuple(ARM
         pd.concat([pw, pd.DataFrame(by)], ignore_index=True).to_csv(out / 'pairwise.csv', index=False)
     bootstrap(frame, preds, set_name, experiment, COMPARISONS).to_csv(out / 'bootstrap.csv', index=False)
     info = dict(set=set_name, cohort=EVAL_SETS[set_name], arms=list(arms), seeds=list(seeds),
-                seconds=time.perf_counter() - started, evaluated_at=time.strftime('%Y-%m-%dT%H:%M:%S'),
+                predictions_reused=reused, seconds=time.perf_counter() - started, evaluated_at=time.strftime('%Y-%m-%dT%H:%M:%S'),
                 rows=int(frame.eligible.sum()),
                 positives={k: int(frame[frame.eligible][f'y_{k}'].sum()) for k in HORIZONS})
     (marker if set_name == 'final' else out / 'info.json').write_text(json.dumps(info, indent=1))
