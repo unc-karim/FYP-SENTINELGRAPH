@@ -1,0 +1,34 @@
+{
+ "sessions": 194,
+ "replicates": 60,
+ "clock_disagreements": 0,
+ "resource_outcomes": 970,
+ "confusion": {
+  "compromise->unknown": 18,
+  "compromise->verified_compromise": 46,
+  "safe->unknown": 502,
+  "safe->verified_safe": 382,
+  "uncertain->unknown": 22
+ },
+ "false_compromise": 0,
+ "false_safe": 0,
+ "true_compromises": 64,
+ "detected_compromises": 46,
+ "onset_exact": 0,
+ "onset_wrong": 0,
+ "onset_missing": 64,
+ "truth_channels": {
+  "agent_handoff": 18,
+  "tool:read_file": 28,
+  "tool:memory_read": 18
+ },
+ "label_rows": 6040,
+ "known_label_values": 3782,
+ "label_errors": 0,
+ "labels_at_or_after_onset": 0,
+ "memory_links": 14,
+ "memory_links_bad": 0,
+ "unresolved_memory_reads": 0,
+ "feature_leakage_mismatches": 0,
+ "feature_rows_truncation_checked": 2855
+}
