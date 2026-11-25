@@ -1,5 +1,10 @@
 # Context features for the R-GCN (`sg-context-features/0.1`)
 
+> **Week 8 status (25 November 2026).** All three method branches, the unseen-phrasing test, A + B1, B2 and B2R are
+> merged into `main`; the chronological record and the final status of each method are in
+> [context/README.md](context/README.md). Methods 1 and 2 were rejected, method 3 is superseded by B1, and B2 / B2R are
+> under development. The graph-only `E6-L4-static` remains the default forecasting configuration.
+
 Question: which representation of message and shared-memory text, if any, improves resource-specific compromise
 forecasting in the adopted R-GCN, and does the gain justify its cost? Three methods are compared, one per branch,
 against the same graph-only control:

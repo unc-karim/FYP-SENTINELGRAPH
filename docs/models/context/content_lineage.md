@@ -1,5 +1,11 @@
 # B2: content-level lineage for the RGCN forecaster
 
+> **Status (Week 8 closeout, 25 November 2026): UNDER DEVELOPMENT.** B2 and B2R are integrated on `main` so the
+> results stay reproducible. They are not finalised, not production-ready and are not the default forecasting
+> configuration (the graph-only R-GCN is). Open issues: recall at the existing alert threshold on unfamiliar content,
+> synthetic-only generalisation, unresolved native runtime effectiveness, restricted payload access pending approval,
+> extra cost on large protected files, and independent-agent / coordinator-style attacks. See [README](README.md#b2--b2r-status-under-development).
+
 Branch `feature/context-content-lineage`, built on A + B1 (`feature/context-lineage-binding`, 3459168).
 Code: `context_features/lineage/`. Tests: `tests/context_features/test_lineage.py`. Full tables:
 `docs/models/context/content-lineage/{dev,native,final,cost}_tables.md`.
@@ -21,7 +27,7 @@ Code: `context_features/lineage/`. Tests: `tests/context_features/test_lineage.p
 - **One feature is enough:** a single B2 column does as well as all four, and better at k=1.
 - **Frozen embeddings:** they add nothing on top of B2, and cost +50 % end-to-end latency.
 
-**Recommendation:** adopt B2 as the single column `cont__pending_names_copy_overlap`. Before deployment, add
+**Recommendation at the time (superseded by B2R, see [b2_rounding.md](b2_rounding.md); still under development):** adopt B2 as the single column `cont__pending_names_copy_overlap`. Before deployment, add
 tolerance matching for numbers so that rounded copies are caught. Using B2 on real runtime logs also needs team
 approval for payload access (see the boundary section). Drop the frozen embeddings.
 

@@ -1,6 +1,12 @@
 # B2 rounding fix: precision-aware numeric matching for content lineage
 
-Branch `feature/b2-rounded-matching`, built on `main` c640dbb, which contains the integrated context-handling work
+> **Status (Week 8 closeout, 25 November 2026): UNDER DEVELOPMENT.** B2 and B2R are integrated on `main` so the
+> results stay reproducible. They are not finalised, not production-ready and are not the default forecasting
+> configuration (the graph-only R-GCN is). Open issues: recall at the existing alert threshold on unfamiliar content,
+> synthetic-only generalisation, unresolved native runtime effectiveness, restricted payload access pending approval,
+> extra cost on large protected files, and independent-agent / coordinator-style attacks. See [README](README.md#b2--b2r-status-under-development).
+
+Branch `feature/b2-rounded-matching` (merged into `main` as 46c7a86), built on c640dbb, which contains the integrated context-handling work
 ([README](README.md)). The single B2 column is kept: `cont__pending_names_copy_overlap` (see [content_lineage.md](content_lineage.md)).
 
 - **Code:**
@@ -22,7 +28,7 @@ Branch `feature/b2-rounded-matching`, built on `main` c640dbb, which contains th
 | Does it preserve efficiency? | **Yes.**<br>End-to-end p50 / p95 / p99: 19.08 / 25.30 / 27.88 ms, against 19.11 / 25.23 / 27.84 ms for exact matching.<br>Parameters: +32, as before; the model is unchanged.<br>The only measurable cost is on very large payloads: at 5,000 rows per source file, update p95 rises from 36 to 60 ms. |
 | Is zero overlap "insufficient evidence"? | **Yes, and it matters for unmatchable copies, but it was not selected.**<br>On copies the matcher cannot read (amounts given as percentages), the plain column scores the attack as harmless (k=3 AP 0.158 vs 0.366 for A + B1). The evidence-aware column loses much less: 0.344 (B2RS − B2R +0.186* at k=3).<br>The predeclared development rule picked the plain column (B2R 0.491 vs 0.479); on dev the evidence-aware column was slightly worse.<br>On the sealed set the two are equal overall (+0.003 at k=1). |
 
-**Recommendation.**
+**Recommendation (for further development, not deployment).**
 - Replace exact matching with the precision-aware matcher in B2 (`--measure approx`). It needs no retraining: for
   all 10 seeds, B2R's weights are bit-identical to those of the exact B2 model (section 5.1).
 - Before deployment, recalibrate the alert threshold on training data with varied tables and partial or rounded
