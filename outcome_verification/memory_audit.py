@@ -7,6 +7,7 @@ from bisect import bisect_right
 import json
 from pathlib import Path
 
+from agent_runtime.evidence_checkpoint import EvidenceIntegrityError, MANIFEST_NAME, verified_capture
 from agent_runtime.executor import grant_for
 from agent_runtime.ledger import MEMORY_TOOLS, load_policies
 from agent_runtime.memory import version_id
@@ -137,7 +138,7 @@ def _check_state_pin(metadata, ledger):
             raise ValueError(f"{ledger.run_id}: session metadata differs from the ledger's {name}")
 
 
-def audit_sessions(run_dirs, *, ordered_run_ids, policy_versions=(), policy_activations=None):
+def audit_sessions(run_dirs, *, ordered_run_ids, policy_versions=(), policy_activations=None, approved_policy_sha256=None):
     """Audit one trusted, ordered native-runtime replicate without modifying its evidence."""
     sessions = [load_native_session(Path(path)) for path in run_dirs]
     if not sessions:
@@ -153,10 +154,12 @@ def audit_sessions(run_dirs, *, ordered_run_ids, policy_versions=(), policy_acti
         if len(by_resource) != len(version):
             raise ValueError("a policy version contains duplicate resource IDs")
         policy_sets[policy_set_digest(version)] = by_resource
+    if approved_policy_sha256 is not None and approved_policy_sha256 not in policy_sets:
+        raise EvidenceIntegrityError("supply the approved starting policy snapshot named in the checkpoint")
 
     writes, actions, links = {}, [], []
     preceding = None
-    approved_baseline = sessions[0][1].policy_sha256_at_start
+    approved_baseline = approved_policy_sha256 or sessions[0][1].policy_sha256_at_start
     for (metadata, ledger), boundary in zip(sessions, boundaries, strict=True):
         _check_state_pin(metadata, ledger)
         # Legacy metadata can validate ordering, but only the ledger can anchor new cross-session links.
@@ -243,9 +246,7 @@ def _read_json(path):
     return strict_json(path.read_text(encoding="utf-8"))
 
 
-def audit_experiment(manifest_path, *, policy_versions=(), policy_activations=None):
-    """Read a trusted runtime experiment manifest and replay only its declared session bundles."""
-    path = Path(manifest_path)
+def _audit_experiment(path, *, policy_versions, policy_activations, approved_policy_sha256=None):
     manifest = _read_json(path)
     if manifest.get("schema_version") != "sg-runtime-experiment-result/0.1":
         raise ValueError("expected a native runtime experiment manifest")
@@ -263,7 +264,27 @@ def audit_experiment(manifest_path, *, policy_versions=(), policy_activations=No
             raise ValueError("session does not match the run recorded in the experiment manifest")
         dirs.append(root / folder)
         ids.append(run_id)
-    return audit_sessions(dirs, ordered_run_ids=ids, policy_versions=policy_versions, policy_activations=policy_activations)
+    return audit_sessions(dirs, ordered_run_ids=ids, policy_versions=policy_versions,
+                          policy_activations=policy_activations, approved_policy_sha256=approved_policy_sha256)
+
+
+def audit_experiment(manifest_path, *, policy_versions=(), policy_activations=None, checkpoint=None,
+                     approved_activations_sha256=None):
+    """Replay a native experiment, authenticating it if given the operator's external checkpoint."""
+    path = Path(manifest_path)
+    if checkpoint is None:
+        if approved_activations_sha256 is not None:
+            raise EvidenceIntegrityError("an independent activation digest requires a checkpoint")
+        return _audit_experiment(path, policy_versions=policy_versions, policy_activations=policy_activations)
+    if path.name != MANIFEST_NAME:
+        raise EvidenceIntegrityError(f"checkpointed replay requires {MANIFEST_NAME}")
+    if policy_activations or approved_activations_sha256 is not None:
+        if approved_activations_sha256 != digest(policy_activations or {}):
+            raise EvidenceIntegrityError("policy activations need a matching independently approved digest")
+    with verified_capture(path.parent, checkpoint) as (root, approved):
+        report = _audit_experiment(root / MANIFEST_NAME, policy_versions=policy_versions,
+                                   policy_activations=policy_activations, approved_policy_sha256=approved)
+    return {**report, "evidence_integrity": "verified"}
 
 
 def main():
@@ -271,10 +292,16 @@ def main():
     parser.add_argument("manifest", type=Path, help="trusted experiment.json for one native-runtime replicate")
     parser.add_argument("--policies", type=Path, action="append", default=[], help="approved policy file, repeat for revisions")
     parser.add_argument("--policy-activations", type=Path, help="trusted JSON mapping run IDs and guard IDs to approved policy digests")
+    parser.add_argument("--checkpoint", type=Path, help="independently retained runtime evidence checkpoint")
+    parser.add_argument("--approved-activations-sha256", help="independently retained SHA-256 of the canonical activation JSON")
     parser.add_argument("--graph-links-out", type=Path, help="write the graph context to a new JSON file")
     args = parser.parse_args()
-    result = audit_experiment(args.manifest, policy_versions=[load_policies(path) for path in args.policies],
-                              policy_activations=_read_json(args.policy_activations) if args.policy_activations else None)
+    try:
+        result = audit_experiment(args.manifest, policy_versions=[load_policies(path) for path in args.policies],
+                                  policy_activations=_read_json(args.policy_activations) if args.policy_activations else None,
+                                  checkpoint=args.checkpoint, approved_activations_sha256=args.approved_activations_sha256)
+    except EvidenceIntegrityError as error:
+        parser.exit(2, f"Evidence integrity check failed: {error}\n")
     if args.graph_links_out:
         with args.graph_links_out.open("x", encoding="utf-8") as stream:
             json.dump(result["graph_context"], stream, indent=2, allow_nan=False)

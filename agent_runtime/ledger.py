@@ -20,6 +20,7 @@ from hashlib import sha256
 from pathlib import Path
 from threading import Lock
 
+from common.logging.event_logger import WriteObserver
 from event_normalization.action_history import build_actions
 from event_normalization.event_schema import CanonicalEvent, Evidence
 from event_normalization.normalization import artifact, digest, load_records, normalize, stable
@@ -60,21 +61,32 @@ class RuntimeLedger(FrameworkOutcomeRecorder):
 
     def __init__(self, run_dir: Path, started: dict, *, live: bool, policy_sha256: str | None = None,
                  policy_path: Path | None = None, effective_grants: dict | None = None,
-                 state_before: dict | None = None, start_details: dict | None = None) -> None:
+                 state_before: dict | None = None, start_details: dict | None = None,
+                 on_write: WriteObserver | None = None) -> None:
         self.path = Path(run_dir) / LEDGER_NAME
         self.policy_path = policy_path
+        self.on_write = on_write
         self.lock, self.pending, self.step, self.closed, self.record_handoffs = Lock(), set(), 0, False, True
         source = _source(started)
         if start_details is not None:
             source["details_sha256"] = digest(start_details)
         # policy_sha256: digest of the protected-resource policy set in force when the run starts (policy_set_digest)
+        header = json.dumps({"type": "header", "schema_version": SCHEMA, "run_id": started["run_id"],
+                             "clock_scope": SCOPE, "model_execution": "live_qwen" if live else "replay_or_custom",
+                             "source": source,
+                             **({"policy_sha256": policy_sha256} if policy_sha256 is not None else {}),
+                             **({"effective_grants": effective_grants} if effective_grants is not None else {}),
+                             **({"state_before": state_before} if state_before is not None else {})}) + "\n"
         with self.path.open("x", encoding="utf-8", newline="\n") as stream:
-            stream.write(json.dumps({"type": "header", "schema_version": SCHEMA, "run_id": started["run_id"],
-                                     "clock_scope": SCOPE, "model_execution": "live_qwen" if live else "replay_or_custom",
-                                     "source": source,
-                                     **({"policy_sha256": policy_sha256} if policy_sha256 is not None else {}),
-                                     **({"effective_grants": effective_grants} if effective_grants is not None else {}),
-                                     **({"state_before": state_before} if state_before is not None else {})}) + "\n")
+            stream.write(header)
+        if self.on_write is not None:
+            self.on_write(self.path, header, False)
+
+    def _append(self, record: dict) -> str:
+        line = super()._append(record)
+        if self.on_write is not None:
+            self.on_write(self.path, line, True)
+        return line
 
     def capture_memory_policy(self, grants: dict, request_details: dict, *, tool: str, target: str) -> dict:
         """Sample the policy digest and the exact allowlist that applies to this target and tool."""

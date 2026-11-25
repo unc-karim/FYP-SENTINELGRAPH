@@ -265,6 +265,45 @@ python -m outcome_verification.memory_audit path/to/experiment.json --policies r
   artifact whose contents conflict with the recorded fingerprint, or a
   preserved session with contradictory state, fails validation.
 
+### Checking for changes to captured evidence
+
+Use checkpoint mode for a new native runtime experiment when the verifier
+needs to authenticate the original history independently of the files it
+replays. Give the operator control of the checkpoint directory and approved
+starting policy snapshot. Keep both outside the experiment bundle and outside
+the agents' write permissions. Replay requires the checkpoint collected for
+that exact experiment replicate.
+
+```text
+conda run -n fyp-ai python -m agent_runtime.runner scenario.yaml --checkpoint-dir /trusted/checkpoints --approved-policies /trusted/approved.json
+python -m outcome_verification.memory_audit bundle/experiment.json --checkpoint /trusted/checkpoints/replicate.checkpoint.json --policies /trusted/approved.json --graph-links-out memory-links.json
+python -m agent_runtime.verification bundle/run_ID --checkpoint /trusted/checkpoints/replicate.checkpoint.json --policies /trusted/approved.json
+```
+
+The runner names the checkpoint after the output directory for the replicate.
+It accumulates file hashes as it emits the event stream, completed-action
+ledger and artifacts. The checkpoint also binds the final run metadata,
+results and ordered experiment manifest. The runner publishes it only for a
+complete capture whose saved evidence agrees with what it wrote. Replay
+stages and checks a copy of that evidence before making any verdict or graph
+export. Reordered sessions, removed files and changed receipt bytes fail
+validation. A successful check adds `evidence_integrity: verified` to the
+audit report. It is independent of the authorization verdict.
+
+The trusted starting policy is pinned before the first session. The memory
+audit compares guard-time observations to that policy, even when the runtime
+already starts with a different policy. For intentional changes in strict
+replay, `--policy-activations` also requires `--approved-activations-sha256`,
+the independently retained SHA-256 of the canonical JSON approval map
+(`event_normalization.normalization.digest` of the parsed map). Compute and
+retain it from the operator's approved map. Ordinary replay without
+`--checkpoint` uses the existing consistency checks on the supplied bundle.
+
+The checkpoint's assurance depends on the operator's copy and the trusted
+logging code. It authenticates the recorded history and cannot reconstruct an
+event that the trusted runtime never recorded. Older captures can only use
+checkpoint mode if they were recorded with this feature enabled.
+
 ## Qwen framework runtime pilot
 
 The optional runtime recorder instruments the native LangGraph and Microsoft

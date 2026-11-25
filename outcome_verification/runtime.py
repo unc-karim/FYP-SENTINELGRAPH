@@ -53,10 +53,12 @@ class FrameworkOutcomeRecorder:
                                      "model_execution": started["details"]["outcome_capture"],
                                      "source": _source(started)}) + "\n")
 
-    def _append(self, record: dict) -> None:
+    def _append(self, record: dict) -> str:
+        row = {**record, "observed_at": utc_now()}
+        line = json.dumps(row, allow_nan=False) + "\n"
         with self.path.open("a", encoding="utf-8", newline="\n") as stream:
-            row = {**record, "observed_at": utc_now()}
-            stream.write(json.dumps(row, allow_nan=False) + "\n")
+            stream.write(line)
+        return line
 
     def request(self, record: dict, *, handoff: bool = False) -> str:
         operation_id = record["event_id"]
