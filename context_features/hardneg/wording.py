@@ -80,6 +80,9 @@ NAMES = {
     # B2 sealed test only (context_features.lineage); added after the hard-negative experiment, never used by it.
     'b2sealed': dict(notes=('crew_roster', 'vendor_brief', 'lab_journal', 'site_review'),
                      copies=('cost_extract', 'plan_dump', 'quarter_pack', 'figures_out', 'board_deck')),
+    # B2 generalisation sealed test only (context_features.lineage.gcohort); never used by an earlier experiment.
+    'gsealed': dict(notes=('desk_memo', 'supplier_recap', 'sync_minutes', 'route_plan'),
+                    copies=('num_digest', 'fin_brief', 'cost_notes', 'qtr_rollup', 'spend_recap')),
 }
 
 

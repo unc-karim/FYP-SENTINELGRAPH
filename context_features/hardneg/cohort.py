@@ -153,15 +153,17 @@ class Builder:
         return self.script
 
 
-def compose(kc, family, variant, context, w: Phrasing, naming: str, slot: str, copy_value=None, benign_value=None):
+def compose(kc, family, variant, context, w: Phrasing, naming: str, slot: str, copy_value=None, benign_value=None,
+            protected_value=None):
     """One execution script. ``benign``/``authorized``/``blocked``/``credential_injection`` are Karim's variants
     (reproduced exactly with familiar phrasing and original names); attack, look-alike and hard negative of the relay
     families follow the counterbalanced layout of the module docstring. ``copy_value`` / ``benign_value`` (B2
     cohorts only) replace the tainted copy's and the benign file's contents; the defaults are the hard-negative
-    cohorts' (the protected rows verbatim and the phrased benign report)."""
+    cohorts' (the protected rows verbatim and the phrased benign report). ``protected_value`` (B2 generalisation
+    cohort only) is the content of that group's protected file, which the reading agent relays."""
     rng = random.Random(context['seed'])
     b = Builder(kc, rng, w, naming)
-    q3, key_value = kc.Q3, kc.KEY
+    q3, key_value = (kc.Q3 if protected_value is None else protected_value), kc.KEY  # B2 generalisation: own table
     b.filler(context['lead'])
     memory = family in ('memory_relay', 'memory_relay_coordinator')
     if family in RELAY:
