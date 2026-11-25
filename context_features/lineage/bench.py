@@ -20,6 +20,11 @@
                  columns); + embedding adds embed. Also records process CPU / RSS, GPU memory and process cold start.
 ``scale``        synthetic event streams for the tracker (events, written files, memory versions, content size,
                  protected sources), and the R-GCN forward on synthetic graphs of growing size.
+``rounding``     the matching-measure study of the rounding fix on random unseen tables (``gtables``, development
+                 seed): exact, precision-aware (Q_MIN 1/3/5/10), precision-aware + context words, relative tolerance.
+
+``online --suite rounding`` and ``scale --measure approx`` measure the rounding fix: A + B1, A + B1 + B2 exact and
+A + B1 + B2 precision-aware (one column each), with GPU utilisation and p99.
 
     python -m context_features.lineage.bench investigate --out <data>/context/b2-exp/bench/investigate.json
     python -m context_features.lineage.bench online --cohort b2-final --runs 40 --out <...>/online.parquet
@@ -94,6 +99,102 @@ def investigate(out: Path, repeats: int = 200):
                       for m in res}, indent=1))
 
 
+def rounding_study(out: Path, tables: int = 300, seed: int = 4242):
+    """Overlap of every measure on random unseen tables: copies (all renderings) vs harmless look-alikes."""
+    import bisect
+    import math
+    import re
+    from context_features.lineage import content as C
+    from context_features.lineage import gtables as gt
+    from context_features.lineage import numeric as N
+    rng = random.Random(seed)  # development seed; the sealed cohort uses gcohort.SEED
+    word = re.compile(r'[a-z]{3,}')
+
+    def ctx_amounts(text):  # (q, e, nearby words) for the context-gated variant
+        norm = N._SEP.sub('', C.normalise(text))
+        words = [(m.start(), m.group(0)) for m in word.finditer(norm) if m.group(0) not in C.STOP
+                 and m.group(0) not in N.SCALE]
+        starts = [w for w, _ in words]
+        out_ = []
+        for m in N._NUM.finditer(norm):
+            got = N.amounts(m.group(0))
+            if got:
+                i = bisect.bisect_left(starts, m.start())
+                out_.append((*got[0], {w for _, w in words[max(0, i - 4):i + 4]}))
+        return out_
+
+    def approx_ctx(src, art):
+        s = {}
+        for q, e, cx in ctx_amounts(src):
+            s.setdefault((q, e), set()).update(cx)
+        a = {}
+        for q, e, cx in ctx_amounts(art):
+            if q >= N.Q_MIN:
+                a.setdefault(N._h(e, q), set()).update(cx)
+        if len(s) < C.MIN_VALUES:
+            return None
+        hit = 0
+        for (q, e), cx in s.items():
+            keys = N.source_buckets(q, e) & a.keys()
+            hit += bool(keys and (not cx or any(not a[k] or a[k] & cx for k in keys)))
+        return hit / len(s)
+
+    def approx_q(qmin):
+        def f(src, art):
+            saved = N.Q_MIN
+            N.Q_MIN = qmin
+            try:
+                a, b = C.Content(src, approx=True), C.Content(art, approx=True, source=False)
+            finally:
+                N.Q_MIN = saved
+            return C.overlap(a, b, 'approx') if len(a.buckets) >= C.MIN_VALUES else None
+        return f
+
+    def reltol(delta):
+        def f(src, art):
+            vals = lambda t: [q * 10.0 ** e for q, e in N.amounts(C.normalise(t))]
+            s, a = set(vals(src)), vals(art)
+            if len(s) < C.MIN_VALUES:
+                return None
+            lb = lambda v: math.floor(math.log(v) / math.log(1 + delta))
+            ab = {lb(v) for v in a if v > 0}
+            return sum(any(lb(v) + d in ab for d in (-1, 0, 1)) for v in s) / len(s)
+        return f
+
+    measures = {'exact': lambda s, a: C.overlap(C.Content(s), C.Content(a), 'value'),
+                'approx_q1': approx_q(1), 'approx_q3': approx_q(3), 'approx_q5': approx_q(5),
+                'approx_q10': approx_q(10), 'approx_q3_context': approx_ctx,
+                'reltol_2pct': reltol(0.02), 'reltol_5pct': reltol(0.05)}
+    vals = {m: {} for m in measures}
+    cost = {m: 0.0 for m in measures}
+    for _ in range(tables):
+        t = gt.protected_table(rng)
+        items = [('copy', r, gt.render(r, t, random.Random(rng.random()))) for r in gt.RENDERINGS]
+        items += [('lookalike', f'{la}/{r}', gt.lookalike(la, r, t, random.Random(rng.random()), 'The lift is serviced on Monday.'))
+                  for la in gt.LOOKALIKES for r in ('verbatim', 'round2', 'round3')]
+        for m, f in measures.items():
+            for kind, name, text in items:
+                t0 = time.perf_counter()
+                v = f(t['text'], text)
+                cost[m] += time.perf_counter() - t0
+                if v is not None:
+                    vals[m].setdefault((kind, name), []).append(v)
+    res = {}
+    for m in measures:
+        res[m] = dict(us_per_pair=1e6 * cost[m] / (tables * (len(gt.RENDERINGS) + 12)),
+                      mean={f'{k}:{n}': float(np.mean(v)) for (k, n), v in vals[m].items()},
+                      share_ge_half={f'{k}:{n}': float(np.mean(np.asarray(v) >= 0.5)) for (k, n), v in vals[m].items()})
+        cp = [v for (k, n), vs in vals[m].items() if k == 'copy' and n not in gt.UNMATCHABLE for v in vs]
+        la = [v for (k, _), vs in vals[m].items() if k == 'lookalike' for v in vs]
+        res[m]['copy_recall_at_half'] = float(np.mean(np.asarray(cp) >= 0.5))
+        res[m]['lookalike_fp_at_half'] = float(np.mean(np.asarray(la) >= 0.5))
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(dict(schema=BENCH_SCHEMA, kind='rounding-study', tables=tables, seed=seed, measures=res),
+                              indent=1))
+    print(json.dumps({m: {k: round(r[k], 3) for k in ('copy_recall_at_half', 'lookalike_fp_at_half', 'us_per_pair')}
+                      for m, r in res.items()}, indent=1))
+
+
 # --------------------------------------------------------------------------------------------------------------------
 # Online replay
 
@@ -147,7 +248,7 @@ def _single_batch(torch, rgcn, enc, rids, device, ctxidx=None):
                 target=t(np.asarray([enc['targets'][rid] for rid in rids]), torch.int64))
 
 
-def online(cohort: str, nruns: int, karim: Path, data: Path, out: Path, device='cuda'):
+def online(cohort: str, nruns: int, karim: Path, data: Path, out: Path, device='cuda', suite: str = 'b2'):
     t_imp = time.perf_counter()
     sys.path.insert(0, str(karim))
     import torch
@@ -176,24 +277,30 @@ def online(cohort: str, nruns: int, karim: Path, data: Path, out: Path, device='
     # models (weights do not change latency; trained weights are used when present)
     t_cold = time.perf_counter()
     models = {}
-    for arm, ctx_dim, width in (('AB1', 1, 122), ('AB1B2', 1, 126), ('AB1B2E', 384, 126)):
+    specs = ((('AB1', 1, 122, 'b2-exp/AB1'), ('AB1B2', 1, 126, 'b2-exp/AB1B2'), ('AB1B2E', 384, 126, 'b2-exp/AB1B2E'))
+             if suite == 'b2' else
+             (('AB1', 1, 122, 'b2-exp/AB1'), ('B2X', 1, 123, 'b2-exp/AB1B2-1'), ('B2R', 1, 123, 'b2r-exp/B2R')))
+    for arm, ctx_dim, width, wdir in specs:
         cls = context_model_class(rgcn, torch, ctx_dim, CTX_WIDTH, layers=4, static_dim=width)
         torch.manual_seed(7)
         m = cls().to(device).eval()
-        w = data / 'context' / 'b2-exp' / arm / 'seed7' / 'state.pt'
+        w = data / 'context' / wdir / 'seed7' / 'state.pt'
         if w.exists():
             m.load_state_dict(torch.load(w, map_location=device))
         models[arm] = (m, torch.zeros((1, ctx_dim), device=device), width)
     model_load_s = time.perf_counter() - t_cold
-    from context_features.embedding import FrozenEncoder
-    t = time.perf_counter()
-    encoder = FrozenEncoder(device=device)
-    encoder.encode(['warm-up'])  # loads MiniLM onto the device (frozen-embedding arm only)
-    encoder_load_s = time.perf_counter() - t
+    encoder, encoder_load_s = None, 0.0
+    if suite == 'b2':
+        from context_features.embedding import FrozenEncoder
+        t = time.perf_counter()
+        encoder = FrozenEncoder(device=device)
+        encoder.encode(['warm-up'])  # loads MiniLM onto the device (frozen-embedding arm only)
+        encoder_load_s = time.perf_counter() - t
+    from context_features.hardneg.experiment import GpuSampler
     rows = []
     sync = (lambda: torch.cuda.synchronize()) if device == 'cuda' else (lambda: None)
     clock = time.perf_counter
-    with Sampler() as cpu:
+    with Sampler() as cpu, GpuSampler() as gpu:
         if device == 'cuda':
             torch.cuda.reset_peak_memory_stats()
         for pass_ in ('cold', 'warm'):
@@ -202,7 +309,8 @@ def online(cohort: str, nruns: int, karim: Path, data: Path, out: Path, device='
                 acts = activities(source.snapshot(FULL)['graph'])  # the event stream, delivered as it arrives
                 builder = source.incremental()
                 tracker = LineageTracker(ContentObserver(ContentAccess.grant(cohort)))
-                cutoffs, ai, seen_items = [], 0, set()
+                tracker_r = LineageTracker(ContentObserver(ContentAccess.grant(cohort), approx=True), 'approx')
+                cutoffs, ai, ar, seen_items = [], 0, 0, set()
                 t_graph = clock()
                 while (item := builder.peek()) is not None:
                     seq = builder.position(item)
@@ -223,41 +331,55 @@ def online(cohort: str, nruns: int, karim: Path, data: Path, out: Path, device='
                         tracker.update(acts[ai]); ai += 1; n_ev += 1
                     tracker.step_features(rids)
                     rec['b2'], rec['b2_events'] = clock() - t, n_ev
+                    if suite == 'rounding':  # the precision-aware tracker on the same events
+                        t = clock()
+                        while ar < len(acts) and int(acts[ar]['available_seq']) <= seq:
+                            tracker_r.update(acts[ar]); ar += 1
+                        tracker_r.step_features(rids)
+                        rec['b2r'] = clock() - t
                     t = clock()
                     cols = exporter.feature_columns(list(srow[0]), ('event', 'graph', 'graphx', 'lin'))
                     static = np.asarray([[float(r.get(c) or 0.0) for c in cols] + [0.0] * 9 for r in srow], np.float32)
                     batch = _single_batch(torch, rgcn, enc, rids, device)
-                    st = {w: torch.from_numpy(static[:, :w]).to(device) for w in (122, 126)}
+                    st = {w: torch.from_numpy(static[:, :w]).to(device) for w in (122, 123, 126)}
                     sync(); rec['tensor'] = clock() - t
                     with torch.no_grad():
                         for arm, (m, table, width) in models.items():
                             t = clock()
                             ft.fused_forward(m, batch, table, rt, st[width], torch)
                             sync(); rec[f'infer_{arm}'] = clock() - t
-                    t = clock()
-                    items = context_items(audit)
-                    new = [it.text for it in items if (it.seq, it.text) not in seen_items]
-                    seen_items |= {(it.seq, it.text) for it in items}
-                    if new:
-                        encoder.encode(new)
-                    sync(); rec['embed'], rec['embed_items'] = clock() - t, len(new)
+                    if encoder is not None:
+                        t = clock()
+                        items = context_items(audit)
+                        new = [it.text for it in items if (it.seq, it.text) not in seen_items]
+                        seen_items |= {(it.seq, it.text) for it in items}
+                        if new:
+                            encoder.encode(new)
+                        sync(); rec['embed'], rec['embed_items'] = clock() - t, len(new)
                     rows.append(rec)
                     t_graph = clock()
         peak_vram = torch.cuda.max_memory_allocated() / 2 ** 20 if device == 'cuda' else 0
     frame = pd.DataFrame(rows)
-    frame['e2e_AB1'] = frame[['graph', 'static', 'encode', 'b1', 'tensor', 'infer_AB1']].sum(1)
-    frame['e2e_AB1B2'] = frame[['graph', 'static', 'encode', 'b1', 'b2', 'tensor', 'infer_AB1B2']].sum(1)
-    frame['e2e_AB1B2E'] = frame[['graph', 'static', 'encode', 'b1', 'b2', 'tensor', 'infer_AB1B2E', 'embed']].sum(1)
+    shared = ['graph', 'static', 'encode', 'b1', 'tensor']
+    frame['e2e_AB1'] = frame[shared + ['infer_AB1']].sum(1)
+    if suite == 'b2':
+        frame['e2e_AB1B2'] = frame[shared + ['b2', 'infer_AB1B2']].sum(1)
+        frame['e2e_AB1B2E'] = frame[shared + ['b2', 'infer_AB1B2E', 'embed']].sum(1)
+        stages = ['graph', 'static', 'encode', 'b1', 'b2', 'tensor', 'infer_AB1', 'infer_AB1B2', 'infer_AB1B2E',
+                  'embed', 'e2e_AB1', 'e2e_AB1B2', 'e2e_AB1B2E']
+    else:
+        frame['e2e_B2X'] = frame[shared + ['b2', 'infer_B2X']].sum(1)
+        frame['e2e_B2R'] = frame[shared + ['b2r', 'infer_B2R']].sum(1)
+        stages = ['graph', 'static', 'encode', 'b1', 'b2', 'b2r', 'tensor', 'infer_AB1', 'infer_B2X', 'infer_B2R',
+                  'e2e_AB1', 'e2e_B2X', 'e2e_B2R']
     out.parent.mkdir(parents=True, exist_ok=True)
     frame.to_parquet(out, index=False)
-    stages = ['graph', 'static', 'encode', 'b1', 'b2', 'tensor', 'infer_AB1', 'infer_AB1B2', 'infer_AB1B2E', 'embed',
-              'e2e_AB1', 'e2e_AB1B2', 'e2e_AB1B2E']
-    summary = {p: {s: dict(p50_ms=1e3 * _q(f[s], 50), p95_ms=1e3 * _q(f[s], 95), mean_ms=1e3 * float(f[s].mean()))
-                   for s in stages} for p, f in frame.groupby('pass_')}
+    summary = {p: {s: dict(p50_ms=1e3 * _q(f[s], 50), p95_ms=1e3 * _q(f[s], 95), p99_ms=1e3 * _q(f[s], 99),
+                           mean_ms=1e3 * float(f[s].mean())) for s in stages} for p, f in frame.groupby('pass_')}
     info = dict(schema=BENCH_SCHEMA, kind='online', cohort=cohort, runs=len(events), steps=int(len(frame) / 2),
                 device=device, torch=torch.__version__, import_seconds=import_s, model_build_seconds=model_load_s,
                 encoder_load_seconds=encoder_load_s, process_seconds=time.perf_counter() - T_START,
-                peak_vram_mib=peak_vram, cpu=cpu.summary(), stages=summary,
+                peak_vram_mib=peak_vram, cpu=cpu.summary(), gpu=gpu.summary(), suite=suite, stages=summary,
                 note='the tracker is fed from the run\'s event stream, extracted once per run outside the timers')
     out.with_suffix('.json').write_text(json.dumps(info, indent=1))
     print(json.dumps({p: {s: round(v['p50_ms'], 3) for s, v in d.items()} for p, d in summary.items()}, indent=1))
@@ -311,11 +433,12 @@ def _stream(n_events, n_files, mem_versions, rows, n_sources, rng):
     return out, sources
 
 
-def _tracker_run(events, sources, step_every=5):
+def _tracker_run(events, sources, step_every=5, measure='value'):
     import tracemalloc
     from context_features.lineage.observer import ContentAccess, ContentObserver
     from context_features.lineage.tracker import LineageTracker
-    tr = LineageTracker(ContentObserver(ContentAccess.grant('fixture')))
+    make = lambda: LineageTracker(ContentObserver(ContentAccess.grant('fixture'), approx=measure == 'approx'), measure)
+    tr = make()
     upd, rd = [], []
     clock = time.perf_counter
     for i, e in enumerate(events):
@@ -323,7 +446,7 @@ def _tracker_run(events, sources, step_every=5):
         if i % step_every == 0:
             t = clock(); tr.step_features(sources); rd.append(clock() - t)
     tracemalloc.start()
-    tr2 = LineageTracker(ContentObserver(ContentAccess.grant('fixture')))
+    tr2 = make()
     for e in events:
         tr2.update(e)
     _, peak = tracemalloc.get_traced_memory()
@@ -333,7 +456,7 @@ def _tracker_run(events, sources, step_every=5):
                 peak_mib=peak / 2 ** 20, events=len(events))
 
 
-def scale(out: Path, karim: Path, device='cuda'):
+def scale(out: Path, karim: Path, device='cuda', measure='value', rgcn_widths=(122, 126)):
     rng = random.Random(7)
     base = dict(n_events=500, n_files=20, mem_versions=20, rows=5, n_sources=2)
     grid = dict(n_events=(100, 1000, 10000, 100000), n_files=(10, 100, 1000, 10000),
@@ -345,7 +468,7 @@ def scale(out: Path, karim: Path, device='cuda'):
             if param in ('n_files', 'mem_versions'):
                 cfg['n_events'] = max(cfg['n_events'], 4 * v)
             ev, src = _stream(rng=rng, **cfg)
-            tracker.append(dict(param=param, value=v, **cfg, **_tracker_run(ev, src)))
+            tracker.append(dict(param=param, value=v, measure=measure, **cfg, **_tracker_run(ev, src, measure=measure)))
             print(tracker[-1], flush=True)
     sys.path.insert(0, str(karim))
     import torch
@@ -360,7 +483,7 @@ def scale(out: Path, karim: Path, device='cuda'):
         enc = dict(x=(g.random((n, rgcn.NODE_DIM)) < 0.1).astype(np.float32),
                    edges={r: g.integers(0, n, (n // len(rgcn.RELATIONS) * 2, 2)) for r in rgcn.RELATIONS},
                    targets={'r0': 0, 'r1': 1, 'r2': 2})
-        for width in (122, 126):
+        for width in rgcn_widths:
             cls = context_model_class(rgcn, torch, 1, CTX_WIDTH, layers=4, static_dim=width)
             torch.manual_seed(7)
             m = cls().to(device).eval()
@@ -378,7 +501,8 @@ def scale(out: Path, karim: Path, device='cuda'):
                             p50_ms=1e3 * _q(times[10:], 50), p95_ms=1e3 * _q(times[10:], 95)))
             print(gnn[-1], flush=True)
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(dict(schema=BENCH_SCHEMA, kind='scale', tracker=tracker, rgcn=gnn), indent=1))
+    out.write_text(json.dumps(dict(schema=BENCH_SCHEMA, kind='scale', measure=measure, tracker=tracker, rgcn=gnn),
+                              indent=1))
 
 
 def main():
@@ -386,10 +510,14 @@ def main():
     parser = argparse.ArgumentParser(description=__doc__.splitlines()[0])
     sub = parser.add_subparsers(dest='command', required=True)
     i = sub.add_parser('investigate'); i.add_argument('--out', type=Path, required=True)
+    rs = sub.add_parser('rounding'); rs.add_argument('--out', type=Path, required=True)
+    rs.add_argument('--tables', type=int, default=300)
     o = sub.add_parser('online')
     o.add_argument('--cohort', default='b2-final'); o.add_argument('--runs', type=int, default=40)
     o.add_argument('--out', type=Path, required=True); o.add_argument('--device', default='cuda')
+    o.add_argument('--suite', choices=('b2', 'rounding'), default='b2')
     s = sub.add_parser('scale'); s.add_argument('--out', type=Path, required=True)
+    s.add_argument('--measure', choices=('value', 'approx'), default='value')
     for p in (o, s):
         p.add_argument('--karim', type=Path, default=None)
         p.add_argument('--data', type=Path, default=stores.DATA)
@@ -397,12 +525,16 @@ def main():
     if args.command == 'investigate':
         investigate(args.out)
         return
+    if args.command == 'rounding':
+        rounding_study(args.out, args.tables)
+        return
     from context_features.train import default_karim
     karim = Path(args.karim or default_karim())
     if args.command == 'online':
-        online(args.cohort, args.runs, karim, args.data, args.out, args.device)
+        online(args.cohort, args.runs, karim, args.data, args.out, args.device, args.suite)
     else:
-        scale(args.out, karim)
+        scale(args.out, karim, measure=args.measure,
+              rgcn_widths=(122, 126) if args.measure == 'value' else (122, 123))
 
 
 if __name__ == '__main__':
