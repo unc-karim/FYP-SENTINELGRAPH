@@ -304,6 +304,45 @@ logging code. It authenticates the recorded history and cannot reconstruct an
 event that the trusted runtime never recorded. Older captures can only use
 checkpoint mode if they were recorded with this feature enabled.
 
+### Batch verification for forecasting
+
+Use the `batch_*.json` index written by the runner when capturing with a
+checkpoint directory. Point `--bundles` at the directory with the original
+named replicate folders when verifying a copied batch.
+
+```text
+python -m outcome_verification.batch captures/batch_TIMESTAMP.json --checkpoint-dir /trusted/checkpoints --policies /trusted/approved.json --out checked-batch
+```
+
+The command authenticates each replicate once, checks the ordered session IDs,
+and compares every ledger completion with the corresponding graph boundary by
+event ID and step. A failed replicate contributes a rejection reason to
+`manifest.json`. A mixed batch exits with status 1 after exporting the verified
+replicates. Use the completed `manifest.json` to find those outputs.
+
+- `outcomes.jsonl` has one row per run and protected resource with a verified
+  compromise, a verified safe outcome, or an unknown outcome. A confirmed
+  compromise can have an unknown earliest step if its prior history is incomplete.
+- `labels.jsonl` uses Karim's strict forecasting rule and joins on `run_id`,
+  `decision_step` and `resource_id`. Unknown outcomes and uncertain compromise
+  onsets have null horizon labels. Rows at or after a known compromise are
+  ineligible for forecasting.
+- `verification/run_ID.json` contains the corresponding verifier and alignment
+  report. The accepted replicates in the manifest include their capture type.
+
+For previously archived native synthetic runs, verify the saved hashes and
+compare the stable outcome and clock contracts against current replay. The
+compatibility check permits known normalization and graph ID changes. It still
+requires equality of the saved features and horizon labels and exact decision
+steps, completion events and availability sequences. A separately regenerated
+forecasting export can use the stricter label rule for currently unresolved
+outcomes.
+
+```text
+python -m synthetic_scenarios.native_dataset verify path/to/native-final --check-current-contract --workers 4
+python -m forecasting.native export --dataset path/to/native-final --out native-dataset --label-rule strict --workers 4
+```
+
 ## Qwen framework runtime pilot
 
 The optional runtime recorder instruments the native LangGraph and Microsoft

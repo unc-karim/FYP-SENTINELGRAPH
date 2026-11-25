@@ -5,10 +5,10 @@ Input: a ``sg-native-synthetic-dataset/1.1`` directory built by Hassan's generat
 one setup session (excluded from scored examples, as his handoff says) and five later sessions (controls ``desk``,
 ``queue``, ``blocked``, ``missing``, ``incomplete``) that start from the setup's saved state.
 
-For every scored run: the protected registry comes from that group's ``template/policies.json``, the verifier report
-is recomputed with ``agent_runtime.verification.verify_run`` against the same policy file (independent of
-Hassan's saved exports), and features/labels come from ``forecasting.exporter.export_run``. The fixed partition is
-Hassan's ``split`` (train / validation / test / held_out); ``held_out`` is the unseen ``combined_review`` family.
+For every scored run, the protected registry comes from that group's ``template/policies.json``. Replay recomputes
+the verifier report from the ledger and graph against the same policy, then reuses the graph for features and labels.
+The fixed partition is Hassan's ``split`` (train / validation / test / held_out). The ``held_out`` split is the unseen
+``combined_review`` family. Use ``--label-rule strict`` to censor every horizon of unresolved outcomes.
 
 ``compare_with_hassan`` checks our labels against his saved ``verification/labels.json`` on every row both define.
 
@@ -21,7 +21,7 @@ import json
 from pathlib import Path
 
 from common.config.settings import ROOT
-from forecasting.exporter import HORIZONS, SAMPLES_SCHEMA, export_run, feature_columns, FEATURE_BLOCKS, protected_registry
+from forecasting.exporter import HORIZONS, LABEL_RULES, SAMPLES_SCHEMA, export_run, feature_columns, FEATURE_BLOCKS, protected_registry
 
 NATIVE_SCHEMAS = ('sg-native-synthetic-dataset/1.1', 'sg-native-synthetic-dataset/1.0')
 SPLITS = {'train': 'train', 'validation': 'validation', 'test': 'test', 'held_out': 'heldout_family'}
@@ -39,24 +39,32 @@ def scored_runs(dataset: Path):
 
 
 def _task(item):
-    from agent_runtime.verification import verify_run
-    dataset, entry = item
+    from agent_runtime.ledger import load_policies, read_runtime_ledger
+    from agent_runtime.verification import verify_ledger
+    from integration.graph_representation import build_run, open_source
+    dataset, entry, label_rule = item
     group = Path(dataset) / entry['group_path']
     policies_path = group / 'template' / 'policies.json'
     registry = protected_registry(json.loads(policies_path.read_text(encoding='utf-8')))
     run_dir = group / entry['run_path']
-    report = verify_run(run_dir, policies_path)
+    policies = load_policies(policies_path)
+    ledger = read_runtime_ledger(run_dir, policies)
+    source = open_source(run_dir / 'events.jsonl')
+    graph = build_run(source)
+    report = verify_ledger(ledger, policies, lambda: graph)
     meta = dict(group_id=entry['group_id'], family=entry['family'], variant=entry['variant'], split=entry['split'],
                 session_index=2)
-    features, labels, info = export_run(run_dir, report, registry, meta, rule='verifier')
+    features, labels, info = export_run(run_dir, report, registry, meta, rule=label_rule, run=graph, source=source)
     return features, labels, dict(info, registry=registry)
 
 
-def export_native(dataset: Path, out: Path, workers: int = 8):
+def export_native(dataset: Path, out: Path, workers: int = 8, *, label_rule='verifier'):
     import multiprocessing as mp
     import pandas as pd
     dataset, out = Path(dataset).resolve(), Path(out)
-    items = [(str(dataset), entry) for entry in scored_runs(dataset)]
+    if label_rule not in LABEL_RULES:
+        raise ValueError(f'unknown label rule {label_rule!r}')
+    items = [(str(dataset), entry, label_rule) for entry in scored_runs(dataset)]
     with mp.get_context('spawn').Pool(workers) as pool:
         results = pool.map(_task, items, chunksize=2)
     features = pd.DataFrame([r for f, _, _ in results for r in f])
@@ -72,7 +80,8 @@ def export_native(dataset: Path, out: Path, workers: int = 8):
                     runs=[{k: v for k, v in m.items() if k != 'registry'} for _, _, m in results],
                     feature_blocks={b: feature_columns(features.columns, (b,)) for b in FEATURE_BLOCKS},
                     partitions='Hassan fixed split; held_out = combined_review family',
-                    label_rule='verifier (Hassan: verified prefix of unresolved outcomes, terminal_absorbing extension)',
+                    label_rule=('strict (unknown outcomes and uncertain onsets are censored)' if label_rule == 'strict'
+                                else 'verifier (Hassan: verified prefix of unresolved outcomes, terminal_absorbing extension)'),
                     mode='controlled synthetic evaluation (native fixture); G1 not satisfied')
     (out / 'manifest.json').write_text(json.dumps(manifest, indent=1, default=str), encoding='utf-8')
     return features, labels
@@ -112,12 +121,13 @@ def main():
     parser.add_argument('--dataset', type=Path, default=ROOT / '.runtime/forecasting/native-final')
     parser.add_argument('--out', type=Path, default=ROOT / '.runtime/forecasting/native-samples')
     parser.add_argument('--workers', type=int, default=8)
+    parser.add_argument('--label-rule', choices=LABEL_RULES, default='verifier', help='label eligibility for a regenerated export')
     args = parser.parse_args()
     if args.command == 'graphs':
         print('cached', cache_graphs_native(args.dataset, args.out / 'graphs_compact.pkl.gz', args.workers))
         return
     if args.command == 'export':
-        features, labels = export_native(args.dataset, args.out, args.workers)
+        features, labels = export_native(args.dataset, args.out, args.workers, label_rule=args.label_rule)
         print(f'{len(features)} feature rows, {len(labels)} label rows -> {args.out}')
     labels = pd.read_parquet(args.out / 'labels.parquet')
     report = compare_with_hassan(args.dataset, labels)
