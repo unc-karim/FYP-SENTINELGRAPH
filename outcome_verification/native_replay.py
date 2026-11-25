@@ -113,28 +113,31 @@ def map_session_boundaries(sessions, *, ordered_run_ids):
     return mapping
 
 
-def replay_experiment_exposure(run_dirs, policies, *, ordered_run_ids):
-    """Audit exposure across an authenticated replicate without changing outcome labels."""
+def load_native_session(path: Path, policies=()):
+    """Load a session and check its metadata identity against the ledger-bound runtime start."""
     from agent_runtime.ledger import own_details, read_runtime_ledger
 
+    metadata = json.loads((path / "run_metadata.json").read_text(encoding="utf-8"))
+    ledger = read_runtime_ledger(path, policies)
+    raw, _ = load_records(path / "events.jsonl")
+    starts = [row for row in raw if row["event_type"] == "run_started" and row["status"] == "started"]
+    if len(starts) != 1:
+        raise ValueError("native session must have one runtime start")
+    started = starts[0]
+    initial = own_details(path, started) or {}
+    if (started.get("session_id") != metadata.get("session_id")
+            or any(initial.get(key) != metadata.get(key) for key in ("experiment_id", "state_mode"))):
+        raise ValueError("native session metadata disagrees with its runtime start")
+    return metadata, ledger
+
+
+def replay_experiment_exposure(run_dirs, policies, *, ordered_run_ids):
+    """Audit exposure across an authenticated replicate without changing outcome labels."""
     from .exposure_audit import derive_exposure
 
     policies = tuple(policies)
     run_dirs = list(map(Path, run_dirs))
-    sessions = []
-    for path in run_dirs:
-        metadata = json.loads((path / "run_metadata.json").read_text(encoding="utf-8"))
-        ledger = read_runtime_ledger(path, policies)
-        raw, _ = load_records(path / "events.jsonl")
-        starts = [row for row in raw if row["event_type"] == "run_started" and row["status"] == "started"]
-        if len(starts) != 1:
-            raise ValueError("native session must have one runtime start")
-        started = starts[0]
-        initial = own_details(path, started) or {}
-        if (started.get("session_id") != metadata.get("session_id")
-                or any(initial.get(key) != metadata.get(key) for key in ("experiment_id", "state_mode"))):
-            raise ValueError("native session metadata disagrees with its runtime start")
-        sessions.append((metadata, ledger))
+    sessions = [load_native_session(path, policies) for path in run_dirs]
     mapping = map_session_boundaries(sessions, ordered_run_ids=ordered_run_ids)
     previous = {}
     result = []

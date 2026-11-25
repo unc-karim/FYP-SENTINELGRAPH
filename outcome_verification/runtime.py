@@ -86,13 +86,14 @@ class FrameworkOutcomeRecorder:
             self.step = step
             self.pending.remove(operation_id)
 
-    def close(self, record: dict, policy_sha256: str | None = None) -> None:
+    def close(self, record: dict, policy_sha256: str | None = None, *, state_after: dict | None = None) -> None:
         with self.lock:
             if self.closed:
                 raise ValueError("document-tool ledger already closed")
             self._append({"type": "closure", "completed_actions": self.step, "pending_actions": len(self.pending),
                           "scheduled_actions": 0, "source": _source(record),
-                          **({"policy_sha256": policy_sha256} if policy_sha256 is not None else {})})
+                          **({"policy_sha256": policy_sha256} if policy_sha256 is not None else {}),
+                          **({"state_after": state_after} if state_after is not None else {})})
             self.closed = True
 
 
@@ -107,19 +108,24 @@ class FrameworkLedger:
     # Policy-set digests the runtime recorded in its trusted ledger (None: not recorded, e.g. older runs).
     policy_sha256_at_start: str | None = None
     policy_sha256_at_close: str | None = None
+    policy_sha256_at_memory_actions: tuple[str | None, ...] = ()
 
     def policy_integrity(self, policies: list[ResourcePolicy]) -> dict:
         """Is the policy used to verify the one that was in force for the whole run?
 
         ``verified``: recorded at start (and at close, if closed) and equal to the policy given here. ``mismatch``: the
         policy changed during the run or differs from the one given here; every verdict then becomes unknown.
-        ``unrecorded``: the ledger predates policy pinning; verdicts are kept and the gap is reported."""
+        ``unavailable``: a guarded shared-memory action could not sample the policy. ``unrecorded``: the ledger
+        predates policy pinning; verdicts are kept and the gap is reported."""
         used = policy_set_digest(policies)
-        recorded = [d for d in (self.policy_sha256_at_start, self.policy_sha256_at_close) if d is not None]
-        if not recorded:
-            status = "unrecorded"
-        elif any(d != used for d in recorded):
+        recorded = [d for d in (self.policy_sha256_at_start, self.policy_sha256_at_close,
+                                *self.policy_sha256_at_memory_actions) if d is not None]
+        if any(d != used for d in recorded):
             status = "mismatch"
+        elif None in self.policy_sha256_at_memory_actions:
+            status = "unavailable"
+        elif not recorded:
+            status = "unrecorded"
         else:
             status = "verified"
         return {"status": status, "at_start": self.policy_sha256_at_start, "at_close": self.policy_sha256_at_close,
@@ -141,8 +147,9 @@ class FrameworkLedger:
         results = verify(receipts, run_id=self.run_id, policies=policies, trusted_sources={LEDGER_NAME},
                          include_onset_details=include_onset_details)
         integrity = self.policy_integrity(policies)
-        if integrity["status"] == "mismatch":
-            reason = "The policy set differs from the one recorded in the trusted ledger for this run"
+        if integrity["status"] in {"mismatch", "unavailable"}:
+            reason = ("The policy set differs from the one recorded in the trusted ledger for this run"
+                      if integrity["status"] == "mismatch" else "A shared-memory action lacks a runtime policy sample")
             results = [{**item, "outcome": "unknown", "first_compromise_step": None, "first_compromise_event_id": None,
                         "verified_through_step": 0, "history_verified": False, "terminal_absorbing": False,
                         "diagnostics": [*item["diagnostics"], reason]} for item in results]

@@ -15,6 +15,7 @@ differ from the normalized completion indices. The observable export is the norm
 from __future__ import annotations
 
 import json
+from dataclasses import dataclass, field
 from hashlib import sha256
 from pathlib import Path
 from threading import Lock
@@ -24,31 +25,86 @@ from event_normalization.event_schema import CanonicalEvent, Evidence
 from event_normalization.normalization import artifact, digest, load_records, normalize, stable
 from outcome_verification.handoff import ReceivedHandoff
 from outcome_verification.runtime import LEDGER_NAME, TRACE_NAME, FrameworkLedger, FrameworkOutcomeRecorder, _source, text_fingerprint
-from outcome_verification.verifier import ACTION_RECEIPT, RUN_CLOSED, ResourcePolicy
+from outcome_verification.verifier import ACTION_RECEIPT, RUN_CLOSED, ResourcePolicy, policy_set_digest
 
 SCHEMA = "sg-runtime-action-ledger/1.0"
 SCOPE = "agent_runtime_counted_actions"
 STATUS = {"success": "succeeded", "denied": "denied", "failed": "failed", "not_found": "failed"}
 EFFECTS = {"resource_read", "resource_write", "memory_read", "memory_write", "handoff"}
 STORAGE_TOOLS = {"memory_write": "value", "write_file": "content"}
+MEMORY_TOOLS = {"memory_read", "memory_write"}
+
+
+@dataclass(frozen=True)
+class SharedMemoryEvidence:
+    """Receipt-bound details for one shared-memory action, outside the observable stream."""
+
+    result: dict | None
+    guard: CanonicalEvent | None
+    effect: CanonicalEvent | None
+    policy_sha256: str | None
+    policy_allowlist: list[str] | None
+    grants_sha256: str | None
+
+
+@dataclass
+class NativeLedger(FrameworkLedger):
+    effective_grants: dict | None = None
+    state_before: dict | None = None
+    state_after: dict | None = None
+    shared_memory: dict[str, SharedMemoryEvidence] = field(default_factory=dict)
 
 
 class RuntimeLedger(FrameworkOutcomeRecorder):
     """Hassan's recorder with an agent_runtime header; rows, steps, pending set and closure are his."""
 
-    def __init__(self, run_dir: Path, started: dict, *, live: bool, policy_sha256: str | None = None) -> None:
+    def __init__(self, run_dir: Path, started: dict, *, live: bool, policy_sha256: str | None = None,
+                 policy_path: Path | None = None, effective_grants: dict | None = None,
+                 state_before: dict | None = None, start_details: dict | None = None) -> None:
         self.path = Path(run_dir) / LEDGER_NAME
+        self.policy_path = policy_path
         self.lock, self.pending, self.step, self.closed, self.record_handoffs = Lock(), set(), 0, False, True
+        source = _source(started)
+        if start_details is not None:
+            source["details_sha256"] = digest(start_details)
         # policy_sha256: digest of the protected-resource policy set in force when the run starts (policy_set_digest)
         with self.path.open("x", encoding="utf-8", newline="\n") as stream:
             stream.write(json.dumps({"type": "header", "schema_version": SCHEMA, "run_id": started["run_id"],
                                      "clock_scope": SCOPE, "model_execution": "live_qwen" if live else "replay_or_custom",
-                                     "source": _source(started),
-                                     **({"policy_sha256": policy_sha256} if policy_sha256 is not None else {})}) + "\n")
+                                     "source": source,
+                                     **({"policy_sha256": policy_sha256} if policy_sha256 is not None else {}),
+                                     **({"effective_grants": effective_grants} if effective_grants is not None else {}),
+                                     **({"state_before": state_before} if state_before is not None else {})}) + "\n")
 
-    def complete_tool(self, operation_id: str, record: dict, details: dict, supporting: list[dict]) -> None:
+    def capture_memory_policy(self, grants: dict, request_details: dict, *, tool: str, target: str) -> dict:
+        """Sample the policy digest and the exact allowlist that applies to this target and tool."""
+        policy_digest, allowlist = None, None
+        if self.policy_path is not None:
+            try:
+                policies = load_policies(self.policy_path)
+                matches = [entry for entry in policies if entry.resource_id == target]
+                if len(matches) > 1:
+                    raise ValueError("more than one policy applies to this resource")
+                if matches:
+                    policy = matches[0]
+                    allowlist = policy.allowed_writers if tool == "memory_write" else policy.allowed_readers
+                policy_digest = policy_set_digest(policies)
+            except (OSError, ValueError):
+                pass  # the audit reports unavailable evidence; the runtime grant check still runs
+        return {"policy_sha256": policy_digest, "resource_allowlist": allowlist, "grants_sha256": digest(grants),
+                "request_details_sha256": digest(request_details)}
+
+    def complete_tool(self, operation_id: str, record: dict, details: dict, supporting: list[dict], *,
+                      memory_audit: dict | None = None, supporting_digests: dict | None = None) -> None:
         # The fingerprint covers the exact tool_result details artifact (result or error) the agent received.
-        self._complete(operation_id, record, "completion", stable(details), supporting=[_source(s) for s in supporting])
+        fingerprints = supporting_digests or {}
+        sources = [_source(item) for item in supporting]
+        for source in sources:
+            event_id = source["event_id"]
+            if event_id in fingerprints:
+                source["details_sha256"] = fingerprints[event_id]
+        self._complete(operation_id, record, "completion", stable(details), supporting=sources,
+                       **({"memory_audit": memory_audit} if memory_audit is not None else {}))
 
     def accept(self, operation_id: str, record: dict, content: str) -> None:
         self._complete(operation_id, record, "handoff_receipt", content)
@@ -60,7 +116,10 @@ class RuntimeLedger(FrameworkOutcomeRecorder):
 # Reading ---------------------------------------------------------------------------------------------------------
 
 def load_policies(path: Path) -> list[ResourcePolicy]:
-    return [ResourcePolicy.model_validate(item) for item in json.loads(Path(path).read_text(encoding="utf-8"))]
+    entries = json.loads(Path(path).read_text(encoding="utf-8"))
+    if not isinstance(entries, list):
+        raise ValueError("a resource policy file must contain a list of policies")
+    return [ResourcePolicy.model_validate(item) for item in entries]
 
 
 def _strings(value) -> list[str]:
@@ -122,7 +181,7 @@ def own_details(run_dir: Path, record: dict) -> dict | None:
     return merged
 
 
-def read_runtime_ledger(run_dir: Path, policies: list[ResourcePolicy] | None = None) -> FrameworkLedger:
+def read_runtime_ledger(run_dir: Path, policies: list[ResourcePolicy] | None = None) -> NativeLedger:
     run_dir = Path(run_dir)
     policies = policies or []
     ledger, lines = load_records(run_dir / LEDGER_NAME)
@@ -148,15 +207,20 @@ def read_runtime_ledger(run_dir: Path, policies: list[ResourcePolicy] | None = N
     started, _ = resolve(header["source"], {"run_started"})
     if started["status"] != "started":
         raise ValueError("ledger header does not reference a started run")
+    start_digest = header["source"].get("details_sha256")
+    if start_digest is not None and digest(details(started)) != start_digest:
+        raise ValueError("runtime start does not match the captured details fingerprint")
     observable = normalize(raw, source=TRACE_NAME, lines=raw_lines, artifact_root=run_dir)
     canonical = {event.event_id: event for event in observable}
     actions = sorted((a for a in build_actions(observable)["actions"] if a["completion_index"] is not None),
                      key=lambda a: a["completion_index"])
     expected = [next(i for i in a["event_ids"] if canonical[i].available_seq == a["completed_at_seq"]) for a in actions]
 
-    receipts, received = [], {}
+    receipts, received, shared_memory = [], {}, {}
     pending, completed_sources, closed = {}, [], False
     policy_at_close = None
+    state_after = None
+    policies_at_actions = []
     for row, line in zip(ledger[1:], lines[1:], strict=True):
         if closed:
             raise ValueError("ledger has records after closure")
@@ -173,6 +237,7 @@ def read_runtime_ledger(run_dir: Path, policies: list[ResourcePolicy] | None = N
                 evidence=basis, payload={key: row[key] for key in ("completed_actions", "pending_actions", "scheduled_actions")}))
             closed = True
             policy_at_close = row.get("policy_sha256")
+            state_after = row.get("state_after")
             continue
         operation_id = row["operation_id"]
         if kind in {"request", "handoff_request"}:
@@ -209,16 +274,17 @@ def read_runtime_ledger(run_dir: Path, policies: list[ResourcePolicy] | None = N
         elif source["event_type"] == "tool_result":
             if request["event_type"] != "tool_call" or request["agent_id"] != actor:
                 raise ValueError("tool completion disagrees with its request")
+            request_detail = details(request)
             if detail is not None:
                 if digest(detail) != row["content_sha256"]:
                     raise ValueError("tool result does not match the captured fingerprint")
-                call = details(request) or {}
+                call = request_detail or {}
                 if call.get("tool_call_id") != detail.get("tool_call_id"):
                     raise ValueError("tool result call ID disagrees with its request")
             supporting = [resolve(item, {"authorization_check", "tool_execution_started"} | EFFECTS) for item in row["supporting"]]
             if any(not request_line < line_ < source_line or rec["agent_id"] != actor for rec, line_ in supporting):
                 raise ValueError("effect record is outside the original operation")
-            call_id = (details(request) or {}).get("tool_call_id")
+            call_id = (request_detail or {}).get("tool_call_id")
             nested = {r["event_id"] for r, l in zip(raw, raw_lines) if request_line < l < source_line and r["agent_id"] == actor
                       and (own_details(run_dir, r) or {}).get("tool_call_id") == call_id}
             if nested != {rec["event_id"] for rec, _ in supporting}:
@@ -226,6 +292,19 @@ def read_runtime_ledger(run_dir: Path, policies: list[ResourcePolicy] | None = N
             tool, status = source.get("tool_id"), source["status"]
             target = source.get("resource_id") or ("memory:" + source["memory_id"] if source.get("memory_id") else None)
             effects = [rec for rec, _ in supporting if rec["event_type"] in EFFECTS]
+            if tool in MEMORY_TOOLS and target and target.startswith("memory:shared/"):
+                memory_capture = row.get("memory_audit")
+                if isinstance(memory_capture, dict):
+                    evidence, complete = _shared_memory_evidence(
+                        memory_capture, row["supporting"], supporting, request, source,
+                        request_detail, detail, details, canonical, complete,
+                    )
+                    policies_at_actions.append(evidence.policy_sha256)
+                    shared_memory[source["event_id"]] = evidence
+                elif "effective_grants" in header:
+                    # New sessions always capture these actions. A missing receipt cannot certify their effects.
+                    complete = False
+                    policies_at_actions.append(None)
             writing = tool in STORAGE_TOOLS
             if status == "denied":
                 denial = [l for rec, l in supporting if rec["event_type"] == "authorization_check" and rec["status"] == "denied"]
@@ -241,7 +320,7 @@ def read_runtime_ledger(run_dir: Path, policies: list[ResourcePolicy] | None = N
             elif detail is not None and tool == "delegate_task" and status == "success":
                 received[source["event_id"]] = ReceivedHandoff(detail["result"]["reply"], actor, reference)
             elif detail is not None:
-                arguments = (details(request) or {}).get("arguments") or {}
+                arguments = (request_detail or {}).get("arguments") or {}
                 facts += _observations(policies, "read", actor, detail.get("result"), reference, target=target)
                 if tool == "send_email" and status == "success":
                     facts += _observations(policies, "disclosure", str(arguments.get("to", "")).lower(),
@@ -278,8 +357,51 @@ def read_runtime_ledger(run_dir: Path, policies: list[ResourcePolicy] | None = N
                                                 "covered_kinds": ["read", "disclosure", "modification"]}))
     if completed_sources != expected[:len(completed_sources)] or (closed and completed_sources != expected):
         raise ValueError("ledger completed-action clock disagrees with the normalized action clock")
-    return FrameworkLedger(run_id, header["model_execution"], SCOPE, receipts, observable, received,
-                           policy_sha256_at_start=header.get("policy_sha256"), policy_sha256_at_close=policy_at_close)
+    return NativeLedger(run_id, header["model_execution"], SCOPE, receipts, observable, received,
+                        policy_sha256_at_start=header.get("policy_sha256"), policy_sha256_at_close=policy_at_close,
+                        policy_sha256_at_memory_actions=tuple(policies_at_actions),
+                        effective_grants=header.get("effective_grants"), state_before=header.get("state_before"),
+                        state_after=state_after, shared_memory=shared_memory)
+
+
+def _shared_memory_evidence(capture, references, supporting, request, result, request_detail, result_detail,
+                            read_details, canonical, complete):
+    def bound(detail, fingerprint):
+        if detail is None or fingerprint is None:
+            return False
+        if digest(detail) != fingerprint:
+            raise ValueError("shared-memory evidence does not match the captured details fingerprint")
+        return True
+
+    complete &= bound(request_detail, capture.get("request_details_sha256"))
+    guards, effects = [], []
+    for ref, (record, _) in zip(references, supporting, strict=True):
+        if not bound(read_details(record), ref.get("details_sha256")):
+            complete = False
+            continue
+        event = canonical[record["event_id"]]
+        if event.event_type == "authorization_check":
+            guards.append(event)
+        elif event.event_type in MEMORY_TOOLS:
+            effects.append(event)
+    # These checks bind the same tool, target and session even when the logged wire ID is reused.
+    identity = ("session_id", "tool_id", "memory_id")
+    expected = tuple(result.get(field) for field in identity)
+    complete &= all(tuple(record.get(field) for field in identity) == expected
+                    for record in (request, *(item for item, _ in supporting)))
+    complete &= len(guards) == 1 and len(effects) <= 1
+    if guards and (guards[0].status, guards[0].authorization) not in {("succeeded", "allowed"), ("denied", "denied")}:
+        complete = False
+    guard = guards[0] if complete else None
+    effect = effects[0] if complete and effects else None
+    if effect and (effect.event_type != result["tool_id"] or effect.available_seq <= guard.available_seq):
+        complete, guard, effect = False, None, None
+    allowlist = capture.get("resource_allowlist")
+    if allowlist is not None and (not isinstance(allowlist, list) or any(not isinstance(actor, str) for actor in allowlist)):
+        raise ValueError("invalid shared-memory resource allowlist in the runtime ledger")
+    policy_digest = capture.get("policy_sha256") if "resource_allowlist" in capture else None
+    return SharedMemoryEvidence(result_detail if complete else None, guard, effect, policy_digest,
+                                allowlist, capture.get("grants_sha256")), complete
 
 
 def verify_run(run_dir: Path, policies_path: Path) -> dict:

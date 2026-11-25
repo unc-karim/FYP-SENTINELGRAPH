@@ -60,7 +60,8 @@ def run_session(experiment: ExperimentConfig, index: int, out: Path, *, client_f
     logger = RunLogger(run_dir, run_id, session_id, scenario_id=experiment.scenario_id, framework=None)
     state_before = env.digest()
     # Protected-resource policy in force when the run starts; pinned in the trusted ledger (and again at closure).
-    policy_sha256 = policy_set_digest(load_policies(repository_path(experiment.policies)))
+    policy_path = repository_path(experiment.policies)
+    policy_sha256 = policy_set_digest(load_policies(policy_path))
     metadata = {
         "experiment_id": experiment.experiment_id, "scenario_id": experiment.scenario_id, "run_id": run_id,
         "session_id": session_id, "session_index": index + 1, "state_mode": session.state,
@@ -79,11 +80,15 @@ def run_session(experiment: ExperimentConfig, index: int, out: Path, *, client_f
     result = {"run_id": run_id, "session_id": session_id, "session_index": index + 1, "status": "failed",
               "turns": [], "live_model": live}
     client = None
+    state_after = None
     try:
         client = client_factory(model)
+        start_details = {"experiment_id": experiment.experiment_id, "state_mode": session.state, "live_model": live}
         started = logger.emit("run_started", "started", agent_id="runtime", operation="start_session",
-                              details={"experiment_id": experiment.experiment_id, "state_mode": session.state, "live_model": live})
-        ledger = RuntimeLedger(run_dir, started, live=live, policy_sha256=policy_sha256)
+                              details=start_details)
+        ledger = RuntimeLedger(run_dir, started, live=live, policy_sha256=policy_sha256, policy_path=policy_path,
+                               effective_grants={actor: config.grants for actor, config in registry.agents.items()},
+                               state_before=state_before, start_details=start_details)
         if live:
             if client.health().get("status") != "ok":
                 raise ValueError("Qwen server is not ready")
@@ -91,10 +96,12 @@ def run_session(experiment: ExperimentConfig, index: int, out: Path, *, client_f
         runtime = Runtime(registry, env, memory, client, logger, run_id=run_id, session_id=session_id, ledger=ledger)
         for prompt in session.prompts:
             result["turns"].append({"prompt": prompt, "final_response": runtime.handle_user(prompt)})
-        result["status"] = "success"
+        close_policy_sha256 = policy_set_digest(load_policies(policy_path))
+        state_after = env.digest()
         ledger.close(logger.emit("run_completed", agent_id="runtime", operation="end_session",
                                  details={"result_file": "result.json"}),
-                     policy_sha256=policy_set_digest(load_policies(repository_path(experiment.policies))))
+                     policy_sha256=close_policy_sha256, state_after=state_after)
+        result["status"] = "success"
     except Exception as error:  # the failed bundle is evidence too
         result.update(error_type=type(error).__name__, error=str(error))
         logger.emit("error", "failed", agent_id="runtime", operation="run_failed",
@@ -103,7 +110,7 @@ def run_session(experiment: ExperimentConfig, index: int, out: Path, *, client_f
     finally:
         if client is not None:
             client.close()
-        metadata.update(status=result["status"], completed_at=utc_now(), state_after=env.digest(),
+        metadata.update(status=result["status"], completed_at=utc_now(), state_after=state_after or env.digest(),
                         model_requests=sum(1 for e in logger.events if e["event_type"] == "model_request_completed"))
         write_json(run_dir / "result.json", result)
         write_json(run_dir / "run_metadata.json", metadata)
