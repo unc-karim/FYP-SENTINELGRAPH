@@ -52,10 +52,13 @@ def test_thousands_separators_and_currency_are_normalised():
 
 
 def test_content_holds_no_text():
-    c = C.Content(Q3, bigrams=True, char5=True)
+    def ints(value):
+        if isinstance(value, int):
+            return True
+        return all(ints(v) for v in value)
+    c = C.Content(Q3, bigrams=True, char5=True, approx=True)
     for name in c.__slots__:
-        value = getattr(c, name)
-        assert all(isinstance(v, int) for v in value), name
+        assert ints(getattr(c, name)), name  # digests (and the approx amount count) only
     assert 'Engineering' not in repr(vars(c)) if hasattr(c, '__dict__') else True
 
 

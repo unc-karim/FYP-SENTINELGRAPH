@@ -26,7 +26,7 @@ from context_features.lineage.content import Content
 
 OBSERVER_VERSION = 'observer/1'
 AUTHORISED_SYNTHETIC = frozenset({'b2-train', 'b2-final', 'hn-train', 'hn-final', 'scripted', 'unseen', 'native',
-                                  'fixture'})
+                                  'fixture', 'b2g-final', 'b2g-smoke'})
 WRITE_TOOLS = ('write_file',)
 
 
@@ -77,8 +77,11 @@ class Observation:
 
 
 class ContentObserver:
-    def __init__(self, access: ContentAccess):
-        self.access = access
+    def __init__(self, access: ContentAccess, approx: bool = False):
+        self.access, self.approx = access, approx  # approx: also keep numeric digests (content measure ``approx``)
+
+    def _content(self, text: str, source: bool) -> Content:
+        return Content(text, approx=self.approx, source=source)
 
     def observe(self, attrs: dict) -> Observation | None:
         """At most one observation for one normalised event (an Activity's attrs)."""
@@ -89,15 +92,16 @@ class ContentObserver:
         if et == 'memory_write' and status == 'succeeded' and isinstance(payload, dict):
             record = payload.get('record') or {}
             text = '\n'.join(_strings(record.get('value')))
-            return Observation('memory', seq, obj, actor, call, Content(text))
+            return Observation('memory', seq, obj, actor, call, self._content(text, False))
         if not self.access.restricted:
             return None
         if et == 'resource_read' and status == 'succeeded' and isinstance(payload, dict) and obj:
             text = '\n'.join(_strings(payload.get('result')))
-            return Observation('source', seq, obj, actor, call, Content(text)) if text else None
+            return Observation('source', seq, obj, actor, call, self._content(text, True)) if text else None
         if et == 'tool_call' and attrs.get('tool_name') in WRITE_TOOLS and isinstance(payload, dict):
             args = payload.get('arguments') or {}
-            return Observation('stage', seq, obj, actor, call, Content('\n'.join(_strings(args.get('content')))))
+            text = '\n'.join(_strings(args.get('content')))
+            return Observation('stage', seq, obj, actor, call, self._content(text, False))
         if et == 'resource_write' and status == 'succeeded':
             return Observation('write', seq, obj, actor, call, None)
         return None

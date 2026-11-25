@@ -24,22 +24,33 @@ Four features per protected resource R (``COLUMNS``):
 | ``cont__copy_overlap_max``           | max overlap of R in any current file / memory version other than R |
 | ``cont__copies``                     | current versions with overlap >= ``TAU``, capped at 4, scaled to [0, 1] |
 | ``cont__source_observed``            | R's content has been observed (otherwise the overlaps are 0 by construction) |
+
+With the ``approx`` measure (``content/2``: rounded amounts match) a fifth column follows,
+``cont__pending_names_copy_signed``, the evidence-aware pending overlap: ``2 * overlap - 1`` for a named version
+that carries enough comparable values (``content.evidence``), else 0; the maximum over named versions; 0 when nothing
+is named. +1 = a copy, -1 = comparable content that is not a copy, 0 = no evidence either way (the plain column
+cannot tell "no evidence" from "harmless": both are 0).
 """
 from __future__ import annotations
 
 import bisect
 import re
 
-from context_features.lineage.content import Content, merge, overlap
+from context_features.lineage.content import Content, evidence, merge, overlap
 from context_features.lineage.observer import ContentObserver
 
 TRACKER_VERSION = 'tracker/2'  # 2: B1's first-unresolved-occurrence rule for repeated instructions
 COLUMNS = ('cont__pending_names_copy_overlap', 'cont__copy_overlap_max', 'cont__copies', 'cont__source_observed')
+SIGNED = 'cont__pending_names_copy_signed'
 TAU = 0.5
 COPY_CAP = 4
 INSTRUCTION_EVENTS = ('handoff', 'agent_message', 'user_message')
 NOT_INSTRUCTIONS = ('delivery_receipt',)
 ACTION_EVENTS = ('resource_read', 'resource_write', 'memory_read', 'memory_write')
+
+
+def columns(measure: str) -> tuple[str, ...]:
+    return COLUMNS + (SIGNED,) if measure == 'approx' else COLUMNS
 
 
 def _names(resource_id: str, namespace: str | None) -> tuple[str, ...]:
@@ -62,6 +73,7 @@ class LineageTracker:
         self.sources: dict[str, Content] = {}
         self.versions: dict[str, tuple[Content, str | None, int]] = {}
         self.overlap: dict[str, dict[str, float]] = {}
+        self.signed: dict[str, dict[str, float]] | None = {} if measure == 'approx' else None
         self.staged: dict[str, Content] = {}       # write_file arguments by call id, until the write succeeds
         self.patterns: dict[str, list] = {}        # resource id -> compiled name patterns (file / memory only)
         self.keys: dict = {}                       # (recipient, text) -> [sorted occurrence seqs, {named rids}]
@@ -106,12 +118,20 @@ class LineageTracker:
                 len(before.numbers) + len(before.words):
             src = self.sources[rid]
             self.overlap[rid] = {o: overlap(src, c, self.measure) for o, (c, _, _) in self.versions.items() if o != rid}
+            if self.signed is not None:
+                self.signed[rid] = {o: self._sign(src, c, self.overlap[rid][o])
+                                    for o, (c, _, _) in self.versions.items() if o != rid}
 
     def _version(self, obj, content, actor, seq):
         self.versions[obj] = (content, actor, seq)
         for rid, src in self.sources.items():
             if rid != obj:
-                self.overlap.setdefault(rid, {})[obj] = overlap(src, content, self.measure)
+                ov = self.overlap.setdefault(rid, {})[obj] = overlap(src, content, self.measure)
+                if self.signed is not None:
+                    self.signed.setdefault(rid, {})[obj] = self._sign(src, content, ov)
+
+    def _sign(self, src, content, ov):
+        return 2.0 * ov - 1.0 if evidence(src, content, self.measure) else 0.0
 
     # ----- B1-equivalent pending instructions ---------------------------------------------------------------------
     # B1 (``binding.pending_instructions``) keeps, for every (recipient, text), the first occurrence that still names
@@ -156,16 +176,20 @@ class LineageTracker:
         return out
 
     # ----- features -----------------------------------------------------------------------------------------------
-    def step_features(self, rids) -> list[tuple[float, float, float, float]]:
+    def step_features(self, rids) -> list[tuple[float, ...]]:
         named = self.pending_resources()
         return [self.features(r, named) for r in rids]
 
-    def features(self, rid: str, named: set | None = None) -> tuple[float, float, float, float]:
+    def features(self, rid: str, named: set | None = None) -> tuple[float, ...]:
         if rid not in self.sources:
-            return (0.0, 0.0, 0.0, 0.0)
+            return (0.0,) * (4 if self.signed is None else 5)
         ov = self.overlap.get(rid, {})
         named = self.pending_resources() if named is None else named
         pend = max((ov.get(o, 0.0) for o in named if o != rid), default=0.0)
         top = max(ov.values(), default=0.0)
         copies = min(sum(v >= TAU for v in ov.values()), COPY_CAP) / COPY_CAP
-        return (float(pend), float(top), float(copies), 1.0)
+        if self.signed is None:
+            return (float(pend), float(top), float(copies), 1.0)
+        sg = self.signed.get(rid, {})
+        signed = max((sg[o] for o in named if o != rid and o in sg), default=0.0)
+        return (float(pend), float(top), float(copies), 1.0, float(signed))

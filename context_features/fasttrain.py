@@ -388,7 +388,7 @@ class Trainer:
 # Loading a cohort for training
 
 
-def load_cohort(cohort, method_name, karim, data, binding=False, frame=None, lineage=None):
+def load_cohort(cohort, method_name, karim, data, binding=False, frame=None, lineage=None, lineage_measure='value'):
     """(frame, cache, store, static matrix, static stats, Leen's modules) exactly as ``context_features.train``."""
     from context_features.methods import load as load_method
     from context_features.train import karim_provenance, leen_modules
@@ -410,8 +410,9 @@ def load_cohort(cohort, method_name, karim, data, binding=False, frame=None, lin
     lin = None
     if lineage:  # tuple of B2 column names (context_features.lineage.tracker.COLUMNS or a subset)
         from context_features.lineage import features as L
-        from context_features.lineage.tracker import COLUMNS as LCOLS
-        lin = L.load(cohort, data, frame)[:, [LCOLS.index(c) for c in lineage]]
+        from context_features.lineage.tracker import columns as lcols
+        names = lcols(lineage_measure)
+        lin = L.load(cohort, data, frame, measure=lineage_measure)[:, [names.index(c) for c in lineage]]
     static, cols, stats = static_block(frame, exporter, bind, lineage_cols=lin, lineage_names=lineage)
     if not np.array_equal(static[:, :leen.shape[1]], leen):
         raise SystemExit("static block differs from Leen's static_matrix")

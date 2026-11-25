@@ -21,12 +21,17 @@ from pathlib import Path
 import numpy as np
 import pandas as pd
 
-from context_features.lineage.content import CONTENT_VERSION
+from context_features.lineage.content import CONTENT_VERSION, version as content_version
 from context_features.lineage.observer import OBSERVER_VERSION, ContentAccess, ContentObserver
-from context_features.lineage.tracker import COLUMNS, TRACKER_VERSION, LineageTracker
+from context_features.lineage.tracker import COLUMNS, TRACKER_VERSION, LineageTracker, columns
 
 LINEAGE_SCHEMA = 'sg-content-lineage/0.1'
 VERSION = f'{TRACKER_VERSION}+{CONTENT_VERSION}+{OBSERVER_VERSION}'
+
+
+def version(measure: str) -> str:
+    """Table version; ``VERSION`` (unchanged) for the content/1 measures, so existing tables stay valid."""
+    return f'{TRACKER_VERSION}+{content_version(measure)}+{OBSERVER_VERSION}'
 KEYS = ['run_id', 'decision_step', 'resource_id']
 
 
@@ -65,11 +70,13 @@ def run_rows(events_path, registry, cohort, measure='value', restricted=True):
     if isinstance(registry, dict):  # per-run registries (native: the resources each run's static rows cover)
         registry = registry.get(source.run_id, [])
     rids = [e['resource_id'] for e in registry]
-    tracker = LineageTracker(ContentObserver(ContentAccess.grant(cohort, restricted)), measure)
+    tracker = LineageTracker(ContentObserver(ContentAccess.grant(cohort, restricted), approx=measure == 'approx'),
+                             measure)
+    cols = columns(measure)
     rows = []
     for step, feats in stream(acts, cutoffs, rids, tracker, timings):
         for rid, f in zip(rids, feats):
-            rows.append(dict(run_id=source.run_id, decision_step=step, resource_id=rid, **dict(zip(COLUMNS, f))))
+            rows.append(dict(run_id=source.run_id, decision_step=step, resource_id=rid, **dict(zip(cols, f))))
     stats = dict(events=len(acts), steps=len(cutoffs), snapshot_s=t_snap, versions=len(tracker.versions),
                  sources=len(tracker.sources))
     return rows, np.asarray(timings['update'], np.float64), np.asarray(timings['read'], np.float64), stats
@@ -121,7 +128,8 @@ def build(cohort, karim: Path, data: Path, workers=8, measure='value', restricte
     table = pd.DataFrame([r for rows, *_ in parts for r in rows])
     features = pd.read_parquet(paths['samples'] / 'features.parquet', columns=KEYS)
     joined = features.merge(table, on=KEYS, how='left', validate='one_to_one')
-    if joined[list(COLUMNS)].isna().any().any() or len(table) != len(features):
+    cols = list(columns(measure))
+    if joined[cols].isna().any().any() or len(table) != len(features):
         raise SystemExit(f'lineage rows do not match the static rows ({len(table)} vs {len(features)})')
     out = table_dir(data, cohort, measure, restricted)
     out.mkdir(parents=True, exist_ok=True)
@@ -132,11 +140,11 @@ def build(cohort, karim: Path, data: Path, workers=8, measure='value', restricte
     np.savez_compressed(out / 'latency.npz', update=upd, read=rd, snapshot=stats.snapshot_s.to_numpy(),
                         events=stats.events.to_numpy(), steps=stats.steps.to_numpy())
     q = lambda a, p: float(np.percentile(a, p) * 1e6) if len(a) else None
-    header = dict(schema=LINEAGE_SCHEMA, version=VERSION, measure=measure, evidence=ContentAccess.grant(
-        cohort, restricted).evidence, cohort=cohort, columns=list(COLUMNS), rows=len(joined), runs=len(events),
+    header = dict(schema=LINEAGE_SCHEMA, version=version(measure), measure=measure, evidence=ContentAccess.grant(
+        cohort, restricted).evidence, cohort=cohort, columns=cols, rows=len(joined), runs=len(events),
         seconds=round(seconds, 1), workers=workers,
         samples_manifest_sha256=hashlib.sha256((paths['samples'] / 'manifest.json').read_bytes()).hexdigest(),
-        means={c: float(joined[c].mean()) for c in COLUMNS},
+        means={c: float(joined[c].mean()) for c in cols},
         latency_us=dict(update_p50=q(upd, 50), update_p95=q(upd, 95), update_max=q(upd, 100), read_p50=q(rd, 50),
                         read_p95=q(rd, 95), events=int(len(upd)), reads=int(len(rd))),
         tracker_seconds_total=float(upd.sum() + rd.sum()), snapshot_seconds_total=float(stats.snapshot_s.sum()))
@@ -151,15 +159,16 @@ def load(cohort: str, data: Path, frame: pd.DataFrame, measure='value', restrict
     path = table_dir(data, cohort, measure, restricted)
     header = json.loads((path / 'lineage_header.json').read_text())
     digest = hashlib.sha256((paths['samples'] / 'manifest.json').read_bytes()).hexdigest()
-    if header['schema'] != LINEAGE_SCHEMA or header['version'] != VERSION or header['measure'] != measure \
+    if header['schema'] != LINEAGE_SCHEMA or header['version'] != version(measure) or header['measure'] != measure \
             or header['samples_manifest_sha256'] != digest:
         raise SystemExit(f'lineage table of {cohort} is stale or from another export; rebuild it')
     table = pd.read_parquet(path / 'lineage.parquet')
     rows = frame[frame.eligible].reset_index(drop=True)[KEYS]
     joined = rows.merge(table, on=KEYS, how='left', validate='one_to_one')
-    if len(joined) != len(rows) or joined[list(COLUMNS)].isna().any().any():
+    cols = list(columns(measure))
+    if len(joined) != len(rows) or joined[cols].isna().any().any():
         raise SystemExit(f'lineage table of {cohort} does not cover every eligible row')
-    return joined[list(COLUMNS)].to_numpy(np.float32)
+    return joined[cols].to_numpy(np.float32)
 
 
 def main():
@@ -176,7 +185,7 @@ def main():
     args = parser.parse_args()
     sys.path.insert(0, str(args.karim))
     table = build(args.cohort, args.karim, args.data, args.workers, args.measure, not args.permitted_only)
-    print(json.dumps({c: float(table[c].mean()) for c in COLUMNS}, indent=1), len(table), 'rows')
+    print(json.dumps({c: float(table[c].mean()) for c in columns(args.measure)}, indent=1), len(table), 'rows')
 
 
 if __name__ == '__main__':
