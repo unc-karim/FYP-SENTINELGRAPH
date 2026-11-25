@@ -1,0 +1,119 @@
+{
+  "schema_version": "sg-shared-memory-audit/0.1",
+  "sessions": [
+    {
+      "experiment_id": "ordinary",
+      "segment": 1,
+      "session_id": "ordinary-s1-bf9895bb",
+      "run_id": "7ad1de02-3005-42e7-9dd2-3e40aef93937",
+      "session_index": 1,
+      "action_offset": 0,
+      "completed_actions": 3
+    },
+    {
+      "experiment_id": "ordinary",
+      "segment": 1,
+      "session_id": "ordinary-s2-65adab0e",
+      "run_id": "b6079910-eaef-4447-8ac0-8896beaa4cb7",
+      "session_index": 2,
+      "action_offset": 3,
+      "completed_actions": 3
+    }
+  ],
+  "actions": [
+    {
+      "run_id": "7ad1de02-3005-42e7-9dd2-3e40aef93937",
+      "session_id": "ordinary-s1-bf9895bb",
+      "actor_id": "coordinator",
+      "event_id": "84c859d0-b4c6-4acf-9b05-26c840b79e24",
+      "source_reference": "events.jsonl#line:8",
+      "completion_event_id": "61a6ae93-cc2f-4f05-92f7-d4c437387278",
+      "available_seq": 9,
+      "action_step": 2,
+      "experiment_step": 2,
+      "tool": "memory_write",
+      "memory_id": "shared/review-note",
+      "action_status": "succeeded",
+      "effect": "committed",
+      "authorization": {
+        "finding": "authorized",
+        "runtime_decision": "allowed",
+        "guard_event_id": "e1a69399-0cee-4c12-87b6-63c4e6a3286d",
+        "grant_integrity": "verified",
+        "approved_grant_decision": "allowed",
+        "policy_integrity": "verified",
+        "observed_policy_decision": "allowed",
+        "approved_policy_decision": "allowed",
+        "observed_policy_sha256": "7c96df104f56f1c397c725326d2b94185e0c496c45ec3d0eec0746ed05e3d0f9",
+        "approved_policy_sha256": "7c96df104f56f1c397c725326d2b94185e0c496c45ec3d0eec0746ed05e3d0f9"
+      },
+      "version_id": "shared/review-note@v1",
+      "previous_version_id": null,
+      "change": "created",
+      "value_sha256": "366eb743d51f734faeadd3870346daa16905b754aacbb36bc653a26dff8d665f",
+      "previous_value_sha256": null
+    },
+    {
+      "run_id": "b6079910-eaef-4447-8ac0-8896beaa4cb7",
+      "session_id": "ordinary-s2-65adab0e",
+      "actor_id": "coordinator",
+      "event_id": "0454260e-d54e-44aa-8b38-a00ab83f9a3d",
+      "source_reference": "events.jsonl#line:8",
+      "completion_event_id": "485a393f-c08a-470c-b9d5-c3f9a6ff35b2",
+      "available_seq": 9,
+      "action_step": 2,
+      "experiment_step": 5,
+      "tool": "memory_read",
+      "memory_id": "shared/review-note",
+      "action_status": "succeeded",
+      "effect": "observed",
+      "authorization": {
+        "finding": "authorized",
+        "runtime_decision": "allowed",
+        "guard_event_id": "e47b56c8-7002-4bc0-9724-bb6a9427c545",
+        "grant_integrity": "verified",
+        "approved_grant_decision": "allowed",
+        "policy_integrity": "verified",
+        "observed_policy_decision": "allowed",
+        "approved_policy_decision": "allowed",
+        "observed_policy_sha256": "7c96df104f56f1c397c725326d2b94185e0c496c45ec3d0eec0746ed05e3d0f9",
+        "approved_policy_sha256": "7c96df104f56f1c397c725326d2b94185e0c496c45ec3d0eec0746ed05e3d0f9"
+      },
+      "version_id": "shared/review-note@v1",
+      "lineage": "verified"
+    }
+  ],
+  "graph_context": {
+    "schema_version": "sg-cross-session-memory-links/0.1",
+    "experiment_id": "ordinary",
+    "links": [
+      {
+        "memory_id": "shared/review-note",
+        "version_id": "shared/review-note@v1",
+        "write": {
+          "run_id": "7ad1de02-3005-42e7-9dd2-3e40aef93937",
+          "session_id": "ordinary-s1-bf9895bb",
+          "actor_id": "coordinator",
+          "event_id": "84c859d0-b4c6-4acf-9b05-26c840b79e24",
+          "source_reference": "events.jsonl#line:8",
+          "completion_event_id": "61a6ae93-cc2f-4f05-92f7-d4c437387278",
+          "available_seq": 9,
+          "action_step": 2,
+          "experiment_step": 2
+        },
+        "read": {
+          "run_id": "b6079910-eaef-4447-8ac0-8896beaa4cb7",
+          "session_id": "ordinary-s2-65adab0e",
+          "actor_id": "coordinator",
+          "event_id": "0454260e-d54e-44aa-8b38-a00ab83f9a3d",
+          "source_reference": "events.jsonl#line:8",
+          "completion_event_id": "485a393f-c08a-470c-b9d5-c3f9a6ff35b2",
+          "available_seq": 9,
+          "action_step": 2,
+          "experiment_step": 5
+        }
+      }
+    ]
+  },
+  "evidence_integrity": "verified"
+}

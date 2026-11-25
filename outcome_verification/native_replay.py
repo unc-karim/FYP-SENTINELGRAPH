@@ -4,7 +4,7 @@ import argparse
 import json
 from pathlib import Path
 
-from event_normalization.normalization import load_records
+from event_normalization.normalization import load_records, strict_json
 
 from .verifier import ACTION_RECEIPT, RUN_CLOSED
 
@@ -117,7 +117,7 @@ def load_native_session(path: Path, policies=()):
     """Load a session and check its metadata identity against the ledger-bound runtime start."""
     from agent_runtime.ledger import own_details, read_runtime_ledger
 
-    metadata = json.loads((path / "run_metadata.json").read_text(encoding="utf-8"))
+    metadata = strict_json((path / "run_metadata.json").read_text(encoding="utf-8"))
     ledger = read_runtime_ledger(path, policies)
     raw, _ = load_records(path / "events.jsonl")
     starts = [row for row in raw if row["event_type"] == "run_started" and row["status"] == "started"]
@@ -129,6 +129,25 @@ def load_native_session(path: Path, policies=()):
             or any(initial.get(key) != metadata.get(key) for key in ("experiment_id", "state_mode"))):
         raise ValueError("native session metadata disagrees with its runtime start")
     return metadata, ledger
+
+
+def load_manifest_sessions(root: Path, manifest, policies=()):
+    """Load and bind native sessions to the replicate manifest supplied by the caller."""
+    if manifest.get("schema_version") != "sg-runtime-experiment-result/0.1":
+        raise ValueError("expected a native runtime experiment manifest")
+    root = root.resolve()
+    sessions = []
+    for entry in manifest["sessions"]:
+        folder = entry["run_dir"]
+        if folder != f"run_{entry['run_id']}" or Path(folder).name != folder or (root / folder).resolve().parent != root:
+            raise ValueError("session must name its original run directory within the experiment")
+        metadata, ledger = load_native_session(root / folder, policies)
+        if (metadata.get("experiment_id") != manifest["experiment_id"] or any(
+                entry.get(field) != metadata.get(field)
+                for field in ("run_id", "session_id", "state_mode", "state_before", "state_after"))):
+            raise ValueError("session does not match the run recorded in the experiment manifest")
+        sessions.append((metadata, ledger))
+    return sessions
 
 
 def replay_experiment_exposure(run_dirs, policies, *, ordered_run_ids):

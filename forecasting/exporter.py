@@ -23,6 +23,7 @@ from __future__ import annotations
 
 import json
 from collections import defaultdict
+from dataclasses import replace
 from pathlib import Path
 
 from integration.graph_representation import (StepContext, audit_graph_at, build_run, extended_features,
@@ -205,6 +206,8 @@ def run_features(run_dir: Path, registry, run=None, source=None):
     """All decision-step feature rows of a run. Each step reads only the audit graph of its own prefix."""
     source = source or open_source(Path(run_dir) / 'events.jsonl')
     run = run or build_run(source)
+    if source.incremental is not None:
+        source = replace(source, snapshot=source.incremental().snapshot)
     cutoffs = [b['available_seq'] for b in run['clock']['boundaries']]
     rows = []
     for step in range(1, len(cutoffs) + 1):
@@ -289,9 +292,9 @@ def run_labels(run, report, registry, horizons=HORIZONS, rule='strict'):
     return rows
 
 
-def export_run(run_dir: Path, report: dict, registry, meta: dict, rule='strict'):
+def export_run(run_dir: Path, report: dict, registry, meta: dict, rule='strict', *, run=None, source=None):
     """Features and labels of one run, plus a manifest line. Keys: run_id, decision_step, resource_id."""
-    run, features = run_features(run_dir, registry)
+    run, features = run_features(run_dir, registry, run=run, source=source)
     if report['run_id'] != run['run_id']:
         raise AlignmentError('verifier report names a different run')
     labels = run_labels(run, report, registry, rule=rule)

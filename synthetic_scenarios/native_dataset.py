@@ -235,8 +235,23 @@ def _entry(folder, run_name, plan, control, checked, lineage, setup_info, *, leg
             **({} if legacy else {"state_hashes": state_hashes})}
 
 
+def _current_contract(key, value):
+    """Compare stable semantics across the reviewed export and current normalization schemas."""
+    if key == "verification":
+        return {name: item for name, item in value.items() if name != "graph_check"}
+    if key == "clock":
+        boundaries = [{name: item for name, item in row.items() if name not in {"snapshot_id", "completed_action_id"}}
+                      for row in value["boundaries"]]
+        return {**value, "boundaries": boundaries}
+    if key == "observable_events":
+        return [{name: item for name, item in row.items()
+                 if name != "extensions" and (name != "call_id" or row["operation"] != "accept_message")}
+                for row in value]
+    return value
+
+
 def _process_group(job):
-    root, plan, mode, original, legacy = job
+    root, plan, mode, original, legacy, check_current_contract = job
     folder = root / ("g" + plan.group[:12])
     template = folder / "template"
     if original is None:
@@ -275,7 +290,12 @@ def _process_group(job):
             if original is None:
                 write_json(run / filename, checked[key])
             else:
-                require(read_json(run / filename) == checked[key], f"native saved export differs: {name}/{filename}")
+                saved, replayed = read_json(run / filename), checked[key]
+                if check_current_contract:
+                    if key == "verification":
+                        require(replayed["graph_check"]["status"] == "consistent", f"native graph check failed: {name}")
+                    saved, replayed = _current_contract(key, saved), _current_contract(key, replayed)
+                require(saved == replayed, f"native saved export differs: {name}/{filename}")
         entries.append(_entry(folder, name, plan, control, checked, lineage, setup_info, legacy=legacy))
         exports.append(checked)
     result = {"path": folder.name, "group_id": plan.group, "setup_path": setup_name,
@@ -369,7 +389,7 @@ def _compare_pairs(desk, queue, pairs):
             pairs[horizon]["equal_counts_different_vectors"] += not same_vector and p_left[step][1] == p_right[step][1]
 
 
-def _run_dataset(output, *, seed, count, workers, verify, graph_mode):
+def _run_dataset(output, *, seed, count, workers, verify, graph_mode, check_current_contract=False):
     root = Path(output).resolve()
     require(verify or root.is_relative_to(ROOT) and root != ROOT,
             "native generation path must be a child of the runtime checkout")
@@ -392,7 +412,8 @@ def _run_dataset(output, *, seed, count, workers, verify, graph_mode):
     if verify:
         require({item.name for item in root.iterdir() if item.is_dir()} == {"g" + plan.group[:12] for plan in plans},
                 "native cohort directories differ from the configured group list")
-    jobs = ((root, plan, graph_mode, original["groups"][i] if verify else None, legacy) for i, plan in enumerate(plans))
+    jobs = ((root, plan, graph_mode, original["groups"][i] if verify else None, legacy, check_current_contract)
+            for i, plan in enumerate(plans))
     groups, report = _measure_native(root, _jobs(_process_group, jobs, workers), legacy=legacy)
     if verify:
         require(read_json(root / "statistics.json") == report, "native saved statistics differ from replay")
@@ -416,10 +437,15 @@ def main():
     parser.add_argument("--seed", type=int, default=28391)
     parser.add_argument("--workers", type=int, default=1)
     parser.add_argument("--graph-mode", choices=("incremental", "verify"), default="incremental")
+    parser.add_argument("--check-current-contract", action="store_true",
+                        help="compare archived evidence and stable clock and outcome fields with current replay")
     args = parser.parse_args()
+    if args.check_current_contract and args.command != "verify":
+        parser.error("--check-current-contract requires verify")
     try:
         result = _run_dataset(args.path, seed=args.seed, count=args.groups, workers=args.workers,
-                              verify=args.command == "verify", graph_mode=args.graph_mode)
+                              verify=args.command == "verify", graph_mode=args.graph_mode,
+                              check_current_contract=args.check_current_contract)
     except (OSError, ValueError, KeyError) as error:
         parser.exit(2, f"Native synthetic dataset check failed: {error}\n")
     print(json.dumps(result, indent=2))

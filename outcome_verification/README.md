@@ -304,6 +304,60 @@ logging code. It authenticates the recorded history and cannot reconstruct an
 event that the trusted runtime never recorded. Older captures can only use
 checkpoint mode if they were recorded with this feature enabled.
 
+### Batch verification for graph and forecasting handoff
+
+Use the `batch_*.json` index written by the runner when capturing with a
+checkpoint directory. Point `--bundles` at the directory with the original
+named replicate folders when verifying a copied batch.
+
+```text
+python -m outcome_verification.batch captures/batch_TIMESTAMP.json --checkpoint-dir /trusted/checkpoints --policies /trusted/approved.json --out checked-batch
+```
+
+The command authenticates each replicate once and reuses its loaded ledgers
+for the memory audit, graph check and strict forecasting labels. It checks the
+ordered sessions and matches ledger completions to the graph by action step,
+event ID and availability sequence. A failed replicate contributes a rejection
+reason to `manifest.json`. A mixed batch exits with status 1 after exporting
+the verified replicates. Use the completed manifest to find those outputs.
+
+- `outcomes.jsonl` has one row per run and protected resource with a verified
+  compromise, a verified safe outcome, or an unknown outcome. A confirmed
+  compromise can have an unknown earliest step if its prior history is incomplete.
+- `labels.jsonl` uses Karim's strict forecasting rule and joins on `run_id`,
+  `decision_step` and `resource_id`. Unknown outcomes and uncertain compromise
+  onsets have null horizon labels. Rows at or after a known compromise are
+  ineligible for forecasting.
+- `verification/run_ID.json` contains the corresponding verifier and alignment
+  report. The accepted replicates in the manifest include their capture type.
+- `graph-context/<replicate>.json` contains the existing cross-session memory
+  link schema. Use `visible_links(context, read_run_id, decision_step)` at each
+  graph cutoff. Version names can recur after a reset, so join each endpoint to
+  its own run and completion event.
+- `memory-audit/<replicate>.json` is the evaluator-facing audit with policy
+  decisions and write/read evidence. Use the `graph-context` file for graph
+  provenance and `labels.jsonl` for forecasting targets.
+
+To benchmark both handoffs together, use the same checkpointed experiment and
+retain the reports, labels and memory-audit digest check in the comparison.
+
+```text
+python -m scripts.validation.benchmark_batch_verification captures/replicate/experiment.json --checkpoint /trusted/checkpoints/replicate.checkpoint.json --policies /trusted/approved.json --include-memory --out combined-performance.json
+```
+
+For previously archived native synthetic runs, verify the saved hashes and
+compare the stable outcome and clock contracts against current replay. The
+compatibility check permits known normalization and graph ID changes. It still
+requires equality of the saved features and horizon labels and exact decision
+steps, completion events and availability sequences. A separately regenerated
+forecasting export can use the stricter label rule for currently unresolved
+outcomes.
+
+```text
+python -m synthetic_scenarios.native_dataset verify path/to/native-final --check-current-contract --workers 4
+python -m forecasting.native export --dataset path/to/native-final --out native-dataset --label-rule strict --workers 4
+```
+
 ## Qwen framework runtime pilot
 
 The optional runtime recorder instruments the native LangGraph and Microsoft

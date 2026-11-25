@@ -37,15 +37,18 @@ def _verification_inputs(run_dir, policies_path, checkpoint):
         yield staged, policies
 
 
-def _verify_run(run_dir, policies, *, checkpointed):
-    """Hassan's report (``FrameworkLedger.report``), cross-checked against the execution graph built from the run's
-    event log (``outcome_verification.graph_check``), plus the outcome-alignment export for Karim's clock."""
-    from integration.graph_representation import build_run, open_source
-    report = read_runtime_ledger(run_dir, policies).report(policies)
-    report = apply_graph_check(report, lambda: build_run(open_source(Path(run_dir) / TRACE)))
+def verify_ledger(ledger, policies, build_graph, *, checkpointed=False):
+    """Cross-check ledger verdicts and produce the graph clock's outcome-alignment input."""
+    report = apply_graph_check(ledger.report(policies), build_graph)
     if checkpointed:
         report["evidence_integrity"] = "verified"
     return {**report, "alignment_export": alignment_export(report)}
+
+
+def _verify_run(run_dir, policies, *, checkpointed):
+    from integration.graph_representation import build_run, open_source
+    ledger = read_runtime_ledger(run_dir, policies)
+    return verify_ledger(ledger, policies, lambda: build_run(open_source(Path(run_dir) / TRACE)), checkpointed=checkpointed)
 
 
 def verify_run(run_dir: Path, policies_path: Path = POLICIES, *, checkpoint: Path | None = None) -> dict:
