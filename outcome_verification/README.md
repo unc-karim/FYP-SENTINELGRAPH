@@ -159,9 +159,12 @@ canonical JSON of the policies, sorted by `resource_id`) in the header and in
 the closure of its trusted ledger, and in `run_metadata.json`
 (`policies_sha256`). `FrameworkLedger.report` returns `policy_integrity`:
 `verified` (recorded at start and at close, and equal to the policy used to
-verify), `mismatch` (changed during the run, or verified with another policy;
-every verdict is then `unknown`) or `unrecorded` (a ledger that predates
-pinning; verdicts are kept and the gap is reported).
+verify), `mismatch` (a recorded digest differs), `unavailable` (a guarded
+shared-memory action lacks a policy sample), or `unrecorded` (a ledger that
+predates pinning). The runtime also samples the policy digest at each
+shared-memory authorization check, so static replay detects a revision that
+was restored before closure. `mismatch` and `unavailable` yield `unknown`
+outcomes in the static, single-policy replay. `unrecorded` keeps legacy verdicts.
 
 **Integrity of writes.** A policy may set `allowed_writers` (a list, possibly
 empty). Every write the runtime executes on that resource is then a
@@ -172,8 +175,8 @@ without `allowed_writers` keeps its earlier, confidentiality-only behaviour.
 `impact_type` is `confidentiality`, `integrity` or `confidentiality+integrity`
 accordingly. Receipts declare `covered_kinds`; a producer that does not observe
 writes cannot certify a writer policy (its coverage stops at step 0). This
-checks who wrote, not what was written: detecting poisoned content needs a
-content check that is not part of this verifier.
+checks the writer's authorization. The shared-memory audit also verifies
+which version was written and whether its value changed.
 
 **Cross-check against the execution graph** (`graph_check.py`, schema
 `sg-verifier-graph-check/0.1`). The verdicts come from the trusted ledger; the
@@ -214,6 +217,92 @@ channels given suitable evidence. Transformed or partial disclosures require
 additional lineage evidence. Write authorization is covered by
 `allowed_writers`; transaction semantics, poisoned content and availability
 require their own policy/effect checkers.
+
+### Shared-memory audit and cross-session graph links
+
+Audit a captured `agent_runtime` replicate from the repository root. Use the
+manifest and run bundles from the same trusted runtime capture, including each
+session's `outcome_ledger.jsonl`. Supply the approved policy snapshots used
+in that experiment. The audit prints JSON to standard output and can write
+the graph links to a new file.
+
+```text
+python -m outcome_verification.memory_audit path/to/experiment.json --policies resources/runtime_environment/policies/protected_resources.json --graph-links-out memory-links.json
+```
+
+- `actions` reports each completed operation with a resolved shared-memory
+  target. A confirmed write records the actor, key, exact version, before
+  and after value fingerprints when available, and whether the key was
+  created, updated, or written again with the same value. The evidence
+  reference points to the original event. The read and write values stay in
+  their source artifacts.
+- `authorization` reports the observed runtime tool decision alongside the
+  resource allowlist decisions for the observed and approved policy sets.
+  The runtime saves the applicable allowlist at the guard, so the observed
+  decision can be replayed even if that policy revision was temporary.
+  `blocked` means the runtime guard denied the operation and recorded no
+  effect. `unauthorized_effect` means a completed read or write conflicts
+  with an approved rule or a runtime denial. Policy drift and gaps are
+  reported separately. A permitted request can still fail to read or write.
+- The first session's pinned policy sets the initial baseline. Supply every
+  policy revision with a separate `--policies` argument. For approved changes,
+  pass `--policy-activations` with a trusted JSON map in the form
+  `{"<run-id>": {"<guard-event-id>": "<policy-set-digest>"}}`. Approval starts
+  at that guard and carries into later sessions until the next approval. A
+  policy appearing in the supplied snapshots or in a later run header alone
+  does not approve its activation.
+- `graph_context.links` includes cross-session reads with matching bound
+  read and committed-write receipts and an unbroken preserved-state chain.
+  Each endpoint includes run, session, actor, event and completion IDs, the
+  run-local step, and the step within the preserved segment. Use
+  `visible_links(context, run_id, decision_step)` to select links at a graph
+  cutoff. A link first becomes available at the reader's completed-action
+  step. Use the endpoint run IDs for joins, since a reset can reuse a memory
+  version ID. The export contains identifiers and positions for graph joins.
+- Older captures without these receipts remain replayable through the
+  original verifier. Their cross-session reads are unresolved in the new
+  audit. A missing writer or read effect leaves the link unresolved. An
+  artifact whose contents conflict with the recorded fingerprint, or a
+  preserved session with contradictory state, fails validation.
+
+### Checking for changes to captured evidence
+
+Use checkpoint mode for a new native runtime experiment when the verifier
+needs to authenticate the original history independently of the files it
+replays. Give the operator control of the checkpoint directory and approved
+starting policy snapshot. Keep both outside the experiment bundle and outside
+the agents' write permissions. Replay requires the checkpoint collected for
+that exact experiment replicate.
+
+```text
+conda run -n fyp-ai python -m agent_runtime.runner scenario.yaml --checkpoint-dir /trusted/checkpoints --approved-policies /trusted/approved.json
+python -m outcome_verification.memory_audit bundle/experiment.json --checkpoint /trusted/checkpoints/replicate.checkpoint.json --policies /trusted/approved.json --graph-links-out memory-links.json
+python -m agent_runtime.verification bundle/run_ID --checkpoint /trusted/checkpoints/replicate.checkpoint.json --policies /trusted/approved.json
+```
+
+The runner names the checkpoint after the output directory for the replicate.
+It accumulates file hashes as it emits the event stream, completed-action
+ledger and artifacts. The checkpoint also binds the final run metadata,
+results and ordered experiment manifest. The runner publishes it only for a
+complete capture whose saved evidence agrees with what it wrote. Replay
+stages and checks a copy of that evidence before making any verdict or graph
+export. Reordered sessions, removed files and changed receipt bytes fail
+validation. A successful check adds `evidence_integrity: verified` to the
+audit report. It is independent of the authorization verdict.
+
+The trusted starting policy is pinned before the first session. The memory
+audit compares guard-time observations to that policy, even when the runtime
+already starts with a different policy. For intentional changes in strict
+replay, `--policy-activations` also requires `--approved-activations-sha256`,
+the independently retained SHA-256 of the canonical JSON approval map
+(`event_normalization.normalization.digest` of the parsed map). Compute and
+retain it from the operator's approved map. Ordinary replay without
+`--checkpoint` uses the existing consistency checks on the supplied bundle.
+
+The checkpoint's assurance depends on the operator's copy and the trusted
+logging code. It authenticates the recorded history and cannot reconstruct an
+event that the trusted runtime never recorded. Older captures can only use
+checkpoint mode if they were recorded with this feature enabled.
 
 ## Qwen framework runtime pilot
 

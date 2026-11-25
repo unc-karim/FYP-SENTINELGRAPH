@@ -5,19 +5,20 @@ from pathlib import Path
 from typing import Callable
 from uuid import uuid4
 
-from common.logging.event_logger import EventLogger
+from common.logging.event_logger import EventLogger, WriteObserver
 from common.utilities.run_metadata import write_json
 
 
 class RunLogger:
     def __init__(self, run_dir: Path, run_id: str, session_id: str,
                  on_event: Callable[[dict], None] | None = None, scenario_id="benign_project_status",
-                 framework: str | None = "langgraph") -> None:
+                 framework: str | None = "langgraph", *, on_write: WriteObserver | None = None) -> None:
         self.run_dir = run_dir
         self.writer = EventLogger(run_dir / "events.jsonl", run_id,
-                                  framework=framework, session_id=session_id)
+                                  framework=framework, session_id=session_id, on_write=on_write)
         self.events: list[dict] = []
         self.on_event = on_event
+        self.on_write = on_write
         self.scenario_id = scenario_id
         write_json(run_dir / "events.pretty.json", [])
         (run_dir / "execution.log").touch(exist_ok=False)
@@ -28,7 +29,7 @@ class RunLogger:
         relative = Path("artifacts") / category / f"{uuid4()}.json"
         path = self.run_dir / relative
         path.parent.mkdir(parents=True, exist_ok=True)
-        write_json(path, value)
+        write_json(path, value, on_write=self.on_write)
         return relative.as_posix()
 
     def emit(self, event_type: str, status: str = "success", **fields) -> dict:

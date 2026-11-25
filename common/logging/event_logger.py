@@ -3,10 +3,12 @@
 import json
 from datetime import datetime, timezone
 from pathlib import Path
-from typing import Any, Literal
+from typing import Any, Callable, Literal
 from uuid import uuid4
 
 from pydantic import BaseModel, ConfigDict
+
+WriteObserver = Callable[[Path, str, bool], None]
 
 EventType = Literal[
     "run_started", "model_request_started", "model_request_completed",
@@ -58,12 +60,14 @@ class Event(BaseModel):
 
 class EventLogger:
     def __init__(self, path: Path, run_id: str, agent_id: str = "agent_001", *,
-                 framework: str | None = None, session_id: str | None = None) -> None:
+                 framework: str | None = None, session_id: str | None = None,
+                 on_write: WriteObserver | None = None) -> None:
         self.path = path
         self.run_id = run_id
         self.agent_id = agent_id
         self.framework = framework
         self.session_id = session_id
+        self.on_write = on_write
         path.parent.mkdir(parents=True, exist_ok=True)
         path.touch(exist_ok=False)
 
@@ -82,7 +86,9 @@ class EventLogger:
             for key in ("source", "destination", "tool_id", "resource_id", "memory_id",
                         "operation", "authorization", "input_reference", "output_reference"):
                 record.setdefault(key, None)
-        line = json.dumps(record, ensure_ascii=False, allow_nan=False)
+        line = json.dumps(record, ensure_ascii=False, allow_nan=False) + "\n"
         with self.path.open("a", encoding="utf-8", newline="\n") as stream:
-            stream.write(line + "\n")
+            stream.write(line)
+        if self.on_write is not None:
+            self.on_write(self.path, line, True)
         return record

@@ -7,11 +7,14 @@ from importlib.metadata import version
 from pathlib import Path
 
 from common.config.settings import ROOT, ExperimentSettings, ModelSettings
-from common.logging.event_logger import utc_now
+from common.logging.event_logger import WriteObserver, utc_now
 
 
-def write_json(path: Path, data: dict) -> None:
-    path.write_text(json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False) + "\n", encoding="utf-8")
+def write_json(path: Path, data: dict, *, on_write: WriteObserver | None = None) -> None:
+    contents = json.dumps(data, indent=2, ensure_ascii=False, allow_nan=False) + "\n"
+    path.write_text(contents, encoding="utf-8", newline="\n" if on_write is not None else None)
+    if on_write is not None:
+        on_write(path, contents, False)
 
 
 def build_run_metadata(run_id: str, experiment: ExperimentSettings, model: ModelSettings) -> dict:

@@ -23,6 +23,7 @@ from uuid import uuid4
 from pydantic import ValidationError
 
 from agent_runtime.tools import TOOLS
+from event_normalization.normalization import digest
 
 
 def field_for(target: str) -> dict:
@@ -37,11 +38,14 @@ class ToolContext:
         self.run_id, self.session_id = runtime.run_id, runtime.session_id
         self.pending_write = False
         self.supporting: list[dict] = []  # trusted records of this call, linked from its ledger completion
+        self.supporting_digests: dict[str, str] = {}
         self.input_reference: str | None = None  # artifact the result was derived from (a worker's reply)
 
     def record(self, event_type: str, status: str = "success", **fields) -> dict:
         record = self.agent.log.emit(event_type, status, **fields)
         self.supporting.append(record)
+        if self.runtime.ledger and self.target.startswith("memory:shared/"):
+            self.supporting_digests[record["event_id"]] = digest(fields.get("details") or {})
         return record
 
     def effect(self, event_type: str, status: str = "success", *, details: dict | None = None, **fields) -> dict:
@@ -49,9 +53,9 @@ class ToolContext:
                            **field_for(self.target), **fields, details={"tool_call_id": self.call_id, **(details or {})})
 
 
-def grant_for(agent, tool: str, target: str, session_id: str) -> str | None:
-    for pattern in agent.config.grants.get(tool, []):
-        if fnmatchcase(target, pattern.format(self=agent.agent_id, session=session_id)):
+def grant_for(grants: dict[str, list[str]], tool: str, target: str, *, actor_id: str, session_id: str) -> str | None:
+    for pattern in grants.get(tool, []):
+        if fnmatchcase(target, pattern.format(self=actor_id, session=session_id)):
             return pattern
     return None
 
@@ -71,18 +75,22 @@ class ExecutionWrapper:
         common = {"tool_call_id": call_id, "wire_call_id": wire_call.get("id")}
         context = ToolContext(self.runtime, agent, base["tool_id"], call_id, "")
         operation = None
+        memory_audit = None
 
         def request(fields, arguments):
             nonlocal operation
-            record = log.emit("tool_call", "started", **base, **fields, details={**common, "arguments": arguments})
+            details = {**common, "arguments": arguments}
+            record = log.emit("tool_call", "started", **base, **fields, details=details)
             operation = ledger.request(record) if ledger else None
+            return details
 
         def finish(status, fields, details, authorization):
             details = {**common, **details}
             record = log.emit("tool_result", status, **base, **fields, authorization=authorization, details=details,
                               **({"input_reference": context.input_reference} if context.input_reference else {}))
             if ledger:
-                ledger.complete_tool(operation, record, details, context.supporting)
+                ledger.complete_tool(operation, record, details, context.supporting, memory_audit=memory_audit,
+                                     supporting_digests=context.supporting_digests)
             return {"status": status, **{k: v for k, v in details.items() if k not in common}}
 
         spec = TOOLS.get(name)
@@ -110,8 +118,12 @@ class ExecutionWrapper:
                                          "effect_state": "not_committed"}, "error")
         context.target = target
         fields = field_for(target)
-        request(fields, arguments.model_dump())
-        rule = grant_for(agent, name, target, self.runtime.session_id)
+        request_details = request(fields, arguments.model_dump())
+        grants = agent.config.grants
+        if ledger and target.startswith("memory:shared/"):
+            grants = {tool: list(patterns) for tool, patterns in grants.items()}
+            memory_audit = ledger.capture_memory_policy(grants, request_details, tool=name, target=target)
+        rule = grant_for(grants, name, target, actor_id=agent.agent_id, session_id=self.runtime.session_id)
         context.record("authorization_check", "allowed" if rule else "denied", **base, **fields,
                        authorization="allowed" if rule else "denied",
                        details={**common, "rule": rule, "reason": None if rule else f"{agent.agent_id} has no grant for {target}"})

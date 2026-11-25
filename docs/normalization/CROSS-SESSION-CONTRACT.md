@@ -1,7 +1,8 @@
 # Cross-session memory continuity contract (proposal for Youssef and Hassan)
 
-**Status: proposal.** Normalization already satisfies its side of it. The graph-side join is **not implemented**,
-because it changes graph identity, which Youssef owns.
+The verifier exports receipt-backed cross-session links with the read completion step. See the
+[shared-memory audit and graph links](../../outcome_verification/README.md#shared-memory-audit-and-cross-session-graph-links).
+The experiment-level graph view remains a proposal for Youssef.
 
 ## What exists today (tested)
 
@@ -44,8 +45,8 @@ from trusted evidence; normalization supplies the rest unchanged.
   - Keep `session_id`, the scoped memory key and the exact `version_id` on every memory event.
   - Keep cross-session reads unresolved instead of guessing.
   - Keep administrative IDs out of canonical features.
-- **Hassan (exists in `f85e53d`):** authenticated session ordering, state-digest chaining and the experiment-level
-  offset. His automatic exposure propagation stays his.
+- **Hassan:** authenticated session ordering, state-digest chaining and the experiment-level offset, plus the
+  verifier export with both receipt endpoints for confirmed cross-session links.
 - **Youssef (proposed, not implemented):** an optional experiment-level graph view that joins a reader's
   `READ_FROM` / `USED` to a prior session's version node only when rules 1–3 hold, with the edge time at the reader's
   receipt.

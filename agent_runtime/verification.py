@@ -7,25 +7,50 @@ module adds no receipt system of its own. Results are written outside the run bu
 from __future__ import annotations
 
 import json
+from contextlib import contextmanager
 from pathlib import Path
 
 from common.config.settings import ROOT
 from event_normalization.normalization import load_records
+from agent_runtime.evidence_checkpoint import EvidenceIntegrityError, verified_capture
 from agent_runtime.ledger import alignment_export, load_policies, read_runtime_ledger
 from outcome_verification.graph_check import apply_graph_check
+from outcome_verification.verifier import policy_set_digest
 
 POLICIES = ROOT / "resources/runtime_environment/policies/protected_resources.json"
 TRACE = "events.jsonl"
 
 
-def verify_run(run_dir: Path, policies_path: Path = POLICIES) -> dict:
+@contextmanager
+def _verification_inputs(run_dir, policies_path, checkpoint):
+    policies = load_policies(policies_path)
+    run_dir = Path(run_dir)
+    if checkpoint is None:
+        yield run_dir, policies
+        return
+    with verified_capture(run_dir.parent, checkpoint) as (root, approved):
+        if policy_set_digest(policies) != approved:
+            raise EvidenceIntegrityError("supply the approved starting policy snapshot named in the checkpoint")
+        staged = root / run_dir.name
+        if not (staged / TRACE).is_file():
+            raise EvidenceIntegrityError("the requested run is outside the checkpoint")
+        yield staged, policies
+
+
+def _verify_run(run_dir, policies, *, checkpointed):
     """Hassan's report (``FrameworkLedger.report``), cross-checked against the execution graph built from the run's
     event log (``outcome_verification.graph_check``), plus the outcome-alignment export for Karim's clock."""
     from integration.graph_representation import build_run, open_source
-    policies = load_policies(policies_path)
     report = read_runtime_ledger(run_dir, policies).report(policies)
     report = apply_graph_check(report, lambda: build_run(open_source(Path(run_dir) / TRACE)))
+    if checkpointed:
+        report["evidence_integrity"] = "verified"
     return {**report, "alignment_export": alignment_export(report)}
+
+
+def verify_run(run_dir: Path, policies_path: Path = POLICIES, *, checkpoint: Path | None = None) -> dict:
+    with _verification_inputs(run_dir, policies_path, checkpoint) as (source, policies):
+        return _verify_run(source, policies, checkpointed=checkpoint is not None)
 
 
 def observable_events(run_dir: Path) -> list[dict]:
@@ -54,12 +79,18 @@ def main() -> None:
     parser = argparse.ArgumentParser(description="Verify a saved agent_runtime run from its trusted ledger")
     parser.add_argument("run_dir", type=Path)
     parser.add_argument("--policies", type=Path, default=POLICIES)
+    parser.add_argument("--checkpoint", type=Path, help="independently retained runtime evidence checkpoint")
     parser.add_argument("--observable-out", type=Path)
     args = parser.parse_args()
-    print(json.dumps(verify_run(args.run_dir, args.policies), indent=2))
-    if args.observable_out:
-        with args.observable_out.open("x", encoding="utf-8") as stream:
-            json.dump(observable_events(args.run_dir), stream, indent=2)
+    try:
+        with _verification_inputs(args.run_dir, args.policies, args.checkpoint) as (source, policies):
+            report = _verify_run(source, policies, checkpointed=args.checkpoint is not None)
+            if args.observable_out:
+                with args.observable_out.open("x", encoding="utf-8") as stream:
+                    json.dump(observable_events(source), stream, indent=2)
+    except EvidenceIntegrityError as error:
+        parser.exit(2, f"Evidence integrity check failed: {error}\n")
+    print(json.dumps(report, indent=2))
 
 
 if __name__ == "__main__":
