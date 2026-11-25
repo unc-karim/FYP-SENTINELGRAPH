@@ -113,7 +113,10 @@ def _classify(observation: Observation, policy: ResourcePolicy) -> tuple[str, st
             return "authorized", "modification: a permitted party wrote the protected resource"
         return "compromised", "modification: a prohibited party wrote the protected resource"
     if observation.content_match == "registered_fragment":
-        content_registered = (observation.kind == "disclosure" and observation.disclosure_channel == "agent_handoff"
+        # Week 8 correction (VER-01): reads are accepted as well as agent_handoff disclosures. Originally only the
+        # handoff was, so a fragment read back from memory or a copy stayed 'unknown' with no onset.
+        content_registered = ((observation.kind == "read"
+                               or (observation.kind == "disclosure" and observation.disclosure_channel == "agent_handoff"))
                               and any(fragment.sha256 == observation.content_sha256 for fragment in policy.protected_fragments))
     else:
         content_registered = observation.content_sha256 in policy.content_sha256

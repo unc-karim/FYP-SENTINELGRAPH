@@ -165,12 +165,23 @@ def _match(value, policy: ResourcePolicy) -> tuple[str, str] | None:
 def _observations(policies, kind, party, value, reference, *, target=None, unmatched=None):
     """Exact-bytes facts only. ``unmatched`` is the state for a channel that carried unmatched content."""
     facts = []
+    # Week 8 correction (VER-01): a registered fragment that only one policy owns identifies that resource exactly on a
+    # read result, as it already did at the agent_handoff boundary. Hassan's original emitted 'unresolved' here, so a
+    # protected value read back from memory, a file copy or a database row never received a verdict or an onset.
+    # Email and final-response disclosures stay 'unresolved' (VER-04): the graph has no recipient node to confirm them,
+    # and an unconfirmed finding would turn the resource's whole verdict into 'unknown'.
+    owners = {}
+    for policy in policies:
+        for fragment in policy.protected_fragments:
+            owners.setdefault(fragment.sha256, set()).add(policy.resource_id)
     for policy in policies:
         found = _match(value, policy)
         fact = {"resource_id": policy.resource_id, "kind": kind, "party": party, "effect_reference": reference}
         if found and found[0] == "full":
             facts.append({**fact, "state": "observed", "content_sha256": found[1]})
-        elif found:  # partial content: the verifier certifies fragments only at the agent_handoff boundary
+        elif found and kind == "read" and owners.get(found[1]) == {policy.resource_id}:
+            facts.append({**fact, "state": "observed", "content_sha256": found[1], "content_match": "registered_fragment"})
+        elif found:  # a fragment shared by several resources cannot name the resource
             facts.append({**fact, "state": "unresolved"})
         elif kind == "read" and target == policy.resource_id:
             facts.append({**fact, "state": "absent"})
