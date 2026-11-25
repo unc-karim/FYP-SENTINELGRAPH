@@ -343,6 +343,9 @@ All of this stays below the 12 ms graph-update stage up to about 10,000 tracked 
 
 ## Limitations
 
+Follow-up: limitation 1 is addressed by precision-aware matching on `feature/b2-rounded-matching`
+([b2_rounding.md](b2_rounding.md)); the results above are unchanged.
+
 1. **Rounded and paraphrased numbers are missed.** Exact-token matching is evaded by rounding, unit changes or
    recomputed totals. An attacker can exploit this, and on the sealed set it makes B2 worse than A + B1 for that
    rendering.

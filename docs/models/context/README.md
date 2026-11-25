@@ -14,6 +14,7 @@ Hassan's verifier and labelling are used read-only and are unchanged by this wor
 | unseen phrasing | `feature/context-unseen-phrasing` (0d1dc0a) | held-out wording and names, frozen-weight evaluation | [unseen_phrasing.md](unseen_phrasing.md) |
 | A + B1 | `feature/context-lineage-binding` (3459168) | counterbalanced hard negatives (A), instruction binding (B1), fast deterministic FP32 GPU trainer (`fast-train/1`) | [lineage_binding.md](lineage_binding.md) |
 | B2 | `feature/context-content-lineage` (4e67e31) | content-level lineage (exact numeric matching), cost benchmarks, sealed evaluation | [content_lineage.md](content_lineage.md) |
+| B2 rounding fix (this branch, under review) | `feature/b2-rounded-matching` | precision-aware numeric matching, evidence-aware column study, sealed generalisation cohort | [b2_rounding.md](b2_rounding.md) |
 
 `feature/context-content-lineage` contains the frozen-embedding, unseen-phrasing and A + B1 branches linearly, so
 they arrive through it; the LLM-analysis and memory-summary branches carry cherry-picked copies of the shared layer.
