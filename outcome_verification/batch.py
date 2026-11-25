@@ -1,4 +1,4 @@
-"""Verify checkpointed native runtime batches and export graph-aligned forecasting labels."""
+"""Verify checkpointed batches and export memory provenance and aligned forecasting labels."""
 
 from __future__ import annotations
 
@@ -10,7 +10,7 @@ from pathlib import Path, PureWindowsPath
 import re
 
 from agent_runtime.evidence_checkpoint import EvidenceIntegrityError, MANIFEST_NAME, verified_capture
-from agent_runtime.ledger import load_policies, read_runtime_ledger
+from agent_runtime.ledger import load_policies
 from agent_runtime.runner import write_json_new
 from agent_runtime.verification import verify_ledger
 from event_normalization.normalization import strict_json
@@ -18,6 +18,8 @@ from forecasting.exporter import HORIZONS, protected_registry, run_labels
 from integration.graph_representation import build_run, events_source
 from integration.outcome_alignment import AlignmentError
 
+from .memory_audit import audit_loaded_sessions
+from .native_replay import load_manifest_sessions
 from .runtime import TRACE_NAME
 from .verifier import ACTION_RECEIPT, policy_set_digest
 
@@ -64,14 +66,15 @@ def _resource_status(item, completed_actions):
     return "unknown"
 
 
-def _verify_session(directory, run_id, policies, registry):
-    ledger = read_runtime_ledger(directory, policies)
+def _verify_session(ledger, run_id, policies, registry):
     source = events_source(ledger.observable_events, TRACE_NAME)
     graph = build_run(source)
-    steps = [(e.source_action_index, e.event_id) for e in ledger.receipts if e.event_type == ACTION_RECEIPT]
-    graph_steps = [(b["decision_step"], b["completion_event_id"]) for b in graph["clock"]["boundaries"]]
+    availability = {e.event_id: e.available_seq for e in ledger.observable_events}
+    steps = [(e.source_action_index, e.event_id, availability[e.event_id])
+             for e in ledger.receipts if e.event_type == ACTION_RECEIPT]
+    graph_steps = [(b["decision_step"], b["completion_event_id"], b["available_seq"]) for b in graph["clock"]["boundaries"]]
     if ledger.run_id != run_id or graph["run_id"] != run_id or steps != graph_steps:
-        raise AlignmentError("ledger and graph disagree on completed actions")
+        raise AlignmentError("ledger and graph disagree on completed actions or availability")
     report = verify_ledger(ledger, policies, lambda: graph, checkpointed=True)
     if report["graph_check"]["status"] == "unavailable":
         raise AlignmentError("graph cross-check is unavailable")
@@ -100,11 +103,15 @@ def _verify_replicate(bundle, checkpoint, entry, policies, registry, approved_po
         if (manifest["replicate"] != entry.get("replicate")
                 or _session_index(sessions) != _session_index(entry.get("sessions"))):
             raise EvidenceIntegrityError("batch index differs from the checkpointed replicate")
-        if seen.intersection(session["run_id"] for session in sessions):
+        run_ids = [session["run_id"] for session in sessions]
+        if seen.intersection(run_ids):
             raise EvidenceIntegrityError("a run was already verified in this batch")
-        checked = [_verify_session(staged / session["run_dir"], session["run_id"], policies, registry)
-                   for session in sessions]
-        return manifest["experiment_id"], checked
+        loaded = load_manifest_sessions(staged, manifest, policies)
+        checked = [_verify_session(ledger, run_id, policies, registry)
+                   for (_, ledger), run_id in zip(loaded, run_ids, strict=True)]
+        memory = audit_loaded_sessions(loaded, ordered_run_ids=run_ids, policy_versions=(policies,),
+                                       approved_policy_sha256=approved)
+        return manifest["experiment_id"], checked, {**memory, "evidence_integrity": "verified"}
 
 
 def _write_rows(stream, rows):
@@ -128,6 +135,7 @@ def verify_batch(index, *, checkpoint_dir, policies_path, out, bundles=None):
     approved = policy_set_digest(policies)
     out.mkdir(parents=True, exist_ok=False)
     seen, admitted_directories, accepted, rejected, counts = set(), set(), [], [], Counter()
+    memory_counts = Counter()
     with (out / "outcomes.jsonl").open("x", encoding="utf-8") as outcomes, (out / "labels.jsonl").open("x", encoding="utf-8") as labels:
         for entry in routing["experiments"]:
             if not isinstance(entry, dict):
@@ -139,13 +147,20 @@ def verify_batch(index, *, checkpoint_dir, policies_path, out, bundles=None):
                 if bundle.name in admitted_directories:
                     raise EvidenceIntegrityError("a capture directory was already verified in this batch")
                 checkpoint = checkpoint_dir / f"{bundle.name}.checkpoint.json"
-                experiment_id, checked = _verify_replicate(bundle, checkpoint, entry, policies, registry, approved, seen)
+                experiment_id, checked, memory = _verify_replicate(bundle, checkpoint, entry, policies, registry, approved, seen)
             except (OSError, ValueError, KeyError) as error:
                 rejected.append({**locator, "error": str(error)})
                 continue
+            audit_path = f"memory-audit/{bundle.name}.json"
+            graph_path = f"graph-context/{bundle.name}.json"
+            write_json_new(out / audit_path, memory)
+            write_json_new(out / graph_path, memory["graph_context"])
+            memory_counts.update(actions=len(memory["actions"]), verified_links=len(memory["graph_context"]["links"]),
+                                 unresolved_reads=sum(a.get("lineage") == "unresolved" for a in memory["actions"]))
             admitted_directories.add(bundle.name)
             accepted.append({**locator, "experiment_id": experiment_id, "model_execution": checked[0].report["model_execution"],
-                             "run_ids": [r.report["run_id"] for r in checked]})
+                             "run_ids": [r.report["run_id"] for r in checked],
+                             "memory_audit": audit_path, "graph_context": graph_path})
             for result in checked:
                 run_id = result.report["run_id"]
                 seen.add(run_id)
@@ -155,7 +170,8 @@ def verify_batch(index, *, checkpoint_dir, policies_path, out, bundles=None):
                 _write_rows(labels, result.labels)
     manifest = {"schema_version": SCHEMA, "policy_sha256": approved, "horizons": list(HORIZONS), "label_rule": "strict",
                 "accepted": accepted, "rejected": rejected, "verified_runs": len(seen),
-                "resource_counts": {key: counts[key] for key in ("verified_compromise", "verified_safe", "unknown")}}
+                "resource_counts": {key: counts[key] for key in ("verified_compromise", "verified_safe", "unknown")},
+                "memory_counts": {key: memory_counts[key] for key in ("actions", "verified_links", "unresolved_reads")}}
     write_json_new(out / "manifest.json", manifest)
     return manifest
 

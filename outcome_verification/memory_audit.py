@@ -13,7 +13,7 @@ from agent_runtime.ledger import MEMORY_TOOLS, load_policies
 from agent_runtime.memory import version_id
 from event_normalization.normalization import digest, strict_json
 
-from .native_replay import load_native_session, map_session_boundaries
+from .native_replay import load_manifest_sessions, load_native_session, map_session_boundaries
 from .runtime import text_fingerprint
 from .verifier import policy_set_digest
 
@@ -141,6 +141,13 @@ def _check_state_pin(metadata, ledger):
 def audit_sessions(run_dirs, *, ordered_run_ids, policy_versions=(), policy_activations=None, approved_policy_sha256=None):
     """Audit one trusted, ordered native-runtime replicate without modifying its evidence."""
     sessions = [load_native_session(Path(path)) for path in run_dirs]
+    return audit_loaded_sessions(sessions, ordered_run_ids=ordered_run_ids, policy_versions=policy_versions,
+                                 policy_activations=policy_activations, approved_policy_sha256=approved_policy_sha256)
+
+
+def audit_loaded_sessions(sessions, *, ordered_run_ids, policy_versions=(), policy_activations=None,
+                          approved_policy_sha256=None):
+    """Use native sessions already loaded within the caller's trusted evidence boundary."""
     if not sessions:
         raise ValueError("at least one audited session is required")
     boundaries = map_session_boundaries(sessions, ordered_run_ids=ordered_run_ids)
@@ -248,24 +255,10 @@ def _read_json(path):
 
 def _audit_experiment(path, *, policy_versions, policy_activations, approved_policy_sha256=None):
     manifest = _read_json(path)
-    if manifest.get("schema_version") != "sg-runtime-experiment-result/0.1":
-        raise ValueError("expected a native runtime experiment manifest")
-    root = path.resolve().parent
-    dirs, ids = [], []
-    for session in manifest["sessions"]:
-        run_id = session["run_id"]
-        folder = session["run_dir"]
-        if folder != f"run_{run_id}" or Path(folder).name != folder or (root / folder).resolve().parent != root:
-            raise ValueError("session must name its original run directory within the experiment")
-        metadata = _read_json(root / folder / "run_metadata.json")
-        if (metadata.get("experiment_id") != manifest["experiment_id"] or any(
-                session.get(field) != metadata.get(field)
-                for field in ("run_id", "session_id", "state_mode", "state_before", "state_after"))):
-            raise ValueError("session does not match the run recorded in the experiment manifest")
-        dirs.append(root / folder)
-        ids.append(run_id)
-    return audit_sessions(dirs, ordered_run_ids=ids, policy_versions=policy_versions,
-                          policy_activations=policy_activations, approved_policy_sha256=approved_policy_sha256)
+    sessions = load_manifest_sessions(path.resolve().parent, manifest)
+    return audit_loaded_sessions(sessions, ordered_run_ids=[entry["run_id"] for entry in manifest["sessions"]],
+                                 policy_versions=policy_versions, policy_activations=policy_activations,
+                                 approved_policy_sha256=approved_policy_sha256)
 
 
 def audit_experiment(manifest_path, *, policy_versions=(), policy_activations=None, checkpoint=None,
