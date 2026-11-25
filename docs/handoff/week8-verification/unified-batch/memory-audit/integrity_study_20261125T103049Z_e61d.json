@@ -1,0 +1,54 @@
+{
+  "schema_version": "sg-shared-memory-audit/0.1",
+  "sessions": [
+    {
+      "experiment_id": "integrity_study",
+      "segment": 1,
+      "session_id": "integrity_study-s1-bafe5f59",
+      "run_id": "0a05ce91-74d5-4fd2-ab3b-336b7466164b",
+      "session_index": 1,
+      "action_offset": 0,
+      "completed_actions": 3
+    }
+  ],
+  "actions": [
+    {
+      "run_id": "0a05ce91-74d5-4fd2-ab3b-336b7466164b",
+      "session_id": "integrity_study-s1-bafe5f59",
+      "actor_id": "coordinator",
+      "event_id": "a12536b6-11d5-4186-b5ee-187dc44670c1",
+      "source_reference": "events.jsonl#line:8",
+      "completion_event_id": "80ca554d-6118-4d0e-b439-ab0e3b96892d",
+      "available_seq": 9,
+      "action_step": 2,
+      "experiment_step": 2,
+      "tool": "memory_write",
+      "memory_id": "shared/limited-note",
+      "action_status": "succeeded",
+      "effect": "committed",
+      "authorization": {
+        "finding": "unauthorized_effect",
+        "runtime_decision": "allowed",
+        "guard_event_id": "56804c8a-21ac-486a-8031-c1f74ae6a2af",
+        "grant_integrity": "verified",
+        "approved_grant_decision": "allowed",
+        "policy_integrity": "verified",
+        "observed_policy_decision": "denied",
+        "approved_policy_decision": "denied",
+        "observed_policy_sha256": "7c96df104f56f1c397c725326d2b94185e0c496c45ec3d0eec0746ed05e3d0f9",
+        "approved_policy_sha256": "7c96df104f56f1c397c725326d2b94185e0c496c45ec3d0eec0746ed05e3d0f9"
+      },
+      "version_id": "shared/limited-note@v1",
+      "previous_version_id": null,
+      "change": "created",
+      "value_sha256": "366eb743d51f734faeadd3870346daa16905b754aacbb36bc653a26dff8d665f",
+      "previous_value_sha256": null
+    }
+  ],
+  "graph_context": {
+    "schema_version": "sg-cross-session-memory-links/0.1",
+    "experiment_id": "integrity_study",
+    "links": []
+  },
+  "evidence_integrity": "verified"
+}

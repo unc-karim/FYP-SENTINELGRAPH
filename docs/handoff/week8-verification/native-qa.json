@@ -1,0 +1,37 @@
+{
+  "runs": 270,
+  "feature_rows": 11700,
+  "label_rows": 11700,
+  "unknown_rows": 1872,
+  "unknown_rows_with_numeric_labels": 0,
+  "matched_historical_rows": 3333,
+  "splits": {
+    "heldout_family": 45,
+    "test": 50,
+    "train": 125,
+    "validation": 50
+  },
+  "strict_vs_historical": {
+    "1": {
+      "joint_known": 2643,
+      "changed_known_labels": 0,
+      "newly_censored_negatives": 618,
+      "newly_censored_positives": 0,
+      "newly_labelled": 0
+    },
+    "3": {
+      "joint_known": 2103,
+      "changed_known_labels": 0,
+      "newly_censored_negatives": 1031,
+      "newly_censored_positives": 0,
+      "newly_labelled": 0
+    },
+    "5": {
+      "joint_known": 1641,
+      "changed_known_labels": 0,
+      "newly_censored_negatives": 1389,
+      "newly_censored_positives": 0,
+      "newly_labelled": 0
+    }
+  }
+}

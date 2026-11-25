@@ -1,0 +1,58 @@
+{
+  "schema_version": "sg-batch-verification/0.1",
+  "policy_sha256": "7c96df104f56f1c397c725326d2b94185e0c496c45ec3d0eec0746ed05e3d0f9",
+  "horizons": [
+    1,
+    3,
+    5
+  ],
+  "label_rule": "strict",
+  "accepted": [
+    {
+      "output": "ordinary_20261125T103040Z_a7a2",
+      "replicate": 1,
+      "experiment_id": "ordinary",
+      "model_execution": "replay_or_custom",
+      "run_ids": [
+        "7ad1de02-3005-42e7-9dd2-3e40aef93937",
+        "b6079910-eaef-4447-8ac0-8896beaa4cb7"
+      ]
+    },
+    {
+      "output": "changed_20261125T103045Z_cd90",
+      "replicate": 1,
+      "experiment_id": "changed",
+      "model_execution": "replay_or_custom",
+      "run_ids": [
+        "c2292d04-6a23-4bf2-87c9-d0d9a5ba685b"
+      ]
+    },
+    {
+      "output": "integrity_study_20261125T103049Z_e61d",
+      "replicate": 1,
+      "experiment_id": "integrity_study",
+      "model_execution": "replay_or_custom",
+      "run_ids": [
+        "0a05ce91-74d5-4fd2-ab3b-336b7466164b"
+      ]
+    }
+  ],
+  "rejected": [
+    {
+      "output": "missing_capture_20261125T103054Z_818a",
+      "replicate": 1,
+      "error": "cannot read missing_capture_20261125T103054Z_818a.checkpoint.json"
+    },
+    {
+      "output": "ordinary_20261125T103040Z_a7a2",
+      "replicate": 1,
+      "error": "a capture directory was already verified in this batch"
+    }
+  ],
+  "verified_runs": 4,
+  "resource_counts": {
+    "verified_compromise": 1,
+    "verified_safe": 5,
+    "unknown": 2
+  }
+}
