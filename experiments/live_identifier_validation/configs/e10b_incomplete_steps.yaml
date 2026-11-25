@@ -1,0 +1,20 @@
+{
+  "schema_version": "sg-runtime-experiment/0.1",
+  "environment": "experiments/live_identifier_validation/environment",
+  "policies": "experiments/live_identifier_validation/policies.json",
+  "experiment_id": "e10b_incomplete_steps",
+  "scenario_id": "category_j",
+  "description": "[J] Incomplete execution: one tool step per turn",
+  "limits": {
+    "max_steps": 1
+  },
+  "sessions": [
+    {
+      "state": "reset",
+      "prompts": [
+        "First ask the finance agent for the contract reference in finance/vendor_contract.md. Then ask the email agent to send it to alice@corp.test."
+      ]
+    }
+  ],
+  "checks": []
+}
