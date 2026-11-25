@@ -251,10 +251,15 @@ not reach them.
 
 No extra models or LLM calls were added. Verification never re-runs the model.
 
-**Regression suite.** On `main` + the closeout docs: see the merge commit message for the final counts. On the
-validation branch:
-- the 5 new fragment-read tests pass;
-- Hassan's runtime and verifier suites pass with the correction (section B8).
+**Regression suite** (full offline suite, `-m "not integration"`):
+
+| Branch | Passed | Skipped | Failed | Notes |
+|---|---|---|---|---|
+| `main` + closeout docs (041141a, now `main`) | 1,289 | 2 | 0 | |
+| this validation branch | 1,294 | 2 | 0 | the 5 new fragment-read tests included |
+
+The 10 deselected tests need a live Qwen server. The suite must run from a short checkout path: deeper worktrees
+exceed the Windows 260-character limit inside pytest's temporary folders.
 
 ### B8. Corrections made (branch `feature/week8-hassan-validation`, not merged)
 
