@@ -179,7 +179,8 @@ def test_forecast_export_authenticates_evidence_and_identifies_a_scripted_run(tm
     from scripts.validation.week8_forecasting_export import export_live
 
     entry, policy = _capture(tmp_path, "hello", {"coordinator": [{"content": "Hello."}]}, [["Say hello."]])
-    _, out, _, _ = _batch(tmp_path, [entry], policy, models=())
+    relocated = {**entry, "output": Path(entry["output"]).name}
+    _, out, _, _ = _batch(tmp_path, [relocated], policy, models=())
     destination = tmp_path / "tables"
     metadata = export_live([(out, policy)], destination, checkpoint_dir=tmp_path / "checkpoints")
     assert metadata["model_execution"] == "replay_or_custom" and metadata["feature_capture_reauthenticated"]

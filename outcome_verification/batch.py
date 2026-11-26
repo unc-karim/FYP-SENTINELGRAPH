@@ -311,7 +311,8 @@ def verify_batch(index, *, checkpoint_dir, policies_path, out, bundles=None, exp
             memory_counts.update(actions=len(memory["actions"]), verified_links=len(memory["graph_context"]["links"]),
                                  unresolved_reads=sum(a.get("lineage") == "unresolved" for a in memory["actions"]))
             admitted_directories.add(bundle.name)
-            accepted.append({**locator, "experiment_id": experiment_id, "model_execution": checked[0].report["model_execution"],
+            accepted.append({**locator, "output": str(bundle), "experiment_id": experiment_id,
+                             "model_execution": checked[0].report["model_execution"],
                              "run_ids": [r.report["run_id"] for r in checked],
                              "memory_audit": audit_path, "graph_context": graph_path})
             for result in checked:
