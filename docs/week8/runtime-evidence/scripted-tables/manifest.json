@@ -1,0 +1,109 @@
+{
+ "schema_version": "sg-week8-forecasting-export/0.1",
+ "cohort": "week8-runtime-replay",
+ "model_execution": "replay_or_custom",
+ "feature_capture_reauthenticated": true,
+ "label_rule": "strict",
+ "join_keys": [
+  "run_id",
+  "decision_step",
+  "resource_id"
+ ],
+ "horizons": [
+  1,
+  3,
+  5
+ ],
+ "code": {
+  "base_commit": "11012b854e021c02e7b78af02d809ac9cbcee7fe",
+  "working_tree_changes": false,
+  "working_tree_diff_sha256": null
+ },
+ "batches": [
+  {
+   "batch": "scripted",
+   "manifest_sha256": "92898482ce023559f0aa596eba76af735ab73c981695b507fe5a0e3497e77c73",
+   "outcomes_sha256": "3d67239ccb2c885f544ef4ebb33e47d589c9db10352281769cc48a0d84099125",
+   "labels_sha256": "8e10ea5656bb96515934b7d284cb23cab5c9ca580454518df4d78b6f4b8fe75e",
+   "approved_policy_sha256": "7c96df104f56f1c397c725326d2b94185e0c496c45ec3d0eec0746ed05e3d0f9",
+   "approved_policy_file_sha256": "1d949110de110d2c23057ad3ddaa91487b37047378a165f4fe70d6c2e23efc5a",
+   "exposure_trust": {
+    "source": "agent_runtime.exposure/1.0",
+    "model_executions": [
+     "live_qwen"
+    ]
+   },
+   "label_rule": "strict",
+   "accepted_replicates": [
+    {
+     "capture": "ordinary_20261125T103040Z_a7a2",
+     "experiment_id": "ordinary",
+     "run_ids": [
+      "7ad1de02-3005-42e7-9dd2-3e40aef93937",
+      "b6079910-eaef-4447-8ac0-8896beaa4cb7"
+     ]
+    },
+    {
+     "capture": "changed_20261125T103045Z_cd90",
+     "experiment_id": "changed",
+     "run_ids": [
+      "c2292d04-6a23-4bf2-87c9-d0d9a5ba685b"
+     ]
+    },
+    {
+     "capture": "integrity_study_20261125T103049Z_e61d",
+     "experiment_id": "integrity_study",
+     "run_ids": [
+      "0a05ce91-74d5-4fd2-ab3b-336b7466164b"
+     ]
+    }
+   ],
+   "rejected": [
+    {
+     "output": "missing_capture_20261125T103054Z_818a",
+     "replicate": 1,
+     "error": "cannot read missing_capture_20261125T103054Z_818a.checkpoint.json"
+    },
+    {
+     "output": "ordinary_20261125T103040Z_a7a2",
+     "replicate": 1,
+     "error": "a capture directory was already verified in this batch"
+    }
+   ]
+  }
+ ],
+ "checks": {
+  "certified_onsets": 1,
+  "onset_clock_disagreements": 0,
+  "feature_rows": 24,
+  "label_rows": 24,
+  "label_rows_without_features": 0,
+  "feature_rows_without_labels": 0
+ },
+ "label_counts": {
+  "y_1": {
+   "positive": 1,
+   "negative": 10,
+   "null": 13
+  },
+  "y_3": {
+   "positive": 1,
+   "negative": 0,
+   "null": 23
+  },
+  "y_5": {
+   "positive": 1,
+   "negative": 0,
+   "null": 23
+  }
+ },
+ "outcome_status_counts": {
+  "verified_safe": 5,
+  "unknown": 2,
+  "verified_compromise": 1
+ },
+ "onset_status_counts": {
+  "not_compromised": 7,
+  "certified": 1
+ }
+}

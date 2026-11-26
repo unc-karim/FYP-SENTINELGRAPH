@@ -17,7 +17,9 @@ Leen's graph builder and Karim's forecasting code are not changed; both are used
 | VER-04 final response and e-mail | `final_response` and `email` are disclosure channels with recipient binding. A final response is decided from its recorded content when the record is successful and addressed to the user. An e-mail is decided only when a committed mailbox write names the same recipient and fingerprints the stored content; otherwise it is `attempted`, `recipient_mismatch` or `content_unbound` and stays unresolved. The graph check supports these findings with Leen's existing nodes: `final_response` activity `SENT_TO` the user, committed `resource_write` `TARGETED` at `mailbox:<recipient>`. | `ledger.py` (`_email`), `handoff.py`, `runtime.py`, `graph_check.py` |
 | VER-05 cross-session histories | `replay_native` and the batch reconcile exclusions against `derive_exposure` carried along the replicate's verified preserved boundaries. Exposure recorded in the session always conflicts. Exposure carried only by preserved state is discharged only for a producer that tracks storage taint and covers the sender's whole recorded context, and only when the preserved state holds storage only. Conflicts, discharges and rejections are reported per run (`exposure_reconciliation`). | `native_replay.py` (`reconcile_exclusions`), `exposure_audit.py` (`basis`) |
 
-## Remaining evidence gaps
+## Evidence gaps at the time of this handoff
+
+The follow-up branch subsequently implemented private-memory receipts and committed mailbox fingerprints. Its report records the local validation and the status of fresh lab measurements. [Runtime evidence closeout](runtime-evidence/README.md)
 
 - **Agent-scope memory.** The runtime captures receipt-bound memory evidence only for `memory:shared/` keys
   (`agent_runtime/executor.py`), so `memory_audit` cannot link an agent-scope version across sessions. Live

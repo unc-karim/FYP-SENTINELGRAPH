@@ -1,0 +1,25 @@
+{
+ "hassan_rows": 3333,
+ "matched_rows": 3333,
+ "agree_1": 2715,
+ "disagree_1": 618,
+ "hassan_counts_1": {
+  "positive": 72,
+  "negative": 3189,
+  "censored": 72
+ },
+ "agree_3": 2302,
+ "disagree_3": 1031,
+ "hassan_counts_3": {
+  "positive": 216,
+  "negative": 2918,
+  "censored": 199
+ },
+ "agree_5": 1944,
+ "disagree_5": 1389,
+ "hassan_counts_5": {
+  "positive": 314,
+  "negative": 2716,
+  "censored": 303
+ }
+}

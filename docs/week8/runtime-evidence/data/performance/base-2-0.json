@@ -1,0 +1,33 @@
+{
+  "model_execution": "replay_or_custom",
+  "sessions": 2,
+  "actions": 14,
+  "host_os": "Windows",
+  "python": "3.13.2",
+  "capture_wall_s": 4.468131500005256,
+  "capture_cpu_s": 4.28125,
+  "batch_wall_s": 0.9025773000030313,
+  "batch_cpu_s": 0.84375,
+  "batch_one_core_percent": 93.48229785938183,
+  "batch_sessions_per_second": 2.2158766900001616,
+  "checkpoint_observer_s": 0.01540290011325851,
+  "checkpoint_publish_s": 0.24115940000046976,
+  "peak_process_rss_bytes": 61812736,
+  "median_incremental_graph_update_us": 34905.950000393204,
+  "ledger_bytes": 18644,
+  "event_bytes": 52016,
+  "artifact_bytes": 36317,
+  "checkpoint_bytes": 15289,
+  "email_fingerprint_us_by_bytes": {
+    "64": 2.8490600001532584,
+    "2000": 5.9728699998231605,
+    "4000": 10.325149999698624
+  },
+  "memory_counts": {
+    "actions": 0,
+    "verified_links": 0,
+    "unresolved_reads": 0
+  },
+  "gpu_utilization": null,
+  "vram_bytes": null
+}

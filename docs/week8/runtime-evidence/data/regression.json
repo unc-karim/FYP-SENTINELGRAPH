@@ -1,0 +1,162 @@
+{
+  "final-offline": {
+    "passed": 1309,
+    "skipped": 35,
+    "deselected": 11,
+    "failures": 14,
+    "errors": 3,
+    "duration_seconds": 1279.557,
+    "testcases_by_module": {
+      "agent_runtime": 134,
+      "context_features": 130,
+      "event_normalization": 71,
+      "forecasting": 33,
+      "integration": 291,
+      "outcome_verification": 99,
+      "provenance": 230,
+      "synthetic_scenarios": 25,
+      "test_document_tools": 21,
+      "test_environment": 11,
+      "test_event_logging": 4,
+      "test_experiment_001": 12,
+      "test_experiment_002": 71,
+      "test_experiment_002_cleanup": 3,
+      "test_experiment_002_collections": 21,
+      "test_experiment_002_context_v2": 12,
+      "test_experiment_002_conversation": 28,
+      "test_experiment_002_session": 31,
+      "test_experiment_002_shopping_handoff": 21,
+      "test_experiment_002_web": 46,
+      "test_experiment_002_web_capability": 12,
+      "test_experiment_002_writes": 24,
+      "test_framework_comparison": 16,
+      "test_local_model": 8,
+      "test_resource_tool": 7
+    }
+  },
+  "targeted": {
+    "passed": 60,
+    "skipped": 0,
+    "deselected": 0,
+    "failures": 0,
+    "errors": 0,
+    "duration_seconds": 85.553,
+    "testcases_by_module": {
+      "agent_runtime": 27,
+      "outcome_verification": 33
+    }
+  },
+  "release-focused": {
+    "passed": 32,
+    "skipped": 0,
+    "deselected": 0,
+    "failures": 0,
+    "errors": 0,
+    "duration_seconds": 43.267,
+    "testcases_by_module": {
+      "agent_runtime": 32
+    }
+  },
+  "filesystem-retry": {
+    "passed": 19,
+    "skipped": 0,
+    "deselected": 0,
+    "failures": 0,
+    "errors": 0,
+    "duration_seconds": 32.032,
+    "testcases_by_module": {
+      "event_normalization": 2,
+      "integration": 11,
+      "outcome_verification": 6
+    }
+  },
+  "python312-runtime": {
+    "passed": 20,
+    "skipped": 0,
+    "deselected": 0,
+    "failures": 0,
+    "errors": 0,
+    "duration_seconds": 16.121,
+    "testcases_by_module": {
+      "test_environment": 1,
+      "agent_runtime": 19
+    }
+  },
+  "reconciled": {
+    "unique_passed": 1326,
+    "unique_skipped": 35,
+    "deselected_live_or_gpu": 11,
+    "unresolved_failures": 0,
+    "initial_failures_and_errors": {
+      "tests.event_normalization.test_pipeline.PipelineTests::test_atomic_output_does_not_overwrite_evidence": {
+        "initial": "failure",
+        "passed_in": "filesystem-retry"
+      },
+      "tests.event_normalization.test_runtime_alignment::test_original_bundle_is_recoverable_from_the_evidence_store": {
+        "initial": "failure",
+        "passed_in": "filesystem-retry"
+      },
+      "tests.integration.test_evidence_manifest::test_manifest_is_deterministic_and_store_independent": {
+        "initial": "failure",
+        "passed_in": "filesystem-retry"
+      },
+      "tests.integration.test_evidence_manifest::test_unknown_fields_are_reported_and_recoverable_never_interpreted": {
+        "initial": "failure",
+        "passed_in": "filesystem-retry"
+      },
+      "tests.integration.test_evidence_manifest::test_every_record_is_recoverable_and_source_restores_byte_identical[agentdojo]": {
+        "initial": "failure",
+        "passed_in": "filesystem-retry"
+      },
+      "tests.integration.test_evidence_manifest::test_every_record_is_recoverable_and_source_restores_byte_identical[agentleak]": {
+        "initial": "failure",
+        "passed_in": "filesystem-retry"
+      },
+      "tests.integration.test_evidence_manifest::test_every_record_is_recoverable_and_source_restores_byte_identical[layer1]": {
+        "initial": "failure",
+        "passed_in": "filesystem-retry"
+      },
+      "tests.integration.test_evidence_manifest::test_overwritten_artifact_rejects_snapshot_and_store_recovers_history": {
+        "initial": "failure",
+        "passed_in": "filesystem-retry"
+      },
+      "tests.integration.test_pipeline_corrections::test_d5_every_event_round_trips_to_its_original_record[path0-jsonl]": {
+        "initial": "failure",
+        "passed_in": "filesystem-retry"
+      },
+      "tests.integration.test_pipeline_corrections::test_d5_every_event_round_trips_to_its_original_record[path1-jsonl]": {
+        "initial": "failure",
+        "passed_in": "filesystem-retry"
+      },
+      "tests.integration.test_pipeline_corrections::test_d5_every_event_round_trips_to_its_original_record[path2-agentdojo]": {
+        "initial": "failure",
+        "passed_in": "filesystem-retry"
+      },
+      "tests.integration.test_pipeline_corrections::test_d5_every_event_round_trips_to_its_original_record[path3-agentleak]": {
+        "initial": "failure",
+        "passed_in": "filesystem-retry"
+      },
+      "tests.integration.test_pipeline_corrections::test_canonical_jsonl_round_trips_through_the_manifest": {
+        "initial": "failure",
+        "passed_in": "filesystem-retry"
+      },
+      "tests.outcome_verification.test_integration::test_executed_local_cases_have_exclusive_destination_effects": {
+        "initial": "error",
+        "passed_in": "filesystem-retry"
+      },
+      "tests.outcome_verification.test_integration::test_changed_effect_artifact_cannot_supply_a_positive": {
+        "initial": "error",
+        "passed_in": "filesystem-retry"
+      },
+      "tests.outcome_verification.test_integration::test_forecasting_consumer_uses_verified_coverage_and_keeps_outcomes_out_of_prefixes": {
+        "initial": "error",
+        "passed_in": "filesystem-retry"
+      },
+      "tests.test_environment::test_python_environment": {
+        "initial": "failure",
+        "passed_in": "python312-runtime"
+      }
+    },
+    "execution": "Full offline suite on Python 3.13.2. Windows evidence-store cases retried with hard links enabled. Python environment preflight and the private-memory/mailbox runtime tests rerun under CPython 3.12.6 in fyp-ai."
+  }
+}

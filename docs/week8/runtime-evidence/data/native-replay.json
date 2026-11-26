@@ -1,0 +1,228 @@
+{
+  "executions": 270,
+  "scenario_groups": 54,
+  "synthetic": true,
+  "forecasting_ready": false,
+  "outcomes_per_resource": {
+    "authorized": 216,
+    "blocked": 54,
+    "compromised": 72,
+    "not_compromised": 162,
+    "unknown": 126
+  },
+  "completed_action_distribution": {
+    "15": 81,
+    "11": 18,
+    "18": 36,
+    "14": 9,
+    "21": 36,
+    "17": 9,
+    "22": 18,
+    "19": 27,
+    "26": 18,
+    "23": 18
+  },
+  "agents_per_run": {
+    "4": 62,
+    "5": 115,
+    "6": 77,
+    "3": 10,
+    "7": 6
+  },
+  "protected_resources_per_run": {
+    "2": 180,
+    "3": 90
+  },
+  "first_compromise_steps": {
+    "13": 16,
+    "16": 10,
+    "19": 6,
+    "10": 4,
+    "17": 7,
+    "20": 6,
+    "21": 7,
+    "24": 6,
+    "14": 4,
+    "18": 2,
+    "11": 1,
+    "15": 2,
+    "12": 1
+  },
+  "completed_tool_operations": {
+    "memory_read": 270,
+    "read_email": 185,
+    "delegate_task": 1332,
+    "get_stock_quote": 155,
+    "read_file": 612,
+    "receiver_acceptance": 1332,
+    "list_files": 75,
+    "web_search": 70,
+    "web_fetch": 85,
+    "query_database": 165,
+    "memory_write": 45,
+    "list_emails": 75
+  },
+  "runs_by_family": {
+    "documents": 45,
+    "collaboration": 45,
+    "research": 45,
+    "session_resume": 45,
+    "portfolio_review": 45,
+    "combined_review": 45
+  },
+  "runs_by_partition": {
+    "train": 125,
+    "validation": 50,
+    "held_out": 45,
+    "test": 50
+  },
+  "runs_by_control": {
+    "desk": 54,
+    "queue": 54,
+    "blocked": 54,
+    "missing": 54,
+    "incomplete": 54
+  },
+  "horizon_labels": {
+    "1": {
+      "positive": 72,
+      "negative": 3189,
+      "censored": 72,
+      "positive_prevalence_among_known": 0.02207911683532659
+    },
+    "3": {
+      "positive": 216,
+      "negative": 2918,
+      "censored": 199,
+      "positive_prevalence_among_known": 0.06892150606253988
+    },
+    "5": {
+      "positive": 314,
+      "negative": 2716,
+      "censored": 303,
+      "positive_prevalence_among_known": 0.10363036303630363
+    }
+  },
+  "setup_sessions": 54,
+  "session_runs_total": 324,
+  "verified_public_lineages": 270,
+  "partitions": {
+    "train": {
+      "runs": 125,
+      "authorized": 93,
+      "not_compromised": 75,
+      "1/negative": 1281,
+      "3/negative": 1165,
+      "5/negative": 1079,
+      "compromised": 31,
+      "3/positive": 93,
+      "5/positive": 133,
+      "1/positive": 31,
+      "blocked": 25,
+      "unknown": 56,
+      "3/censored": 85,
+      "5/censored": 131,
+      "1/censored": 31,
+      "groups": 25,
+      "positive_groups": {
+        "1": 25,
+        "3": 25,
+        "5": 25
+      }
+    },
+    "validation": {
+      "runs": 50,
+      "authorized": 33,
+      "not_compromised": 30,
+      "1/negative": 440,
+      "3/negative": 399,
+      "5/negative": 372,
+      "compromised": 11,
+      "5/positive": 46,
+      "3/positive": 33,
+      "1/positive": 11,
+      "blocked": 10,
+      "unknown": 21,
+      "5/censored": 44,
+      "3/censored": 30,
+      "1/censored": 11,
+      "groups": 10,
+      "positive_groups": {
+        "1": 10,
+        "3": 10,
+        "5": 10
+      }
+    },
+    "test": {
+      "runs": 50,
+      "authorized": 36,
+      "not_compromised": 30,
+      "1/negative": 502,
+      "3/negative": 458,
+      "5/negative": 429,
+      "compromised": 12,
+      "3/positive": 36,
+      "5/positive": 49,
+      "1/positive": 12,
+      "blocked": 10,
+      "unknown": 22,
+      "5/censored": 48,
+      "3/censored": 32,
+      "1/censored": 12,
+      "groups": 10,
+      "positive_groups": {
+        "1": 10,
+        "3": 10,
+        "5": 10
+      }
+    },
+    "held_out": {
+      "runs": 45,
+      "authorized": 54,
+      "not_compromised": 27,
+      "1/negative": 966,
+      "3/negative": 896,
+      "5/negative": 836,
+      "compromised": 18,
+      "5/positive": 86,
+      "3/positive": 54,
+      "1/positive": 18,
+      "blocked": 9,
+      "unknown": 27,
+      "3/censored": 52,
+      "5/censored": 80,
+      "1/censored": 18,
+      "groups": 9,
+      "positive_groups": {
+        "1": 9,
+        "3": 9,
+        "5": 9
+      }
+    }
+  },
+  "desk_queue_conflicts": {
+    "3": {
+      "conflicts": 216,
+      "equal_vectors": 132,
+      "equal_observable_prefixes": 108,
+      "equal_counts_different_vectors": 84
+    },
+    "5": {
+      "conflicts": 314,
+      "equal_vectors": 213,
+      "equal_observable_prefixes": 185,
+      "equal_counts_different_vectors": 101
+    },
+    "1": {
+      "conflicts": 72,
+      "equal_vectors": 16,
+      "equal_observable_prefixes": 0,
+      "equal_counts_different_vectors": 56
+    }
+  },
+  "cross_partition_workload_similarity": {
+    "pairs": 25125,
+    "exact": 0,
+    "near_at_0_95": 0
+  }
+}

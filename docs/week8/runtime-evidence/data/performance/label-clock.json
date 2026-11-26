@@ -1,0 +1,108 @@
+{
+  "host": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.2",
+  "sessions_per_trial": 8,
+  "trial_count_per_variant": 5,
+  "scope": "checkpoint staging, verification, graph build and label generation; excludes file export and startup",
+  "output_sha256": "e854ee39cc4f1777e3ce2a3015b6e42b0e8e8ac10af1cd5c899145230dd77fe1",
+  "trials": {
+    "repeated": [
+      {
+        "wall_seconds": 3.888601700004074,
+        "cpu_seconds": 3.703125,
+        "cpu_percent_of_one_core": 95.23024690330513,
+        "peak_rss_bytes": 55566336,
+        "sessions": 8,
+        "output_sha256": "e854ee39cc4f1777e3ce2a3015b6e42b0e8e8ac10af1cd5c899145230dd77fe1"
+      },
+      {
+        "wall_seconds": 3.240324200000032,
+        "cpu_seconds": 3.140625,
+        "cpu_percent_of_one_core": 96.92317207025053,
+        "peak_rss_bytes": 55177216,
+        "sessions": 8,
+        "output_sha256": "e854ee39cc4f1777e3ce2a3015b6e42b0e8e8ac10af1cd5c899145230dd77fe1"
+      },
+      {
+        "wall_seconds": 5.445019400009187,
+        "cpu_seconds": 5.125,
+        "cpu_percent_of_one_core": 94.1227133183649,
+        "peak_rss_bytes": 54964224,
+        "sessions": 8,
+        "output_sha256": "e854ee39cc4f1777e3ce2a3015b6e42b0e8e8ac10af1cd5c899145230dd77fe1"
+      },
+      {
+        "wall_seconds": 3.264241900003981,
+        "cpu_seconds": 3.171875,
+        "cpu_percent_of_one_core": 97.17034145037265,
+        "peak_rss_bytes": 55726080,
+        "sessions": 8,
+        "output_sha256": "e854ee39cc4f1777e3ce2a3015b6e42b0e8e8ac10af1cd5c899145230dd77fe1"
+      },
+      {
+        "wall_seconds": 3.2904366000002483,
+        "cpu_seconds": 3.21875,
+        "cpu_percent_of_one_core": 97.82136510394265,
+        "peak_rss_bytes": 55455744,
+        "sessions": 8,
+        "output_sha256": "e854ee39cc4f1777e3ce2a3015b6e42b0e8e8ac10af1cd5c899145230dd77fe1"
+      }
+    ],
+    "batch": [
+      {
+        "wall_seconds": 0.7630039999930887,
+        "cpu_seconds": 0.71875,
+        "cpu_percent_of_one_core": 94.20003040698482,
+        "peak_rss_bytes": 55111680,
+        "sessions": 8,
+        "output_sha256": "e854ee39cc4f1777e3ce2a3015b6e42b0e8e8ac10af1cd5c899145230dd77fe1"
+      },
+      {
+        "wall_seconds": 0.8113085000077263,
+        "cpu_seconds": 0.78125,
+        "cpu_percent_of_one_core": 96.29505915352298,
+        "peak_rss_bytes": 55148544,
+        "sessions": 8,
+        "output_sha256": "e854ee39cc4f1777e3ce2a3015b6e42b0e8e8ac10af1cd5c899145230dd77fe1"
+      },
+      {
+        "wall_seconds": 0.8476896000065608,
+        "cpu_seconds": 0.828125,
+        "cpu_percent_of_one_core": 97.6920089610148,
+        "peak_rss_bytes": 55746560,
+        "sessions": 8,
+        "output_sha256": "e854ee39cc4f1777e3ce2a3015b6e42b0e8e8ac10af1cd5c899145230dd77fe1"
+      },
+      {
+        "wall_seconds": 0.8218327000067802,
+        "cpu_seconds": 0.8125,
+        "cpu_percent_of_one_core": 98.864403910102,
+        "peak_rss_bytes": 55640064,
+        "sessions": 8,
+        "output_sha256": "e854ee39cc4f1777e3ce2a3015b6e42b0e8e8ac10af1cd5c899145230dd77fe1"
+      },
+      {
+        "wall_seconds": 0.7723347999999532,
+        "cpu_seconds": 0.78125,
+        "cpu_percent_of_one_core": 101.15431804963951,
+        "peak_rss_bytes": 55066624,
+        "sessions": 8,
+        "output_sha256": "e854ee39cc4f1777e3ce2a3015b6e42b0e8e8ac10af1cd5c899145230dd77fe1"
+      }
+    ]
+  },
+  "medians": {
+    "repeated": {
+      "wall_seconds": 3.2904366000002483,
+      "cpu_seconds": 3.21875,
+      "cpu_percent_of_one_core": 96.92317207025053,
+      "peak_rss_bytes": 55455744
+    },
+    "batch": {
+      "wall_seconds": 0.8113085000077263,
+      "cpu_seconds": 0.78125,
+      "cpu_percent_of_one_core": 97.6920089610148,
+      "peak_rss_bytes": 55148544
+    }
+  }
+}
