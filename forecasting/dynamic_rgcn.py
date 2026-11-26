@@ -18,6 +18,9 @@ Variants:
 - L2-flow            2 layers + flow marks (does marking remove the need for depth?)
 - L4-flow-static     L4-flow + static (does the static block still add anything once the graph has the marks?)
 - L4-flow-pool-static
+- *-b1, *-b1b2r      the variant above plus Youssef's context columns (``forecasting.context_inputs``) in the readout:
+                     B1 binding (permitted evidence) and, as a separately labelled ablation, B2R content lineage
+                     (restricted payloads, under development). Each is also bootstrapped against its parent (``PARENT``).
 
 Each graph is replicated once per target resource in a batch (at most 3 per step), because the marks differ per
 target. Outputs go to ``.runtime/forecasting/dynamic/<cohort>/<variant>/<encoding>/`` only.
@@ -58,7 +61,15 @@ VARIANTS = {
     'L2-flow': dict(layers=2, flow=True),
     'L4-flow-static': dict(layers=4, flow=True, static=True),
     'L4-flow-pool-static': dict(layers=4, flow=True, flow_pool=True, static=True),
+    # Youssef's context (forecasting.context_inputs) as an extra readout block; each is bootstrapped against its parent.
+    'L4-static-b1': dict(layers=4, static=True, context=('b1',)),
+    'L4-flow-b1': dict(layers=4, flow=True, context=('b1',)),
+    'L4-flow-pool-static-b1': dict(layers=4, flow=True, flow_pool=True, static=True, context=('b1',)),
+    'L4-flow-pool-static-b1b2r': dict(layers=4, flow=True, flow_pool=True, static=True, context=('b1', 'b2r')),
 }
+# The same variant without the context block: the contrast that measures what the context adds.
+PARENT = {'L4-static-b1': 'L4-static', 'L4-flow-b1': 'L4-flow', 'L4-flow-pool-static-b1': 'L4-flow-pool-static',
+          'L4-flow-pool-static-b1b2r': 'L4-flow-pool-static-b1'}
 
 
 def build_model_class(torch, layers=4, flow=False, flow_pool=False, static_dim=0, hidden=32, residual=True):
@@ -179,6 +190,13 @@ def run_variant(name, cohort, seeds=SEEDS, threads=4, smoke=False, allow_dirty=F
     cache = load_cache(cohort)
     config = dict(VARIANTS[name])
     static = static_matrix(frame) if config.pop('static', False) else None
+    blocks = config.pop('context', ())
+    context = None
+    if blocks:  # appended after the static block (or alone), through the same readout input
+        from forecasting import context_inputs
+        ctx = context_inputs.context_matrix(frame, cohort, blocks, SAMPLES[cohort])
+        static = ctx if static is None else np.concatenate([static, ctx], 1)
+        context = context_inputs.provenance(cohort, blocks)
     if static is not None:
         config['static_dim'] = static.shape[1]
     flow = config.get('flow', False)
@@ -206,7 +224,8 @@ def run_variant(name, cohort, seeds=SEEDS, threads=4, smoke=False, allow_dirty=F
         metrics.to_csv(out / f'metrics_seed{seed}.csv', index=False)
         (out / f'summary_seed{seed}.json').write_text(json.dumps(
             dict(info, variant=name, config=VARIANTS[name], seed=seed, wall_seconds=seconds, threads=threads,
-                 cohort=cohort, epochs=epochs, device=device, **code), default=float, indent=1))
+                 cohort=cohort, epochs=epochs, device=device, **code, **(dict(context=context) if context else {})),
+            default=float, indent=1))
         line = lambda part: ' / '.join(f'{a:.3f}' for a in metrics.query(
             "partition == @part and scores == 'projected'").sort_values('horizon').ap)
         print(f'{name} seed {seed}: {seconds:.0f}s, params {info["parameters"]}, val AP {line("validation")} '
@@ -254,7 +273,7 @@ def compare(cohort, device='cpu', epochs=None):
     preds['XGBoost B-full'] = static_reference(cohort)
     boot = []
     for name in preds:
-        for ref in ('L4-static', 'XGBoost B-full'):
+        for ref in ('L4-static', 'XGBoost B-full') + ((PARENT[name],) if PARENT.get(name) not in (None, 'L4-static') else ()):
             if name == ref or ref not in preds:
                 continue
             for part in [p for p in parts if p != 'validation']:
