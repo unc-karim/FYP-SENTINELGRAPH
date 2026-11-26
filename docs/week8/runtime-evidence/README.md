@@ -2,6 +2,8 @@
 
 The runtime now supplies two pieces of evidence that were missing in the lab captures. A private-memory read can be tied to the exact version its owner received. An internal email can be tied to the subject and body SQLite committed. The implementation and the historical dataset were validated locally. The lab has yet to record a fresh Qwen execution using these receipts.
 
+The presentation brief includes suggested speaking points, the concrete storage examples, complete metric tables and answers to likely questions for the 27 November meeting. [Presentation brief](PRESENTATION.md)
+
 ## What changed
 
 | Evidence | Failure in the reviewed handoff | Implementation on this branch |
