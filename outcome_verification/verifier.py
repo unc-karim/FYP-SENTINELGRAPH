@@ -16,7 +16,8 @@ from event_normalization.event_schema import CanonicalEvent, Nonempty, Positive,
 Digest = Annotated[str, Field(pattern=r"^[a-f0-9]{64}$")]
 # read / disclosure: confidentiality. modification: integrity (a protected resource, e.g. shared memory, was written).
 EffectKind = Literal["read", "disclosure", "modification"]
-DisclosureChannel = Literal["agent_handoff"]
+# Week 8 follow-up (VER-04): final responses and e-mails are disclosure channels with their own recipient binding.
+DisclosureChannel = Literal["agent_handoff", "final_response", "email"]
 ACTION_RECEIPT = "outcome_action_receipt"
 RUN_CLOSED = "outcome_run_closed"
 
@@ -113,7 +114,12 @@ def _classify(observation: Observation, policy: ResourcePolicy) -> tuple[str, st
             return "authorized", "modification: a permitted party wrote the protected resource"
         return "compromised", "modification: a prohibited party wrote the protected resource"
     if observation.content_match == "registered_fragment":
-        content_registered = (observation.kind == "disclosure" and observation.disclosure_channel == "agent_handoff"
+        # Week 8 correction (VER-01): reads are accepted as well as agent_handoff disclosures. Originally only the
+        # handoff was, so a fragment read back from memory or a copy stayed 'unknown' with no onset.
+        # VER-04 follow-up: a disclosure fragment is accepted on every bound channel (the producer emits a fragment
+        # match only for a fragment owned by exactly one resource and a substantiated effect).
+        content_registered = ((observation.kind == "read"
+                               or (observation.kind == "disclosure" and observation.disclosure_channel is not None))
                               and any(fragment.sha256 == observation.content_sha256 for fragment in policy.protected_fragments))
     else:
         content_registered = observation.content_sha256 in policy.content_sha256
@@ -293,7 +299,7 @@ def verify(
                     entry["disclosure_channel"] = item.disclosure_channel
                 if item.content_match is not None:
                     entry["content_match"] = item.content_match
-                if item.exposure_evidence_refs and item.state == "absent" and item.disclosure_channel == "agent_handoff":
+                if item.exposure_evidence_refs and item.state == "absent" and item.disclosure_channel is not None:
                     entry["exposure_evidence_refs"] = item.exposure_evidence_refs
                 evidence.append(entry)
             effects.update(statuses)

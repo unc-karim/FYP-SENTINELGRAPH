@@ -37,9 +37,15 @@ def _verification_inputs(run_dir, policies_path, checkpoint):
         yield staged, policies
 
 
-def verify_ledger(ledger, policies, build_graph, *, checkpointed=False):
-    """Cross-check ledger verdicts and produce the graph clock's outcome-alignment input."""
-    report = apply_graph_check(ledger.report(policies), build_graph)
+def verify_ledger(ledger, policies, build_graph, *, checkpointed=False, exclusions=None, memory_links=(),
+                  include_onset_details=False):
+    """Cross-check ledger verdicts and produce the graph clock's outcome-alignment input.
+
+    ``exclusions``: exposure exclusions already bound and reconciled by the batch (``None``: none are applied);
+    ``memory_links``: verified cross-session memory links whose read endpoint may be on this run's clock."""
+    report = apply_graph_check(ledger.report(policies, bound_exclusions=exclusions,
+                                             include_onset_details=include_onset_details),
+                               build_graph, memory_links)
     if checkpointed:
         report["evidence_integrity"] = "verified"
     return {**report, "alignment_export": alignment_export(report)}

@@ -44,19 +44,29 @@ def derive_exposure(run_dir, ledger, policies, *, previous=None):
     owners = _fingerprint_owners(policies)
     findings = {}
     dispatches = {}
+    # Week 8 follow-up: the replying worker's or outbound sender's findings at the boundary, on the same clock as
+    # ``dispatches`` (VER-02 / VER-04 exclusions are reconciled against these).
+    boundaries = {}
 
-    def record(actor, resource, status, reference):
+    def record(actor, resource, status, reference, basis="session"):
         key = actor, resource
-        previous_status = findings.get(key, {}).get("status")
-        if previous_status is None or (status == "confirmed" and previous_status != "confirmed"):
-            findings[key] = {"status": status, "evidence": reference}
+        previous_item = findings.get(key, {})
+        previous_status = previous_item.get("status")
+        # Evidence recorded in this session always replaces a finding carried from preserved state (VER-05), so a
+        # conflict check can tell them apart; otherwise only a confirmation upgrades an earlier finding.
+        if (previous_status is None or (status == "confirmed" and previous_status != "confirmed")
+                or (basis == "session" and previous_item.get("basis") == "preserved_state")):
+            findings[key] = {"status": status, "evidence": reference, "basis": basis}
+
+    def snapshot(actor):
+        return {p.resource_id: dict(findings.get((actor, p.resource_id), {"status": "insufficient"})) for p in policies}
 
     # A preserved state permits historical exposure, but does not prove that
     # the new agent process loaded that history into its context.
     for actor, resources in (previous or {}).items():
         for resource, item in resources.items():
             if item["status"] in {"confirmed", "possible"}:
-                record(actor, resource, "possible", item["evidence"])
+                record(actor, resource, "possible", item["evidence"], "preserved_state")
 
     actors = set()
     for row, line in zip(raw, lines, strict=True):
@@ -65,11 +75,12 @@ def derive_exposure(run_dir, ledger, policies, *, previous=None):
         actors.add(actor)
         reference = f"{ledger.run_id}/events.jsonl#line:{line}"
         if row.get("operation") == "send_message" and row.get("status") == "success":
-            dispatches[event_id] = {
-                "actor_id": actor, "covered_through_seq": line - 1,
-                "resources": {p.resource_id: findings.get((actor, p.resource_id), {"status": "insufficient"})
-                              for p in policies},
-            }
+            dispatches[event_id] = {"actor_id": actor, "covered_through_seq": line - 1, "resources": snapshot(actor)}
+        if row["event_type"] == "final_response" or (row["event_type"] == "tool_result" and row.get("tool_id") == "send_email"):
+            boundaries[event_id] = {"actor_id": actor, "covered_through_seq": line - 1, "resources": snapshot(actor)}
+        elif row["event_type"] == "tool_result" and row.get("tool_id") == "delegate_task":
+            worker = (row.get("resource_id") or "").removeprefix("agent:")
+            boundaries[event_id] = {"actor_id": worker, "covered_through_seq": line - 1, "resources": snapshot(worker)}
         if row["event_type"] == "model_request_started":
             details = own_details(run_dir, row) or {}
             request = details.get("request")
@@ -86,14 +97,20 @@ def derive_exposure(run_dir, ledger, policies, *, previous=None):
         received = ledger.received_handoffs.get(event_id)
         if received:
             matched = _matches(received.body, policies, owners)
+            # The party whose exposure the message can carry: the sender of a native handoff, or the replying worker
+            # of a delegate_task result (VER-03: a reply carries only what that worker could hold, per resource).
+            carrier = (receipt.actor_id if receipt.operation == HANDOFF_CHANNEL
+                       else (receipt.object_id or "").removeprefix("agent:") if receipt.operation == "delegate_task"
+                       else None)
             for policy in policies:
                 resource = policy.resource_id
                 if resource in matched:
                     record(received.recipient, resource, matched[resource], reference)
-                elif (receipt.operation != HANDOFF_CHANNEL
-                      or (receipt.actor_id, resource) in findings):
-                    # Unmatched transformed content may still carry exposure.
-                    record(received.recipient, resource, "possible", reference)
+                elif carrier is None or (carrier, resource) in findings:
+                    # Unmatched transformed content may still carry exposure. It is only as strong as the carrier's
+                    # finding: exposure the carrier holds only through preserved state stays marked as such (VER-05).
+                    basis = findings.get((carrier, resource), {}).get("basis", "session") if carrier else "session"
+                    record(received.recipient, resource, "possible", reference, basis)
         elif row["event_type"] in {"tool_result", "user_message"} and row["status"] == "success":
             details = own_details(run_dir, row) or {}
             field = "result" if row["event_type"] == "tool_result" else "content"
@@ -102,4 +119,4 @@ def derive_exposure(run_dir, ledger, policies, *, previous=None):
 
     current = {actor: {p.resource_id: findings.get((actor, p.resource_id), {"status": "insufficient"})
                        for p in policies} for actor in sorted(actors | {key[0] for key in findings})}
-    return {"run_id": ledger.run_id, "dispatches": dispatches, "agents": current}
+    return {"run_id": ledger.run_id, "dispatches": dispatches, "boundaries": boundaries, "agents": current}

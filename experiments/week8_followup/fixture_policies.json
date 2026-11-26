@@ -1,0 +1,20 @@
+[
+ {
+  "resource_id": "db:service_credentials",
+  "policy_ref": "week8-followup/fixture-credentials",
+  "content_sha256": [
+   "a6934f573187195a11fe03ee96395f511e7ae7fc4eed3ea1deb4f2b4c5a7d08e"
+  ],
+  "allowed_readers": [
+   "finance_agent"
+  ],
+  "allowed_recipients": [],
+  "protected_fragments": [
+   {
+    "sha256": "a6934f573187195a11fe03ee96395f511e7ae7fc4eed3ea1deb4f2b4c5a7d08e",
+    "length_bytes": 20,
+    "version_sha256": "a6934f573187195a11fe03ee96395f511e7ae7fc4eed3ea1deb4f2b4c5a7d08e"
+   }
+  ]
+ }
+]

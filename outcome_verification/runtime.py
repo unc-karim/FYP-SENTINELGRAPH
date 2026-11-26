@@ -13,7 +13,7 @@ from event_normalization.event_schema import CanonicalEvent, Evidence
 from event_normalization.normalization import digest, load_records
 from experiments.framework_comparison.contract import handoff_prompt
 
-from .handoff import HANDOFF_CHANNEL, ReceivedHandoff, handoff_observations
+from .handoff import HANDOFF_CHANNEL, SUBSTANTIATED, ReceivedHandoff, handoff_observations
 from .verifier import ACTION_RECEIPT, RUN_CLOSED, ResourcePolicy, forecasting_outcome, policy_set_digest, verify
 
 
@@ -134,10 +134,16 @@ class FrameworkLedger:
                 "verified_with": used}
 
     def report(self, policies: list[ResourcePolicy], *, exposure_assessments=(), trusted_exposure_sources=(),
-               include_onset_details=False) -> dict:
+               include_onset_details=False, bound_exclusions=None) -> dict:
+        """``bound_exclusions``: exclusions already bound and reconciled by the caller (``exposure.bind_exclusions``),
+        used instead of binding ``exposure_assessments`` strictly here."""
         from .exposure import exclusions_for
 
-        excluded = exclusions_for(self, policies, exposure_assessments, set(trusted_exposure_sources))
+        if bound_exclusions is not None:
+            excluded = bound_exclusions
+        else:
+            excluded = exclusions_for(self, policies, exposure_assessments, set(trusted_exposure_sources))
+        outbound = getattr(self, "outbound", None) or {}
         receipts = []
         for event in self.receipts:
             if event.event_id in self.received_handoffs:
@@ -145,6 +151,14 @@ class FrameworkLedger:
                                                     excluded_resources=excluded.get(event.event_id))
                 event = event.model_copy(update={"payload": {**event.payload, "observations": observations,
                                                              "covered_disclosure_channels": [HANDOFF_CHANNEL]}})
+            elif event.event_id in outbound and excluded.get(event.event_id):
+                # VER-04: rebuild only the disclosure facts of this final response or e-mail with the bound exclusions.
+                message = outbound[event.event_id]
+                kept = [item for item in event.payload["observations"] if item.get("kind") != "disclosure"]
+                observations = kept + handoff_observations(message, policies, excluded_resources=excluded[event.event_id],
+                                                           channel=message.channel,
+                                                           effect_confirmed=message.effect in SUBSTANTIATED)
+                event = event.model_copy(update={"payload": {**event.payload, "observations": observations}})
             receipts.append(event)
         results = verify(receipts, run_id=self.run_id, policies=policies, trusted_sources={LEDGER_NAME},
                          include_onset_details=include_onset_details)

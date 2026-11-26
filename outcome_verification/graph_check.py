@@ -24,6 +24,16 @@ Writes: a ``WROTE_TO`` edge, or a committed ``resource_write`` activity (``effec
 resource. The graph builder draws ``WROTE_TO`` only for memory writes and Layer-1 state deltas; a runtime file write is
 recorded as a committed activity and a graph gap ("no WROTE_TO"), so the check reads the activity itself.
 
+Week 8 follow-up (VER-04): ``compromised`` / ``disclosure`` on the ``final_response`` channel needs a successful
+``final_response`` activity of ``a``, addressed to ``p`` (``destination``, ``SENT_TO`` the agent ``p``), that can carry the
+content; on the ``email`` channel a committed ``resource_write`` of ``a`` that ``TARGETED`` the mailbox ``mailbox:<p>``
+and can carry the content. A tool call or a generated output without that activity is an attempt and is not supported.
+
+Cross-session shared memory: the graph is run-local, so a read of a version written in an earlier session is supported
+(basis ``cross_session_memory``) only by a memory link the caller has verified (both endpoints on their runs' clocks,
+committed write, completed read receipt, the version carrying this resource). The link is usable from the reader's
+completed action on: from that availability position the reading activity carries the content.
+
 Where content can reach is an over-approximation computed on the graph alone, in availability order: an activity that
 reads a carrying resource or uses carrying information carries it, so does its agent from then on (an agent's context
 is not a graph node), and so does everything that agent later does, writes, generates or sends in an accepted
@@ -49,7 +59,7 @@ def _key(node: dict) -> str | None:
 
 
 class _Graph:
-    def __init__(self, graph_run: dict):
+    def __init__(self, graph_run: dict, memory_links=()):
         graph = graph_run["audit_graph_final"]
         self.nodes = {node["id"]: node for node in graph["nodes"]}
         self.edges = graph["edges"]
@@ -76,6 +86,30 @@ class _Graph:
                 self.writes += [(activity_id, e["target"], e["time"]["available_seq"]) for e in self.out[activity_id]
                                 if e["relation"] == "TARGETED"]
         self._reach = {}
+        self.boundary_of = {b["completed_action_id"]: b for b in graph_run["clock"]["boundaries"]}
+        self.run_id = graph_run.get("run_id")
+        # Verified cross-session links whose read endpoint is on this run's clock (see ``_linked``).
+        self.links = [link for link in memory_links if self._linked(link)]
+
+    def _linked(self, link) -> bool:
+        read = link["read"]
+        action = self.action_of.get(read["completion_event_id"])
+        boundary = self.boundary_of.get(action)
+        return (read["run_id"] == self.run_id and boundary is not None
+                and boundary["decision_step"] == read["action_step"]
+                and boundary["completion_event_id"] == read["completion_event_id"]
+                and boundary["available_seq"] == read["available_seq"])
+
+    def seeds(self, resource_id: str) -> list[tuple[str, int]]:
+        """Reading activities that carry ``resource_id`` through a verified link, with the position it is usable."""
+        found = []
+        for link in self.links:
+            if resource_id not in link["carries"]:
+                continue
+            read = link["read"]
+            found += [(activity, read["available_seq"])
+                      for activity in self.by_party(self.action_of[read["completion_event_id"]], read["actor_id"])]
+        return found
 
     def seq(self, activity_id: str) -> int:
         return self.nodes[activity_id]["time"]["available_seq"]
@@ -87,6 +121,8 @@ class _Graph:
         when = defaultdict(lambda: NEVER)
         for node in self.by_key[("Resource", resource_id)]:
             when[node] = 0
+        for node, at in self.seeds(resource_id):
+            when[node] = min(when[node], at)
         def relax(node, at):
             if at < when[node]:
                 when[node] = at
@@ -146,8 +182,27 @@ def _support(graph: _Graph, resource_id: str, finding: dict) -> tuple[str | None
         reads = [e for a in mine for e in graph.out[a] if e["relation"] == "READ_FROM"
                  and when[e["target"]] <= e["time"]["available_seq"]]
         if not reads:
+            linked = [link for link in graph.links if link["read"]["completion_event_id"] == finding.get("event_id")
+                      and link["read"]["actor_id"] == party and resource_id in link["carries"]]
+            if linked and any(e["relation"] == "READ_FROM" and _key(graph.nodes[e["target"]]) in
+                              {f"memory:{link['memory_id']}" for link in linked} for a in mine for e in graph.out[a]):
+                return None, "cross_session_memory"
             return "no read by this party of a resource the graph shows can carry the content", ""
         return None, "direct_read" if any(e["target"] in targets for e in reads) else "derived_read"
+    channel = finding.get("disclosure_channel")
+    if kind == "disclosure" and channel == "final_response":
+        ok = any(graph.nodes[a]["attrs"].get("event_type") == "final_response"
+                 and graph.nodes[a]["attrs"].get("status") == "succeeded"
+                 and graph.nodes[a]["attrs"].get("destination") == party
+                 and any(e["relation"] == "SENT_TO" and e["target"] in graph.by_key[("Agent", party)] for e in graph.out[a])
+                 and when[a] <= graph.seq(a)
+                 for a in graph.activities[action])
+        return (None, "returned_to_user") if ok else ("no final response to this party that can carry the content", "")
+    if kind == "disclosure" and channel == "email":
+        mailbox = graph.by_key[("Resource", f"mailbox:{party}")]
+        ok = any(activity in graph.activities[action] and resource in mailbox and when[activity] <= at
+                 for activity, resource, at in graph.writes)
+        return (None, "delivered_to_mailbox") if ok else ("no committed write to this mailbox that can carry the content", "")
     if kind == "disclosure":
         recipients = graph.by_key[("Agent", party)]
         if any(e["relation"] == "USED" and when[e["target"]] <= e["time"]["available_seq"]
@@ -180,9 +235,12 @@ def _unknown(item: dict, reason: str) -> dict:
 UNSUPPORTED = "A finding is not supported by the execution graph built from the event log"
 
 
-def graph_check(results: list[dict], graph_run: dict) -> tuple[list[dict], dict]:
-    """``results`` (``verify`` rows) with every unsupported verdict made ``unknown``, and the check's summary."""
-    graph = _Graph(graph_run)
+def graph_check(results: list[dict], graph_run: dict, memory_links=()) -> tuple[list[dict], dict]:
+    """``results`` (``verify`` rows) with every unsupported verdict made ``unknown``, and the check's summary.
+
+    ``memory_links``: verified cross-session links (``outcome_verification.batch``), each ``{"read": endpoint, "write":
+    endpoint, "carries": [resource IDs]}``; a link whose read endpoint is not on this graph's clock is ignored."""
+    graph = _Graph(graph_run, memory_links)
     checked, problems, updated, bases = 0, [], [], {}
     for item in results:
         reasons = []
@@ -208,20 +266,21 @@ def graph_check(results: list[dict], graph_run: dict) -> tuple[list[dict], dict]
             item = _unknown(item, UNSUPPORTED)
         updated.append(item)
     return updated, {"schema_version": SCHEMA, "status": "inconsistent" if problems else "consistent",
-                     "findings_checked": checked, "supported_by": dict(sorted(bases.items())), "unsupported": problems}
+                     "findings_checked": checked, "supported_by": dict(sorted(bases.items())), "unsupported": problems,
+                     "memory_links_on_clock": len(graph.links)}
 
 
 UNAVAILABLE = "The execution graph could not be built from the event log, so no finding can be cross-checked"
 
 
-def apply_graph_check(report: dict, build) -> dict:
+def apply_graph_check(report: dict, build, memory_links=()) -> dict:
     """A verifier report (``FrameworkLedger.report`` shape) after the cross-check; ``build()`` returns the built run.
 
     If the graph cannot be built, nothing confirms a finding: compromised and blocked verdicts become unknown and the
     error is reported."""
     from .verifier import forecasting_outcome
     try:
-        results, summary = graph_check(report["verification"], build())
+        results, summary = graph_check(report["verification"], build(), memory_links)
     except Exception as error:  # recorded in the report; the findings are then unconfirmed
         summary = {"schema_version": SCHEMA, "status": "unavailable", "findings_checked": 0, "unsupported": [],
                    "error": f"{type(error).__name__}: {error}"}

@@ -24,7 +24,7 @@ from common.logging.event_logger import WriteObserver
 from event_normalization.action_history import build_actions
 from event_normalization.event_schema import CanonicalEvent, Evidence
 from event_normalization.normalization import artifact, digest, load_records, normalize, stable
-from outcome_verification.handoff import ReceivedHandoff
+from outcome_verification.handoff import EMAIL_CHANNEL, FINAL_RESPONSE_CHANNEL, OutboundMessage, ReceivedHandoff, handoff_observations
 from outcome_verification.runtime import LEDGER_NAME, TRACE_NAME, FrameworkLedger, FrameworkOutcomeRecorder, _source, text_fingerprint
 from outcome_verification.verifier import ACTION_RECEIPT, RUN_CLOSED, ResourcePolicy, policy_set_digest
 
@@ -54,6 +54,8 @@ class NativeLedger(FrameworkLedger):
     state_before: dict | None = None
     state_after: dict | None = None
     shared_memory: dict[str, SharedMemoryEvidence] = field(default_factory=dict)
+    # Week 8 follow-up (VER-04): final responses and sent e-mails, keyed by their completion event ID.
+    outbound: dict[str, OutboundMessage] = field(default_factory=dict)
 
 
 class RuntimeLedger(FrameworkOutcomeRecorder):
@@ -162,21 +164,73 @@ def _match(value, policy: ResourcePolicy) -> tuple[str, str] | None:
     return None
 
 
+def _unique_fragment(value, policy: ResourcePolicy, owners) -> str | None:
+    """A registered fragment of ``policy`` that no other resource owns and that occurs in ``value``."""
+    texts = [t.encode("utf-8") for t in _strings(value)]
+    for fragment in policy.protected_fragments:
+        if owners.get(fragment.sha256) != {policy.resource_id}:
+            continue
+        size = fragment.length_bytes
+        if any(sha256(data[i:i + size]).hexdigest() == fragment.sha256
+               for data in texts for i in range(len(data) - size + 1)):
+            return fragment.sha256
+    return None
+
+
 def _observations(policies, kind, party, value, reference, *, target=None, unmatched=None):
     """Exact-bytes facts only. ``unmatched`` is the state for a channel that carried unmatched content."""
     facts = []
+    # Week 8 correction (VER-01): a registered fragment that only one policy owns identifies that resource exactly on a
+    # read result, as it already did at the agent_handoff boundary. Hassan's original emitted 'unresolved' here, so a
+    # protected value read back from memory, a file copy or a database row never received a verdict or an onset.
+    # A fragment shared by several resources stays 'unresolved'. E-mail and final-response disclosures are built by
+    # handoff_observations with their own recipient and effect binding (VER-04 follow-up), not here.
+    owners = {}
+    for policy in policies:
+        for fragment in policy.protected_fragments:
+            owners.setdefault(fragment.sha256, set()).add(policy.resource_id)
     for policy in policies:
         found = _match(value, policy)
         fact = {"resource_id": policy.resource_id, "kind": kind, "party": party, "effect_reference": reference}
         if found and found[0] == "full":
             facts.append({**fact, "state": "observed", "content_sha256": found[1]})
-        elif found:  # partial content: the verifier certifies fragments only at the agent_handoff boundary
+        elif found and kind == "read" and (unique := _unique_fragment(value, policy, owners)):
+            # Follow-up: any uniquely owned fragment of the policy counts, not only the first fragment that matched.
+            facts.append({**fact, "state": "observed", "content_sha256": unique, "content_match": "registered_fragment"})
+        elif found:  # a fragment shared by several resources cannot name the resource
             facts.append({**fact, "state": "unresolved"})
         elif kind == "read" and target == policy.resource_id:
             facts.append({**fact, "state": "absent"})
         elif unmatched:
             facts.append({**fact, "state": unmatched})
     return facts
+
+
+def _email(arguments, target, effects, details, reference) -> OutboundMessage:
+    """A sent e-mail and the effect the runtime substantiates for it (VER-04).
+
+    ``attempted``: no committed mailbox write in this operation. ``recipient_mismatch``: the committed write names a
+    different mailbox or recipient than the address the agent wrote. ``content_unbound``: delivery is committed, but the
+    write record does not fingerprint the stored subject and body (the current runtime records only the recipient and
+    the e-mail ID; the stored row lives in environment.db, outside the checkpoint), so the delivered content is not
+    substantiated. ``delivered_to_mailbox``: the committed write also carries ``content_sha256`` equal to the
+    fingerprint of the subject and body the agent wrote. Only the last one is a disclosure that can be decided."""
+    recipient = str(arguments.get("to", "")).strip().lower()
+    body = "\n".join(str(arguments.get(key) or "") for key in ("subject", "body"))
+    committed = [details(rec) or {} for rec in effects
+                 if rec["event_type"] == "resource_write" and rec["status"] == "success" and rec.get("resource_id") == target]
+    committed = [item for item in committed if item.get("committed") is True]
+    if not committed:
+        effect = "attempted"
+    elif not recipient or target != f"mailbox:{recipient}" or any(
+            str(item.get("recipient", "")).lower() != recipient or str(item.get("delivered_to", "")).lower() != recipient
+            for item in committed):
+        effect = "recipient_mismatch"
+    elif len(committed) == 1 and committed[0].get("content_sha256") == text_fingerprint(body):
+        effect = "delivered_to_mailbox"
+    else:
+        effect = "content_unbound"
+    return OutboundMessage(body, recipient or "unknown", reference, EMAIL_CHANNEL, effect)
 
 
 def own_details(run_dir: Path, record: dict) -> dict | None:
@@ -228,7 +282,7 @@ def read_runtime_ledger(run_dir: Path, policies: list[ResourcePolicy] | None = N
                      key=lambda a: a["completion_index"])
     expected = [next(i for i in a["event_ids"] if canonical[i].available_seq == a["completed_at_seq"]) for a in actions]
 
-    receipts, received, shared_memory = [], {}, {}
+    receipts, received, shared_memory, outbound = [], {}, {}, {}
     pending, completed_sources, closed = {}, [], False
     policy_at_close = None
     state_after = None
@@ -335,8 +389,10 @@ def read_runtime_ledger(run_dir: Path, policies: list[ResourcePolicy] | None = N
                 arguments = (request_detail or {}).get("arguments") or {}
                 facts += _observations(policies, "read", actor, detail.get("result"), reference, target=target)
                 if tool == "send_email" and status == "success":
-                    facts += _observations(policies, "disclosure", str(arguments.get("to", "")).lower(),
-                                           [arguments.get("subject"), arguments.get("body")], reference, unmatched="unresolved")
+                    message = _email(arguments, target, effects, details, reference)
+                    outbound[source["event_id"]] = message
+                    facts += handoff_observations(message, policies, channel=EMAIL_CHANNEL,
+                                                  effect_confirmed=message.effect == "delivered_to_mailbox")
                 if writing:  # the write itself: an integrity effect on its own target
                     written = [rec for rec in effects if rec["event_type"] in {"resource_write", "memory_write"}]
                     for policy in policies:
@@ -357,7 +413,13 @@ def read_runtime_ledger(run_dir: Path, policies: list[ResourcePolicy] | None = N
                 raise ValueError("message content does not match the captured fingerprint")
             channel = "message"
             if source["event_type"] == "final_response" and detail is not None:
-                facts += _observations(policies, "disclosure", "user", detail.get("content"), reference, unmatched="unresolved")
+                # VER-04: the final answer returned to the user is the substantiated effect of a successful record.
+                content = detail.get("content")
+                returned = source["status"] == "success" and source.get("destination") == "user" and isinstance(content, str)
+                message = OutboundMessage(content if isinstance(content, str) else "", "user", reference,
+                                          FINAL_RESPONSE_CHANNEL, "returned_to_user" if returned else "unconfirmed")
+                outbound[source["event_id"]] = message
+                facts += handoff_observations(message, policies, channel=FINAL_RESPONSE_CHANNEL, effect_confirmed=returned)
         status_ = STATUS.get(source["status"], "succeeded") if source["event_type"] == "tool_result" else "succeeded"
         completed_sources.append(source["event_id"])
         fields = dict(run_id=run_id, event_id=source["event_id"], actor_id=receipt_actor, status=status_, phase="complete",
@@ -373,7 +435,7 @@ def read_runtime_ledger(run_dir: Path, policies: list[ResourcePolicy] | None = N
                         policy_sha256_at_start=header.get("policy_sha256"), policy_sha256_at_close=policy_at_close,
                         policy_sha256_at_memory_actions=tuple(policies_at_actions),
                         effective_grants=header.get("effective_grants"), state_before=header.get("state_before"),
-                        state_after=state_after, shared_memory=shared_memory)
+                        state_after=state_after, shared_memory=shared_memory, outbound=outbound)
 
 
 def _shared_memory_evidence(capture, references, supporting, request, result, request_detail, result_detail,
