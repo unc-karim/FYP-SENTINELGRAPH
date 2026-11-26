@@ -11,7 +11,7 @@ from time import perf_counter, process_time
 
 from agent_runtime.evidence_checkpoint import MANIFEST_NAME, verified_capture
 from agent_runtime.ledger import load_policies, read_runtime_ledger
-from agent_runtime.verification import TRACE, _verification_inputs, _verify_run
+from agent_runtime.verification import TRACE, _verification_inputs, verify_ledger
 from event_normalization.normalization import digest
 from forecasting.exporter import protected_registry, run_labels
 from integration.graph_representation import build_run, open_source
@@ -43,13 +43,16 @@ def _trial(args):
         results = []
         for session in manifest['sessions']:
             with _verification_inputs(root / session['run_dir'], args.policies, args.checkpoint) as (staged, rules):
-                report = _verify_run(staged, rules, checkpointed=True)
+                report = verify_ledger(read_runtime_ledger(staged, rules), rules,
+                                       lambda: build_run(open_source(staged / TRACE)), checkpointed=True,
+                                       include_onset_details=True)
                 graph = build_run(open_source(staged / TRACE))
                 labels = run_labels(graph, report, registry, rule='strict')
                 results.append((report, [{'run_id': report['run_id'], **row} for row in labels]))
     elif args.worker == 'combined':
         _, checked, memory = _verify_replicate(root, args.checkpoint, manifest, policies, registry, approval, set())
-        results = [(result.report, result.labels) for result in checked]
+        results = [({key: value for key, value in result.report.items()
+                     if key not in {"memory_link_check", "exposure_reconciliation"}}, result.labels) for result in checked]
     else:
         with verified_capture(root, args.checkpoint) as (staged, approved):
             if approved != approval:

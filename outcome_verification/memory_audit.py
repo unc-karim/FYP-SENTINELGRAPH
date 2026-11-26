@@ -41,6 +41,10 @@ def _record(receipt, evidence):
     record = effect.memory.content if effect.memory else None
     if effect.status != "succeeded" or not isinstance(result, dict) or not isinstance(record, dict):
         return None
+    if receipt.object_id.startswith("memory:agent/"):
+        if evidence.private_value is None:
+            return None
+        record = {**record, "value": evidence.private_value}
     version, key = record.get("version"), record.get("memory_id")
     if (key != receipt.object_id.removeprefix("memory:") or type(version) is not int or version < 1
             or not isinstance(record.get("value"), str)
@@ -204,7 +208,7 @@ def audit_loaded_sessions(sessions, *, ordered_run_ids, policy_versions=(), poli
         events = {event.event_id: event for event in ledger.observable_events}
         for receipt in ledger.receipts:
             if (receipt.tool_id not in MEMORY_TOOLS or not receipt.object_id
-                    or not receipt.object_id.startswith("memory:shared/")):
+                    or not receipt.object_id.startswith(("memory:shared/", "memory:agent/"))):
                 continue
             terminal = events[receipt.event_id]
             evidence = ledger.shared_memory.get(receipt.event_id)

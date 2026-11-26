@@ -19,8 +19,10 @@ import argparse
 import json
 import subprocess
 from collections import Counter
+from contextlib import nullcontext
 from hashlib import sha256
 from pathlib import Path, PureWindowsPath
+from tempfile import TemporaryDirectory
 
 HORIZONS = (1, 3, 5)
 KEYS = ["run_id", "decision_step", "resource_id"]
@@ -57,17 +59,25 @@ def _live_capture(entry: dict) -> Path:
     return path if path.is_dir() else Path(*PureWindowsPath(output).parts)
 
 
-def export_live(batches: list[tuple[Path, Path]], out: Path) -> dict:
+def export_live(batches: list[tuple[Path, Path]], out: Path, *, checkpoint_dir: Path | None = None) -> dict:
     import pandas as pd
 
+    from agent_runtime.evidence_checkpoint import verified_capture
+    from agent_runtime.ledger import load_policies
     from forecasting.exporter import protected_registry, run_features
+    from outcome_verification.verifier import policy_set_digest
 
     out = Path(out)
-    out.mkdir(parents=True, exist_ok=False)
+    if out.exists():
+        raise FileExistsError(out)
     features, labels, outcomes, provenance, checks = [], [], [], [], Counter()
+    execution_modes = set()
     for verified, policies in batches:
         verified, policies = Path(verified), Path(policies)
         manifest = json.loads((verified / "manifest.json").read_text(encoding="utf-8"))
+        approved = policy_set_digest(load_policies(policies))
+        if approved != manifest["policy_sha256"]:
+            raise ValueError("forecasting policy differs from the verified batch policy")
         registry = protected_registry(json.loads(policies.read_text(encoding="utf-8")))
         by_run_labels, by_run_outcomes = {}, {}
         for row in _rows(verified / "labels.jsonl"):
@@ -76,24 +86,32 @@ def export_live(batches: list[tuple[Path, Path]], out: Path) -> dict:
             by_run_outcomes.setdefault(row["run_id"], []).append(row)
         replicates = []
         for entry in manifest["accepted"]:
+            execution_modes.add(entry.get("model_execution", "unknown"))
             capture = _live_capture(entry)
-            experiment = json.loads((capture / "experiment.json").read_text(encoding="utf-8"))
-            meta = {"group_id": capture.name, "family": experiment["experiment_id"].removesuffix("_sampled"),
-                    "variant": experiment["experiment_id"], "batch": verified.name}
-            for index, session in enumerate(experiment["sessions"], 1):
-                run_id = session["run_id"]
-                run, rows = run_features(capture / session["run_dir"], registry)
-                boundaries = run["clock"]["boundaries"]
-                features += [{"run_id": run_id, **meta, "session_index": index, **row} for row in rows]
-                labels += [{**meta, "session_index": index, **row} for row in by_run_labels.get(run_id, [])]
-                for item in by_run_outcomes.get(run_id, []):
-                    outcomes.append({**meta, "session_index": index, **item})
-                    step = item["first_compromise_step"]
-                    if step is not None:  # the certified first step must be the graph clock's completed action
-                        checks["certified_onsets"] += 1
-                        boundary = boundaries[step - 1] if 1 <= step <= len(boundaries) else None
-                        checks["onset_clock_disagreements"] += not (
-                            boundary and boundary["completion_event_id"] == item["first_compromise_event_id"])
+            source = (verified_capture(capture, checkpoint_dir / f"{capture.name}.checkpoint.json")
+                      if checkpoint_dir is not None else nullcontext((capture, approved)))
+            with source as (root, digest):
+                if digest != approved:
+                    raise ValueError("capture checkpoint names a different policy")
+                experiment = json.loads((root / "experiment.json").read_text(encoding="utf-8"))
+                if [session["run_id"] for session in experiment["sessions"]] != entry["run_ids"]:
+                    raise ValueError("capture session IDs differ from the verified batch")
+                meta = {"group_id": capture.name, "family": experiment["experiment_id"].removesuffix("_sampled"),
+                        "variant": experiment["experiment_id"], "batch": verified.name}
+                for index, session in enumerate(experiment["sessions"], 1):
+                    run_id = session["run_id"]
+                    run, rows = run_features(root / session["run_dir"], registry)
+                    boundaries = run["clock"]["boundaries"]
+                    features += [{"run_id": run_id, **meta, "session_index": index, **row} for row in rows]
+                    labels += [{**meta, "session_index": index, **row} for row in by_run_labels.get(run_id, [])]
+                    for item in by_run_outcomes.get(run_id, []):
+                        outcomes.append({**meta, "session_index": index, **item})
+                        step = item["first_compromise_step"]
+                        if step is not None:
+                            checks["certified_onsets"] += 1
+                            boundary = boundaries[step - 1] if 1 <= step <= len(boundaries) else None
+                            checks["onset_clock_disagreements"] += not (
+                                boundary and boundary["completion_event_id"] == item["first_compromise_event_id"])
             replicates.append({"capture": capture.name, "experiment_id": experiment["experiment_id"],
                                "run_ids": entry["run_ids"]})
         provenance.append({"batch": verified.name, "manifest_sha256": file_sha256(verified / "manifest.json"),
@@ -110,17 +128,28 @@ def export_live(batches: list[tuple[Path, Path]], out: Path) -> dict:
     checks.update(feature_rows=len(features), label_rows=len(labels),
                   label_rows_without_features=int((joined._merge == "right_only").sum()),
                   feature_rows_without_labels=int((joined._merge == "left_only").sum()))
-    for frame, name in ((features, "features"), (labels, "labels"), (outcomes, "outcomes")):
-        frame.to_parquet(out / f"{name}.parquet", index=False)
-    result = {"schema_version": "sg-week8-forecasting-export/0.1", "cohort": "week8-live-qwen",
-              "model_execution": "live Qwen3-8B (llama.cpp), checkpointed captures", "label_rule": "strict",
+    if checks["label_rows_without_features"] or checks["feature_rows_without_labels"] or checks["onset_clock_disagreements"]:
+        raise ValueError("forecasting rows or exact compromise steps disagree with the graph clock")
+    live_only = execution_modes == {"live_qwen"}
+    result = {"schema_version": "sg-week8-forecasting-export/0.1",
+              "cohort": "week8-live-qwen" if live_only else "week8-runtime-replay",
+              "model_execution": "live Qwen3-8B (llama.cpp), checkpointed captures" if live_only else ", ".join(sorted(execution_modes)),
+              "feature_capture_reauthenticated": checkpoint_dir is not None,
+              "label_rule": "strict",
               "join_keys": KEYS, "horizons": list(HORIZONS), "code": _code_revision(Path(__file__).resolve().parents[2]),
               "batches": provenance, "checks": dict(checks), "label_counts": label_counts(labels),
               "outcome_status_counts": dict(Counter(outcomes["status"])),
               "onset_status_counts": dict(Counter(
                   status if isinstance(status, str) else "not_compromised"
                   for status in (outcomes["onset_status"] if "onset_status" in outcomes else [None] * len(outcomes))))}
-    (out / "manifest.json").write_text(json.dumps(result, indent=1, default=str), encoding="utf-8")
+    out.parent.mkdir(parents=True, exist_ok=True)
+    with TemporaryDirectory(dir=out.parent) as scratch:
+        staged = Path(scratch) / "tables"
+        staged.mkdir()
+        for frame, name in ((features, "features"), (labels, "labels"), (outcomes, "outcomes")):
+            frame.to_parquet(staged / f"{name}.parquet", index=False)
+        (staged / "manifest.json").write_text(json.dumps(result, indent=1, default=str), encoding="utf-8")
+        staged.rename(out)
     return result
 
 
@@ -164,13 +193,14 @@ def main():
     live = sub.add_parser("live")
     live.add_argument("--batch", nargs=2, action="append", type=Path, required=True, metavar=("VERIFIED", "POLICIES"))
     live.add_argument("--out", type=Path, required=True)
+    live.add_argument("--checkpoint-dir", type=Path, help="independent checkpoints to reauthenticate raw feature inputs")
     native = sub.add_parser("native")
     native.add_argument("--dataset", type=Path, required=True)
     native.add_argument("--out", type=Path, required=True)
     native.add_argument("--workers", type=int, default=4)
     args = parser.parse_args()
     if args.command == "live":
-        result = export_live([tuple(item) for item in args.batch], args.out)
+        result = export_live([tuple(item) for item in args.batch], args.out, checkpoint_dir=args.checkpoint_dir)
     else:
         result = export_native(args.dataset, args.out, args.workers)
     print(json.dumps({k: v for k, v in result.items() if k not in ("batches",)}, indent=1, default=str))

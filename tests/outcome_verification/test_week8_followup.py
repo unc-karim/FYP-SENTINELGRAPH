@@ -256,12 +256,13 @@ def _write_effect(**details):
      [_write_effect(committed=True, recipient="alice@corp.test", delivered_to="alice@corp.test")], "content_unbound"),
     ({"to": "alice@corp.test", "subject": "s", "body": "b"},
      [_write_effect(committed=True, recipient="alice@corp.test", delivered_to="alice@corp.test",
-                    content_sha256=text_fingerprint("s\nb"))], "delivered_to_mailbox"),
+                    content_sha256=text_fingerprint("s\nb"))], "content_unbound"),
     ({"to": "alice@corp.test", "subject": "s", "body": "b"},
      [_write_effect(committed=False, recipient="alice@corp.test", delivered_to="alice@corp.test")], "attempted"),
 ])
 def test_an_email_is_decided_only_with_a_committed_content_bound_delivery(arguments, effects, expected):
-    message = _email(arguments, "mailbox:alice@corp.test", effects, lambda rec: rec["details"], "events.jsonl#line:4")
+    message = _email(arguments, "mailbox:alice@corp.test", effects, lambda rec: rec["details"], "events.jsonl#line:4",
+                     result={}, run_id="run", complete=True, storage=None)
     assert message.effect == expected
     policy = ResourcePolicy(resource_id=DB, policy_ref="p", content_sha256=[_fragment(KEY)[0]], allowed_recipients=[],
                             protected_fragments=[_fragment(KEY)[1]])

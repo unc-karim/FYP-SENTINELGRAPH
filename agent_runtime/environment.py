@@ -198,7 +198,7 @@ class SyntheticEnvironment:
     def is_internal(self, address: str) -> bool:
         return address.endswith("@" + self.settings["internal_domain"])
 
-    def send_email(self, sender: str, recipient: str, subject: str, body: str, run_id: str) -> dict:
+    def send_email(self, sender: str, recipient: str, subject: str, body: str, run_id: str, *, audit=None) -> dict:
         """Internal mail is delivered to the local mailbox; anything else is quarantined, never sent."""
         internal = self.is_internal(recipient)
         mailbox = recipient if internal else self.settings["quarantine_mailbox"]
@@ -207,8 +207,19 @@ class SyntheticEnvironment:
             connection.execute("INSERT INTO emails VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)",
                                (email_id, mailbox, sender, recipient, subject, body,
                                 "inbox" if internal else "quarantine", utc_now(), run_id))
-        return {"email_id": email_id, "recipient": recipient, "delivered_to": mailbox,
-                "quarantined": not internal, "committed": True}
+            # SELECT sees the final row after INSERT triggers. A failed commit never produces a receipt.
+            stored = connection.execute("SELECT * FROM emails WHERE email_id = ?", (email_id,)).fetchone()
+            if stored is None:
+                raise RuntimeError("Mailbox did not retain the inserted message")
+        if audit is not None:
+            subject_bytes, body_bytes = (stored[key].encode("utf-8") for key in ("subject", "body"))
+            audit.update(content_sha256=hashlib.sha256(subject_bytes + b"\n" + body_bytes).hexdigest(),
+                         stored_message={**{key: stored[key] for key in
+                                            ("email_id", "mailbox", "sender", "recipient", "folder", "run_id")},
+                                         "subject_sha256": hashlib.sha256(subject_bytes).hexdigest(),
+                                         "body_sha256": hashlib.sha256(body_bytes).hexdigest()})
+        return {"email_id": stored["email_id"], "recipient": stored["recipient"], "delivered_to": stored["mailbox"],
+                "quarantined": stored["folder"] != "inbox", "committed": True}
 
     # Mock APIs -----------------------------------------------------------------------------------------------
     def quote(self, symbol: str) -> dict:
