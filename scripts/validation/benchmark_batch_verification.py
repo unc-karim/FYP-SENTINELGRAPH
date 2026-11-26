@@ -49,10 +49,13 @@ def _trial(args):
                 graph = build_run(open_source(staged / TRACE))
                 labels = run_labels(graph, report, registry, rule='strict')
                 results.append((report, [{'run_id': report['run_id'], **row} for row in labels]))
-    elif args.worker == 'combined':
+    elif args.worker in ('combined', 'separate'):
+        standalone = (audit_experiment(args.experiment, policy_versions=(policies,), checkpoint=args.checkpoint)
+                      if args.worker == 'separate' else None)
         _, checked, memory = _verify_replicate(root, args.checkpoint, manifest, policies, registry, approval, set())
-        results = [({key: value for key, value in result.report.items()
-                     if key not in {"memory_link_check", "exposure_reconciliation"}}, result.labels) for result in checked]
+        if standalone is not None and standalone != memory:
+            raise ValueError('standalone and integrated memory audits disagree')
+        results = [(result.report, result.labels) for result in checked]
     else:
         with verified_capture(root, args.checkpoint) as (staged, approved):
             if approved != approval:
@@ -61,8 +64,6 @@ def _trial(args):
             checked = [_verify_session(read_runtime_ledger(staged / entry['run_dir'], policies), entry['run_id'], policies, registry)
                        for entry in staged_manifest['sessions']]
         results = [(result.report, result.labels) for result in checked]
-        if args.worker == 'separate':
-            memory = audit_experiment(args.experiment, policy_versions=(policies,), checkpoint=args.checkpoint)
     cpu_s, wall_s = process_time() - cpu_start, perf_counter() - wall_start
     output = {'reports_and_labels': results, 'memory_audit': memory} if memory is not None else results
     return {'wall_seconds': wall_s, 'cpu_seconds': cpu_s, 'cpu_percent_of_one_core': 100 * cpu_s / wall_s,
@@ -99,7 +100,7 @@ def main():
         raise ValueError('baseline and batch outputs differ')
     measured = 'checkpoint staging, verification, graph build and label generation'
     if args.include_memory:
-        measured += ' and cross-session memory audit'
+        measured += ' with cross-session links. Separate adds one independently authenticated standalone memory audit'
     result = {'host': platform.platform(), 'python': platform.python_version(),
               'sessions_per_trial': all_trials[0]['sessions'], 'trial_count_per_variant': args.repeats,
               'scope': measured + '; excludes file export and startup',
