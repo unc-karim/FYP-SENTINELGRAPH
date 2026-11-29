@@ -181,7 +181,7 @@ def train(arm: str, seeds, karim: Path, data: Path, threads: int = 1, smoke: boo
         np.savez(out / 'static_stats.npz', mean=c['static_stats'][0], std=c['static_stats'][1])
         scored.to_parquet(out / 'predictions.parquet', index=False)
         metrics.to_csv(out / 'metrics.csv', index=False)
-        summary = dict(arm=arm, **spec, seed=seed, device='cpu', threads=threads, trainer=TRAINER, epochs=1 if smoke else X.EPOCHS,
+        summary = dict(arm=arm, **spec, seed=seed, threads=threads, trainer=TRAINER,  # info: epochs, device
                        calibration=calibration, platt_max_abs_diff=diff, thresholds=thr, static_columns=c['static_cols'],
                        ctx_dim=int(store['table'].shape[1]), store_key_digest=store['header']['key_digest'],
                        wall_seconds=wall, peak_rss_bytes=memory.peak, **info, **c['code'])
