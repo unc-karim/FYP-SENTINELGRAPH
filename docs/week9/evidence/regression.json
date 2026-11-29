@@ -1,0 +1,30 @@
+{
+  "invocations": [
+    {
+      "file": "w9-refine-forecast-tests.xml",
+      "environment": "Python 3.13.2",
+      "counts": {
+        "passed": 63,
+        "skipped": 1
+      }
+    },
+    {
+      "file": "w9-refine-core-final.xml",
+      "environment": "Python 3.12.6",
+      "counts": {
+        "passed": 73
+      }
+    },
+    {
+      "file": "w9-refine-correction-tests.xml",
+      "environment": "Python 3.12.6",
+      "counts": {
+        "passed": 40
+      }
+    }
+  ],
+  "distinct_passed": 109,
+  "distinct_skipped": 1,
+  "unresolved_failures": [],
+  "skip_reason": "existing flow-label test expects native data at another local cache location"
+}

@@ -39,7 +39,8 @@ def _rows(path: Path) -> list[dict]:
 def _code_revision(repo: Path) -> dict:
     def git(*args):
         try:
-            return subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True, check=True).stdout.strip()
+            return subprocess.run(["git", *args], cwd=repo, capture_output=True, text=True,
+                                  encoding="utf-8", check=True).stdout.strip()
         except (OSError, subprocess.CalledProcessError):
             return None
     diff = git("diff", "HEAD", "--binary")

@@ -1,0 +1,550 @@
+{
+  "schema_version": "sg-crypto-feasibility/0.2",
+  "data_kind": "existing_saved_capture_copy",
+  "environment": {
+    "python": "3.12.6",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "cryptography": "50.0.2"
+  },
+  "implementation_sha256": {
+    "agent_runtime/evidence_seal.py": "eaf57acfdc0526bc22f9faec601ed925e7e90ac159a2924bb2610e50d2ff0338",
+    "agent_runtime/evidence_checkpoint.py": "544bd0a4aa5a95ace9fd658a7b4bba2c8340e48cb40e2756c9f8f2a00ef76e49",
+    "scripts/validation/week9_crypto_feasibility.py": "fc7822f4b8d6d50076fd605196193ff5f4b376d75240ba8ca2fff522f18d0cfc"
+  },
+  "source_checkpoint_sha256": "1a863d2b35dc8f5463895a7e4a4ce02abca5a14d500c71d647eb41757e2788f8",
+  "external_approved_policy_sha256": "1054dd42af4251012b437c12d0a1337ece9797898a3e6d8f7035d760d13549de",
+  "approved_policy_digest": "48369fc5e99c093d0a1062d59b5b20601bd61994374cca16f09af0b4615b1a97",
+  "capture_files": 137,
+  "capture_bytes": 196655,
+  "cases": [
+    {
+      "case": "ordinary_signed_capture",
+      "accepted": true,
+      "expected_acceptance": true,
+      "correct": true,
+      "reason": null
+    },
+    {
+      "case": "checkpoint_bytes_invalid",
+      "accepted": false,
+      "expected_acceptance": false,
+      "correct": true,
+      "reason": "checkpoint signature or capture context is invalid"
+    },
+    {
+      "case": "different_public_key",
+      "accepted": false,
+      "expected_acceptance": false,
+      "correct": true,
+      "reason": "checkpoint signature or capture context is invalid"
+    },
+    {
+      "case": "different_capture_context",
+      "accepted": false,
+      "expected_acceptance": false,
+      "correct": true,
+      "reason": "checkpoint signature or capture context is invalid"
+    },
+    {
+      "case": "missing_signature",
+      "accepted": false,
+      "expected_acceptance": false,
+      "correct": true,
+      "reason": "checkpoint signature or capture context is invalid"
+    },
+    {
+      "case": "invalid_signature",
+      "accepted": false,
+      "expected_acceptance": false,
+      "correct": true,
+      "reason": "checkpoint signature or capture context is invalid"
+    },
+    {
+      "case": "different_policy_approval",
+      "accepted": false,
+      "expected_acceptance": false,
+      "correct": true,
+      "reason": "signature does not bind the operator-approved policy"
+    },
+    {
+      "case": "captured_evidence_roundtrip",
+      "accepted": true,
+      "expected_acceptance": true,
+      "correct": true,
+      "reason": null
+    },
+    {
+      "case": "captured_evidence_damaged_ciphertext",
+      "accepted": false,
+      "expected_acceptance": false,
+      "correct": true,
+      "reason": "encrypted evidence or associated context is invalid"
+    },
+    {
+      "case": "captured_evidence_different_context",
+      "accepted": false,
+      "expected_acceptance": false,
+      "correct": true,
+      "reason": "encrypted evidence or associated context is invalid"
+    },
+    {
+      "case": "approved_policy_roundtrip",
+      "accepted": true,
+      "expected_acceptance": true,
+      "correct": true,
+      "reason": null
+    },
+    {
+      "case": "approved_policy_damaged_ciphertext",
+      "accepted": false,
+      "expected_acceptance": false,
+      "correct": true,
+      "reason": "encrypted evidence or associated context is invalid"
+    },
+    {
+      "case": "approved_policy_different_context",
+      "accepted": false,
+      "expected_acceptance": false,
+      "correct": true,
+      "reason": "encrypted evidence or associated context is invalid"
+    }
+  ],
+  "cases_correct": 13,
+  "staged_snapshots_equal": true,
+  "signature_bytes": 64,
+  "costs": {
+    "sign": {
+      "repeats": 200,
+      "median_ms": 0.11465,
+      "p95_ms": 0.2524,
+      "median_cpu_ms": 0.0
+    },
+    "verify_signature": {
+      "repeats": 200,
+      "median_ms": 0.14005,
+      "p95_ms": 0.2217,
+      "median_cpu_ms": 0.0
+    },
+    "encryption": {
+      "captured_evidence": {
+        "plaintext_bytes": 196791,
+        "encrypted_bytes": 196819,
+        "encrypt": {
+          "repeats": 200,
+          "median_ms": 0.05055,
+          "p95_ms": 0.258,
+          "median_cpu_ms": 0.0
+        },
+        "decrypt": {
+          "repeats": 200,
+          "median_ms": 0.05595,
+          "p95_ms": 0.1424,
+          "median_cpu_ms": 0.0
+        }
+      },
+      "approved_policy": {
+        "plaintext_bytes": 250,
+        "encrypted_bytes": 278,
+        "encrypt": {
+          "repeats": 200,
+          "median_ms": 0.0035,
+          "p95_ms": 0.0042,
+          "median_cpu_ms": 0.0
+        },
+        "decrypt": {
+          "repeats": 200,
+          "median_ms": 0.0033,
+          "p95_ms": 0.0042,
+          "median_cpu_ms": 0.0
+        }
+      }
+    }
+  },
+  "authentication": {
+    "pairs": [
+      {
+        "order": [
+          "baseline",
+          "signed"
+        ],
+        "baseline": {
+          "wall_ms": 163.9624,
+          "cpu_ms": 171.875
+        },
+        "signed": {
+          "wall_ms": 168.9775,
+          "cpu_ms": 171.875
+        },
+        "signed_minus_baseline_ms": 5.01509999999999
+      },
+      {
+        "order": [
+          "signed",
+          "baseline"
+        ],
+        "signed": {
+          "wall_ms": 143.7816,
+          "cpu_ms": 140.625
+        },
+        "baseline": {
+          "wall_ms": 144.506,
+          "cpu_ms": 125.0
+        },
+        "signed_minus_baseline_ms": -0.7244000000000028
+      },
+      {
+        "order": [
+          "baseline",
+          "signed"
+        ],
+        "baseline": {
+          "wall_ms": 127.7902,
+          "cpu_ms": 125.0
+        },
+        "signed": {
+          "wall_ms": 154.9165,
+          "cpu_ms": 156.25
+        },
+        "signed_minus_baseline_ms": 27.126300000000015
+      },
+      {
+        "order": [
+          "signed",
+          "baseline"
+        ],
+        "signed": {
+          "wall_ms": 135.178,
+          "cpu_ms": 125.0
+        },
+        "baseline": {
+          "wall_ms": 123.6368,
+          "cpu_ms": 125.0
+        },
+        "signed_minus_baseline_ms": 11.541200000000003
+      },
+      {
+        "order": [
+          "baseline",
+          "signed"
+        ],
+        "baseline": {
+          "wall_ms": 163.5871,
+          "cpu_ms": 140.625
+        },
+        "signed": {
+          "wall_ms": 153.4205,
+          "cpu_ms": 156.25
+        },
+        "signed_minus_baseline_ms": -10.166599999999988
+      },
+      {
+        "order": [
+          "signed",
+          "baseline"
+        ],
+        "signed": {
+          "wall_ms": 161.4211,
+          "cpu_ms": 156.25
+        },
+        "baseline": {
+          "wall_ms": 137.1659,
+          "cpu_ms": 125.0
+        },
+        "signed_minus_baseline_ms": 24.255200000000002
+      },
+      {
+        "order": [
+          "baseline",
+          "signed"
+        ],
+        "baseline": {
+          "wall_ms": 132.873,
+          "cpu_ms": 140.625
+        },
+        "signed": {
+          "wall_ms": 143.4565,
+          "cpu_ms": 109.375
+        },
+        "signed_minus_baseline_ms": 10.583500000000015
+      },
+      {
+        "order": [
+          "signed",
+          "baseline"
+        ],
+        "signed": {
+          "wall_ms": 153.2468,
+          "cpu_ms": 156.25
+        },
+        "baseline": {
+          "wall_ms": 145.0023,
+          "cpu_ms": 125.0
+        },
+        "signed_minus_baseline_ms": 8.244500000000016
+      },
+      {
+        "order": [
+          "baseline",
+          "signed"
+        ],
+        "baseline": {
+          "wall_ms": 258.4592,
+          "cpu_ms": 250.0
+        },
+        "signed": {
+          "wall_ms": 252.5841,
+          "cpu_ms": 265.625
+        },
+        "signed_minus_baseline_ms": -5.875100000000003
+      },
+      {
+        "order": [
+          "signed",
+          "baseline"
+        ],
+        "signed": {
+          "wall_ms": 138.0253,
+          "cpu_ms": 125.0
+        },
+        "baseline": {
+          "wall_ms": 152.5189,
+          "cpu_ms": 140.625
+        },
+        "signed_minus_baseline_ms": -14.493600000000015
+      },
+      {
+        "order": [
+          "baseline",
+          "signed"
+        ],
+        "baseline": {
+          "wall_ms": 158.3384,
+          "cpu_ms": 156.25
+        },
+        "signed": {
+          "wall_ms": 158.8449,
+          "cpu_ms": 171.875
+        },
+        "signed_minus_baseline_ms": 0.5064999999999884
+      },
+      {
+        "order": [
+          "signed",
+          "baseline"
+        ],
+        "signed": {
+          "wall_ms": 155.4379,
+          "cpu_ms": 125.0
+        },
+        "baseline": {
+          "wall_ms": 144.3284,
+          "cpu_ms": 109.375
+        },
+        "signed_minus_baseline_ms": 11.109500000000025
+      },
+      {
+        "order": [
+          "baseline",
+          "signed"
+        ],
+        "baseline": {
+          "wall_ms": 138.9066,
+          "cpu_ms": 125.0
+        },
+        "signed": {
+          "wall_ms": 145.0323,
+          "cpu_ms": 140.625
+        },
+        "signed_minus_baseline_ms": 6.125699999999995
+      },
+      {
+        "order": [
+          "signed",
+          "baseline"
+        ],
+        "signed": {
+          "wall_ms": 140.333,
+          "cpu_ms": 140.625
+        },
+        "baseline": {
+          "wall_ms": 128.871,
+          "cpu_ms": 125.0
+        },
+        "signed_minus_baseline_ms": 11.461999999999989
+      },
+      {
+        "order": [
+          "baseline",
+          "signed"
+        ],
+        "baseline": {
+          "wall_ms": 127.3085,
+          "cpu_ms": 125.0
+        },
+        "signed": {
+          "wall_ms": 127.5151,
+          "cpu_ms": 93.75
+        },
+        "signed_minus_baseline_ms": 0.20660000000000878
+      },
+      {
+        "order": [
+          "signed",
+          "baseline"
+        ],
+        "signed": {
+          "wall_ms": 135.7558,
+          "cpu_ms": 125.0
+        },
+        "baseline": {
+          "wall_ms": 201.8922,
+          "cpu_ms": 171.875
+        },
+        "signed_minus_baseline_ms": -66.13640000000001
+      },
+      {
+        "order": [
+          "baseline",
+          "signed"
+        ],
+        "baseline": {
+          "wall_ms": 137.898,
+          "cpu_ms": 140.625
+        },
+        "signed": {
+          "wall_ms": 138.7018,
+          "cpu_ms": 125.0
+        },
+        "signed_minus_baseline_ms": 0.8037999999999954
+      },
+      {
+        "order": [
+          "signed",
+          "baseline"
+        ],
+        "signed": {
+          "wall_ms": 137.7034,
+          "cpu_ms": 140.625
+        },
+        "baseline": {
+          "wall_ms": 136.371,
+          "cpu_ms": 125.0
+        },
+        "signed_minus_baseline_ms": 1.3323999999999785
+      },
+      {
+        "order": [
+          "baseline",
+          "signed"
+        ],
+        "baseline": {
+          "wall_ms": 128.1495,
+          "cpu_ms": 125.0
+        },
+        "signed": {
+          "wall_ms": 130.5139,
+          "cpu_ms": 125.0
+        },
+        "signed_minus_baseline_ms": 2.3644000000000176
+      },
+      {
+        "order": [
+          "signed",
+          "baseline"
+        ],
+        "signed": {
+          "wall_ms": 133.7467,
+          "cpu_ms": 109.375
+        },
+        "baseline": {
+          "wall_ms": 142.2826,
+          "cpu_ms": 140.625
+        },
+        "signed_minus_baseline_ms": -8.535899999999998
+      },
+      {
+        "order": [
+          "baseline",
+          "signed"
+        ],
+        "baseline": {
+          "wall_ms": 143.0275,
+          "cpu_ms": 140.625
+        },
+        "signed": {
+          "wall_ms": 154.2841,
+          "cpu_ms": 156.25
+        },
+        "signed_minus_baseline_ms": 11.256599999999992
+      },
+      {
+        "order": [
+          "signed",
+          "baseline"
+        ],
+        "signed": {
+          "wall_ms": 144.0137,
+          "cpu_ms": 140.625
+        },
+        "baseline": {
+          "wall_ms": 165.5691,
+          "cpu_ms": 140.625
+        },
+        "signed_minus_baseline_ms": -21.55539999999999
+      },
+      {
+        "order": [
+          "baseline",
+          "signed"
+        ],
+        "baseline": {
+          "wall_ms": 160.2938,
+          "cpu_ms": 156.25
+        },
+        "signed": {
+          "wall_ms": 154.1013,
+          "cpu_ms": 140.625
+        },
+        "signed_minus_baseline_ms": -6.1924999999999955
+      },
+      {
+        "order": [
+          "signed",
+          "baseline"
+        ],
+        "signed": {
+          "wall_ms": 136.2808,
+          "cpu_ms": 140.625
+        },
+        "baseline": {
+          "wall_ms": 140.0078,
+          "cpu_ms": 140.625
+        },
+        "signed_minus_baseline_ms": -3.727000000000004
+      }
+    ],
+    "baseline": {
+      "repeats": 24,
+      "median_ms": 142.65505000000002,
+      "p95_ms": 201.8922,
+      "median_cpu_ms": 140.625
+    },
+    "signed": {
+      "repeats": 24,
+      "median_ms": 143.89765,
+      "p95_ms": 168.9775,
+      "median_cpu_ms": 140.625
+    },
+    "paired_median_difference_ms": 1.068099999999987,
+    "scope": "read checkpoint, validate and stage the full capture, then clean up the temporary snapshot"
+  },
+  "limits": [
+    "The capture producer, pinned key, expected context and approved policy are trusted.",
+    "A valid signature refers to its supplied context. Global freshness needs independent tracking.",
+    "Authenticated encryption protects stored bytes under the ephemeral study key.",
+    "This local comparison includes filesystem staging and excludes model execution and outcome replay."
+  ],
+  "source_files_unchanged": true,
+  "source_checkpoint_unchanged": true,
+  "source_policy_unchanged": true
+}

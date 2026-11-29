@@ -1,0 +1,152 @@
+{
+  "schema_version": "sg-crypto-feasibility/0.1",
+  "data_kind": "existing_saved_capture_copy",
+  "source_checkpoint_sha256": "1a863d2b35dc8f5463895a7e4a4ce02abca5a14d500c71d647eb41757e2788f8",
+  "capture_files": 137,
+  "cases": [
+    {
+      "case": "unchanged",
+      "accepted": true,
+      "expected_acceptance": true,
+      "correct": true,
+      "reason": null,
+      "seconds": 0.23410339996917173
+    },
+    {
+      "case": "changed_trace",
+      "accepted": false,
+      "expected_acceptance": false,
+      "correct": true,
+      "reason": "evidence differs from the runtime checkpoint: run_2afdab2b-7fd1-40bb-abea-c5e1649ff069/events.jsonl",
+      "seconds": 0.02975799998966977
+    },
+    {
+      "case": "missing_artifact",
+      "accepted": false,
+      "expected_acceptance": false,
+      "correct": true,
+      "reason": "missing or redirected evidence: run_2afdab2b-7fd1-40bb-abea-c5e1649ff069/artifacts/input/41067715-6a13-40b5-b7e7-593b4ad6338d.json",
+      "seconds": 0.005717099993489683
+    },
+    {
+      "case": "rewritten_checkpoint",
+      "accepted": false,
+      "expected_acceptance": false,
+      "correct": true,
+      "reason": "checkpoint signature or capture context is invalid",
+      "seconds": 0.002666999993380159
+    },
+    {
+      "case": "replacement_signing_key",
+      "accepted": false,
+      "expected_acceptance": false,
+      "correct": true,
+      "reason": "checkpoint signature or capture context is invalid",
+      "seconds": 0.002723500016145408
+    },
+    {
+      "case": "changed_policy_digest",
+      "accepted": false,
+      "expected_acceptance": false,
+      "correct": true,
+      "reason": "checkpoint signature or capture context is invalid",
+      "seconds": 0.0024793000193312764
+    },
+    {
+      "case": "missing_signature",
+      "accepted": false,
+      "expected_acceptance": false,
+      "correct": true,
+      "reason": "checkpoint signature or capture context is invalid",
+      "seconds": 0.0018779999809339643
+    },
+    {
+      "case": "altered_signature",
+      "accepted": false,
+      "expected_acceptance": false,
+      "correct": true,
+      "reason": "checkpoint signature or capture context is invalid",
+      "seconds": 0.0009768000454641879
+    },
+    {
+      "case": "old_capture_context",
+      "accepted": false,
+      "expected_acceptance": false,
+      "correct": true,
+      "reason": "checkpoint signature or capture context is invalid",
+      "seconds": 0.0014817000483162701
+    },
+    {
+      "case": "wrong_policy",
+      "accepted": false,
+      "expected_acceptance": false,
+      "correct": true,
+      "reason": "signature does not bind the operator-approved policy",
+      "seconds": 0.0011538999970071018
+    },
+    {
+      "case": "encryption_roundtrip",
+      "accepted": true,
+      "expected_acceptance": true,
+      "correct": true
+    },
+    {
+      "case": "encrypted_bytes_changed",
+      "accepted": false,
+      "expected_acceptance": false,
+      "correct": true
+    },
+    {
+      "case": "encryption_context_changed",
+      "accepted": false,
+      "expected_acceptance": false,
+      "correct": true
+    },
+    {
+      "case": "encryption_wrong_key",
+      "accepted": false,
+      "expected_acceptance": false,
+      "correct": true
+    }
+  ],
+  "cases_correct": 14,
+  "unsigned_checkpoint_accepts_rehashed_trace": true,
+  "source_files_unchanged": true,
+  "source_checkpoint_unchanged": true,
+  "signature_bytes": 64,
+  "encrypted_plaintext_bytes": 196791,
+  "encrypted_envelope_bytes": 196819,
+  "costs": {
+    "sign": {
+      "repeats": 100,
+      "median_ms": 0.13035,
+      "p95_ms": 0.2551,
+      "cpu_seconds": 0.015625
+    },
+    "verify_signature": {
+      "repeats": 100,
+      "median_ms": 0.2428,
+      "p95_ms": 0.4407,
+      "cpu_seconds": 0.03125
+    },
+    "encrypt": {
+      "repeats": 100,
+      "median_ms": 0.06415,
+      "p95_ms": 0.1085,
+      "cpu_seconds": 0.015625
+    },
+    "decrypt": {
+      "repeats": 100,
+      "median_ms": 0.0997,
+      "p95_ms": 0.1075,
+      "cpu_seconds": 0.0
+    }
+  },
+  "limits": [
+    "Pinned public key, expected context and approved policy must be supplied independently.",
+    "A signed old capture is accepted for its original context. No timestamp or global freshness is proved.",
+    "No protection is established if the trusted capture producer or signing authority is compromised.",
+    "Encryption is separate from authorization and runtime-truth verification.",
+    "No private signing or encryption keys were persisted."
+  ]
+}

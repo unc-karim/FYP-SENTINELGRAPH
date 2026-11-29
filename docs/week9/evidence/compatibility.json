@@ -1,0 +1,25 @@
+{
+  "input": "five local baseline prediction files, 3333 rows",
+  "tested_environments": [
+    {
+      "python": "3.13.2",
+      "numpy": "2.5.5",
+      "pandas": "3.1.1",
+      "pyarrow": "26.0.1"
+    },
+    {
+      "python": "3.12.6",
+      "numpy": "2.2.6",
+      "pandas": "2.2.3",
+      "pyarrow": "20.0.0"
+    }
+  ],
+  "matching_outputs": [
+    "review-flags.parquet",
+    "metrics.csv",
+    "review-workload.csv",
+    "comparison.json",
+    "rules.json"
+  ],
+  "numeric_tolerance": 1e-12
+}

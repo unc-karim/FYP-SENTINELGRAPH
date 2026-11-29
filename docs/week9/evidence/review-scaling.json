@@ -1,0 +1,154 @@
+{
+  "schema_version": "sg-review-size-check/0.1",
+  "data_kind": "performance_only_repeated_saved_predictions",
+  "label_population_rows": 3333,
+  "fit": {
+    "schema_version": "sg-forecast-review-rules/0.2",
+    "fit_partition": "validation",
+    "review_budget": 0.2,
+    "budget_population": "all eligible validation predictions",
+    "weighting": "run-equal within each measured population",
+    "review_comparison": ">= cutoff; ties stay together",
+    "validation_eligible_rows": 462,
+    "validation_eligible_runs": 50,
+    "model_count": 5,
+    "horizons": {
+      "1": {
+        "alert_threshold": 0.1090837761759758,
+        "disagreement_cutoff": 0.0023823038887550415,
+        "margin_cutoff": -0.09686141386628151,
+        "validation_review_rates": {
+          "disagreement": 0.19659449322607217,
+          "margin": 0.19654897490423806
+        },
+        "validation_known_rows": 363,
+        "validation_runs": 40,
+        "validation_keys_sha256": "31da6f9833f022f088206757b35ce1d203fb29655d94fe75236914e257748a91"
+      },
+      "3": {
+        "alert_threshold": 0.13733828365802764,
+        "disagreement_cutoff": 0.007954751360727852,
+        "margin_cutoff": -0.025416286289691947,
+        "validation_review_rates": {
+          "disagreement": 0.19871358758200866,
+          "margin": 0.1994502948318738
+        },
+        "validation_known_rows": 277,
+        "validation_runs": 40,
+        "validation_keys_sha256": "07b96c764512d9b53b1b68c96e167c98abbf3bfb24d655407ea04ca1bf68ace3"
+      },
+      "5": {
+        "alert_threshold": 0.24202467501163483,
+        "disagreement_cutoff": 0.018291391792351317,
+        "margin_cutoff": -0.02323989272117616,
+        "validation_review_rates": {
+          "disagreement": 0.19995269399216767,
+          "margin": 0.1978890914154072
+        },
+        "validation_known_rows": 205,
+        "validation_runs": 40,
+        "validation_keys_sha256": "b5d057d97e9f2b98b254cf82938a3e5f9ef24934d26369ee954f6ce011bad02d"
+      }
+    }
+  },
+  "input_manifest_sha256": "eae5531fe2bd00735cb76d3cd11513ed9ac8dc4e542a54d7514f74cb261c4b3f",
+  "implementation_sha256": "99538c953c582455bd8b9d5f78610051ae87c2e94d601dafc0c9c68244808ed9",
+  "sizes": [
+    {
+      "rows": 3333,
+      "input_copies": 1,
+      "seeds": 5,
+      "trials": [
+        {
+          "wall_seconds": 0.058213200012687594,
+          "cpu_seconds": 0.046875
+        },
+        {
+          "wall_seconds": 0.06163579999702051,
+          "cpu_seconds": 0.0625
+        },
+        {
+          "wall_seconds": 0.0577703999588266,
+          "cpu_seconds": 0.0625
+        },
+        {
+          "wall_seconds": 0.054334099986590445,
+          "cpu_seconds": 0.0625
+        },
+        {
+          "wall_seconds": 0.061706700013019145,
+          "cpu_seconds": 0.046875
+        }
+      ],
+      "median_wall_seconds": 0.058213200012687594,
+      "median_cpu_seconds": 0.0625,
+      "python_peak_bytes": 1757944,
+      "disagreement_3_flags": 1231
+    },
+    {
+      "rows": 16665,
+      "input_copies": 5,
+      "seeds": 5,
+      "trials": [
+        {
+          "wall_seconds": 0.14663500001188368,
+          "cpu_seconds": 0.140625
+        },
+        {
+          "wall_seconds": 0.1367387999780476,
+          "cpu_seconds": 0.140625
+        },
+        {
+          "wall_seconds": 0.14559139998164028,
+          "cpu_seconds": 0.140625
+        },
+        {
+          "wall_seconds": 0.1604582000290975,
+          "cpu_seconds": 0.15625
+        },
+        {
+          "wall_seconds": 0.13238729996373877,
+          "cpu_seconds": 0.125
+        }
+      ],
+      "median_wall_seconds": 0.14559139998164028,
+      "median_cpu_seconds": 0.140625,
+      "python_peak_bytes": 7930732,
+      "disagreement_3_flags": 6155
+    },
+    {
+      "rows": 56661,
+      "input_copies": 17,
+      "seeds": 5,
+      "trials": [
+        {
+          "wall_seconds": 0.41169879998778924,
+          "cpu_seconds": 0.390625
+        },
+        {
+          "wall_seconds": 0.4060942000360228,
+          "cpu_seconds": 0.390625
+        },
+        {
+          "wall_seconds": 0.43234870000742376,
+          "cpu_seconds": 0.40625
+        },
+        {
+          "wall_seconds": 0.43295129999751225,
+          "cpu_seconds": 0.4375
+        },
+        {
+          "wall_seconds": 0.4201166999991983,
+          "cpu_seconds": 0.421875
+        }
+      ],
+      "median_wall_seconds": 0.4201166999991983,
+      "median_cpu_seconds": 0.40625,
+      "python_peak_bytes": 26468692,
+      "disagreement_3_flags": 20927
+    }
+  ],
+  "scope": "inputs already in memory; key alignment, aggregation, frozen flag application and output key check",
+  "memory_scope": "one additional traced invocation at each size",
+  "inference": "Repeated inputs are a load check and are not independent forecasts for utility evaluation."
+}

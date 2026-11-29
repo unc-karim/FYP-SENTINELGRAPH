@@ -1,4 +1,7 @@
-"""Reconcile the saved Qwen audit and the regenerated native tables with their independent references."""
+"""Check Qwen tables against the supplied audit and native tables against archived outputs.
+
+Native archive agreement is a reproducibility check, not independent accuracy.
+"""
 
 import argparse
 from collections import Counter
@@ -110,7 +113,9 @@ def native(archive, new, previous):
                                  "first_compromise_step": item["first_compromise_step"]})
     pd.testing.assert_frame_equal(resource_rows.set_index(KEYS[:2]).sort_index(), pd.DataFrame(archived).set_index(KEYS[:2]).sort_index())
     return {**provenance, "resource_outcomes": dict(Counter(resource_rows.outcome)),
-            "correct_exact_steps": int(resource_rows.first_compromise_step.notna().sum()), "wrong_exact_steps": 0,
+            "reference_kind": "archived_verifier_outputs", "independent_accuracy_evaluated": False,
+            "recorded_exact_steps": int(resource_rows.first_compromise_step.notna().sum()),
+            "archive_exact_step_matches": int(resource_rows.first_compromise_step.notna().sum()),
             "unknown_prefix_rows_all_censored": int(strict_unknown.sum()), "feature_rows": len(features),
             "one_to_one_keys": True, "split_groups_crossing_partitions": 0, "numeric_feature_or_label_changes": 0,
             "analysis_only_prefix_signature_differences": signature_differences}

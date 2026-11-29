@@ -1,0 +1,269 @@
+{
+  "provenance": {
+    "cohort_id": "native",
+    "model_config_id": "L4-flow",
+    "data_kind": "saved_model_predictions",
+    "members": {
+      "7": {
+        "predictions_sha256": "e6da5920ea14cb0d4fec550e4a3d3d800a20f884ce8dfd0f99be1d1da95ee08e",
+        "summary_sha256": "55156fedb1c57852eea5da3b4a972c7ee344d3532d3dbf5594bd6329f533fade"
+      },
+      "8": {
+        "predictions_sha256": "c25617f8e5c2f5f1ea5100e5a19d51a9ab181e00b12c12476ce6993a7ce496a3",
+        "summary_sha256": "e5b3110a1f4c0918217e57f7e3cf0328735fa5d6c28d461f0df6dbdd952296ad"
+      },
+      "9": {
+        "predictions_sha256": "f4854aec53d3f08093006a15dc708d16640fc39aab3fef25c9bc1862ff689026",
+        "summary_sha256": "facf9adfeaa67b256d05db8bffd9b977e7c7b6bf98b34cf47eaba316693ea043"
+      },
+      "10": {
+        "predictions_sha256": "01eabb97e801b0ac861d823ed5ee86eab00df463a4909976051d9c30a5fd81e7",
+        "summary_sha256": "2ace51d98589db32dc3448eb730c3537695bea998d2f26d44a463f61fa99cb38"
+      },
+      "11": {
+        "predictions_sha256": "54b10edb110748d763daf66bbbd477ee700774eeda32cb451adb607c5209bdfa",
+        "summary_sha256": "3976aa579feeec484261a569444432eb3873ec0f77b0edfcb836fa0b36dfd8f9"
+      }
+    },
+    "training_identity": {
+      "model": {
+        "layers": 2,
+        "residual": false,
+        "static": false
+      },
+      "variant": "L4-flow",
+      "config": {
+        "layers": 4,
+        "flow": true
+      },
+      "cohort": "native",
+      "epochs": 40,
+      "device": "cuda",
+      "encoding": "rgcn-encoding/2",
+      "flow_encoding": "flow-marks/1",
+      "code_sha": "d97457cfaa315fe8",
+      "code_sha256": null,
+      "forecasting_sha256": null,
+      "context": null
+    },
+    "features_sha256": "7a15d8ea9cb2dc6ef41591dffd4636354d97ad149bb3a808733570c691b3b9d1",
+    "labels_sha256": "d7bc2abc47ff0479689646bfe3a83ba2cac3ae0775ce621a6f60d68d9355f700",
+    "manifest_sha256": "751e2c78a4e851d43f1702a672aebad751a7c0c0ab68e87da47fe717d46ecc69",
+    "samples_manifest_sha256": "a3ff4a60182394e9a3f0e292406e79eaeb5f0c929939f9f09ceebb23515e0d3f",
+    "context_digests_checked": 0
+  },
+  "fit_provenance": {
+    "cohort_id": "native",
+    "model_config_id": "L4-flow",
+    "data_kind": "saved_model_predictions",
+    "members": {
+      "7": {
+        "predictions_sha256": "e6da5920ea14cb0d4fec550e4a3d3d800a20f884ce8dfd0f99be1d1da95ee08e",
+        "summary_sha256": "55156fedb1c57852eea5da3b4a972c7ee344d3532d3dbf5594bd6329f533fade"
+      },
+      "8": {
+        "predictions_sha256": "c25617f8e5c2f5f1ea5100e5a19d51a9ab181e00b12c12476ce6993a7ce496a3",
+        "summary_sha256": "e5b3110a1f4c0918217e57f7e3cf0328735fa5d6c28d461f0df6dbdd952296ad"
+      },
+      "9": {
+        "predictions_sha256": "f4854aec53d3f08093006a15dc708d16640fc39aab3fef25c9bc1862ff689026",
+        "summary_sha256": "facf9adfeaa67b256d05db8bffd9b977e7c7b6bf98b34cf47eaba316693ea043"
+      },
+      "10": {
+        "predictions_sha256": "01eabb97e801b0ac861d823ed5ee86eab00df463a4909976051d9c30a5fd81e7",
+        "summary_sha256": "2ace51d98589db32dc3448eb730c3537695bea998d2f26d44a463f61fa99cb38"
+      },
+      "11": {
+        "predictions_sha256": "54b10edb110748d763daf66bbbd477ee700774eeda32cb451adb607c5209bdfa",
+        "summary_sha256": "3976aa579feeec484261a569444432eb3873ec0f77b0edfcb836fa0b36dfd8f9"
+      }
+    },
+    "training_identity": {
+      "model": {
+        "layers": 2,
+        "residual": false,
+        "static": false
+      },
+      "variant": "L4-flow",
+      "config": {
+        "layers": 4,
+        "flow": true
+      },
+      "cohort": "native",
+      "epochs": 40,
+      "device": "cuda",
+      "encoding": "rgcn-encoding/2",
+      "flow_encoding": "flow-marks/1",
+      "code_sha": "d97457cfaa315fe8",
+      "code_sha256": null,
+      "forecasting_sha256": null,
+      "context": null
+    },
+    "features_sha256": "7a15d8ea9cb2dc6ef41591dffd4636354d97ad149bb3a808733570c691b3b9d1",
+    "labels_sha256": "d7bc2abc47ff0479689646bfe3a83ba2cac3ae0775ce621a6f60d68d9355f700",
+    "manifest_sha256": "751e2c78a4e851d43f1702a672aebad751a7c0c0ab68e87da47fe717d46ecc69",
+    "samples_manifest_sha256": "a3ff4a60182394e9a3f0e292406e79eaeb5f0c929939f9f09ceebb23515e0d3f",
+    "context_digests_checked": 0
+  },
+  "application_provenance": null,
+  "applied_from_rules_sha256": null,
+  "rules": [
+    {
+      "schema_version": "sg-forecast-review-rules/0.2",
+      "fit_partition": "validation",
+      "review_budget": 0.1,
+      "budget_population": "all eligible validation predictions",
+      "weighting": "run-equal within each measured population",
+      "review_comparison": ">= cutoff; ties stay together",
+      "validation_eligible_rows": 462,
+      "validation_eligible_runs": 50,
+      "model_count": 5,
+      "horizons": {
+        "1": {
+          "alert_threshold": 0.12066822187548794,
+          "disagreement_cutoff": 0.04991945224004723,
+          "margin_cutoff": -0.055998257859023806,
+          "validation_review_rates": {
+            "disagreement": 0.09857165787428947,
+            "margin": 0.09733730888994048
+          },
+          "validation_known_rows": 451,
+          "validation_runs": 50,
+          "validation_keys_sha256": "44ec5a314dc0354eba5175fa4d311ae6cb8a9b469d57ab9e476ad2a70f6f789a"
+        },
+        "3": {
+          "alert_threshold": 0.14772464801604068,
+          "disagreement_cutoff": 0.0323591486144976,
+          "margin_cutoff": -0.009089245788672595,
+          "validation_review_rates": {
+            "disagreement": 0.0980588096114412,
+            "margin": 0.09998539326170906
+          },
+          "validation_known_rows": 432,
+          "validation_runs": 47,
+          "validation_keys_sha256": "30a094573f6c8995a93d80da00647bda967fd4ad114490557fc4b61c69e7db68"
+        },
+        "5": {
+          "alert_threshold": 0.15568251355500923,
+          "disagreement_cutoff": 0.038818558898589,
+          "margin_cutoff": -0.025045654763055203,
+          "validation_review_rates": {
+            "disagreement": 0.09900379883274622,
+            "margin": 0.09832227032227032
+          },
+          "validation_known_rows": 418,
+          "validation_runs": 42,
+          "validation_keys_sha256": "13db8945bafe7db7d89cb1a34116c5b089d02c0895eaa3678365c44ca253cd85"
+        }
+      }
+    },
+    {
+      "schema_version": "sg-forecast-review-rules/0.2",
+      "fit_partition": "validation",
+      "review_budget": 0.2,
+      "budget_population": "all eligible validation predictions",
+      "weighting": "run-equal within each measured population",
+      "review_comparison": ">= cutoff; ties stay together",
+      "validation_eligible_rows": 462,
+      "validation_eligible_runs": 50,
+      "model_count": 5,
+      "horizons": {
+        "1": {
+          "alert_threshold": 0.12066822187548794,
+          "disagreement_cutoff": 0.03449161974254452,
+          "margin_cutoff": -0.078820208758925,
+          "validation_review_rates": {
+            "disagreement": 0.19889739695002856,
+            "margin": 0.19999840705103866
+          },
+          "validation_known_rows": 451,
+          "validation_runs": 50,
+          "validation_keys_sha256": "44ec5a314dc0354eba5175fa4d311ae6cb8a9b469d57ab9e476ad2a70f6f789a"
+        },
+        "3": {
+          "alert_threshold": 0.14772464801604068,
+          "disagreement_cutoff": 0.024655624756614095,
+          "margin_cutoff": -0.019987533574150007,
+          "validation_review_rates": {
+            "disagreement": 0.19752489907753068,
+            "margin": 0.19927429782692943
+          },
+          "validation_known_rows": 432,
+          "validation_runs": 47,
+          "validation_keys_sha256": "30a094573f6c8995a93d80da00647bda967fd4ad114490557fc4b61c69e7db68"
+        },
+        "5": {
+          "alert_threshold": 0.15568251355500923,
+          "disagreement_cutoff": 0.03384800495908376,
+          "margin_cutoff": -0.050497734047719234,
+          "validation_review_rates": {
+            "disagreement": 0.19810769493664235,
+            "margin": 0.19911556766819927
+          },
+          "validation_known_rows": 418,
+          "validation_runs": 42,
+          "validation_keys_sha256": "13db8945bafe7db7d89cb1a34116c5b089d02c0895eaa3678365c44ca253cd85"
+        }
+      }
+    },
+    {
+      "schema_version": "sg-forecast-review-rules/0.2",
+      "fit_partition": "validation",
+      "review_budget": 0.4,
+      "budget_population": "all eligible validation predictions",
+      "weighting": "run-equal within each measured population",
+      "review_comparison": ">= cutoff; ties stay together",
+      "validation_eligible_rows": 462,
+      "validation_eligible_runs": 50,
+      "model_count": 5,
+      "horizons": {
+        "1": {
+          "alert_threshold": 0.12066822187548794,
+          "disagreement_cutoff": 0.007747848962912678,
+          "margin_cutoff": -0.1141094567874153,
+          "validation_review_rates": {
+            "disagreement": 0.39934095047252943,
+            "margin": 0.39913116318379477
+          },
+          "validation_known_rows": 451,
+          "validation_runs": 50,
+          "validation_keys_sha256": "44ec5a314dc0354eba5175fa4d311ae6cb8a9b469d57ab9e476ad2a70f6f789a"
+        },
+        "3": {
+          "alert_threshold": 0.14772464801604068,
+          "disagreement_cutoff": 0.018351820498513353,
+          "margin_cutoff": -0.06404847650264284,
+          "validation_review_rates": {
+            "disagreement": 0.3984215365531155,
+            "margin": 0.3952151347677664
+          },
+          "validation_known_rows": 432,
+          "validation_runs": 47,
+          "validation_keys_sha256": "30a094573f6c8995a93d80da00647bda967fd4ad114490557fc4b61c69e7db68"
+        },
+        "5": {
+          "alert_threshold": 0.15568251355500923,
+          "disagreement_cutoff": 0.02352830820234657,
+          "margin_cutoff": -0.07893970850803456,
+          "validation_review_rates": {
+            "disagreement": 0.3987549716365506,
+            "margin": 0.39936713091976256
+          },
+          "validation_known_rows": 418,
+          "validation_runs": 42,
+          "validation_keys_sha256": "13db8945bafe7db7d89cb1a34116c5b089d02c0895eaa3678365c44ca253cd85"
+        }
+      }
+    }
+  ],
+  "implementation_sha256": {
+    "review.py": "3a37d8814903b05a778bf9359e905fa4fcb5e20f36d0c9e74f4b479e9463eea5",
+    "review_metrics.py": "54c61b2884cdb3e191278dd8910f6b216075e5846cae261a9f8a255b7313631f",
+    "review_io.py": "d1c1f11b311fa561db68e3411854cc812605354f734849c142b1c3929c000c1e",
+    "review_comparison.py": "baaafea7ef09bd94d83c00cc9b6300e588501b4258b0ad098193bb97f37024ae"
+  },
+  "primary": {
+    "horizon": 3,
+    "budget": 0.2
+  }
+}

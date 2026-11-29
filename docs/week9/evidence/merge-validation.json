@@ -1,0 +1,31 @@
+{
+  "checked_on": "2026-11-29",
+  "main_before_integration": "041141a3019c8314ae6422e3711e8198f5e65696",
+  "week8_reviewed_tip": "c77e372b64526ec4fa28574472d04643a781c10e",
+  "runs": [
+    {
+      "report": "merge-core.xml",
+      "environment": "Python 3.12.6",
+      "passed": 292,
+      "skipped": 0,
+      "failures": 0,
+      "report_sha256": "86e5a8f9436f691f4c776b31c0cd26a0daaa6adab6cb3cb78ee27e156c7d4413"
+    },
+    {
+      "report": "merge-forecast-final.xml",
+      "environment": "Python 3.13.2",
+      "passed": 65,
+      "skipped": 1,
+      "failures": 0,
+      "report_sha256": "86c61318b90e7604cb57aa408efd969eb561b0a20e1ea654243d871648a0def7"
+    }
+  ],
+  "distinct_passed": 357,
+  "skipped": 1,
+  "live_checks_deselected": 2,
+  "unresolved_failures": 0,
+  "skip_reason": "Existing native flow-parity test requires a separate local dataset cache. The archived direct parity check remains in native-flow-parity.txt.",
+  "correction": "Metadata test expectations now use the documented nullable-string and int64 row-key representation. Exact partition, membership and target comparisons are retained.",
+  "review": "Read-only runtime, forecasting and crypto/publication reviews found no merge blockers.",
+  "scope": "Offline runtime, outcome-verification, synthetic-scenario and forecasting regressions. Fresh Qwen receipt validation remains a lab follow-up."
+}
