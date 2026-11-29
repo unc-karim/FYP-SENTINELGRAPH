@@ -74,9 +74,11 @@ secrets):
 |---|---|---|---|---|---|
 | native | 10,935 (231) | 0 / 595 | 0 / 126 | 0 / 126 | 0 |
 | scripted | 40,703 (364) | 0 / 1,321 | 0 / 3 | 0 / 1 | 2 (the same 2 as Youssef's message-only arm) |
-| hn-train | 50,547 (532) | see §8 | | | |
+| hn-train | 50,547 (532) | 0 / 1,561 | 0 / 3 | 0 / 0 | 2 (same as the message-only arm) |
+| hn-final (sealed) | 38,825 (497) | 0 / 1,143 | 0 / 3 | 0 / 0 | 2 (same as the message-only arm) |
 
-All stores pass. Message-only references: native 4,797 inputs (18 unique), scripted 18,453 (169 unique).
+All stores pass (`sc_hash` and `sc_kv` read identical items, so their audits agree). Message-only references: native
+4,797 inputs (18 unique), scripted 18,453 (169), hn-train 22,961 (243), hn-final 17,591 (213).
 
 ## 5. Consistency (no training)
 
