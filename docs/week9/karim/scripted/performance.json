@@ -1,0 +1,8 @@
+{
+  "wall_seconds": 27.877499200000102,
+  "cpu_seconds": 26.734375,
+  "python_peak_bytes": 68685804,
+  "rows": 56222,
+  "models": 5,
+  "scope": "aggregation, rule selection/application and evaluation; excludes input IO and model inference"
+}

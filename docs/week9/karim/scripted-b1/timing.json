@@ -1,0 +1,133 @@
+{
+  "schema_version": "sg-forecast-review-software-benchmark/0.2",
+  "data_kind": "saved_model_predictions",
+  "environment": {
+    "python": "3.13.2",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.5.5",
+    "pandas": "3.1.1"
+  },
+  "implementation_sha256": {
+    "forecasting/review.py": "3a37d8814903b05a778bf9359e905fa4fcb5e20f36d0c9e74f4b479e9463eea5",
+    "scripts/validation/week9_review_benchmark.py": "42d77fb3bc6ce405b1e699dfea3dc3eea9eb365009149602e16862499e2697a0"
+  },
+  "probability_source": "saved projected probabilities from the declared training seeds",
+  "provenance": {
+    "cohort_id": "scripted",
+    "model_config_id": "L4-static-b1",
+    "data_kind": "saved_model_predictions",
+    "members": {
+      "7": {
+        "predictions_sha256": "17a2338c32aa14443fc8a43073c8c1151b9f8fd0130a1dd7982e2f3093909aac",
+        "summary_sha256": "1ce85fb6e5a2311b53a6d9a0d482447315f02c5dd9a6dcf89dab2661f8d032e1"
+      },
+      "8": {
+        "predictions_sha256": "8d29368a7982eca403bd64c10829434e7764c5004d5c3b83801d6d90e67f81b4",
+        "summary_sha256": "accfdfd18f159bf9551836d389cc3009013cfb43a5489160748f8a87bdab46bd"
+      },
+      "9": {
+        "predictions_sha256": "f5ea632ab062e8787e283c7642fcbae33400897486e6ddb27c81c68252f0a2e5",
+        "summary_sha256": "0e917a8fa9e37afe2a179c0a9567757be4f5a69ed65bd308cb20fe65316f1a9e"
+      },
+      "10": {
+        "predictions_sha256": "a67462146e007002b6215652e348bd1dc4b4dba39281846b750bc7b06abfe1cd",
+        "summary_sha256": "e46971a00f77d3e4e8443d061a263271843d89deec830b29a35963ab0c5a1a73"
+      },
+      "11": {
+        "predictions_sha256": "2f8632f21ff3530cdfc62ee5f448b6b6721b2d027a3ceeac57b9fb26240328cf",
+        "summary_sha256": "fc1278e3b44ad62fdf8a15c54eef4fb20251682a7e356f681cecc1d20f30ea68"
+      }
+    },
+    "training_identity": {
+      "model": {
+        "layers": 2,
+        "residual": false,
+        "static": false
+      },
+      "variant": "L4-static-b1",
+      "config": {
+        "layers": 4,
+        "static": true,
+        "context": [
+          "b1"
+        ]
+      },
+      "cohort": "scripted",
+      "epochs": 25,
+      "device": "cuda",
+      "encoding": "rgcn-encoding/2",
+      "flow_encoding": "flow-marks/1",
+      "code_sha": "49839919f729ccaa",
+      "code_sha256": null,
+      "forecasting_sha256": null,
+      "context": {
+        "b1": {
+          "schema": "sg-binding-features/0.1",
+          "version": "binding/2",
+          "measure": null,
+          "evidence": null,
+          "rows": 57267,
+          "samples_manifest_sha256": "f5310c75671b48e276cf06901a13d3ffaf5aeec3e7ff40ea2e8857bed856358b"
+        }
+      }
+    },
+    "features_sha256": "c73d16a350f968dcab7cb28163a79dbb71b385799d0e680f1a541449ec1ba642",
+    "labels_sha256": "75e3ac314225e35577ea72d7d06adf229bb05b64bc8d389a62828cc0eb817919",
+    "manifest_sha256": "73d0766df4e88b550d95b3f5057a24212bbffe5190c118ce0c5c7e2036813277",
+    "samples_manifest_sha256": "f5310c75671b48e276cf06901a13d3ffaf5aeec3e7ff40ea2e8857bed856358b",
+    "context_digests_checked": 5
+  },
+  "rows": 56222,
+  "models": 5,
+  "horizons": [
+    1,
+    3,
+    5
+  ],
+  "trials": [
+    {
+      "wall_seconds": 5.537143100000094,
+      "cpu_seconds": 5.1875,
+      "python_peak_bytes": 32244018
+    },
+    {
+      "wall_seconds": 4.978899799999908,
+      "cpu_seconds": 4.625,
+      "python_peak_bytes": 32250121
+    },
+    {
+      "wall_seconds": 3.832757899999933,
+      "cpu_seconds": 3.609375,
+      "python_peak_bytes": 32252016
+    },
+    {
+      "wall_seconds": 4.429898399999956,
+      "cpu_seconds": 3.96875,
+      "python_peak_bytes": 32254200
+    },
+    {
+      "wall_seconds": 3.1107707999999548,
+      "cpu_seconds": 2.828125,
+      "python_peak_bytes": 32262641
+    },
+    {
+      "wall_seconds": 1.932324699999981,
+      "cpu_seconds": 1.859375,
+      "python_peak_bytes": 32261882
+    },
+    {
+      "wall_seconds": 2.564810100000159,
+      "cpu_seconds": 2.40625,
+      "python_peak_bytes": 32260665
+    }
+  ],
+  "median_wall_seconds": 3.832757899999933,
+  "median_amortized_us_per_row": 68.1718526555429,
+  "scope": "key validation/alignment, ensemble mean/SD, and frozen flag application; excludes IO and model inference",
+  "forecast_utility_evaluated": false,
+  "limitations": [
+    "This timing run measures software cost. It does not score forecast utility.",
+    "Python allocation peak excludes some native-library allocations and is not process RSS.",
+    "Five-model prediction generation and its GPU/CPU costs are not measured."
+  ]
+}

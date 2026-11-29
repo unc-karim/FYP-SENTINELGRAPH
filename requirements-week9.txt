@@ -1,0 +1,5 @@
+# Standalone review tool and optional signature/encryption feasibility test.
+numpy>=1.26,<3
+pandas>=2.2,<4
+pyarrow>=14,<27
+cryptography==50.0.2

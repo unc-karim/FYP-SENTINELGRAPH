@@ -1,0 +1,61 @@
+{
+  "schema_version": "sg-forecast-review-software-benchmark/0.1",
+  "data_kind": "synthetic_fixture",
+  "environment": {
+    "python": "3.12.6",
+    "platform": "Windows-11-10.0.26300-SP0",
+    "numpy": "2.5.2",
+    "pandas": "3.0.6"
+  },
+  "implementation_sha256": {
+    "forecasting/review.py": "8714fd4cb18259c52eb5518e2658581b9ed8f814bd1932eeaa020ce1bb20cf0c",
+    "scripts/validation/week9_review_benchmark.py": "9c25c918f23f108cf015039e52141002f4a8904ceff4d23f8f55b148a3de9ad9"
+  },
+  "probability_source": "generated uniform probabilities sorted across horizons; no trained model",
+  "row_identity_source": "existing native feature/label export with original eligibility filtering",
+  "feature_sha256": "f4914b84d39842166e9f561d42cf8b8ce1d5172ae2af070eae083985e75bd354",
+  "label_sha256": "48c39a3a13519579216d35bc6b735a5b6e8e29939729ba8260f0fd1e3bc3d6c9",
+  "rows": 3333,
+  "models": 5,
+  "horizons": [
+    1,
+    3,
+    5
+  ],
+  "trials": [
+    {
+      "wall_seconds": 0.13537319999886677,
+      "cpu_seconds": 0.140625,
+      "python_peak_bytes": 1718228
+    },
+    {
+      "wall_seconds": 0.14930970000568777,
+      "cpu_seconds": 0.109375,
+      "python_peak_bytes": 1716089
+    },
+    {
+      "wall_seconds": 0.1283386000432074,
+      "cpu_seconds": 0.125,
+      "python_peak_bytes": 1727168
+    },
+    {
+      "wall_seconds": 0.12434519996168092,
+      "cpu_seconds": 0.109375,
+      "python_peak_bytes": 1701818
+    },
+    {
+      "wall_seconds": 0.129498100024648,
+      "cpu_seconds": 0.125,
+      "python_peak_bytes": 1729144
+    }
+  ],
+  "median_wall_seconds": 0.129498100024648,
+  "median_amortized_us_per_row": 38.8533153389283,
+  "scope": "key validation/alignment, ensemble mean/SD, and frozen flag application; excludes IO and model inference",
+  "forecast_utility_evaluated": false,
+  "limitations": [
+    "Generated probabilities cannot establish model accuracy, uncertainty quality or generalization.",
+    "Python allocation peak excludes some native-library allocations and is not process RSS.",
+    "Five-model prediction generation and its GPU/CPU costs are not measured."
+  ]
+}

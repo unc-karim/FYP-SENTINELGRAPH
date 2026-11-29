@@ -1,0 +1,40 @@
+{
+  "schema_version": "sg-week9-team-readback/0.1",
+  "cases": [
+    {
+      "case": "native-selected",
+      "eligible_rows": 3333,
+      "models": 5,
+      "probability_values_checked": 49995,
+      "original_projected_metric_rows_reproduced": 45,
+      "budgets_checked": 3,
+      "horizons_checked": 3,
+      "mean_deviation_flags_targets_and_primary_counts": "passed",
+      "source_samples_manifest_sha256": "a3ff4a60182394e9a3f0e292406e79eaeb5f0c929939f9f09ceebb23515e0d3f"
+    },
+    {
+      "case": "scripted-selected",
+      "eligible_rows": 56222,
+      "models": 5,
+      "probability_values_checked": 843330,
+      "original_projected_metric_rows_reproduced": 30,
+      "budgets_checked": 3,
+      "horizons_checked": 3,
+      "mean_deviation_flags_targets_and_primary_counts": "passed",
+      "source_samples_manifest_sha256": "f5310c75671b48e276cf06901a13d3ffaf5aeec3e7ff40ea2e8857bed856358b"
+    },
+    {
+      "case": "scripted-current-best",
+      "eligible_rows": 56222,
+      "models": 5,
+      "probability_values_checked": 843330,
+      "original_projected_metric_rows_reproduced": 30,
+      "budgets_checked": 3,
+      "horizons_checked": 3,
+      "mean_deviation_flags_targets_and_primary_counts": "passed",
+      "source_samples_manifest_sha256": "f5310c75671b48e276cf06901a13d3ffaf5aeec3e7ff40ea2e8857bed856358b"
+    }
+  ],
+  "scope": "Source metric parity, exact eligible keys, split isolation, probability aggregation, rules, workload, targets and primary counts",
+  "script_sha256": "4caa4c10a413667c610134f1e7a1ebb41c41100784ab9a7b7b3b35b767c689ee"
+}

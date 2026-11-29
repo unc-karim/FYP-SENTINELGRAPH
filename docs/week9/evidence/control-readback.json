@@ -1,0 +1,22 @@
+{
+  "aligned_rows": 3333,
+  "seed_count": 5,
+  "horizon_count": 3,
+  "scalar_probability_values_checked": 49995,
+  "max_absolute_error": {
+    "mean": 0.0,
+    "population_stddev": 1.3877787807814457e-17
+  },
+  "validation_budget_horizons_verified": 9,
+  "primary_partitions_verified": 2,
+  "label_sha256": "48c39a3a13519579216d35bc6b735a5b6e8e29939729ba8260f0fd1e3bc3d6c9",
+  "rules_sha256": "764912d8fa1af6667c6845ff72692edcfd4c3f2cbb85f135cf7760b20131e88a",
+  "comparison_sha256": "a7c42d013126acc696030ecddb2a610d95d55b53fd67774c90ea8972e64e0743",
+  "checks": [
+    "source fingerprints",
+    "population and labels",
+    "scalar mean and population deviation",
+    "validation workload and applied alerts",
+    "primary counts and equal review volumes"
+  ]
+}

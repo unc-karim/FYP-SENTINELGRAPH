@@ -1,0 +1,13 @@
+{
+  "schema_version": "sg-forecast-review-input/0.1",
+  "cohort_id": "native-v1.1",
+  "model_config_id": "replace-with-one-reviewed-model-configuration-and-run-tag",
+  "data_kind": "saved_model_predictions",
+  "members": [
+    {"seed": 7, "predictions": "predictions_seed7.parquet", "summary": "summary_seed7.json"},
+    {"seed": 8, "predictions": "predictions_seed8.parquet", "summary": "summary_seed8.json"},
+    {"seed": 9, "predictions": "predictions_seed9.parquet", "summary": "summary_seed9.json"},
+    {"seed": 10, "predictions": "predictions_seed10.parquet", "summary": "summary_seed10.json"},
+    {"seed": 11, "predictions": "predictions_seed11.parquet", "summary": "summary_seed11.json"}
+  ]
+}

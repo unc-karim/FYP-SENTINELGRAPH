@@ -154,7 +154,7 @@ The scored sessions are assigned to **125 training**, **50 validation**, **50 te
 
 Suggested words to say
 
-“I replayed all 324 archived sessions and rebuilt the forecasting handoff. Fifty-four sessions establish prior state, leaving 270 scored sessions. Those sessions contain 630 resource outcomes. The verifier confirmed 72 compromises, all with the correct first step, and kept 126 outcomes unknown.”
+“I replayed all 324 archived sessions and rebuilt the forecasting handoff. Fifty-four sessions establish prior state, leaving 270 scored sessions. Those sessions contain 630 resource outcomes. Replay reproduced 72 recorded compromises with exact first steps and kept 126 outcomes unknown. These steps match the archived verifier outputs. Independent accuracy on the full native archive has not been established.”
 
 “Karim receives 11,700 aligned feature and label rows. Imagine we are at action five and the verified compromise happens at action seven. The one-action label is negative and the three-action label is positive, provided the records establish those windows. If the evidence cannot settle the window, its label stays blank.”
 

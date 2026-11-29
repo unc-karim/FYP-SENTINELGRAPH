@@ -1,0 +1,59 @@
+{
+  "schema_version": "sg-week9-local-regression/0.1",
+  "runs": [
+    {
+      "file": "w9-runtime-tests.xml",
+      "tests": 272,
+      "seconds": 180.431,
+      "statuses": {
+        "passed": 271,
+        "failed": 1
+      }
+    },
+    {
+      "file": "w9-forecast-tests.xml",
+      "tests": 50,
+      "seconds": 91.013,
+      "statuses": {
+        "passed": 49,
+        "skipped": 1
+      }
+    },
+    {
+      "file": "w9-fix-tests.xml",
+      "tests": 41,
+      "seconds": 16.193,
+      "statuses": {
+        "passed": 41
+      }
+    },
+    {
+      "file": "w9-final-tests.xml",
+      "tests": 67,
+      "seconds": 26.57,
+      "statuses": {
+        "passed": 67
+      }
+    },
+    {
+      "file": "w9-metadata-tests.xml",
+      "tests": 2,
+      "seconds": 2.693,
+      "statuses": {
+        "passed": 2
+      }
+    }
+  ],
+  "distinct_passed": 315,
+  "distinct_skipped": 1,
+  "unresolved_failures": [],
+  "notes": [
+    "Runtime/outcome checks used Python 3.12.6; forecasting checks used Python 3.13.2 with torch/sklearn.",
+    "An initial combined collection in Python 3.12 was stopped by missing optional sklearn/torch dependencies. No assertions ran in that attempt.",
+    "The broad runtime run found one Windows Git-diff decoding failure. Explicit UTF-8 decoding fixed it; the 41-test targeted rerun covers the affected exporter and updated new tests.",
+    "Counts are distinct cases across the recorded runs and targeted rerun, not one single full-repository pass.",
+    "Two integration/GPU checks were deselected from the runtime invocation. No Qwen or GPU validation was run.",
+    "The forecasting skip is an existing flow-label check whose expected local native cache is absent.",
+    "Final targeted tests include the premortem-review fixes for context provenance, split consistency, policy hashes, and preflight validation before copying files. Two metadata-export tests compare native and scripted preparation with the original training loader."
+  ]
+}

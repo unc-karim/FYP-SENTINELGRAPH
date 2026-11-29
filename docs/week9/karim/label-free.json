@@ -1,0 +1,20 @@
+[
+  {
+    "model": "native",
+    "budget_tagged_rows": 9999,
+    "flags_and_fit_provenance_identical": true,
+    "targets_all_unknown": true
+  },
+  {
+    "model": "scripted",
+    "budget_tagged_rows": 168666,
+    "flags_and_fit_provenance_identical": true,
+    "targets_all_unknown": true
+  },
+  {
+    "model": "scripted-b1",
+    "budget_tagged_rows": 168666,
+    "flags_and_fit_provenance_identical": true,
+    "targets_all_unknown": true
+  }
+]
