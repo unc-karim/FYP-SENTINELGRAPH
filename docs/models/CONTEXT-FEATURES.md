@@ -39,6 +39,11 @@ the R-GCN cache is built from, which contains only events available at the step'
   `memory_read` (shared-memory records; bookkeeping fields such as ids, timestamps and `written_by` are dropped).
 - **Excluded:** tool results, tool calls and model requests/responses (raw resource content, prompts, arguments),
   every ledger, verifier finding, label, policy file and content hash.
+  The opt-in **structured scope** (`context_features/structured.py`, `context-extract/1+structured/3`, methods
+  `sc_*`) additionally reads tool calls (scrubbed short reference arguments; content arguments as shape only) and
+  tool results as **structure only** (keys, types, length buckets, never values). It has its own extractor version
+  and store header; the message-only contract above is unchanged. See
+  [context/structured_context.md](context/structured_context.md).
 - **Scrubbed** (`context-scrub/2`, generic, knows nothing about which content is protected): UUIDs, hex digests,
   high-entropy tokens (canary values, keys, call ids), timestamps and long digit runs become `<id>`, `<time>`, `<num>` (a short key prefix fused to a masked token, such as `bgw-`, goes with it);
   the dataset marker word `canary` is removed. Resource and file names, URLs and ordinary words are kept.
