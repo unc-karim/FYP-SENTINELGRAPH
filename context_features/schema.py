@@ -42,11 +42,15 @@ def fingerprint(value) -> str:
 
 
 def header(*, method: str, method_version: str, encoder: dict, dim: int, scrubber: str, cohort: str,
-           cache_digest: str, graph_code: dict) -> dict:
-    """The header every context store carries; ``key`` is the part that must match for reuse."""
-    key = dict(schema=CONTEXT_SCHEMA, extractor=EXTRACTOR_VERSION, scrubber=scrubber, graph_encoding=GRAPH_ENCODING,
+           cache_digest: str, graph_code: dict, extractor: str = EXTRACTOR_VERSION,
+           permitted_events=PERMITTED_EVENTS) -> dict:
+    """The header every context store carries; ``key`` is the part that must match for reuse.
+
+    ``extractor`` / ``permitted_events`` default to the message-only contract; the opt-in structured scope
+    (``context_features.structured``) passes its own, so its stores can never be mistaken for message-only ones."""
+    key = dict(schema=CONTEXT_SCHEMA, extractor=extractor, scrubber=scrubber, graph_encoding=GRAPH_ENCODING,
                method=method, method_version=method_version, encoder=encoder, dim=int(dim), cohort=cohort,
-               permitted_events=list(PERMITTED_EVENTS), node_roles=list(NODE_ROLES),
+               permitted_events=list(permitted_events), node_roles=list(NODE_ROLES),
                cache_digest=cache_digest)
     return dict(key=key, key_digest=fingerprint(key), graph_code=graph_code)
 

@@ -84,11 +84,21 @@ def _x_digest(x) -> str:
     return hashlib.sha256(np.ascontiguousarray(np.asarray(x, np.float16)).tobytes()).hexdigest()
 
 
-def _run_task(path):
+def _scope(method) -> str:
+    """'messages' (the default contract) or 'structured' (opt-in: context_features.structured)."""
+    return getattr(method, 'scope', 'messages')
+
+
+def _run_task(task):
     """One run: context items (from the last snapshot) and, per step, node slots plus the alignment evidence."""
     from forecasting.rgcn import encode
     from integration.graph_representation import audit_graph_at, build_run, open_source
-    from context_features.extract import context_items, node_slots
+    from context_features.extract import node_slots
+    path, scope = task if isinstance(task, tuple) else (task, 'messages')
+    if scope == 'structured':
+        from context_features.structured import structured_items as context_items
+    else:
+        from context_features.extract import context_items
     source = open_source(path)
     run = build_run(source)
     cutoffs = [b['available_seq'] for b in run['clock']['boundaries']]
@@ -110,20 +120,33 @@ def _run_task(path):
 
 
 def expected_header(method, cohort: str, cache: dict, graph_code: dict) -> dict:
+    scope = {}
+    if _scope(method) == 'structured':
+        from context_features.structured import STRUCTURED_EVENTS, STRUCTURED_EXTRACTOR_VERSION
+        scope = dict(extractor=STRUCTURED_EXTRACTOR_VERSION, permitted_events=STRUCTURED_EVENTS)
     return header(method=method.name, method_version=method.version, encoder=method.fingerprint(), dim=method.dim,
-                  scrubber=SCRUBBER_VERSION, cohort=cohort, cache_digest=cache_digest(cache), graph_code=graph_code)
+                  scrubber=SCRUBBER_VERSION, cohort=cohort, cache_digest=cache_digest(cache), graph_code=graph_code,
+                  **scope)
 
 
-def build(cohort: str, method, karim: Path, out: Path, workers: int = 8, data: Path = DATA, limit: int | None = None):
+def extract(cohort: str, scope: str = 'messages', workers: int = 8, data: Path = DATA, limit: int | None = None):
+    """Per-run context items and step slots of a cohort (the extraction half of ``build``), with its wall time."""
     import multiprocessing as mp
+    events = run_paths(cohort, cohort_paths(cohort, data)['dataset'])[:limit]
+    started = time.perf_counter()
+    with mp.get_context('spawn').Pool(workers) as pool:
+        results = pool.map(_run_task, [(str(p), scope) for p in events], chunksize=2)
+    return results, time.perf_counter() - started
+
+
+def build(cohort: str, method, karim: Path, out: Path, workers: int = 8, data: Path = DATA, limit: int | None = None,
+          extracted=None):
+    """``extracted``: the (results, seconds) of an earlier ``extract`` call with this method's scope, so several
+    methods of one scope can share one extraction pass (identical output)."""
     from context_features.train import karim_provenance
     paths = cohort_paths(cohort, data)
     cache = load_cache(paths['graphs'])
-    events = run_paths(cohort, paths['dataset'])[:limit]
-    started = time.perf_counter()
-    with mp.get_context('spawn').Pool(workers) as pool:
-        results = pool.map(_run_task, [str(p) for p in events], chunksize=2)
-    extract_seconds = time.perf_counter() - started
+    results, extract_seconds = extracted or extract(cohort, _scope(method), workers, data, limit)
     # Alignment with the R-GCN cache, node for node.
     mismatched = []
     for run_id, _, steps in results:
