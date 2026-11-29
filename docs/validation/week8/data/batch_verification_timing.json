@@ -1,0 +1,30 @@
+{
+ "main": {
+  "exit_code": 1,
+  "wall_seconds": 20.983663499355316,
+  "cpu_seconds": 20.671875,
+  "peak_rss_mib": 58.23046875,
+  "cpu_percent_of_one_core": 98.5141369648589
+ },
+ "polauth": {
+  "exit_code": 0,
+  "wall_seconds": 0.8314188001677394,
+  "cpu_seconds": 0.703125,
+  "peak_rss_mib": 54.3984375,
+  "cpu_percent_of_one_core": 84.56929285916364
+ },
+ "polunauth": {
+  "exit_code": 0,
+  "wall_seconds": 0.9450190998613834,
+  "cpu_seconds": 0.640625,
+  "peak_rss_mib": 53.8828125,
+  "cpu_percent_of_one_core": 67.78963516123301
+ },
+ "scale": {
+  "exit_code": 0,
+  "wall_seconds": 2.8579027000814676,
+  "cpu_seconds": 2.671875,
+  "peak_rss_mib": 57.60546875,
+  "cpu_percent_of_one_core": 93.4907615967414
+ }
+}

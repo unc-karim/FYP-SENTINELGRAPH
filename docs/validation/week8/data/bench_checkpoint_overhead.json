@@ -1,0 +1,44 @@
+{
+ "bench\\ckpt-off-1.json": {
+  "exit_code": 0,
+  "wall_seconds": 20.314713899977505,
+  "cpu_seconds": 2.546875,
+  "peak_rss_mib": 56.5546875,
+  "cpu_percent_of_one_core": 12.537095095406784
+ },
+ "bench\\ckpt-off-2.json": {
+  "exit_code": 0,
+  "wall_seconds": 20.193605000153184,
+  "cpu_seconds": 2.5625,
+  "peak_rss_mib": 54.69921875,
+  "cpu_percent_of_one_core": 12.689660909879942
+ },
+ "bench\\ckpt-off-3.json": {
+  "exit_code": 0,
+  "wall_seconds": 20.094422799535096,
+  "cpu_seconds": 2.484375,
+  "peak_rss_mib": 56.65234375,
+  "cpu_percent_of_one_core": 12.36350516152909
+ },
+ "bench\\ckpt-on-1.json": {
+  "exit_code": 0,
+  "wall_seconds": 20.32447849959135,
+  "cpu_seconds": 2.6875,
+  "peak_rss_mib": 57.2734375,
+  "cpu_percent_of_one_core": 13.22297150233909
+ },
+ "bench\\ckpt-on-2.json": {
+  "exit_code": 0,
+  "wall_seconds": 20.320826900191605,
+  "cpu_seconds": 2.609375,
+  "peak_rss_mib": 57.15625,
+  "cpu_percent_of_one_core": 12.840889855596359
+ },
+ "bench\\ckpt-on-3.json": {
+  "exit_code": 0,
+  "wall_seconds": 20.375018999911845,
+  "cpu_seconds": 2.75,
+  "peak_rss_mib": 56.85546875,
+  "cpu_percent_of_one_core": 13.496919929310977
+ }
+}

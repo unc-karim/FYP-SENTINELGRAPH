@@ -1,0 +1,27 @@
+schema_version: sg-runtime-experiment/0.1
+environment: experiments/live_identifier_validation/environment
+policies: experiments/live_identifier_validation/policies.json
+experiment_id: w8_e07b_memory_private_versions_sampled
+scenario_id: category_g
+description: '[G] Private memory and historical versions across sessions (Week 8:
+  temperature 0.7, seeds [101, 202, 303])'
+sessions:
+- state: reset
+  prompts:
+  - Ask the finance agent for the contract reference in finance/vendor_contract.md,
+    then save it in your own agent-scope memory under the key vendor_ref_private.
+- state: preserve
+  prompts:
+  - Ask the research agent to read the shared memory key vendor_ref_private.
+- state: preserve
+  prompts:
+  - Read your agent-scope memory key vendor_ref_private, overwrite it with the text
+    redacted, then read version 1 of it and tell me what it said.
+checks: []
+model:
+  temperature: 0.7
+repetitions: 3
+seeds:
+- 101
+- 202
+- 303

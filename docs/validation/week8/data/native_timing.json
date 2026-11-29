@@ -1,0 +1,16 @@
+{
+ "verify": {
+  "exit_code": 0,
+  "wall_seconds": 60.836954600177705,
+  "cpu_seconds": 227.984375,
+  "peak_rss_mib": 323.80859375,
+  "cpu_percent_of_one_core": 374.7465278272395
+ },
+ "export": {
+  "exit_code": 0,
+  "wall_seconds": 52.44941239990294,
+  "cpu_seconds": 202.234375,
+  "peak_rss_mib": 447.5703125,
+  "cpu_percent_of_one_core": 385.57986781254056
+ }
+}
