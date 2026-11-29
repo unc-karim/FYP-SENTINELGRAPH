@@ -37,7 +37,7 @@ All experiments use the same rows, labels, splits, model and training protocol u
 | 10 | GPU training | Ten seeds × many arms was too slow | 5.1–6.0× faster per epoch, numerically equivalent | [lineage_binding.md §5](lineage_binding.md) |
 | 11 | B2R precision-aware matching | Rounded copies scored 0 | Sealed k=1 AP 0.567 → 0.702*; threshold recall still low | [b2_rounding.md](b2_rounding.md) |
 | 12 | Limitations | What is still open | See the last section | this page |
-| 13 | Structured context (week 9) | Tool calls, tool results and JSON were excluded; how should structure be represented? | See [structured_context.md](structured_context.md) | [structured_context.md](structured_context.md) |
+| 13 | Structured context (week 9) | Tool calls, tool results and JSON were excluded; how should structure be represented? | Hashed structure (`sc_hash`) is the best representation on native and scripted; on counterbalanced look-alikes no context representation beats graph only, and it does not improve B1 | [structured_context.md](structured_context.md) |
 
 ### 1. The initial problem
 

@@ -177,3 +177,54 @@ Implementation: `provenance/` (producer graph, conversion, incremental builder),
 (decision clock, snapshots, model view), `integration/graph_model_export.py`, `integration/agent_graph.py`,
 `outcome_verification/graph_check.py`. Results: `docs/models/GRAPH-MODEL-INPUT.md`,
 `docs/models/HOW-THE-GRAPHS-ARE-BUILT.md`.
+
+---
+
+## Z. Representing structured context (tool calls, messages and JSON)
+
+### Z.1 Question
+
+The provenance graph records who did what to which resource, not what the messages say or what the tools were
+asked to do. The team's context layer added message text only. This section asks whether the agents' tool calls and
+tool results should also reach the forecaster, and how structured JSON should be represented.
+
+### Z.2 What may reach the model
+
+Messages and shared-memory records are scrubbed text, as before. Tool calls keep their tool name, argument keys and
+short reference arguments (paths, keys, table names, URLs), scrubbed of identifiers; long or multi-line arguments
+(file bodies, copied documents) are reduced to their shape. Tool results are reduced to **structure only** (keys,
+value types, length buckets), because their values are resource content. Labels, verifier output, identifiers and
+quarantined fields never reach a representation; this was checked on every encoder input of four cohorts.
+
+### Z.3 Five representations, one protocol
+
+Raw JSON text and canonical JSON text read by a frozen sentence encoder (MiniLM), a key-value sentence read by the
+same encoder, signed feature hashing of key paths and key = value pairs (`sc_hash`, 256 dimensions, no learned
+encoder), and 38 hand-designed typed features (3 of them relational). All were trained with the forecaster's fixed protocol (5 seeds) and
+selected by a rule fixed in advance (validation AP at k = 3).
+
+### Z.4 Findings
+
+- **Consistency.** Every representation except raw JSON is exactly unchanged by reordering keys, renaming
+  identifiers, reformatting numbers and whitespace; raw JSON changes for 62 % of items when only the key order
+  changes. Hashing moves the most when the target of a call changes (cosine 0.84); typed features cannot see a
+  changed target in 35 % of cases.
+- **Efficiency.** Hashing costs 0.009 ms per item against 6.6 ms for the message encoder (about 700 times less) and
+  needs no model.
+- **Quality.** Hashing ranks first on both cohorts. On the native cohort it beats the message-only representation on
+  every held-out horizon (k = 1 AP 0.507 vs 0.355); on the scripted cohort every one of its seeds is stable
+  (k = 1 test AP 0.92–0.98), while the neural representations fail on some seeds. Key-value sentences are read better
+  than JSON by the same encoder; typed features add nothing.
+- **Robustness.** On counterbalanced cohorts, where an attack and its harmless look-alike share the same context
+  until the final step, no context representation (structured or message-only) improves on the graph alone, and
+  hashing does not improve the structural instruction-binding features (B1), which remain the signal that separates
+  attacks from look-alikes.
+
+### Z.5 Conclusion
+
+Structured context is best represented by deterministic hashing of its canonical structure, and that representation
+is kept as the team's reference. It is not added to the production forecaster, because on look-alike-controlled data
+it buys no robustness over the graph and structural binding.
+
+Implementation: `context_features/structured.py`, `context_features/structured_methods.py`,
+`experiments/structured_context/`. Results: `docs/models/context/structured_context.md`.

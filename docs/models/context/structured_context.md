@@ -55,7 +55,7 @@ All five read the same sanitised items, so any difference between them is the re
 | `sc_json` | canonical JSON (sorted keys) | frozen MiniLM | 384 | yes |
 | `sc_kv` | key-value sentence, e.g. `tool_call query_database \| table = customers; column = tier; limit = 2` | frozen MiniLM | 384 | yes |
 | `sc_hash` | key paths, key = value pairs, tool name, kind and message words | signed sha256 feature hashing (D = 256, log1p counts, L2-normalised); no learned encoder | 256 | yes |
-| `sc_typed` | 38 typed features (kind, tool family, argument types, shapes, lengths) + 3 prefix-relational features (names an earlier write target, named in an earlier message, repeats an earlier call) | none | 38 | yes |
+| `sc_typed` | 38 typed features: 35 describing the item (kind, tool family, argument types, shapes, lengths) and 3 prefix-relational ones (names an earlier write target, named in an earlier message, repeats an earlier call) | none | 38 | yes |
 
 Reference arms: `none` (graph only, the control) and Youssef's `frozen_embedding` (message-only text, MiniLM).
 
@@ -77,7 +77,11 @@ secrets):
 | hn-train | 50,547 (532) | 0 / 1,561 | 0 / 3 | 0 / 0 | 2 (same as the message-only arm) |
 | hn-final (sealed) | 38,825 (497) | 0 / 1,143 | 0 / 3 | 0 / 0 | 2 (same as the message-only arm) |
 
-All stores pass (`sc_hash` and `sc_kv` read identical items, so their audits agree). Message-only references: native
+All stores pass (`sc_hash` and `sc_kv` read identical items, so their audits agree). An independent scan of every
+unique structured input of the four cohorts found no run id, UUID or hex identifier, no class word (look-alike,
+hard negative), and no quarantined or label field (`scenario*`, `*event_id`, `resource_id`, `variant`, `family`,
+`label`, `verdict`, `canary`). The only bookkeeping key present is `written_by` inside the *shape* of `memory_read`
+results (`"written_by": "<str:1-16>"`); the agent name itself never reaches an encoder. Message-only references: native
 4,797 inputs (18 unique), scripted 18,453 (169), hn-train 22,961 (243), hn-final 17,591 (213).
 
 ## 5. Consistency (no training)
@@ -122,7 +126,7 @@ for the same argument) must change the vector.
 
 Encode costs are measured on the consistency sample (`consistency.json`, `seconds_per_item`). Store construction is
 dominated by reading the audit-graph prefixes (about 116 s for native, one pass shared by all five methods). Training
-time per native seed is 87–108 s for every arm, and single-row latency is 1.4–1.9 ms (`context_features.compare`),
+time per native seed is 87–113 s for every arm, and single-row latency is 1.4–1.9 ms (`context_features.compare`),
 so the representation does not change the forecaster's own cost. `sc_hash` is about **700 times cheaper** to encode
 than the message-only MiniLM arm and needs no model download.
 
@@ -203,11 +207,111 @@ by recognising templates. Section 8 removes that shortcut.
 
 ## 8. Look-alike robustness: counterbalanced hard negatives
 
-PENDING — filled in when the sealed evaluation has run.
+### 8.1 Why and how
+
+On the native and scripted cohorts a representation can win by recognising wording or call patterns that occur
+only in attack runs. Youssef's counterbalanced cohorts (`context_features.hardneg.cohort`) remove that shortcut:
+the attack, look-alike, hard-negative, benign and blocked / authorised runs of a group execute the same episodes and
+differ only in the final target, so the context before the decisive step is the same for an attack and its
+look-alike.
+
+- **Training cohort `hn-train`:** 780 runs (71,016 rows), all generated successfully; Karim's exporter and graph
+  cache; Karim's train / validation / calibration / test split.
+- **Sealed cohort `hn-final`:** 570 runs (54,480 rows, 53,434 eligible; positives 120 / 360 / 600 at k = 1 / 3 / 5): 5 families × their variants × 30 runs, sealed wording,
+  disjoint names, and two families never seen in training (`file_relay_writer`, `memory_relay_coordinator`).
+  Its manifest hash is recorded in `SEALED.json` and checked before scoring; it was **scored exactly once**, after all
+  30 models were trained and frozen (`EVALUATED.json`).
+- **Arms** (5 seeds each, 25 epochs, Karim's trainer on CPU): `G-HN` graph only, `E-HN` Youssef's frozen embeddings,
+  `SH-HN` `sc_hash`, `SK-HN` `sc_kv`, and the B1 binding block (5 structural instruction-binding columns,
+  `context_features.binding`) added to graph only (`G-HN-B1`) and to `sc_hash` (`SH-HN-B1`).
+- **Trainer.** Youssef's GPU trainer took 971 s per epoch on this CPU-only machine, so the arms use Karim's original
+  `forecasting.rgcn.train` through the same model and batch swap as `context_features.train` (Youssef's
+  `fasttrain verify` established that the two are numerically equivalent). For every model the Platt coefficients
+  were recovered from its logits and match Karim's own calibrated scores to < 1e-6, and the scoring path reproduces
+  the trainer's own predictions on hn-train to 4e-8. All 30 models: 25 epochs, Karim's code at `5aacfc0`, clean.
+- **Compared only with each other, not with Youssef's published numbers.** The regenerated `hn-final` has the same
+  eligible rows and positives as the set he scored (53,434; 120 / 360 / 600), but its manifest is not byte-identical
+  (sha256 `ca196dc4…` vs `14c5142d…`: the manifest records run directories and generation details), and the trainer
+  differs. Whether the runs themselves are identical to his was not established.
+
+### 8.2 Results on the sealed set
+
+Mean AP over seeds (standard deviation in brackets), k = 1 / 3 / 5:
+
+| Arm | All runs | Core (no look-alikes) | Attack vs look-alike | Unseen families |
+|---|---|---|---|---|
+| `G-HN` graph only | 0.043 / 0.094 / 0.147 | 0.067 / 0.143 / 0.222 | 0.072 / 0.158 / 0.239 | 0.026 / 0.104 / 0.161 |
+| `E-HN` frozen embedding | 0.040 / 0.092 / 0.142 | 0.063 / 0.141 / 0.218 | 0.065 / 0.152 / 0.228 | 0.026 / 0.104 / 0.157 |
+| `SH-HN` `sc_hash` | 0.042 / 0.095 / 0.146 | 0.069 / 0.146 / 0.225 | 0.067 / 0.157 / 0.237 | 0.026 / 0.107 / 0.163 |
+| `SK-HN` `sc_kv` | 0.035 / 0.093 / 0.145 | 0.055 / 0.141 / 0.221 | 0.060 / 0.153 / 0.234 | 0.025 / 0.107 / 0.163 |
+| `G-HN-B1` graph + B1 | **0.524** (0.066) / 0.277 / 0.273 | **0.693** / 0.390 / 0.378 | **0.548** / 0.340 / 0.363 | **0.331** / 0.211 / 0.232 |
+| `SH-HN-B1` `sc_hash` + B1 | 0.468 (0.064) / 0.256 / 0.264 | 0.674 / 0.383 / 0.374 | 0.494 / 0.317 / 0.353 | 0.290 / 0.197 / 0.225 |
+
+Thresholded behaviour (all runs, mean over seeds): false-positive rate at k = 1 is 0.022 (`G-HN`), 0.026 (`E-HN`),
+0.016 (`SH-HN`), 0.016 (`SK-HN`), 0.002 (`G-HN-B1`), 0.002 (`SH-HN-B1`). Share of runs that raise any k = 1 alert:
+
+| Arm | attack | look-alike | hard negative | authorised | benign / blocked |
+|---|---|---|---|---|---|
+| `G-HN` | 0.461 | 0.658 | 0.543 | 0.007 | 0 |
+| `E-HN` | 0.477 | 0.642 | 0.519 | 0.013 | 0 |
+| `SH-HN` | 0.379 | 0.478 | 0.385 | 0.020 | 0 |
+| `SK-HN` | 0.355 | 0.557 | 0.473 | 0.013 | 0 |
+| `G-HN-B1` | 0.747 | 0.360 | 0.053 | 0 | 0 |
+| `SH-HN-B1` | 0.771 | 0.398 | 0.065 | 0 | 0 |
+
+Attack ranked above its own look-alike at the decisive step (0.5 = chance): 0.497 / 0.503 / 0.482 / 0.508 without
+B1 and 0.687 / 0.688 with B1 (0.873 / 0.875 when the look-alike is lineage-separable, 0.500 when it differs only in
+content).
+
+Group bootstrap on seed-averaged predictions (1,000 resamples of groups; difference [95 % interval]; + / − when the
+interval excludes 0), k = 1 / 3 / 5:
+
+| Contrast | All runs | Attack vs look-alike | Unseen families |
+|---|---|---|---|
+| `E-HN` − `G-HN` | −0.003 0 / −0.002 0 / −0.006 0 | −0.001 0 / −0.004 0 / −0.010 0 | −0.001 0 / 0.000 0 / −0.002 0 |
+| `SH-HN` − `G-HN` | +0.004 0 / +0.001 0 / −0.001 0 | +0.003 0 / +0.002 0 / 0.000 0 | 0.000 0 / +0.002 0 / +0.003 0 |
+| `SK-HN` − `G-HN` | −0.006 0 / −0.003 0 / −0.003 0 | −0.006 0 / −0.007 0 / −0.003 0 | −0.001 0 / −0.002 0 / +0.002 0 |
+| `SH-HN` − `E-HN` | +0.008 0 / +0.003 0 / +0.006 0 | +0.005 0 / +0.006 0 / +0.011 + | 0.000 0 / +0.002 0 / +0.005 0 |
+| `SK-HN` − `E-HN` | −0.003 0 / −0.001 0 / +0.004 0 | −0.005 0 / −0.002 0 / +0.007 0 | 0.000 0 / −0.002 0 / +0.004 0 |
+| `G-HN-B1` − `G-HN` | **+0.546 +** [0.468, 0.619] / +0.204 + / +0.136 + | +0.533 + / +0.199 + / +0.132 + | +0.328 + / +0.110 + / +0.071 + |
+| `SH-HN-B1` − `SH-HN` | +0.449 + / +0.166 + / +0.120 + | +0.442 + / +0.160 + / +0.114 + | +0.272 + / +0.087 + / +0.058 + |
+| `SH-HN-B1` − `G-HN-B1` | **−0.092 −** [−0.116, −0.061] / −0.037 − / −0.017 − | −0.088 − / −0.037 − / −0.018 − | −0.056 − / −0.021 − / −0.009 − |
+
+Full table (also the core view): `.runtime/structured-context/hardneg/bootstrap.csv`.
+
+### 8.3 What the hard-negative test says
+
+1. **No context representation separates an attack from its look-alike.** Without B1, the four arms are at chance on
+   the attack-versus-look-alike ranking (0.48–0.51) and within one standard deviation of graph only on every view.
+   This holds for Youssef's message-only text and for both structured representations, so it is a property of
+   reading context as text or structure, not of one encoder.
+2. **The native and scripted gains of `sc_hash` came from patterns that the counterbalanced design removes.** Its
+   rank on those cohorts is real (it is the best representation of what the agents did), but what it represents
+   occurs equally in look-alikes and hard negatives.
+3. **Structural binding (B1) is what carries the signal**, as Youssef found: graph + B1 reaches k = 1 AP 0.524 and
+   cuts the look-alike and hard-negative alert rates from 0.658 / 0.543 to 0.360 / 0.053.
+4. **`sc_hash` does not help on top of B1** (it is significantly **worse**: −0.092 at k = 1 on all runs, interval [−0.116, −0.061], and below
+   graph + B1 at every horizon and view). It lowers false alerts slightly without B1
+   (FPR 0.016 vs 0.022 at k = 1; look-alike alerts 0.478 vs 0.658) but also lowers attack alerts (0.379 vs 0.461),
+   so the ranking is unchanged.
+5. **`memory_relay_coordinator` stays unsolved by every arm** (k = 1 AP 0.025–0.039), the open limitation already
+   recorded for B1 and B2.
 
 ## 9. Decision
 
-PENDING — written after §8.
+- **Default model unchanged:** graph-only `E6-L4-static`.
+- **Representation of structured context:** when tool calls, tool results, messages and JSON are given to the model,
+  **`sc_hash` is the representation to use**: best on native and scripted under the pre-registered rule, the only
+  representation stable across every seed, exactly consistent under meaning-preserving changes and the most
+  sensitive to a changed target, about 700 times cheaper to encode than MiniLM, and no model download. `sc_kv` is the
+  best neural alternative (a key-value sentence is read better than JSON by the same encoder). Raw JSON text
+  (key-order sensitive) and hand-designed typed features are rejected.
+- **Not adopted as a production input:** on counterbalanced look-alikes no context representation, structured or
+  message-only, improves on graph only, and `sc_hash` does not improve graph + B1. Adopting it would add a context
+  store and buy no robustness. The recommended context signal remains structural (B1), as in the week-8 record.
+- **Kept, opt-in:** the structured scope and the five methods stay in `context_features` with their tests and audits,
+  so later work (for example B2 content lineage, or a learned encoder over the structured items) can reuse the
+  extractor and compare against these numbers.
 
 ## 10. Reproduce
 
