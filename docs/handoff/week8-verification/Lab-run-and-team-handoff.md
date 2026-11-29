@@ -21,6 +21,16 @@ conda run -n fyp-ai python -m outcome_verification.memory_audit C:/lab/captures/
 - Session 3 resets the state. Its read should have no link to the first session. If Qwen skips an intended call, keep the observed evidence and report the scenario check as inconclusive.
 - The benign run checks writer attribution and action alignment. The scripted conformance results supply the local exact-compromise example for the meeting.
 
+### Produce a live acceptance result
+
+Use the checkout containing `feature/week8-live-acceptance` to replay the runner's batch for this scenario. Supply the operator-retained checkpoint and approved policy. Use a new output directory.
+
+```powershell
+python -m scripts.validation.check_qwen_memory_run C:/lab/captures/batch_TIMESTAMP.json --checkpoint-dir C:/lab-trusted/checkpoints --policies C:/lab-trusted/approved.json --out C:/lab/verified-s5
+```
+
+`acceptance.json` records the exact preserved memory link, reset read, checkpoint and graph results, and the recorded execution mode of each session. A live pass requires the original write to be linked to the preserved read and a recorded `not_found` read after reset, with all three sessions recorded in live Qwen mode. An omitted read or an otherwise successful scripted check is inconclusive. An observed post-reset read fails the scenario. Rejected evidence has its own field in the result. The command also saves the normal verified graph and forecasting handoffs.
+
 To produce both handoffs on the checkout containing `feature/week8-batch-validation`, use the runner's `batch_*.json`, the original replicate folders with their run ledgers and artifacts, and the separate operator-retained checkpoint and policy copy.
 
 ```powershell

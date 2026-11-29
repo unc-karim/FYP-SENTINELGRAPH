@@ -1,0 +1,119 @@
+{
+  "host": "Windows-11-10.0.26300-SP0",
+  "python": "3.13.2",
+  "sessions_per_trial": 8,
+  "trial_count_per_variant": 5,
+  "scope": "checkpoint staging, verification, graph build and label generation with cross-session links. Separate adds one independently authenticated standalone memory audit; excludes file export and startup",
+  "memory_links_per_trial": 7,
+  "output_sha256": "e8fffda054b7ff84a6ff81593c3f58ed035d00948e4a17ac55ff7e24d86bba7d",
+  "trials": {
+    "separate": [
+      {
+        "wall_seconds": 1.5978266000020085,
+        "cpu_seconds": 1.5625,
+        "cpu_percent_of_one_core": 97.78908424719152,
+        "peak_rss_bytes": 53760000,
+        "sessions": 8,
+        "output_sha256": "e8fffda054b7ff84a6ff81593c3f58ed035d00948e4a17ac55ff7e24d86bba7d",
+        "memory_links": 7
+      },
+      {
+        "wall_seconds": 2.2682700000004843,
+        "cpu_seconds": 2.140625,
+        "cpu_percent_of_one_core": 94.37258351076119,
+        "peak_rss_bytes": 53600256,
+        "sessions": 8,
+        "output_sha256": "e8fffda054b7ff84a6ff81593c3f58ed035d00948e4a17ac55ff7e24d86bba7d",
+        "memory_links": 7
+      },
+      {
+        "wall_seconds": 2.3546203000005335,
+        "cpu_seconds": 2.296875,
+        "cpu_percent_of_one_core": 97.54757486799377,
+        "peak_rss_bytes": 54128640,
+        "sessions": 8,
+        "output_sha256": "e8fffda054b7ff84a6ff81593c3f58ed035d00948e4a17ac55ff7e24d86bba7d",
+        "memory_links": 7
+      },
+      {
+        "wall_seconds": 2.1636552999989362,
+        "cpu_seconds": 2.15625,
+        "cpu_percent_of_one_core": 99.65774123082637,
+        "peak_rss_bytes": 53559296,
+        "sessions": 8,
+        "output_sha256": "e8fffda054b7ff84a6ff81593c3f58ed035d00948e4a17ac55ff7e24d86bba7d",
+        "memory_links": 7
+      },
+      {
+        "wall_seconds": 2.1650257000001147,
+        "cpu_seconds": 2.09375,
+        "cpu_percent_of_one_core": 96.707858941346,
+        "peak_rss_bytes": 53960704,
+        "sessions": 8,
+        "output_sha256": "e8fffda054b7ff84a6ff81593c3f58ed035d00948e4a17ac55ff7e24d86bba7d",
+        "memory_links": 7
+      }
+    ],
+    "combined": [
+      {
+        "wall_seconds": 0.8354171999963,
+        "cpu_seconds": 0.84375,
+        "cpu_percent_of_one_core": 100.99744175769148,
+        "peak_rss_bytes": 53936128,
+        "sessions": 8,
+        "output_sha256": "e8fffda054b7ff84a6ff81593c3f58ed035d00948e4a17ac55ff7e24d86bba7d",
+        "memory_links": 7
+      },
+      {
+        "wall_seconds": 0.799147500001709,
+        "cpu_seconds": 0.765625,
+        "cpu_percent_of_one_core": 95.80521743462411,
+        "peak_rss_bytes": 53555200,
+        "sessions": 8,
+        "output_sha256": "e8fffda054b7ff84a6ff81593c3f58ed035d00948e4a17ac55ff7e24d86bba7d",
+        "memory_links": 7
+      },
+      {
+        "wall_seconds": 1.266913100000238,
+        "cpu_seconds": 1.15625,
+        "cpu_percent_of_one_core": 91.26513886388757,
+        "peak_rss_bytes": 53456896,
+        "sessions": 8,
+        "output_sha256": "e8fffda054b7ff84a6ff81593c3f58ed035d00948e4a17ac55ff7e24d86bba7d",
+        "memory_links": 7
+      },
+      {
+        "wall_seconds": 1.264303000003565,
+        "cpu_seconds": 1.265625,
+        "cpu_percent_of_one_core": 100.1045635418433,
+        "peak_rss_bytes": 53719040,
+        "sessions": 8,
+        "output_sha256": "e8fffda054b7ff84a6ff81593c3f58ed035d00948e4a17ac55ff7e24d86bba7d",
+        "memory_links": 7
+      },
+      {
+        "wall_seconds": 1.1441169999889098,
+        "cpu_seconds": 1.109375,
+        "cpu_percent_of_one_core": 96.96342244811967,
+        "peak_rss_bytes": 53571584,
+        "sessions": 8,
+        "output_sha256": "e8fffda054b7ff84a6ff81593c3f58ed035d00948e4a17ac55ff7e24d86bba7d",
+        "memory_links": 7
+      }
+    ]
+  },
+  "medians": {
+    "separate": {
+      "wall_seconds": 2.1650257000001147,
+      "cpu_seconds": 2.140625,
+      "cpu_percent_of_one_core": 97.54757486799377,
+      "peak_rss_bytes": 53760000
+    },
+    "combined": {
+      "wall_seconds": 1.1441169999889098,
+      "cpu_seconds": 1.109375,
+      "cpu_percent_of_one_core": 96.96342244811967,
+      "peak_rss_bytes": 53571584
+    }
+  }
+}

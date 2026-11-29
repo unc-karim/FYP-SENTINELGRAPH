@@ -1,0 +1,43 @@
+{
+ "schema_version": "sg-week8-forecasting-export/0.1",
+ "cohort": "hassan-native-read",
+ "source_manifest_sha256": "ac6ac948f3f5a208312a78e1989e32bba7f42dbf9d183246ee502d9fecc36bf2",
+ "groups": 54,
+ "scored_sessions": 270,
+ "setup_sessions": 54,
+ "splits": {
+  "heldout_family": 45,
+  "test": 50,
+  "train": 125,
+  "validation": 50
+ },
+ "label_rows": 11700,
+ "label_counts": {
+  "y_1": {
+   "positive": 72,
+   "negative": 8964,
+   "null": 2664
+  },
+  "y_3": {
+   "positive": 216,
+   "negative": 7956,
+   "null": 3528
+  },
+  "y_5": {
+   "positive": 360,
+   "negative": 6948,
+   "null": 4392
+  }
+ },
+ "join_keys": [
+  "run_id",
+  "decision_step",
+  "resource_id"
+ ],
+ "evaluation_population_rows": 3333,
+ "code": {
+  "base_commit": "11012b854e021c02e7b78af02d809ac9cbcee7fe",
+  "working_tree_changes": false,
+  "working_tree_diff_sha256": null
+ }
+}

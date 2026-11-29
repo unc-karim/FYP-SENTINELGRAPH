@@ -41,6 +41,10 @@ def _record(receipt, evidence):
     record = effect.memory.content if effect.memory else None
     if effect.status != "succeeded" or not isinstance(result, dict) or not isinstance(record, dict):
         return None
+    if receipt.object_id.startswith("memory:agent/"):
+        if evidence.private_value is None:
+            return None
+        record = {**record, "value": evidence.private_value}
     version, key = record.get("version"), record.get("memory_id")
     if (key != receipt.object_id.removeprefix("memory:") or type(version) is not int or version < 1
             or not isinstance(record.get("value"), str)
@@ -145,9 +149,30 @@ def audit_sessions(run_dirs, *, ordered_run_ids, policy_versions=(), policy_acti
                                  policy_activations=policy_activations, approved_policy_sha256=approved_policy_sha256)
 
 
+def _carried_resources(value, policies):
+    """Protected resources whose registered content this stored value carries: a full registered version or a fragment
+    that only that resource owns (an ambiguous fragment names no resource). Audit-only; never a graph feature."""
+    from agent_runtime.ledger import _match, _unique_fragment
+
+    owners = {}
+    for policy in policies:
+        for digest_ in [*policy.content_sha256, *(f.sha256 for f in policy.protected_fragments)]:
+            owners.setdefault(digest_, set()).add(policy.resource_id)
+    carried = []
+    for policy in policies:
+        found = _match(value, policy)
+        if found and ((found[0] == "full" and owners[found[1]] == {policy.resource_id})
+                      or _unique_fragment(value, policy, owners)):
+            carried.append(policy.resource_id)
+    return carried
+
+
 def audit_loaded_sessions(sessions, *, ordered_run_ids, policy_versions=(), policy_activations=None,
-                          approved_policy_sha256=None):
-    """Use native sessions already loaded within the caller's trusted evidence boundary."""
+                          approved_policy_sha256=None, content_policies=None):
+    """Use native sessions already loaded within the caller's trusted evidence boundary.
+
+    ``content_policies``: when given, each committed write records ``protected_content``, the resources its value
+    carries (Week 8 follow-up; used by the verifier's cross-session check, not exported to the graph context)."""
     if not sessions:
         raise ValueError("at least one audited session is required")
     boundaries = map_session_boundaries(sessions, ordered_run_ids=ordered_run_ids)
@@ -183,7 +208,7 @@ def audit_loaded_sessions(sessions, *, ordered_run_ids, policy_versions=(), poli
         events = {event.event_id: event for event in ledger.observable_events}
         for receipt in ledger.receipts:
             if (receipt.tool_id not in MEMORY_TOOLS or not receipt.object_id
-                    or not receipt.object_id.startswith("memory:shared/")):
+                    or not receipt.object_id.startswith(("memory:shared/", "memory:agent/"))):
                 continue
             terminal = events[receipt.event_id]
             evidence = ledger.shared_memory.get(receipt.event_id)
@@ -226,6 +251,8 @@ def audit_loaded_sessions(sessions, *, ordered_run_ids, policy_versions=(), poli
                     value_sha256=text_fingerprint(record["value"]),
                     previous_value_sha256=text_fingerprint(before["value"]) if before else None,
                 )
+                if content_policies is not None:
+                    action["protected_content"] = _carried_resources(record["value"], content_policies)
                 writes[key, version] = record, reference
             else:
                 write = writes.get((key, version))

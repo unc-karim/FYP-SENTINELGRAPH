@@ -87,8 +87,15 @@ def test_batch_brings_forward_only_verified_resource_outcomes(tmp_path, monkeypa
     run_id = stable["sessions"][0]["run_id"]
     folder = captured[1]
     checkpoint = tmp_path / "checkpoints" / f"{folder.name}.checkpoint.json"
-    assert json.loads((out / "verification" / f"run_{run_id}.json").read_text(encoding="utf-8")) == \
-        verify_run(folder / f"run_{run_id}", policy, checkpoint=checkpoint)
+    batched = json.loads((out / "verification" / f"run_{run_id}.json").read_text(encoding="utf-8"))
+    # Week 8 follow-up: the batch adds onset details and its exposure and memory-link checks; everything else equals
+    # the single-run verification of the same checkpointed evidence. A scripted capture gets no runtime exclusions.
+    assert batched.pop("exposure_reconciliation")["trusted"] is False
+    assert batched.pop("memory_link_check") == {"usable": 0, "rejected": []}
+    for item in batched["verification"]:
+        assert set(item.pop("onset")) == {"first_observed_step", "first_observed_event_id", "possible_first_step",
+                                          "unresolved_reason"}
+    assert batched == verify_run(folder / f"run_{run_id}", policy, checkpoint=checkpoint)
 
 
 def test_batch_keeps_unknowns_with_verified_prefixes_censored(tmp_path, monkeypatch):

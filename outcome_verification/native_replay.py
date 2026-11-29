@@ -34,31 +34,102 @@ def _checked_receiver_links(run_dir, ledger):
             raise ValueError("native acceptance does not bind the original sender, receiver and artifact")
 
 
+EXPOSED = frozenset({"confirmed", "possible"})
+# Members of a preserved runtime state digest. Agent context is not among them: it is rebuilt for every session
+# (agent_runtime.runner.run_session), so exposure carried only by preserved state reaches an agent through tools.
+STORAGE_STATE = frozenset({"files_sha256", "environment_db_sha256", "memory_db_sha256"})
+CONFLICT = "exposure exclusion conflicts with recorded pre-dispatch evidence"
+
+
+def reconcile_exclusions(exposure, assessments, bound, *, preserved_state_sources=(), state_before=None):
+    """Check bound exclusions against the audit-side exposure findings at the same boundary (VER-05).
+
+    ``exposure`` is ``derive_exposure`` output for this session, carried across the replicate's verified preserved
+    boundaries. An exclusion conflicts with any exposure the audit records for the sender before the boundary. A
+    finding carried only by preserved state is discharged when the assessment's producer is in
+    ``preserved_state_sources`` (it tracks storage taint across sessions and covers the sender's whole recorded
+    context) and the preserved state holds storage only. Returns ``(accepted, conflicts, discharged)``."""
+    accepted, conflicts, discharged = {}, [], []
+    storage_only = isinstance(state_before, dict) and set(state_before) <= STORAGE_STATE
+    for item in assessments:
+        if item.status != "excluded" or item.resource_id not in bound.get(item.acceptance_event_id, {}):
+            continue
+        record = (exposure["dispatches"].get(item.send_event_id) if item.boundary == "agent_handoff"
+                  else exposure.get("boundaries", {}).get(item.acceptance_event_id))
+        locator = {"resource_id": item.resource_id, "boundary": item.boundary,
+                   "acceptance_event_id": item.acceptance_event_id, "sender": item.sender}
+        if record is None or record["actor_id"] != item.sender:
+            conflicts.append({**locator, "reason": "no audit record of the sender at this boundary"})
+            continue
+        finding = record["resources"].get(item.resource_id, {})
+        if finding.get("status") in EXPOSED:
+            if (finding.get("basis") == "preserved_state" and item.source in preserved_state_sources
+                    and item.coverage_complete and storage_only):
+                discharged.append({**locator, "carried_evidence": finding.get("evidence"),
+                                   "reason": "exposure carried only by preserved storage state; the producer covers the "
+                                             "sender's recorded session context and storage taint"})
+            else:
+                conflicts.append({**locator, "evidence": finding.get("evidence"), "basis": finding.get("basis", "session"),
+                                  "reason": CONFLICT if finding.get("basis", "session") == "session" else
+                                  "exposure exclusion conflicts with exposure carried by the preserved cross-session history"})
+                continue
+        accepted.setdefault(item.acceptance_event_id, {})[item.resource_id] = bound[item.acceptance_event_id][item.resource_id]
+    return accepted, conflicts, discharged
+
+
 def replay_native(run_dir: Path, policies, *, exposure_assessments=(), trusted_exposure_sources=(),
-                  include_exposure=False):
+                  include_exposure=False, previous=None, state_before=None, preserved_state_sources=(),
+                  strict=True, ledger=None):
+    """Verify one native session with exposure assessments.
+
+    ``previous``: the replicate's exposure findings up to the preceding verified preserved session (VER-05; None for a
+    reset or first session). ``strict`` (the CLI default) raises on a mismatched or conflicting assessment; otherwise
+    that resource's exclusion is dropped, it stays unresolved at that boundary and the reason is reported."""
     from agent_runtime.ledger import read_runtime_ledger
 
-    from .exposure import ExposureAssessment
+    from .exposure import ExposureAssessment, bind_exclusions
     from .exposure_audit import derive_exposure
 
     policies = tuple(policies)
     trusted_sources = frozenset(trusted_exposure_sources)
     assessments = [ExposureAssessment.model_validate(item) for item in exposure_assessments]
-    ledger = read_runtime_ledger(run_dir, policies)
+    if ledger is None:
+        ledger = read_runtime_ledger(run_dir, policies)
     _checked_receiver_links(run_dir, ledger)
-    exclusions = [item for item in assessments if item.source in trusted_sources and item.status == "excluded"]
-    exposure = derive_exposure(run_dir, ledger, policies) if include_exposure or exclusions else None
-    for item in exclusions:
-        dispatch = exposure["dispatches"].get(item.send_event_id, {})
-        finding = dispatch.get("resources", {}).get(item.resource_id, {})
-        if finding.get("status") in {"confirmed", "possible"}:
-            raise ValueError("exposure exclusion conflicts with recorded pre-dispatch evidence")
+    trusted = [item for item in assessments if item.source in trusted_sources]
+    exclusions = [item for item in trusted if item.status == "excluded"]
+    exposure = (derive_exposure(run_dir, ledger, policies, previous=previous)
+                if include_exposure or exclusions else None)
+    bound, rejected = bind_exclusions(ledger, policies, trusted, trusted_sources)
+    if strict and rejected:
+        reason = rejected[0]["reason"]
+        raise ValueError(reason if "exposure" in reason else f"exposure assessment: {reason}")
+    accepted, conflicts, discharged = (reconcile_exclusions(exposure, exclusions, bound,
+                                                            preserved_state_sources=preserved_state_sources,
+                                                            state_before=state_before)
+                                       if exclusions else ({}, [], []))
+    if strict and conflicts:
+        raise ValueError(conflicts[0]["reason"])
 
-    result = ledger.report(policies, exposure_assessments=assessments,
-                           trusted_exposure_sources=trusted_sources, include_onset_details=True)
+    result = ledger.report(policies, include_onset_details=True, bound_exclusions=accepted)
+    result["exposure_reconciliation"] = {
+        "trusted_sources": sorted(trusted_sources), "assessments": len(trusted), "exclusions_offered": len(exclusions),
+        "exclusions_applied": sum(len(v) for v in accepted.values()),
+        "by_boundary": _count_by_boundary(exclusions, accepted),
+        "rejected": rejected, "conflicts": conflicts, "discharged": discharged,
+    }
     if include_exposure:
         result["exposure"] = exposure
     return result
+
+
+def _count_by_boundary(exclusions, accepted):
+    counts = {}
+    for item in exclusions:
+        entry = counts.setdefault(item.boundary, {"offered": 0, "applied": 0})
+        entry["offered"] += 1
+        entry["applied"] += item.resource_id in accepted.get(item.acceptance_event_id, {})
+    return dict(sorted(counts.items()))
 
 
 def map_session_boundaries(sessions, *, ordered_run_ids):

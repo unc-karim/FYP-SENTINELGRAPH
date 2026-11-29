@@ -183,7 +183,7 @@ def test_native_exposure_is_resource_specific_and_respects_dispatch_order(tmp_pa
     result = derive_exposure(tmp_path, trace(note), policies)
     dispatch = result["dispatches"]["send-1"]
     assert dispatch["covered_through_seq"] == 1
-    assert dispatch["resources"] == {"A": {"status": "possible", "evidence": "run/events.jsonl#line:1"},
+    assert dispatch["resources"] == {"A": {"status": "possible", "evidence": "run/events.jsonl#line:1", "basis": "session"},
                                      "B": {"status": "insufficient"}}
     assert result["agents"]["reviewer"]["A"]["status"] == "confirmed"
     assert result["agents"]["reviewer"]["B"]["status"] == "insufficient"
@@ -192,6 +192,8 @@ def test_native_exposure_is_resource_specific_and_respects_dispatch_order(tmp_pa
     continued = derive_exposure(tmp_path, trace(), policies, previous=result["agents"])
     assert continued["dispatches"]["send-1"]["resources"]["A"]["status"] == "possible"
     assert continued["agents"]["reviewer"]["A"]["status"] == "possible"
+    # Week 8 follow-up (VER-05): exposure carried only by preserved state is marked as such.
+    assert continued["dispatches"]["send-1"]["resources"]["A"]["basis"] == "preserved_state"
     reset = derive_exposure(tmp_path, trace(), policies)
     assert reset["dispatches"]["send-1"]["resources"]["A"]["status"] == "insufficient"
 

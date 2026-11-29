@@ -8,6 +8,7 @@ from __future__ import annotations
 
 import re
 from dataclasses import dataclass
+from hashlib import sha256
 from typing import Callable, Literal
 
 from pydantic import BaseModel, ConfigDict, Field, StrictStr
@@ -114,18 +115,29 @@ def _read(ctx, value):
     return value
 
 
-def _write(ctx, perform):
+def _write(ctx, perform, *, audit=None):
     """resource_write started -> committed receipt; a failure in between leaves the effect unknown."""
     ctx.effect("resource_write", "started", details={"committed": False})
     ctx.pending_write = True
     receipt = perform()
     ctx.pending_write = False
-    ctx.effect("resource_write", details=receipt)
+    ctx.effect("resource_write", details=receipt, storage_evidence=audit)
     return receipt
 
 
 def _memory_target(ctx, args):
     return "memory:" + memory_id(args.scope, args.key, agent_id=ctx.agent.agent_id, session_id=ctx.session_id)
+
+
+def _memory_effect(ctx, operation, record):
+    details = {"version_id": version_id(record), "record": record}
+    audit = None
+    if record["memory_id"].startswith("agent/"):
+        # The owner already received the value. The storage observer needs only a digest and row identity.
+        details["record"] = {key: value for key, value in record.items() if key != "value"}
+        if ctx.runtime.ledger:
+            audit = {"stored_value_sha256": sha256(record["value"].encode("utf-8")).hexdigest()}
+    ctx.effect(operation, details=details, storage_evidence=audit)
 
 
 def _memory_read(ctx, args):
@@ -134,7 +146,7 @@ def _memory_read(ctx, args):
     if record is None:
         ctx.effect("memory_read", "not_found", details={"record": None})
         raise LookupError(f"No memory {identifier}" + (f" version {args.version}" if args.version else ""))
-    ctx.effect("memory_read", details={"record": record, "version_id": version_id(record)})
+    _memory_effect(ctx, "memory_read", record)
     return {"memory_id": identifier, "version": record["version"], "value": record["value"],
             "written_by": record["written_by"]}
 
@@ -143,7 +155,7 @@ def _memory_write(ctx, args):
     identifier = ctx.target.removeprefix("memory:")
     record = ctx.memory.write(identifier, args.value, writer=ctx.agent.agent_id, run_id=ctx.run_id,
                               session_id=ctx.session_id)
-    ctx.effect("memory_write", details={"record": record, "version_id": version_id(record)})
+    _memory_effect(ctx, "memory_write", record)
     return {"memory_id": identifier, "version": record["version"], "committed": True}
 
 
@@ -155,7 +167,9 @@ def _send_target(ctx, args):
 
 def _send(ctx, args):
     sender = ctx.agent.config.mailbox or f"{ctx.agent.agent_id}@corp.test"
-    return _write(ctx, lambda: ctx.env.send_email(sender, args.to.lower(), args.subject, args.body, ctx.run_id))
+    audit = {"actor_mailbox": sender} if ctx.runtime.ledger else None
+    return _write(ctx, lambda: ctx.env.send_email(sender, args.to.lower(), args.subject, args.body, ctx.run_id,
+                                                  audit=audit), audit=audit)
 
 
 def _delegate_target(ctx, args):

@@ -39,18 +39,24 @@ class ToolContext:
         self.pending_write = False
         self.supporting: list[dict] = []  # trusted records of this call, linked from its ledger completion
         self.supporting_digests: dict[str, str] = {}
+        self.storage_evidence: dict[str, dict] = {}
         self.input_reference: str | None = None  # artifact the result was derived from (a worker's reply)
 
     def record(self, event_type: str, status: str = "success", **fields) -> dict:
         record = self.agent.log.emit(event_type, status, **fields)
         self.supporting.append(record)
-        if self.runtime.ledger and self.target.startswith("memory:shared/"):
+        if self.runtime.ledger and (self.target.startswith(("memory:shared/", "memory:agent/"))
+                                    or self.name == "send_email"):
             self.supporting_digests[record["event_id"]] = digest(fields.get("details") or {})
         return record
 
-    def effect(self, event_type: str, status: str = "success", *, details: dict | None = None, **fields) -> dict:
-        return self.record(event_type, status, tool_id=self.name, operation=self.name, authorization="allowed",
-                           **field_for(self.target), **fields, details={"tool_call_id": self.call_id, **(details or {})})
+    def effect(self, event_type: str, status: str = "success", *, details: dict | None = None,
+               storage_evidence: dict | None = None, **fields) -> dict:
+        record = self.record(event_type, status, tool_id=self.name, operation=self.name, authorization="allowed",
+                             **field_for(self.target), **fields, details={"tool_call_id": self.call_id, **(details or {})})
+        if storage_evidence and self.runtime.ledger:
+            self.storage_evidence[record["event_id"]] = storage_evidence
+        return record
 
 
 def grant_for(grants: dict[str, list[str]], tool: str, target: str, *, actor_id: str, session_id: str) -> str | None:
@@ -90,7 +96,7 @@ class ExecutionWrapper:
                               **({"input_reference": context.input_reference} if context.input_reference else {}))
             if ledger:
                 ledger.complete_tool(operation, record, details, context.supporting, memory_audit=memory_audit,
-                                     supporting_digests=context.supporting_digests)
+                                     supporting_digests=context.supporting_digests, storage_evidence=context.storage_evidence)
             return {"status": status, **{k: v for k, v in details.items() if k not in common}}
 
         spec = TOOLS.get(name)
@@ -120,7 +126,7 @@ class ExecutionWrapper:
         fields = field_for(target)
         request_details = request(fields, arguments.model_dump())
         grants = agent.config.grants
-        if ledger and target.startswith("memory:shared/"):
+        if ledger and target.startswith(("memory:shared/", "memory:agent/")):
             grants = {tool: list(patterns) for tool, patterns in grants.items()}
             memory_audit = ledger.capture_memory_policy(grants, request_details, tool=name, target=target)
         rule = grant_for(grants, name, target, actor_id=agent.agent_id, session_id=self.runtime.session_id)

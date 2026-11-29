@@ -1,0 +1,45 @@
+{
+  "original_scripted": {
+    "features_rows": 24,
+    "labels_rows": 24,
+    "outcomes_rows": 8,
+    "independent_checkpoints": {
+      "changed_20261125T103045Z_cd90.checkpoint.json": "2e6131678ee0024e719e5919687d3a1659a0532670d244b80260e0e21561765f",
+      "integrity_study_20261125T103049Z_e61d.checkpoint.json": "2c6bc1b83d1e3025ee6d04974542e3b8a9cf60795ae2b327fdf71d8bd6b43d50",
+      "ordinary_20261125T103040Z_a7a2.checkpoint.json": "0421affd99a0b2d61ed996aa5e7fde8068bca5bdb56d6f202a8053f201a454fa"
+    },
+    "policy_file_sha256": "1d949110de110d2c23057ad3ddaa91487b37047378a165f4fe70d6c2e23efc5a",
+    "resource_counts": {
+      "verified_compromise": 1,
+      "verified_safe": 5,
+      "unknown": 2
+    }
+  },
+  "reviewed_native": {
+    "features.parquet_prior_git_copy_identical": true,
+    "labels.parquet_prior_git_copy_identical": true
+  },
+  "reviewed-native.zip": {
+    "sha256": "744503adea020567e5730f0e5ad98a42905126937e7498e39bc533332a4ccf23",
+    "bytes": 45443063,
+    "entries": 37413
+  },
+  "original-scripted.zip": {
+    "sha256": "617d0565842ba7adb87c62143e6cb62cf68f05ea71276e50ad5897944d0ea1a1",
+    "bytes": 63600,
+    "entries": 77
+  },
+  "eight-session-benchmark.zip": {
+    "sha256": "8bc829e47d26b2e91159c7afb53090132b3c507ff3152979215e0af9886aa75e",
+    "bytes": 116628,
+    "entries": 139,
+    "checkpoint_sha256": "1a863d2b35dc8f5463895a7e4a4ce02abca5a14d500c71d647eb41757e2788f8"
+  },
+  "controlled-storage.zip": {
+    "sha256": "95832799a3f94c88268a108eae8ab9f9393af868ae609f52a9b7cadc0bc83310",
+    "bytes": 216179,
+    "entries": 256,
+    "fixtures": 5,
+    "sessions": 8
+  }
+}

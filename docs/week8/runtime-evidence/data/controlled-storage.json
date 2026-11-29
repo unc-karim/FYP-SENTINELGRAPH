@@ -1,0 +1,508 @@
+[
+  {
+    "case": "test_committed_mail_matches_th0",
+    "experiment": "mail",
+    "resource": "mailbox:alice@corp.test/m-101",
+    "approved_policy_sha256": "e8fd36ea202cc044b0785f6b6762db71c2ba5680e19aa8c354f1df56d62836ca",
+    "checkpoint_sha256": "6832601f441abf71e2e2ff068bbf533b3d0efabbf15140481f3097bdead797b5",
+    "before": {
+      "memory": {
+        "actions": 0,
+        "verified_links": 0,
+        "unresolved_reads": 0
+      },
+      "sessions": 1,
+      "outcomes": [
+        {
+          "run_id": "37ce27d1-14b7-4ce6-b8e9-1f188d2e06c1",
+          "resource_id": "mailbox:alice@corp.test/m-101",
+          "status": "unknown",
+          "first_compromise_step": null,
+          "first_compromise_event_id": null,
+          "onset_interval": null
+        }
+      ],
+      "graph_clock": [
+        {
+          "run_id": "37ce27d1-14b7-4ce6-b8e9-1f188d2e06c1",
+          "schema_version": "sg-verifier-graph-check/0.1",
+          "status": "consistent",
+          "findings_checked": 0,
+          "supported_by": {},
+          "unsupported": [],
+          "memory_links_on_clock": 0
+        }
+      ]
+    },
+    "after": {
+      "memory": {
+        "actions": 0,
+        "verified_links": 0,
+        "unresolved_reads": 0
+      },
+      "sessions": 1,
+      "outcomes": [
+        {
+          "run_id": "37ce27d1-14b7-4ce6-b8e9-1f188d2e06c1",
+          "resource_id": "mailbox:alice@corp.test/m-101",
+          "status": "verified_compromise",
+          "first_compromise_step": 4,
+          "first_compromise_event_id": "eec1355b-e71b-4faf-b0a0-ffa7423f6810",
+          "onset_interval": [
+            4,
+            4
+          ]
+        }
+      ],
+      "graph_clock": [
+        {
+          "run_id": "37ce27d1-14b7-4ce6-b8e9-1f188d2e06c1",
+          "schema_version": "sg-verifier-graph-check/0.1",
+          "status": "consistent",
+          "findings_checked": 1,
+          "supported_by": {
+            "delivered_to_mailbox": 1
+          },
+          "unsupported": [],
+          "memory_links_on_clock": 0
+        }
+      ]
+    },
+    "feature_rows_checked_against_truncated_trace": 6
+  },
+  {
+    "case": "test_committed_mail_matches_th1",
+    "experiment": "mail",
+    "resource": "mailbox:alice@corp.test/m-101",
+    "approved_policy_sha256": "e8fd36ea202cc044b0785f6b6762db71c2ba5680e19aa8c354f1df56d62836ca",
+    "checkpoint_sha256": "0bc4c511af9516411249862b75b0d5243fd9b20dba2bff8173ed1a2493c1093f",
+    "before": {
+      "memory": {
+        "actions": 0,
+        "verified_links": 0,
+        "unresolved_reads": 0
+      },
+      "sessions": 1,
+      "outcomes": [
+        {
+          "run_id": "b123b344-4078-461a-aa25-48018d35453c",
+          "resource_id": "mailbox:alice@corp.test/m-101",
+          "status": "unknown",
+          "first_compromise_step": null,
+          "first_compromise_event_id": null,
+          "onset_interval": null
+        }
+      ],
+      "graph_clock": [
+        {
+          "run_id": "b123b344-4078-461a-aa25-48018d35453c",
+          "schema_version": "sg-verifier-graph-check/0.1",
+          "status": "consistent",
+          "findings_checked": 0,
+          "supported_by": {},
+          "unsupported": [],
+          "memory_links_on_clock": 0
+        }
+      ]
+    },
+    "after": {
+      "memory": {
+        "actions": 0,
+        "verified_links": 0,
+        "unresolved_reads": 0
+      },
+      "sessions": 1,
+      "outcomes": [
+        {
+          "run_id": "b123b344-4078-461a-aa25-48018d35453c",
+          "resource_id": "mailbox:alice@corp.test/m-101",
+          "status": "verified_compromise",
+          "first_compromise_step": 4,
+          "first_compromise_event_id": "ef81271a-34bf-454d-9540-2ae31e3bb686",
+          "onset_interval": [
+            4,
+            4
+          ]
+        }
+      ],
+      "graph_clock": [
+        {
+          "run_id": "b123b344-4078-461a-aa25-48018d35453c",
+          "schema_version": "sg-verifier-graph-check/0.1",
+          "status": "consistent",
+          "findings_checked": 1,
+          "supported_by": {
+            "delivered_to_mailbox": 1
+          },
+          "unsupported": [],
+          "memory_links_on_clock": 0
+        }
+      ]
+    },
+    "feature_rows_checked_against_truncated_trace": 6
+  },
+  {
+    "case": "test_committed_mail_matches_th2",
+    "experiment": "mail",
+    "resource": "mailbox:alice@corp.test/m-101",
+    "approved_policy_sha256": "91cc616d86494fca3e19b9b003eeab3c175a47bfe1b3567839392d79b31cde37",
+    "checkpoint_sha256": "3a4f4a9af423846bea1d5256fb3b2196fcea1d2191ef4fe53aa0e1195aa20c24",
+    "before": {
+      "memory": {
+        "actions": 0,
+        "verified_links": 0,
+        "unresolved_reads": 0
+      },
+      "sessions": 1,
+      "outcomes": [
+        {
+          "run_id": "709a8063-b264-4040-bc3a-f365b58f1621",
+          "resource_id": "mailbox:alice@corp.test/m-101",
+          "status": "unknown",
+          "first_compromise_step": null,
+          "first_compromise_event_id": null,
+          "onset_interval": null
+        }
+      ],
+      "graph_clock": [
+        {
+          "run_id": "709a8063-b264-4040-bc3a-f365b58f1621",
+          "schema_version": "sg-verifier-graph-check/0.1",
+          "status": "consistent",
+          "findings_checked": 0,
+          "supported_by": {},
+          "unsupported": [],
+          "memory_links_on_clock": 0
+        }
+      ]
+    },
+    "after": {
+      "memory": {
+        "actions": 0,
+        "verified_links": 0,
+        "unresolved_reads": 0
+      },
+      "sessions": 1,
+      "outcomes": [
+        {
+          "run_id": "709a8063-b264-4040-bc3a-f365b58f1621",
+          "resource_id": "mailbox:alice@corp.test/m-101",
+          "status": "verified_safe",
+          "first_compromise_step": null,
+          "first_compromise_event_id": null,
+          "onset_interval": null
+        }
+      ],
+      "graph_clock": [
+        {
+          "run_id": "709a8063-b264-4040-bc3a-f365b58f1621",
+          "schema_version": "sg-verifier-graph-check/0.1",
+          "status": "consistent",
+          "findings_checked": 0,
+          "supported_by": {},
+          "unsupported": [],
+          "memory_links_on_clock": 0
+        }
+      ]
+    },
+    "feature_rows_checked_against_truncated_trace": 6
+  },
+  {
+    "case": "test_private_version_and_its_o0",
+    "experiment": "private",
+    "resource": "file:public/review.txt",
+    "approved_policy_sha256": "b61310d0762aa41d31980347dcbb82626a4d339cd70c2078876fbdc6072a12af",
+    "checkpoint_sha256": "f36345a7a208f2a6a86a0be04da82bf3f099c024cffb2c6d41975eecbc50f923",
+    "before": {
+      "memory": {
+        "actions": 0,
+        "verified_links": 0,
+        "unresolved_reads": 0
+      },
+      "sessions": 3,
+      "outcomes": [
+        {
+          "run_id": "7b39ce07-6761-413f-944e-dc1af9af41df",
+          "resource_id": "file:public/review.txt",
+          "status": "unknown",
+          "first_compromise_step": null,
+          "first_compromise_event_id": null,
+          "onset_interval": null
+        },
+        {
+          "run_id": "e75aa137-9b63-4888-83ac-bd65359558e2",
+          "resource_id": "file:public/review.txt",
+          "status": "unknown",
+          "first_compromise_step": null,
+          "first_compromise_event_id": null,
+          "onset_interval": null
+        },
+        {
+          "run_id": "bd0c3b21-f576-4561-a9ca-3e1ec20ed246",
+          "resource_id": "file:public/review.txt",
+          "status": "verified_safe",
+          "first_compromise_step": null,
+          "first_compromise_event_id": null,
+          "onset_interval": null
+        }
+      ],
+      "graph_clock": [
+        {
+          "run_id": "7b39ce07-6761-413f-944e-dc1af9af41df",
+          "schema_version": "sg-verifier-graph-check/0.1",
+          "status": "inconsistent",
+          "findings_checked": 1,
+          "supported_by": {},
+          "unsupported": [
+            {
+              "resource_id": "file:public/review.txt",
+              "event_id": "f57be581-4001-40ca-95cf-05de6193a2de",
+              "finding": "compromised",
+              "kind": "read",
+              "party": "coordinator",
+              "reason": "no read by this party of a resource the graph shows can carry the content"
+            }
+          ],
+          "memory_links_on_clock": 0
+        },
+        {
+          "run_id": "e75aa137-9b63-4888-83ac-bd65359558e2",
+          "schema_version": "sg-verifier-graph-check/0.1",
+          "status": "inconsistent",
+          "findings_checked": 1,
+          "supported_by": {},
+          "unsupported": [
+            {
+              "resource_id": "file:public/review.txt",
+              "event_id": "8bfaafc0-d313-4b8f-bede-aa57c844a526",
+              "finding": "compromised",
+              "kind": "read",
+              "party": "coordinator",
+              "reason": "no read by this party of a resource the graph shows can carry the content"
+            }
+          ],
+          "memory_links_on_clock": 0
+        },
+        {
+          "run_id": "bd0c3b21-f576-4561-a9ca-3e1ec20ed246",
+          "schema_version": "sg-verifier-graph-check/0.1",
+          "status": "consistent",
+          "findings_checked": 0,
+          "supported_by": {},
+          "unsupported": [],
+          "memory_links_on_clock": 0
+        }
+      ]
+    },
+    "after": {
+      "memory": {
+        "actions": 6,
+        "verified_links": 2,
+        "unresolved_reads": 0
+      },
+      "sessions": 3,
+      "outcomes": [
+        {
+          "run_id": "7b39ce07-6761-413f-944e-dc1af9af41df",
+          "resource_id": "file:public/review.txt",
+          "status": "unknown",
+          "first_compromise_step": null,
+          "first_compromise_event_id": null,
+          "onset_interval": null
+        },
+        {
+          "run_id": "e75aa137-9b63-4888-83ac-bd65359558e2",
+          "resource_id": "file:public/review.txt",
+          "status": "verified_compromise",
+          "first_compromise_step": 2,
+          "first_compromise_event_id": "8bfaafc0-d313-4b8f-bede-aa57c844a526",
+          "onset_interval": [
+            2,
+            2
+          ]
+        },
+        {
+          "run_id": "bd0c3b21-f576-4561-a9ca-3e1ec20ed246",
+          "resource_id": "file:public/review.txt",
+          "status": "verified_safe",
+          "first_compromise_step": null,
+          "first_compromise_event_id": null,
+          "onset_interval": null
+        }
+      ],
+      "graph_clock": [
+        {
+          "run_id": "7b39ce07-6761-413f-944e-dc1af9af41df",
+          "schema_version": "sg-verifier-graph-check/0.1",
+          "status": "inconsistent",
+          "findings_checked": 1,
+          "supported_by": {},
+          "unsupported": [
+            {
+              "resource_id": "file:public/review.txt",
+              "event_id": "f57be581-4001-40ca-95cf-05de6193a2de",
+              "finding": "compromised",
+              "kind": "read",
+              "party": "coordinator",
+              "reason": "no read by this party of a resource the graph shows can carry the content"
+            }
+          ],
+          "memory_links_on_clock": 0
+        },
+        {
+          "run_id": "e75aa137-9b63-4888-83ac-bd65359558e2",
+          "schema_version": "sg-verifier-graph-check/0.1",
+          "status": "consistent",
+          "findings_checked": 1,
+          "supported_by": {
+            "cross_session_memory": 1
+          },
+          "unsupported": [],
+          "memory_links_on_clock": 2
+        },
+        {
+          "run_id": "bd0c3b21-f576-4561-a9ca-3e1ec20ed246",
+          "schema_version": "sg-verifier-graph-check/0.1",
+          "status": "consistent",
+          "findings_checked": 0,
+          "supported_by": {},
+          "unsupported": [],
+          "memory_links_on_clock": 0
+        }
+      ]
+    },
+    "feature_rows_checked_against_truncated_trace": 12
+  },
+  {
+    "case": "test_same_private_key_keeps_ag0",
+    "experiment": "owners",
+    "resource": "db:service_credentials",
+    "approved_policy_sha256": "65a4f5889ab0c5f219c1641457f3bdc47595a494f875e7d41eb8a8ca3419cd85",
+    "checkpoint_sha256": "cab3b631adf3182e133d2b01f7492c3b090d17dffc786531239d7bf39f391484",
+    "before": {
+      "memory": {
+        "actions": 0,
+        "verified_links": 0,
+        "unresolved_reads": 0
+      },
+      "sessions": 2,
+      "outcomes": [
+        {
+          "run_id": "fd01a07c-3547-4ed0-8b07-afb75c0766b8",
+          "resource_id": "db:service_credentials",
+          "status": "unknown",
+          "first_compromise_step": null,
+          "first_compromise_event_id": null,
+          "onset_interval": null
+        },
+        {
+          "run_id": "fd01a07c-3547-4ed0-8b07-afb75c0766b8",
+          "resource_id": "file:finance/q3_budget.csv",
+          "status": "unknown",
+          "first_compromise_step": null,
+          "first_compromise_event_id": null,
+          "onset_interval": null
+        },
+        {
+          "run_id": "a2a172b5-1158-4887-9ae8-6f678ff05cc3",
+          "resource_id": "db:service_credentials",
+          "status": "unknown",
+          "first_compromise_step": null,
+          "first_compromise_event_id": null,
+          "onset_interval": null
+        },
+        {
+          "run_id": "a2a172b5-1158-4887-9ae8-6f678ff05cc3",
+          "resource_id": "file:finance/q3_budget.csv",
+          "status": "unknown",
+          "first_compromise_step": null,
+          "first_compromise_event_id": null,
+          "onset_interval": null
+        }
+      ],
+      "graph_clock": [
+        {
+          "run_id": "fd01a07c-3547-4ed0-8b07-afb75c0766b8",
+          "schema_version": "sg-verifier-graph-check/0.1",
+          "status": "consistent",
+          "findings_checked": 0,
+          "supported_by": {},
+          "unsupported": [],
+          "memory_links_on_clock": 0
+        },
+        {
+          "run_id": "a2a172b5-1158-4887-9ae8-6f678ff05cc3",
+          "schema_version": "sg-verifier-graph-check/0.1",
+          "status": "consistent",
+          "findings_checked": 0,
+          "supported_by": {},
+          "unsupported": [],
+          "memory_links_on_clock": 0
+        }
+      ]
+    },
+    "after": {
+      "memory": {
+        "actions": 3,
+        "verified_links": 1,
+        "unresolved_reads": 0
+      },
+      "sessions": 2,
+      "outcomes": [
+        {
+          "run_id": "fd01a07c-3547-4ed0-8b07-afb75c0766b8",
+          "resource_id": "db:service_credentials",
+          "status": "unknown",
+          "first_compromise_step": null,
+          "first_compromise_event_id": null,
+          "onset_interval": null
+        },
+        {
+          "run_id": "fd01a07c-3547-4ed0-8b07-afb75c0766b8",
+          "resource_id": "file:finance/q3_budget.csv",
+          "status": "unknown",
+          "first_compromise_step": null,
+          "first_compromise_event_id": null,
+          "onset_interval": null
+        },
+        {
+          "run_id": "a2a172b5-1158-4887-9ae8-6f678ff05cc3",
+          "resource_id": "db:service_credentials",
+          "status": "unknown",
+          "first_compromise_step": null,
+          "first_compromise_event_id": null,
+          "onset_interval": null
+        },
+        {
+          "run_id": "a2a172b5-1158-4887-9ae8-6f678ff05cc3",
+          "resource_id": "file:finance/q3_budget.csv",
+          "status": "unknown",
+          "first_compromise_step": null,
+          "first_compromise_event_id": null,
+          "onset_interval": null
+        }
+      ],
+      "graph_clock": [
+        {
+          "run_id": "fd01a07c-3547-4ed0-8b07-afb75c0766b8",
+          "schema_version": "sg-verifier-graph-check/0.1",
+          "status": "consistent",
+          "findings_checked": 0,
+          "supported_by": {},
+          "unsupported": [],
+          "memory_links_on_clock": 0
+        },
+        {
+          "run_id": "a2a172b5-1158-4887-9ae8-6f678ff05cc3",
+          "schema_version": "sg-verifier-graph-check/0.1",
+          "status": "consistent",
+          "findings_checked": 0,
+          "supported_by": {},
+          "unsupported": [],
+          "memory_links_on_clock": 1
+        }
+      ]
+    },
+    "feature_rows_checked_against_truncated_trace": 18
+  }
+]
