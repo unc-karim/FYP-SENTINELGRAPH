@@ -184,8 +184,11 @@ def prefix_signature(audit):
         if node['type'] == 'Agent':
             return 'A:' + node['label']
         return node['type'][0] + ':' + str(node['attrs'].get('kind') or node.get('label'))
-    edges = sorted(audit['edges'], key=lambda e: (e['time']['available_seq'], e['relation']))
-    text = '|'.join(f"{e['relation']}>{name(e['source'])}>{name(e['target'])}" for e in edges)
+    # Ties on (sequence, relation) are broken by the identifier-free endpoint names, never by the input order: the
+    # edge list order follows node ids, which differ between generations of the same runs.
+    edges = sorted((e['time']['available_seq'], e['relation'], name(e['source']), name(e['target']))
+                   for e in audit['edges'])
+    text = '|'.join(f'{relation}>{source}>{target}' for _, relation, source, target in edges)
     return hashlib.sha256(text.encode()).hexdigest()[:16]
 
 

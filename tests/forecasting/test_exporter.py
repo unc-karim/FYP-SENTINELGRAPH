@@ -154,3 +154,29 @@ def test_verifier_rule_only_resolves_censored_rows_with_verifier_attestations(ru
     resolved = [r for r in export_run(*blocked, registry, {}, rule='verifier')[1] if r['resource_id'] == Q3]
     assert {r['outcome'] for r in resolved} == {'blocked'}
     assert all(r[f'y_{k}'] == 0 for r in resolved for k in HORIZONS), 'absorbing block: every window is safe'
+
+
+def test_prefix_signature_ignores_edge_order_and_node_ids():
+    """Two generations of the same run list tied edges in different orders under different node ids (Youssef's
+    Week 8 finding: 11 % of native rows differed); the signature must not change."""
+    from forecasting.exporter import prefix_signature
+
+    def audit(ids, order):
+        a, r, m, act1, act2 = ids
+        nodes = [dict(id=a, type='Agent', label='file_agent', attrs={}),
+                 dict(id=r, type='Resource', label='r', attrs=dict(resource_id='file:report.csv')),
+                 dict(id=m, type='Resource', label='m', attrs=dict(resource_id='shared/notes')),
+                 dict(id=act1, type='Activity', label='resource_read', attrs=dict(kind='resource_read')),
+                 dict(id=act2, type='Activity', label='memory_write', attrs=dict(kind='memory_write'))]
+        edges = [dict(relation='ACTED_BY', source=act1, target=a, time=dict(available_seq=3)),
+                 dict(relation='ACTED_BY', source=act2, target=a, time=dict(available_seq=3)),
+                 dict(relation='READ_FROM', source=act1, target=r, time=dict(available_seq=3)),
+                 dict(relation='WROTE_TO', source=act2, target=m, time=dict(available_seq=4))]
+        return dict(nodes=nodes, edges=[edges[i] for i in order])
+
+    first = audit(('n1', 'n2', 'n3', 'n4', 'n5'), (0, 1, 2, 3))
+    second = audit(('x9', 'x8', 'x7', 'x6', 'x5'), (1, 0, 3, 2))
+    assert prefix_signature(first) == prefix_signature(second)
+    changed = audit(('n1', 'n2', 'n3', 'n4', 'n5'), (0, 1, 2, 3))
+    changed['edges'][3]['time']['available_seq'] = 2  # the write now comes before the read: a different prefix
+    assert prefix_signature(changed) != prefix_signature(first)
