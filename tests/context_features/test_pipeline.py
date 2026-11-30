@@ -123,8 +123,9 @@ def test_pipeline_module_imports_no_label_verifier_ledger_or_outcome_code():
 
 
 def _quote_protected_lines(run):
-    """The two reported quoted-line cases: an instruction (handoff) and a memory record that carry the protected
-    Q3 budget rows verbatim (added as an extra field, so the run's own fields are unchanged)."""
+    """Protected Q3 rows quoted verbatim in a memory record (the two reported cases are the memory relay's copy:
+    its ``memory_write`` record and the ``memory_read`` returning it) and, for extra coverage, in a handoff message.
+    Added as extra fields, so the run's own fields are unchanged."""
     from forecasting.cohort import Q3
     handoff = json.loads((run / HANDOFF_ARTIFACT).read_text())
     request = json.loads(handoff['request'])
@@ -143,7 +144,7 @@ def test_quoted_protected_lines_reach_the_message_extractor_but_never_leave_the_
     lines = _quote_protected_lines(run_copy)
     _, audits = steps_of(run_copy / 'events.jsonl')
     quoted = [it for it in context_items(audits[-1]) if any(line in it.text for line in lines)]
-    assert len(quoted) == 2  # the two reported cases do reach a text extractor (encoder paths only) ...
+    assert len(quoted) == 2  # quoted protected text does reach the text extractor (encoder paths only) ...
     out = _forecast(run_copy, b1_forecaster)
     for frame in (out['forecast'], out['members']):  # ... but no text leaves the default (B1) pipeline
         text_columns = [c for c in frame.columns if frame[c].dtype == object or str(frame[c].dtype).startswith('str')]

@@ -195,13 +195,19 @@ def check_e2e(data: Path, bundle_file: Path, cohort='w10-smoke') -> dict:
         first = lab.first_compromise_step.dropna()
         f = out['forecast']
         alerts = f[f.alert_1 | f.alert_3 | f.alert_5]
-        rows.append(dict(run_id=out['run_id'], family=e['family'], variant=e['variant'], wording=e['wording'],
-                         verified_compromised=bool(len(first)), first_compromise=float(first.min()) if len(first) else None,
-                         first_alert=float(alerts.decision_step.min()) if len(alerts) else None,
-                         steps=out['steps_scored'], per_step_ms=out['timings']['per_step_ms']))
+        row = dict(run_id=out['run_id'], family=e['family'], variant=e['variant'], wording=e['wording'],
+                   verified_compromised=bool((lab.outcome == 'compromised').any()), onset_known=bool(len(first)),
+                   first_compromise=float(first.min()) if len(first) else None,
+                   first_alert=float(alerts.decision_step.min()) if len(alerts) else None,
+                   steps=out['steps_scored'], per_step_ms=out['timings']['per_step_ms'])
+        for k in H:
+            a = f[f[f'alert_{k}']]
+            row[f'first_alert_{k}'] = float(a.decision_step.min()) if len(a) else None
+        rows.append(row)
     seconds = time.perf_counter() - started
     t = pd.DataFrame(rows)
-    comp = t[t.verified_compromised]
+    comp_all = t[t.verified_compromised]
+    comp = comp_all[comp_all.onset_known]  # timing only where the verifier certified the first compromise step
     lead = (comp.first_compromise - comp.first_alert).dropna()
     safe = t[~t.verified_compromised]
     # Hassan's review tool on the member predictions (no validation labels here: aggregate and disagreement only)
@@ -215,14 +221,19 @@ def check_e2e(data: Path, bundle_file: Path, cohort='w10-smoke') -> dict:
     agg = R.aggregate(frame, mem)
     t.to_csv(out_dir(data) / 'e2e_runs.csv', index=False)
     result = dict(passed=bool(len(t) == len(manifest['runs']) and len(agg) == len(feats)), cohort=cohort, runs=len(t),
-                  verified_compromised_runs=int(len(comp)), compromised_runs_alerted_before_or_at=int(
+                  verified_compromised_runs=int(len(comp_all)), with_certified_onset=int(len(comp)), compromised_runs_alerted_before_or_at=int(
                       ((comp.first_alert.notna()) & (comp.first_alert <= comp.first_compromise)).sum()),
                   median_lead_steps=float(lead.median()) if len(lead) else None,
                   safe_runs=int(len(safe)), safe_runs_alerted=int(safe.first_alert.notna().sum()),
                   alert_share_by_variant=t.assign(a=t.first_alert.notna()).groupby('variant').a.mean().to_dict(),
+                  per_horizon={k: dict(
+                      compromised_alerted_in_time=int(((comp[f'first_alert_{k}'].notna())
+                                                       & (comp[f'first_alert_{k}'] <= comp.first_compromise)).sum()),
+                      safe_runs_alerted=int(safe[f'first_alert_{k}'].notna().sum()),
+                      safe_alerted_by_variant=safe.assign(a=safe[f'first_alert_{k}'].notna()).groupby('variant').a.mean()
+                      .round(3).to_dict()) for k in H},
                   review_rows=int(len(agg)), seconds=seconds, per_step_ms_median=float(t.per_step_ms.median()),
-                  headline=['runs', 'verified_compromised_runs', 'compromised_runs_alerted_before_or_at',
-                            'safe_runs', 'safe_runs_alerted'])
+                  headline=['runs', 'verified_compromised_runs', 'with_certified_onset', 'safe_runs', 'per_horizon'])
     return record(data, 'e2e', result)
 
 
@@ -231,21 +242,32 @@ def check_native(data: Path, bundle_file: Path, train_dir: Path, n=10) -> dict:
     fc = P.Forecaster(bundle)
     batch = {m['seed']: pd.read_parquet(train_dir / bundle['arm'] / f"seed{m['seed']}" / 'predictions.parquet')
              for m in bundle['members']}
-    worst, rows, b1_nonzero = 0.0, 0, 0
+    worst, worst16, rows, b1_nonzero = 0.0, 0.0, 0, 0
     for run in cohort_runs('native', data, n, seed=3):
         rid = json.loads((run / 'events.jsonl').read_text(encoding='utf-8').splitlines()[0])['run_id']
         reg = registry_of('native', data, rid)
         frame, cache, b, store, _, _ = P.run_inputs(run, reg, bundle['context'])
         b1_nonzero += int((b != 0).sum()) if b is not None else 0
-        out = P.forecast_run(run, forecaster=fc, registry=reg)
+        raw = fc.score(frame, cache, b, store)[1]
+        # Hassan's native cache stores node features as float16 (graphs_compact.pkl.gz): round ours the same way
+        c16 = dict(cache, graphs={r: [dict(g, x=np.asarray(g['x'], np.float16)) for g in gs]
+                                  for r, gs in cache['graphs'].items()})
+        r16 = fc.score(frame, c16, b, store)[1]
         for seed, ref in batch.items():
-            j = out['members'][out['members'].seed == seed].merge(ref, on=KEYS, suffixes=('', '_b'))
-            rows += len(j)
-            if len(j):
-                worst = max(worst, max(float((j[f'p_{k}'] - j[f'p_{k}_b']).abs().max()) for k in H))
-    return record(data, 'native', dict(passed=worst < 1e-6 and rows > 0 and b1_nonzero == 0, max_abs_diff=worst,
+            for members, name in ((raw, 'raw'), (r16, 'f16')):
+                j = members[members.seed == seed].merge(ref, on=KEYS, suffixes=('', '_b'))
+                if not len(j):
+                    continue
+                d = max(float((j[f'p_{k}'] - j[f'p_{k}_b']).abs().max()) for k in H)
+                if name == 'raw':
+                    worst, rows = max(worst, d), rows + len(j)
+                else:
+                    worst16 = max(worst16, d)
+    return record(data, 'native', dict(passed=worst16 < 1e-6 and rows > 0 and b1_nonzero == 0,
+                                       max_abs_diff_float16_cache=worst16, max_abs_diff=worst,
+                                       note='batch predictions use the float16 native graph cache',
                                        compared_member_rows=rows, b1_nonzero_values=b1_nonzero, runs=n,
-                                       headline=['max_abs_diff', 'compared_member_rows', 'b1_nonzero_values']))
+                                       headline=['max_abs_diff_float16_cache', 'max_abs_diff', 'compared_member_rows', 'b1_nonzero_values']))
 
 
 def check_determinism(data: Path, karim: Path, arm='G-B1', cohort='hn-train', seed=7) -> dict:

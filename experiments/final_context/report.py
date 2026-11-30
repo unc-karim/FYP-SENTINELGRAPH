@@ -257,6 +257,17 @@ def main_tables(data: Path, karim: Path):
                          f"{fmt(g('lookalike', 'sealed10', 'after'), 2)} | {fmt(g('hard_negative', 'sealed10', 'all'), 2)} | "
                          f"{fmt(g('lookalike', 'familiar', 'all'), 2)} |")
         res.update(metrics=m, boot=b, pair=pw)
+        # the research line in order (earlier milestones from their reports; their cohorts differ from w10-final)
+        earlier = [('W7', 'graph only, scripted-trained (hn-final)', 0.034), ('W8', 'frozen MiniLM messages (hn-final)', 0.063),
+                   ('W8', 'A + B1: hard negatives + binding (hn-final)', 0.566),
+                   ('W9', 'B1 + UniXcoder structured (hn-final, scored twice)', 0.582)]
+        jrows = [dict(week=w, label=l, ap_k1=a, color='#8f8e8a') for w, l, a in earlier]
+        for arm in ('G', 'G-B1', 'CSK-B1', 'CSK-B1-P'):
+            x = mean[(mean.arm == arm) & (mean.view == 'all/sealed10') & (mean.horizon == 1)]
+            if len(x):
+                jrows.append(dict(week='W10', label=f'{arm} (fresh sealed w10-final, sealed wording)',
+                                  ap_k1=float(x.ap.iloc[0]), color='#2a78d6'))
+        pd.DataFrame(jrows).to_csv(OUT / 'journey.csv', index=False)
     # internal (development view)
     iv = S.out_dir(data) / 'eval-internal'
     if (iv / 'metrics.csv').exists():
@@ -299,6 +310,7 @@ def main_tables(data: Path, karim: Path):
     lat = S.out_dir(data) / 'integration' / 'latency.json'
     if lat.exists():
         latency = json.loads(lat.read_text())['contexts']
+        (OUT / 'latency.json').write_text(lat.read_text())
         lines += ['', '## End-to-end pipeline latency per decision step (ms)', '',
                   '| context | median | p95 | p95 over B1 | peak extra GPU MiB | time share (graph / features / B1 / context / model) |',
                   '|---|---|---|---|---|---|']
