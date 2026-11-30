@@ -166,7 +166,8 @@ def train(cohort: str, arms, seeds, karim: Path, data: Path, device='cuda'):
             np.savez(out / 'static_stats.npz', mean=c['static_stats'][0], std=c['static_stats'][1])
             scored.to_parquet(out / 'predictions.parquet', index=False)
             metrics.to_csv(out / 'metrics.csv', index=False)
-            summary = dict(schema=SCHEMA, cohort=cohort, arm=arm, **spec, seed=seed, device=device,
+            summary = dict(schema=SCHEMA, cohort=cohort, arm=arm, default_cohort=spec['cohort'],
+                           **{k: v for k, v in spec.items() if k != 'cohort'}, seed=seed, device=device,
                            trainer=ft.FAST_VERSION, deterministic=True, epochs_run=EPOCHS[cohort],
                            calibration=calibration, thresholds=thr, static_columns=c['static_cols'],
                            ctx_dim=trainer.ctx_dim, parameters=sum(p.numel() for p in model.parameters()),
@@ -174,7 +175,6 @@ def train(cohort: str, arms, seeds, karim: Path, data: Path, device='cuda'):
                            peak_gpu_bytes=peak, latency_ms_p50=p50, latency_ms_p95=p95, gpu=gpu.summary(),
                            train_rows=int((c['frame'][c['frame'].eligible].partition == 'train').sum()),
                            store_key_digest=header.get('key_digest'), encoder=header.get('encoder'), **info, **c['code'])
-            summary['cohort'] = cohort  # the spec's default cohort is replaced by the one actually trained on
             (out / 'summary.json').write_text(json.dumps(summary, indent=1, default=float))
             ap = lambda part: metrics.query(f"partition == '{part}' and scores == 'projected'").sort_values('horizon').ap
             print(f'{cohort}/{arm} seed {seed}: {wall:.0f}s, peak {peak / 2**30:.2f} GiB, val AP '
