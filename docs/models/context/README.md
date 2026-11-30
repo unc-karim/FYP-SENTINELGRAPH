@@ -38,6 +38,7 @@ All experiments use the same rows, labels, splits, model and training protocol u
 | 11 | B2R precision-aware matching | Rounded copies scored 0 | Sealed k=1 AP 0.567 → 0.702*; threshold recall still low | [b2_rounding.md](b2_rounding.md) |
 | 12 | Limitations | What is still open | See the last section | this page |
 | 13 | Structured context (week 9) | Tool calls, tool results and JSON were excluded; how should structure be represented? | Hashed structure (`sc_hash`) is the best representation on native and scripted; on counterbalanced look-alikes no context representation beats graph only, and it does not improve B1 | [structured_context.md](structured_context.md) |
+| 14 | Alternative frozen encoders (week 9) | Was MiniLM the wrong encoder for tool calls and JSON? | Code-aware UniXcoder reads structure better than MiniLM but not better than hashing; log-aware encoder fails; on the sealed set only UniXcoder structure adds to B1 (+0.013* at k=1, to confirm) | [alternative_encoders.md](alternative_encoders.md) |
 
 ### 1. The initial problem
 

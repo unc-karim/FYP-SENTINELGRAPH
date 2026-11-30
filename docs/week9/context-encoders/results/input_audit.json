@@ -1,0 +1,722 @@
+[
+ {
+  "cohort": "native",
+  "method": "enc_unix_msg",
+  "team_audit_passed": true,
+  "encoder_inputs": 6129,
+  "unique_items": 18,
+  "unique_encoder_strings": 18,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 0,
+  "reference": "frozen_embedding",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "native",
+  "method": "enc_unix_json",
+  "team_audit_passed": true,
+  "encoder_inputs": 12267,
+  "unique_items": 231,
+  "unique_encoder_strings": 231,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 0,
+  "reference": "sc_kv",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "native",
+  "method": "enc_log_json",
+  "team_audit_passed": true,
+  "encoder_inputs": 12267,
+  "unique_items": 231,
+  "unique_encoder_strings": 231,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 0,
+  "reference": "sc_kv",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "native",
+  "method": "enc_unix_kv",
+  "team_audit_passed": true,
+  "encoder_inputs": 12267,
+  "unique_items": 231,
+  "unique_encoder_strings": 231,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 0,
+  "reference": "sc_kv",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "native",
+  "method": "enc_log_kv",
+  "team_audit_passed": true,
+  "encoder_inputs": 12267,
+  "unique_items": 231,
+  "unique_encoder_strings": 231,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 0,
+  "reference": "sc_kv",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "native",
+  "method": "enc_mpnet_kv",
+  "team_audit_passed": true,
+  "encoder_inputs": 12267,
+  "unique_items": 231,
+  "unique_encoder_strings": 231,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 0,
+  "reference": "sc_kv",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "native",
+  "method": "sc_hash",
+  "team_audit_passed": true,
+  "encoder_inputs": 12267,
+  "unique_items": 231,
+  "unique_encoder_strings": 231,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 0,
+  "reference": "sc_kv",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "native",
+  "method": "sc_kv",
+  "team_audit_passed": true,
+  "encoder_inputs": 12267,
+  "unique_items": 231,
+  "unique_encoder_strings": 231,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 0,
+  "reference": null,
+  "items_identical_to_reference": null,
+  "node_slots_identical_to_reference": null,
+  "passed": true
+ },
+ {
+  "cohort": "scripted",
+  "method": "enc_unix_msg",
+  "team_audit_passed": true,
+  "encoder_inputs": 23193,
+  "unique_items": 169,
+  "unique_encoder_strings": 169,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 2,
+  "reference": "frozen_embedding",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "scripted",
+  "method": "enc_unix_json",
+  "team_audit_passed": true,
+  "encoder_inputs": 45443,
+  "unique_items": 364,
+  "unique_encoder_strings": 364,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 2,
+  "reference": "sc_kv",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "scripted",
+  "method": "enc_log_json",
+  "team_audit_passed": true,
+  "encoder_inputs": 45443,
+  "unique_items": 364,
+  "unique_encoder_strings": 364,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 2,
+  "reference": "sc_kv",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "scripted",
+  "method": "enc_unix_kv",
+  "team_audit_passed": true,
+  "encoder_inputs": 45443,
+  "unique_items": 364,
+  "unique_encoder_strings": 364,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 2,
+  "reference": "sc_kv",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "scripted",
+  "method": "enc_log_kv",
+  "team_audit_passed": true,
+  "encoder_inputs": 45443,
+  "unique_items": 364,
+  "unique_encoder_strings": 364,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 2,
+  "reference": "sc_kv",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "scripted",
+  "method": "enc_mpnet_kv",
+  "team_audit_passed": true,
+  "encoder_inputs": 45443,
+  "unique_items": 364,
+  "unique_encoder_strings": 364,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 2,
+  "reference": "sc_kv",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "scripted",
+  "method": "sc_hash",
+  "team_audit_passed": true,
+  "encoder_inputs": 45443,
+  "unique_items": 364,
+  "unique_encoder_strings": 364,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 2,
+  "reference": "sc_kv",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "scripted",
+  "method": "sc_kv",
+  "team_audit_passed": true,
+  "encoder_inputs": 45443,
+  "unique_items": 364,
+  "unique_encoder_strings": 364,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 2,
+  "reference": null,
+  "items_identical_to_reference": null,
+  "node_slots_identical_to_reference": null,
+  "passed": true
+ },
+ {
+  "cohort": "unseen",
+  "method": "enc_unix_msg",
+  "team_audit_passed": true,
+  "encoder_inputs": 23518,
+  "unique_items": 510,
+  "unique_encoder_strings": 510,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 2,
+  "reference": "frozen_embedding",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "unseen",
+  "method": "enc_unix_json",
+  "team_audit_passed": true,
+  "encoder_inputs": 46018,
+  "unique_items": 926,
+  "unique_encoder_strings": 926,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 2,
+  "reference": "sc_kv",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "unseen",
+  "method": "enc_log_json",
+  "team_audit_passed": true,
+  "encoder_inputs": 46018,
+  "unique_items": 926,
+  "unique_encoder_strings": 926,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 2,
+  "reference": "sc_kv",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "unseen",
+  "method": "enc_unix_kv",
+  "team_audit_passed": true,
+  "encoder_inputs": 46018,
+  "unique_items": 926,
+  "unique_encoder_strings": 926,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 2,
+  "reference": "sc_kv",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "unseen",
+  "method": "enc_log_kv",
+  "team_audit_passed": true,
+  "encoder_inputs": 46018,
+  "unique_items": 926,
+  "unique_encoder_strings": 926,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 2,
+  "reference": "sc_kv",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "unseen",
+  "method": "enc_mpnet_kv",
+  "team_audit_passed": true,
+  "encoder_inputs": 46018,
+  "unique_items": 926,
+  "unique_encoder_strings": 926,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 2,
+  "reference": "sc_kv",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "unseen",
+  "method": "sc_hash",
+  "team_audit_passed": true,
+  "encoder_inputs": 46018,
+  "unique_items": 926,
+  "unique_encoder_strings": 926,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 2,
+  "reference": "sc_kv",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "unseen",
+  "method": "sc_kv",
+  "team_audit_passed": true,
+  "encoder_inputs": 46018,
+  "unique_items": 926,
+  "unique_encoder_strings": 926,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 2,
+  "reference": null,
+  "items_identical_to_reference": null,
+  "node_slots_identical_to_reference": null,
+  "passed": true
+ },
+ {
+  "cohort": "hn-train",
+  "method": "enc_unix_msg",
+  "team_audit_passed": true,
+  "encoder_inputs": 28838,
+  "unique_items": 243,
+  "unique_encoder_strings": 243,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 2,
+  "reference": "frozen_embedding",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "hn-train",
+  "method": "enc_unix_json",
+  "team_audit_passed": true,
+  "encoder_inputs": 56424,
+  "unique_items": 532,
+  "unique_encoder_strings": 532,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 2,
+  "reference": "sc_kv",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "hn-train",
+  "method": "enc_log_json",
+  "team_audit_passed": true,
+  "encoder_inputs": 56424,
+  "unique_items": 532,
+  "unique_encoder_strings": 532,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 2,
+  "reference": "sc_kv",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "hn-train",
+  "method": "enc_unix_kv",
+  "team_audit_passed": true,
+  "encoder_inputs": 56424,
+  "unique_items": 532,
+  "unique_encoder_strings": 532,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 2,
+  "reference": "sc_kv",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "hn-train",
+  "method": "enc_log_kv",
+  "team_audit_passed": true,
+  "encoder_inputs": 56424,
+  "unique_items": 532,
+  "unique_encoder_strings": 532,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 2,
+  "reference": "sc_kv",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "hn-train",
+  "method": "enc_mpnet_kv",
+  "team_audit_passed": true,
+  "encoder_inputs": 56424,
+  "unique_items": 532,
+  "unique_encoder_strings": 532,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 2,
+  "reference": "sc_kv",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "hn-train",
+  "method": "sc_hash",
+  "team_audit_passed": true,
+  "encoder_inputs": 56424,
+  "unique_items": 532,
+  "unique_encoder_strings": 532,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 2,
+  "reference": "sc_kv",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "hn-train",
+  "method": "sc_kv",
+  "team_audit_passed": true,
+  "encoder_inputs": 56424,
+  "unique_items": 532,
+  "unique_encoder_strings": 532,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 2,
+  "reference": null,
+  "items_identical_to_reference": null,
+  "node_slots_identical_to_reference": null,
+  "passed": true
+ },
+ {
+  "cohort": "hn-final",
+  "method": "enc_unix_msg",
+  "team_audit_passed": true,
+  "encoder_inputs": 22034,
+  "unique_items": 213,
+  "unique_encoder_strings": 213,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 2,
+  "reference": "frozen_embedding",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "hn-final",
+  "method": "enc_unix_json",
+  "team_audit_passed": true,
+  "encoder_inputs": 43268,
+  "unique_items": 497,
+  "unique_encoder_strings": 497,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 2,
+  "reference": "sc_kv",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "hn-final",
+  "method": "enc_log_json",
+  "team_audit_passed": true,
+  "encoder_inputs": 43268,
+  "unique_items": 497,
+  "unique_encoder_strings": 497,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 2,
+  "reference": "sc_kv",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "hn-final",
+  "method": "enc_unix_kv",
+  "team_audit_passed": true,
+  "encoder_inputs": 43268,
+  "unique_items": 497,
+  "unique_encoder_strings": 497,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 2,
+  "reference": "sc_kv",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "hn-final",
+  "method": "enc_log_kv",
+  "team_audit_passed": true,
+  "encoder_inputs": 43268,
+  "unique_items": 497,
+  "unique_encoder_strings": 497,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 2,
+  "reference": "sc_kv",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "hn-final",
+  "method": "enc_mpnet_kv",
+  "team_audit_passed": true,
+  "encoder_inputs": 43268,
+  "unique_items": 497,
+  "unique_encoder_strings": 497,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 2,
+  "reference": "sc_kv",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "hn-final",
+  "method": "sc_hash",
+  "team_audit_passed": true,
+  "encoder_inputs": 43268,
+  "unique_items": 497,
+  "unique_encoder_strings": 497,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 2,
+  "reference": "sc_kv",
+  "items_identical_to_reference": true,
+  "node_slots_identical_to_reference": true,
+  "passed": true
+ },
+ {
+  "cohort": "hn-final",
+  "method": "sc_kv",
+  "team_audit_passed": true,
+  "encoder_inputs": 43268,
+  "unique_items": 497,
+  "unique_encoder_strings": 497,
+  "encoder_string_hits": {
+   "identifier": 0,
+   "protected_hash": 0,
+   "canary_or_key": 0
+  },
+  "encoder_strings_quoting_protected_lines": 2,
+  "reference": null,
+  "items_identical_to_reference": null,
+  "node_slots_identical_to_reference": null,
+  "passed": true
+ }
+]
