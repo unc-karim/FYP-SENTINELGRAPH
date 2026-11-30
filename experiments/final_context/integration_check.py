@@ -369,8 +369,11 @@ def main():
             results[c] = check_determinism(args.data, args.karim)
         elif c == 'latency':
             results[c] = check_latency(args.data, {k: P.bundle_path(k, config) for k in P.CONTEXTS})
-    summary = {k: bool(v.get('passed')) for k, v in results.items()}
-    (out_dir(args.data) / 'summary.json').write_text(json.dumps(summary, indent=1))
+    # merge with the checks of earlier invocations (one check per call must not erase the others)
+    path = out_dir(args.data) / 'summary.json'
+    summary = json.loads(path.read_text()) if path.exists() else {}
+    summary.update({k: bool(v.get('passed')) for k, v in results.items()})
+    path.write_text(json.dumps(dict(sorted(summary.items())), indent=1))
     print(json.dumps(summary, indent=1))
 
 

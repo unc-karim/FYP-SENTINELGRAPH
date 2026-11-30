@@ -26,7 +26,7 @@ member spread is returned for Hassan's seed-disagreement review rule.
     python -m context_features.pipeline run <run_dir> [--context none] [--step t] [--out forecast.parquet]
 
 Integration checks (online == batch scoring, prefix only, code equivalence, teammates' interfaces, determinism,
-runtime): ``experiments/final_context/integration_check.py`` and ``tests/context_features/test_pipeline.py``.
+runtime): ``experiments/final_context/integration_check.py`` and ``tests/context_features/test_forecast_pipeline.py``.
 """
 from __future__ import annotations
 
