@@ -1,12 +1,17 @@
 # Context handling for the R-GCN forecaster: the Week 8 record
 
-Status on 25 November 2026: **context development is closed for this week.**
-- Everything below is on `main`.
-- The graph-only R-GCN (`E6-L4-static`) remains the default forecasting configuration. Every context feature is
-  opt-in through `context_features`, and Karim's `forecasting/` package does not import it.
+Status on 1 December 2026: **context-handling research is closed** ([final_context.md](final_context.md)).
+- **B1 resource binding is the default context mechanism** of the forecasting pipeline
+  (`context_features/pipeline.py`, `configs/forecasting/default.json`). Graph only (`E6-L4-static`) is the fallback.
+- On a fresh sealed cohort with unseen wording, names, groups and two unseen families, B1 lifts k=1 AP 0.036 → 0.616*.
+  UniXcoder structured context + paraphrase augmentation adds +0.019*, below the pre-registered +0.02 margin. It stays
+  selectable as experimental.
 - **B2 and B2R (content lineage) are UNDER DEVELOPMENT.** They are integrated so that the work and its results stay
   reproducible, but they are not finalised, not production-ready and not an optional extra that is ready to switch
   on (see [B2 / B2R status](#b2--b2r-status-under-development)).
+
+Week 8 record (25 November 2026), kept below unchanged in substance: at that time graph only was the default and every
+context feature was opt-in.
 
 Owner boundaries: Karim's forecasting code (`forecasting/`, read at `5aacfc0`), Leen's graph code and Hassan's verifier
 and labels are used read-only. No context experiment changed them.
@@ -39,6 +44,7 @@ All experiments use the same rows, labels, splits, model and training protocol u
 | 12 | Limitations | What is still open | See the last section | this page |
 | 13 | Structured context (week 9) | Tool calls, tool results and JSON were excluded; how should structure be represented? | Hashed structure (`sc_hash`) is the best representation on native and scripted; on counterbalanced look-alikes no context representation beats graph only, and it does not improve B1 | [structured_context.md](structured_context.md) |
 | 14 | Alternative frozen encoders (week 9) | Was MiniLM the wrong encoder for tool calls and JSON? | Code-aware UniXcoder reads structure better than MiniLM but not better than hashing; log-aware encoder fails; on the sealed set only UniXcoder structure adds to B1 (+0.013* at k=1, to confirm) | [alternative_encoders.md](alternative_encoders.md) |
+| 15 | Final experiment and default pipeline (week 10) | Confirm UniXcoder + B1 with paraphrase augmentation under pre-registration on a fresh sealed cohort; ship a default | B1 +0.580* over graph only; encoders and augmentation +0.012–0.019, the same with or without an encoder; **B1 adopted as default**, graph only fallback | [final_context.md](final_context.md) |
 
 ### 1. The initial problem
 

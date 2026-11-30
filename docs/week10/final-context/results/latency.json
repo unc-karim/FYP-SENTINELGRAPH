@@ -1,0 +1,57 @@
+{
+ "check": "latency",
+ "at": "2026-12-01T00:35:24",
+ "passed": true,
+ "cohort": "w10-smoke",
+ "runs": 12,
+ "contexts": {
+  "none": {
+   "per_step_ms_median": 166.2623910732301,
+   "per_step_ms_p95": 234.17508869132558,
+   "share": {
+    "graph": 0.9564,
+    "features": 0.0117,
+    "binding": 0.0,
+    "context": 0.0,
+    "model": 0.0319
+   },
+   "load_seconds": 0.8656275998800993,
+   "peak_gpu_mib": 100.50341796875,
+   "newest_step_ms_median": 251.55409891158342,
+   "p95_over_b1_ms": -0.4503267020585895
+  },
+  "b1": {
+   "per_step_ms_median": 165.4765642680494,
+   "per_step_ms_p95": 234.62541539338417,
+   "share": {
+    "graph": 0.956,
+    "features": 0.0117,
+    "binding": 0.0011,
+    "context": 0.0,
+    "model": 0.0311
+   },
+   "load_seconds": 0.06099279969930649,
+   "peak_gpu_mib": 64.7421875,
+   "newest_step_ms_median": 298.4915501438081,
+   "p95_over_b1_ms": 0.0
+  },
+  "b1+unixcoder": {
+   "per_step_ms_median": 177.2747357255347,
+   "per_step_ms_p95": 251.88538648930952,
+   "share": {
+    "graph": 0.9105,
+    "features": 0.0112,
+    "binding": 0.0011,
+    "context": 0.0443,
+    "model": 0.033
+   },
+   "load_seconds": 0.06147850025445223,
+   "peak_gpu_mib": 580.30859375,
+   "newest_step_ms_median": 295.7362001761794,
+   "p95_over_b1_ms": 17.25997109592535
+  }
+ },
+ "headline": [
+  "contexts"
+ ]
+}

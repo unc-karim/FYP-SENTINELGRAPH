@@ -1,7 +1,7 @@
 # Final report: system architecture (draft)
 
 Draft section for the final FYP report (Youssef Al Hajj Youness). Section numbers are placeholders. Every component
-named here exists on `main` (`ce749aa`); file paths are given in "Implementation" lines so they can move to an
+named here exists on `main` (`ce749aa`), except the Week 10 forecasting pipeline and the B1 default (branch `feature/week10-final-context-experiment`, pending merge); file paths are given in "Implementation" lines so they can move to an
 appendix. The section separates **established architecture** (used by every reported experiment) from **experimental
 modules** (opt-in, evaluated, not part of the default system).
 
@@ -36,15 +36,19 @@ flowchart LR
   RT -->|receipts, outcome ledger| VE[Independent verifier<br/>first verified compromise per resource]
   SC --> VE
   GR --> FX[Feature export<br/>graph cache + 117 static features]
-  GR --> CX[Context layer opt-in<br/>permitted text and structure, scrubbed]
+  GR --> B1[B1 resource binding<br/>default context: 5 columns, names only]
+  GR --> CX[Encoder context layer opt-in<br/>permitted text and structure, scrubbed]
   VE -->|labels y_1, y_3, y_5| FX
-  FX --> FC[R-GCN forecaster<br/>E6-L4-static]
+  FX --> FC[R-GCN forecaster<br/>E6-L4-static + B1]
+  B1 -->|binding columns| FC
   CX -.->|context vectors| FC
   FC --> EV[Evaluation<br/>AP, AUROC, thresholds, bootstrap]
 ```
 
-The dashed arrow is the only optional path. With the context layer off, the forecaster is exactly the default
-graph-only model (a test pins this).
+The dashed arrow is the only optional path. Since Week 10 the default pipeline (`context_features/pipeline.py`,
+`configs/forecasting/default.json`) feeds the five B1 binding columns into the forecaster. The graph-only model is the
+configured fallback (`context = none`); with the encoder context layer off, the model is exactly the B1 model (a test
+pins this).
 
 ### Y.3 Components
 
@@ -56,10 +60,11 @@ graph-only model (a test pins this).
 | Provenance graph | time-respecting graph of Agent, Activity, Information (artifacts, memory versions) and Resource nodes with 9 relation types (ACTED_BY, USED, GENERATED, READ_FROM, WROTE_TO, SENT_TO_EMITTED, SENT_TO_ACCEPTED, TARGETED, HAS_VERSION); one audit snapshot per decision step | `audit_graph_at(source, run, step)` | established | `integration/graph_representation.py`, `provenance/` |
 | Verifier | checks observed, committed effects against the fixed per-resource policy; first verified compromise step per resource, or unknown | outcome records → labels | established | `outcome_verification/` |
 | Feature export | per (run, step, protected resource) row: 117 B-full static features (event counts, graph counts, flow/lineage summaries) and the graph cache (38 node features per node) | `features.parquet`, `labels.parquet`, `graphs.pkl` | established | `forecasting/exporter.py`, `forecasting/rgcn.py` (`rgcn-encoding/2`) |
+| Forecasting pipeline | per decision step: one audit snapshot → static features, graph tensors, B1 → frozen 10-member bundle → calibrated probabilities, alerts, member spread, review input for Hassan's review | forecast per (run, step, resource) | **default** (Week 10) | `context_features/pipeline.py`, `configs/forecasting/default.json` |
 | Forecaster | E6-L4-static R-GCN: 4 relational layers (18 relation channels = 9 relations and their inverses), hidden width 32, residual connections; readout = target-resource embedding, graph mean, not-yet-in-graph flag, resource type and the 117 static features; one logit per horizon; Platt calibration and isotonic horizon projection (p₁ ≤ p₃ ≤ p₅) | calibrated `p_1`, `p_3`, `p_5` per row | **default** | `forecasting/rgcn.py`, `context_features/model.py` |
 | GPU trainer | deterministic, GPU-resident execution of the same training recipe (`fast-train/1`); numerically equivalent to the reference loop | trained weights, predictions | established (Week 8) | `context_features/fasttrain.py` |
 | Context layer | permitted text / structure visible at step *t* → per-node vectors through a 16-wide adapter | context stores | **opt-in, experimental** | `context_features/` |
-| B1 binding | 5 structural columns: does a pending instruction name the target resource or one of its potential copies | static columns | experimental, strongest context signal | `context_features/binding.py` |
+| B1 binding | 5 structural columns: does a pending instruction name the target resource or one of its potential copies | static columns | **default context** (Week 10 decision) | `context_features/binding.py` |
 | B2 / B2R lineage | content-lineage columns (value copies, rounding-aware) | static columns | under development | `context_features/lineage/` |
 | Forecast review | validation-fitted review flags (seed disagreement, threshold margin) on saved predictions | review flags | established tool, optional (Week 9, Hassan) | `forecasting/review*.py` |
 
@@ -98,13 +103,17 @@ graph-only model (a test pins this).
 | Frozen text encoding | seconds; ≤ 532 unique inputs per cohort | negligible next to extraction |
 | R-GCN training (GPU, `fast-train/1`) | 13–18 s per seed (native, 40 epochs), 85–100 s (scripted, 25), 110–220 s (hn-train, 25); 1.1–3.5 GB peak | deterministic fp32; ranges reflect two or three trainers sharing the GPU |
 | Single-graph inference | 1.80–1.85 ms p50 for every context method (graph only 1.81 ms) | batched scoring: 53,434 rows in about 0.4 s per model |
+| Default pipeline, end to end | 165 ms median per decision step with B1 (graph only 166 ms; + UniXcoder 177 ms) | 96 % of it is building the graph prefix; B1 0.1 % |
 
 ### Y.7 What is established and what is experimental
 
-- **Established and default:** runtime, normalisation, graph, verifier, exporter, graph-only R-GCN `E6-L4-static`,
-  GPU trainer, evaluation protocol.
-- **Experimental, opt-in, evaluated:** every context method (Qwen analysis, memory summary, frozen MiniLM, Leen's
-  structured representations, the Week 9 code- and log-aware encoders), B1 binding.
+- **Established and default:** runtime, normalisation, graph, verifier, exporter, `E6-L4-static` R-GCN with **B1
+  resource binding** (Week 10 decision, `docs/models/context/final_context.md`), forecasting pipeline, GPU trainer,
+  evaluation protocol. Graph only is the configured fallback.
+- **Experimental, opt-in, evaluated:** every encoder context method (Qwen analysis, memory summary, frozen MiniLM,
+  Leen's structured representations, the Week 9 code- and log-aware encoders). UniXcoder structured context is
+  selectable in the pipeline (`b1+unixcoder`) but not adopted: +0.019 over B1 on the Week 10 sealed cohort, below the
+  pre-registered +0.02 margin.
 - **Under development:** B2 / B2R content lineage; signed and encrypted evidence capture (Hassan, Week 9 feasibility).
 - **Rejected after evaluation:** LLM per-message analysis, rolling memory summaries, hand-designed typed structural
   features (`sc_typed`), raw key-order-sensitive JSON text (`sc_rawjson`).

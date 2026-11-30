@@ -84,3 +84,33 @@ Chronological record, failures included. Branch `feature/week10-final-context-ex
     runs alerted (look-alikes 0.44, hard negatives 0.15, benign / authorised / blocked 0).
 - Resources: commit charge reached 92 of 98 GB during the parallel builds (9 orphaned workers from 22 Nov hold about
   17 GB). One augmented trainer needs about 14 GB of commit, so the augmented arms trained one at a time.
+
+## Entry 7: sealed scoring, decision, integration (1 Dec)
+
+- Training: 110 models, all completed. `hn-train` arms about 150 s per seed (two at a time); `hn-para` arms 145–160 s
+  (one at a time, about 14 GB of commit each); native about 20 s.
+- Internal view (`hn-para` test partition, development only): every B1 arm 0.78–0.81 at k = 1; familiar and
+  paraphrase-B wording within 0.002 of each other.
+- Sealed `w10-final` scored once (4,210 s), with the pre-registration clean at `5439a0d`.
+  - k = 1: G 0.036, G-B1 0.616, CSK-B1-P 0.636.
+  - G-B1 − G +0.580*. CSK-B1-P − G-B1 +0.019 [+0.003, +0.035]*.
+  - SK-B1-P − G-B1 is the same (+0.019*). Augmentation adds +0.012 with or without an encoder.
+- Latency on an idle machine: graph only 166 ms, B1 165 ms, B1 + UniXcoder 177 ms median per decision step
+  (p95 +17 ms, 580 MiB GPU).
+- Pre-registered decision (`results/decision.json`):
+  - R1 passed. Augmented B1 training is not significant, so B1 stays trained on `hn-train`.
+  - R2 failed for CSK-B1-P on criterion (a) only: +0.019 < +0.02. CSK-B1 failed (a) and (c).
+  - **Default = B1**, which is already the configured default. Graph only is the fallback; `b1+unixcoder` is
+    experimental.
+- Surprise worth recording: on the native cohort, where B1 never fires, CSK-B1 is far ahead of G-B1 (+0.286* test,
+  +0.186* held-out family). On the same cohort G-B1 − G is +0.128* on the held-out family although B1 is zero on every
+  row, which is initialisation variance the group bootstrap does not see. Recorded as the main open lead, not acted on.
+- Regression: the full suite failed to collect at first. The new `tests/context_features/test_pipeline.py` had the
+  same basename as `tests/event_normalization/test_pipeline.py` (rootdir import mode). Renamed to
+  `test_forecast_pipeline.py`. Rerun: 1,487 passed, 10 failed, all `FileNotFoundError` on paths over 260 characters
+  under the long `--basetemp`. Those modules are untouched by this branch. With a short in-repository `--basetemp`
+  the 10 pass, so the suite totals 1,497 passed and 3 skipped.
+- `integration_check.py` overwrote `summary.json` when one check ran alone (the latency run left only
+  `{latency: true}`). It now merges; the summary was rebuilt from the eight check files, all passed.
+- Contrast figure: the graph-only row (−0.58) compressed the k = 1 axis so the +0.02 margin was unreadable; it was
+  removed from that figure (it remains in the AP figure and the tables).

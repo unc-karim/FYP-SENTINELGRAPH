@@ -4,7 +4,8 @@
 
 1. ``fig_sealed_ap.png``       AP (seed-averaged, 95 % group-bootstrap interval) per configuration, sealed wording,
                                k = 1 / 3 / 5 as three panels.
-2. ``fig_contrasts.png``       differences to graph + B1 (config 2) with intervals; the +0.02 adoption margin dashed.
+2. ``fig_contrasts.png``       differences to graph + B1 (config 2) with intervals; the +0.02 adoption margin dashed
+                               (graph only, −0.58 at k = 1, omitted so the margin is readable).
 3. ``fig_seed_strips.png``     every seed's AP at k = 1 on the sealed wording (stability).
 4. ``fig_wording_gap.png``     familiar against sealed wording on the same groups, k = 1 (dumbbell).
 5. ``fig_journey.png``         the research line in order: k = 1 AP of each milestone on its own sealed set.
@@ -81,17 +82,13 @@ def sealed_ap(boot):
 
 
 def contrasts(boot):
-    pairs = [('G-B1', 'G'), ('G-B1', 'G-B1-P'), ('G-B1', 'SK-B1'), ('G-B1', 'SK-B1-P'), ('G-B1', 'CSK-B1'),
-             ('G-B1', 'CSK-B1-P')]
+    # graph only (−0.58 at k = 1) is left out so the +0.02 margin stays readable; it is in the AP figure and tables.
+    pairs = [('G-B1', 'G-B1-P'), ('G-B1', 'SK-B1'), ('G-B1', 'SK-B1-P'), ('G-B1', 'CSK-B1'), ('G-B1', 'CSK-B1-P')]
     fig, axes = plt.subplots(1, 3, figsize=(11, 3.2), sharey=True)
     for ax, k in zip(axes, H):
         for i, (a, b) in enumerate(pairs):
-            if b == 'G':
-                r = boot[(boot.view == 'all/sealed10') & (boot.horizon == k) & (boot.contrast == 'G-B1 - G')]
-                sign = -1  # shown as G − G-B1
-            else:
-                r = boot[(boot.view == 'all/sealed10') & (boot.horizon == k) & (boot.contrast == f'{b} - {a}')]
-                sign = 1
+            r = boot[(boot.view == 'all/sealed10') & (boot.horizon == k) & (boot.contrast == f'{b} - {a}')]
+            sign = 1
             if not len(r):
                 continue
             x = r.iloc[0]
@@ -99,6 +96,7 @@ def contrasts(boot):
             ax.plot([lo, hi], [i, i], color=COLOR[b], linewidth=2, solid_capstyle='round')
             ax.plot(ap, i, 'o', color=COLOR[b], markersize=8, markeredgecolor='white', markeredgewidth=1.5)
         ax.axvline(0, color=INK2, linewidth=1)
+        ax.set_xlim(-0.04, 0.045)
         if k == 1:
             ax.axvline(0.02, color=INK2, linewidth=1, linestyle=(0, (3, 3)))
             ax.annotate('+0.02 adoption margin', (0.02, len(pairs) - 0.4), xytext=(3, 0), textcoords='offset points',
@@ -150,7 +148,7 @@ def wording_gap(metrics):
     ax.set_xlabel('AP at k = 1, all runs: grey = Karim\'s wording, coloured = sealed wording (same groups)', fontsize=8,
                   color=INK2)
     style(ax)
-    ax.set_title('Wording gap on identical scenario groups', fontsize=10, color=INK, loc='left')
+    ax.set_title('Wording gap on identical scenario groups (sealed − familiar; ≈ 0 for every configuration)', fontsize=10, color=INK, loc='left')
     save(fig, 'fig_wording_gap.png')
 
 

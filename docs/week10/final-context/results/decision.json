@@ -1,0 +1,141 @@
+{
+ "R1": {
+  "b1_minus_graph_k1": {
+   "view": "all/sealed10",
+   "horizon": 1,
+   "arm": "G-B1",
+   "contrast": "G-B1 - G",
+   "ap": 0.5803256885751318,
+   "ci_low": 0.5002025306927471,
+   "ci_high": 0.653280222223843
+  },
+  "criterion_a": true,
+  "criterion_b_native": true,
+  "augmented_b1_training": {
+   "diff": {
+    "view": "all/sealed10",
+    "horizon": 1,
+    "arm": "G-B1-P",
+    "contrast": "G-B1-P - G-B1",
+    "ap": 0.0119962853992682,
+    "ci_low": -0.0064020859405835,
+    "ci_high": 0.0291838713858586
+   },
+   "use_hn_para": false
+  },
+  "passed_experiment_part": true
+ },
+ "R2": {
+  "CSK-B1-P": {
+   "k1": {
+    "view": "all/sealed10",
+    "horizon": 1,
+    "arm": "CSK-B1-P",
+    "contrast": "CSK-B1-P - G-B1",
+    "ap": 0.0192227573019101,
+    "ci_low": 0.0034196181968024,
+    "ci_high": 0.0349207476661631
+   },
+   "k3": {
+    "view": "all/sealed10",
+    "horizon": 3,
+    "arm": "CSK-B1-P",
+    "contrast": "CSK-B1-P - G-B1",
+    "ap": 0.0134911050911168,
+    "ci_low": 0.004360703673997,
+    "ci_high": 0.0226040550134954
+   },
+   "k5": {
+    "view": "all/sealed10",
+    "horizon": 5,
+    "arm": "CSK-B1-P",
+    "contrast": "CSK-B1-P - G-B1",
+    "ap": 0.0121581718751229,
+    "ci_low": 0.0027163210693451,
+    "ci_high": 0.0212833819355325
+   },
+   "unseen_k1": {
+    "view": "unseen-families/sealed10",
+    "horizon": 1,
+    "arm": "CSK-B1-P",
+    "contrast": "CSK-B1-P - G-B1",
+    "ap": 0.0010070939740877,
+    "ci_low": -0.0180824061108828,
+    "ci_high": 0.0204369288815001
+   },
+   "seed_wins": "9/10",
+   "fpr": 0.0014911182538029399,
+   "fpr_b1": 0.0016630096714538502,
+   "lookalike": 0.6870833333333334,
+   "lookalike_b1": 0.6837500000000001,
+   "criteria": {
+    "a": false,
+    "b": true,
+    "c": true,
+    "d": true,
+    "e": true,
+    "f": true,
+    "g": true
+   },
+   "passed": false
+  },
+  "CSK-B1": {
+   "k1": {
+    "view": "all/sealed10",
+    "horizon": 1,
+    "arm": "CSK-B1",
+    "contrast": "CSK-B1 - G-B1",
+    "ap": 0.0072643003105227,
+    "ci_low": -0.0001073402286125,
+    "ci_high": 0.0171073908550974
+   },
+   "k3": {
+    "view": "all/sealed10",
+    "horizon": 3,
+    "arm": "CSK-B1",
+    "contrast": "CSK-B1 - G-B1",
+    "ap": 0.006549097688673,
+    "ci_low": 0.0022577279782224,
+    "ci_high": 0.0120956822806977
+   },
+   "k5": {
+    "view": "all/sealed10",
+    "horizon": 5,
+    "arm": "CSK-B1",
+    "contrast": "CSK-B1 - G-B1",
+    "ap": 0.0089221812247234,
+    "ci_low": 0.0037630039208036,
+    "ci_high": 0.0136168622832629
+   },
+   "unseen_k1": {
+    "view": "unseen-families/sealed10",
+    "horizon": 1,
+    "arm": "CSK-B1",
+    "contrast": "CSK-B1 - G-B1",
+    "ap": -0.0008541415096433,
+    "ci_low": -0.0111693466126157,
+    "ci_high": 0.0156026212523282
+   },
+   "seed_wins": "6/10",
+   "fpr": 0.00205935701024268,
+   "fpr_b1": 0.0016630096714538502,
+   "lookalike": 0.6858333333333333,
+   "lookalike_b1": 0.6837500000000001,
+   "criteria": {
+    "a": false,
+    "b": true,
+    "c": false,
+    "d": true,
+    "e": true,
+    "f": true,
+    "g": true
+   },
+   "passed": false
+  }
+ },
+ "selected": {
+  "context": "b1",
+  "encoder_arm": null,
+  "b1_training_cohort": "hn-train"
+ }
+}
