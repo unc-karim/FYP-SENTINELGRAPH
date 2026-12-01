@@ -58,13 +58,16 @@ UNCHECKPOINTED = [("w8", "ckpt-off", "w8-live/L/ckpt-off")]
 ARCHIVE = ["live", "pilot", "final-live", "fixtures"]  # under experiments/live_identifier_validation/outputs
 
 
+ALIASES = {"partial": "partial_exposure"}  # hf_partial_* re-runs the Week 8 w8_partial_exposure category
+
+
 def family(experiment_id: str) -> str:
     """Scenario family shared across cohorts (the clustering unit for resampling)."""
     f = re.sub(r"^(hf|w8)_", "", experiment_id)
     while True:
         g = re.sub(r"(_t07|_sampled|_s\d+|_r\d+)$", "", f)
         if g == f:
-            return f
+            return ALIASES.get(f, f)
         f = g
 
 

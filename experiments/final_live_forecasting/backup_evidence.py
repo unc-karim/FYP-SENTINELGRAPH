@@ -101,7 +101,8 @@ def create(args):
                   python=sys.version.split()[0], tool=Path(__file__).name, tool_sha256=sha256(Path(__file__)),
                   repo=str(repo), repo_head=git("rev-parse", "HEAD", cwd=repo).strip(),
                   repo_branch=git("rev-parse", "--abbrev-ref", "HEAD", cwd=repo).strip(),
-                  origin_main=git("rev-parse", "origin/main", cwd=repo).strip(), trees={}, git={}, patches={}, files={})
+                  origin_main=subprocess.run(["git", "rev-parse", "--verify", "-q", "origin/main"], cwd=repo,
+                                             capture_output=True, text=True).stdout.strip() or None, trees={}, git={}, patches={}, files={})
     for spec in args.tree:
         name, rel = spec.split("=", 1)
         root = (repo / rel).resolve() if not Path(rel).is_absolute() else Path(rel)
