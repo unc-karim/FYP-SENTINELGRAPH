@@ -2,6 +2,33 @@
 
 ## Report text
 
+### Final live validation completed on 1 December
+
+The final lab capture ran 179 repetitions of 47 scenarios. Forty-four scenarios
+used four repetitions each, and three deliberately incomplete scenarios used
+one each. These produced 215 attempted sessions. The deliberately incomplete
+failure was rejected, leaving 214 completed sessions and 1,070 resource outcomes.
+
+The independent audit identified 65 compromises. The verifier detected all 65,
+certifying 63 exact first steps and two intervals containing the true step.
+It also certified 960 safe outcomes and retained 45 unknowns. Those unknowns
+were safe according to the audit. They remain unknown in the verifier's output.
+The recorded comparison has zero false compromises, false-safe verdicts or
+incorrect exact steps.
+
+All 24 checked cross-session memory links matched their recorded writer and
+version, including 12 private-memory reads. The 102 email checks produced 91
+correct findings and 11 conservative findings. The final report separates
+these receipt checks from resource-outcome counts and documents the remaining
+uncertainty and disclosure types that Qwen did not produce live.
+
+These results come from the new lab capture on main at d6e6eed. The saved Qwen
+cohort and synthetic archives in the earlier handoffs remain separate datasets.
+Use the [final live report](../validation/hassan-final/REPORT.md) and its linked
+per-resource tables for the latest runtime results. The raw archive is retained
+on the lab station. Publication checks here reconcile the committed tables and
+test the evaluator, while the raw replay was performed on the lab station.
+
 We added a review step that takes the forecasts from multiple trained versions
 of one model. For each resource and action step, it calculates the mean risk
 forecast and the disagreement between seeds. The average supplies a common

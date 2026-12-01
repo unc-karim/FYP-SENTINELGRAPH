@@ -12,6 +12,7 @@ denominators and limits.
 | Forecast review | Built an evaluator for existing seed predictions and ran it on five locally trained XGBoost seeds. At equal review counts, the confidence method caught more errors on familiar cases, while disagreement caught more on the held-out family. |
 | Evidence protection | Verified an independently approved policy, authenticated the capture with a detached signature and encrypted the history and policy samples. The two authentication paths returned the same bytes. Thirteen positive and negative checks behaved as expected. |
 | Team model evaluation | Evaluated 15 original seed exports across native L4-flow, scripted L4-flow-pool-static and scripted L4-static-b1. Independent readback reproduced all 105 supplied projected metric rows. See [the team model results](team-model-results.md). |
+| Final live validation | The 1 December lab capture contains 215 attempted sessions and 1,070 resource outcomes from 214 completed sessions. It detects all 65 audit compromises, with 63 exact steps and two correct intervals. See [the final live report](../validation/hassan-final/REPORT.md). |
 
 ## Evaluate one saved model configuration
 
@@ -167,8 +168,11 @@ Week 9 JSON files at this level retain the measurements from the first
 implementation pass. The source archive and earlier Week 8 results serve as
 fixed inputs. The delivery ZIP contains the local source changes and a checked
 patch. The team model evaluation is recorded in [the team model results](team-model-results.md). The report and speaking
-points are ready to copy into the team documents. A fresh lab Qwen capture remains
-a separate validation task for the newest runtime receipts.
+points are ready to copy into the team documents. The fresh lab Qwen capture for
+the newest receipts is complete. Its [final report](../validation/hassan-final/REPORT.md)
+records 65 confirmed compromises, 960 verified-safe resource outcomes and 45
+conservative unknowns. The raw capture archive is retained on the lab station
+with the SHA-256 recorded in that report.
 
 Across the targeted and forecasting regression runs, 109 distinct tests passed
 and one existing flow-label test skipped because its expected local cache was

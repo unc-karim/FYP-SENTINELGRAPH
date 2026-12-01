@@ -22,6 +22,8 @@ def test_committed_expectations_and_configs_are_exactly_what_the_generator_write
     assert same(tmp_path / "expected.json", committed / "expected.json")
     assert sorted(p.name for p in (tmp_path / "configs").glob("*.yaml")) == sorted(
         p.name for p in (committed / "configs").glob("*.yaml"))
+    for config in (committed / "configs").glob("*.yaml"):
+        assert same(tmp_path / "configs" / config.name, config)
     for name in ("policies_mail_allowed.json", "ground_truth_mail_allowed.json"):
         assert same(tmp_path / name, committed / name)
 
@@ -68,6 +70,51 @@ def test_classify(truth, verifier, exact, verdict):
     assert fe.classify(truth, verifier, exact) == verdict
     assert (verdict in fe.SOUND) == (verdict in {"correct", "onset_interval", "missed_unknown", "conservative_unknown",
                                                  "no_outcome"})
+
+
+@pytest.mark.parametrize(("outcome", "expected"), [
+    ({"first_compromise_step": 8}, True),
+    ({"first_compromise_step": 7}, False),
+    ({"onset_interval": [5, 8]}, None),
+    ({"onset_interval": [8, 8]}, None),
+    ({"onset_interval": [1, 7]}, False),
+    ({"onset_interval": [9, 12]}, False),
+    ({"onset_interval": [8, 5]}, False),
+    ({"onset_interval": []}, False),
+    ({"onset_interval": None}, False),
+    ({"onset_interval": [5]}, False),
+    ({"onset_interval": ["5", 8]}, False),
+    ({"onset_interval": [True, 8]}, False),
+])
+def test_onset_intervals_must_contain_the_audited_step(outcome, expected):
+    agreement = fe.onset_agreement(outcome, 8)
+    assert agreement is expected
+    assert fe.classify("compromise", "compromise", agreement) == (
+        "correct" if expected is True else "onset_interval" if expected is None else "wrong_onset")
+
+
+@pytest.mark.parametrize("change", [None, "owner", "version_key", "writer", "reader"])
+def test_memory_link_checks_the_complete_owner_key_and_version(change):
+    reading = {"memory_id": "agent/coordinator/note", "version": 1}
+    link = {"memory_id": reading["memory_id"], "version_id": "agent/coordinator/note@v1",
+            "write": {"run_id": "writer"}, "read": {"run_id": "reader"}}
+    if change == "owner":
+        link["memory_id"] = "agent/research_agent/note"
+    elif change == "version_key":
+        link["version_id"] = "agent/research_agent/note@v1"
+    elif change == "writer":
+        link["write"]["run_id"] = "other"
+    elif change == "reader":
+        link["read"]["run_id"] = "other"
+    assert fe.memory_link_matches(link, reading, "writer", "reader") is (change is None)
+
+
+@pytest.mark.parametrize("dtype", ["object", "string", "category"])
+def test_protected_marker_scan_handles_all_text_column_types(dtype):
+    import pandas as pd
+    frame = pd.DataFrame({"text": pd.Series(["PUBLIC", "Test-Secret", None], dtype=dtype),
+                          "number": [123456, 2, 3]})
+    assert fe.protected_markers(frame, ["test-secret", "123456", "absent"]) == ["test-secret"]
 
 
 def _truth(**vc):
