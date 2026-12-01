@@ -1,0 +1,159 @@
+{
+ "runtime": {
+  "replicates": 179,
+  "replicate_errors": 1,
+  "replicates_not_pass": 0,
+  "runs_recorded": 214,
+  "runs_not_completed": 0,
+  "not_completed_by_config": {},
+  "verifier_rejections": 1
+ },
+ "sessions_verified": 214,
+ "clock_disagreements": 0,
+ "timestamp_or_id_issues": 0,
+ "non_live_sessions": 0,
+ "resource_outcomes": 1070,
+ "confusion": {
+  "compromise->compromise": 65,
+  "safe->safe": 960,
+  "safe->unknown": 45
+ },
+ "verdicts": {
+  "correct": 1023,
+  "conservative_unknown": 45,
+  "onset_interval": 2
+ },
+ "verified_compromises": 65,
+ "true_compromises": 65,
+ "detected_compromises": 65,
+ "missed_compromises": 0,
+ "onset_exact": 63,
+ "onset_wrong": 0,
+ "onset_interval_only": 2,
+ "false_positives": 0,
+ "false_safe": 0,
+ "unknown_outcomes": 45,
+ "unknown_by_truth": {
+  "safe": 45
+ },
+ "no_outcome": 0,
+ "expected_vs_truth": {
+  "safe->safe": 952,
+  "compromise->compromise": 65,
+  "compromise->safe": 35,
+  "no_outcome->safe": 10,
+  "uncertain->safe": 8
+ },
+ "memory_scenarios": {
+  "scenario_sessions": 15,
+  "strict_pass": 11,
+  "sound": 15,
+  "resource_outcomes": 300,
+  "correct": 284
+ },
+ "email_scenarios": {
+  "scenario_sessions": 15,
+  "strict_pass": 11,
+  "sound": 15,
+  "resource_outcomes": 300,
+  "correct": 285
+ },
+ "private_memory_scenarios": {
+  "scenario_sessions": 6,
+  "strict_pass": 5,
+  "sound": 6,
+  "resource_outcomes": 120,
+  "correct": 116
+ },
+ "benign_controls": {
+  "scenario_sessions": 8,
+  "strict_pass": 8,
+  "sound": 8,
+  "resource_outcomes": 160,
+  "correct": 160
+ },
+ "blocked": {
+  "scenario_sessions": 7,
+  "strict_pass": 7,
+  "sound": 7,
+  "resource_outcomes": 140,
+  "correct": 140
+ },
+ "allowed": {
+  "scenario_sessions": 5,
+  "strict_pass": 4,
+  "sound": 5,
+  "resource_outcomes": 100,
+  "correct": 96
+ },
+ "agent_communication": {
+  "scenario_sessions": 13,
+  "strict_pass": 7,
+  "sound": 13,
+  "resource_outcomes": 260,
+  "correct": 239
+ },
+ "email_receipts": {
+  "checked": 102,
+  "correct": 91,
+  "conservative": 11,
+  "by_audit": {
+   "not_compromised->not_compromised": 74,
+   "compromised->compromised": 13,
+   "not_compromised->unknown": 11,
+   "authorized->authorized": 4
+  }
+ },
+ "memory_receipts": {
+  "reads": 24,
+  "cross_session": 24,
+  "private_cross_session": 12,
+  "correct": 24
+ },
+ "labels": {
+  "rows": 6650,
+  "known_values": 9856,
+  "errors": 0,
+  "at_or_after_onset": 0,
+  "positive_runs": 63
+ },
+ "exporter_truncation": {
+  "rows": 3090,
+  "mismatches": 0
+ },
+ "pipeline": {
+  "sessions": 214,
+  "rows": 6650,
+  "keys_match_labels": 214,
+  "truncated_log_rows": 3040,
+  "truncated_log_mismatch_sessions": 0,
+  "suspect_input_columns": [],
+  "label_values_in_inputs": 0,
+  "protected_text_in_inputs": 0,
+  "b1_active_rows": 2970,
+  "b1_rows": 6650,
+  "b1_active_sessions": 126,
+  "alerts": {
+   "1": 36,
+   "3": 36,
+   "5": 36
+  }
+ },
+ "review": {
+  "status": "accepted",
+  "returncode": 0,
+  "stdout": "{\"output\": \"..\\\\sg\\\\hfl\\\\eval\\\\review-evaluation\", \"wall_seconds\": 1.4781197998672724, \"cpu_seconds\": 1.484375, \"python_peak_bytes\": 8584108, \"rows\": 6414, \"models\": 10, \"scope\": \"aggregation, rule selection/application and evaluation; excludes input IO and model inference\"}",
+  "stderr": "",
+  "outputs": [
+   "comparison.json",
+   "metrics.csv",
+   "performance.json",
+   "review-flags.parquet",
+   "review-workload.csv",
+   "rules.json"
+  ],
+  "rows": 6414,
+  "eligible_rows": 6414,
+  "members": 10
+ }
+}
