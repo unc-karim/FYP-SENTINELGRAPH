@@ -366,7 +366,13 @@ def main():
             if args.native_bundle:
                 results[c] = check_native(args.data, args.native_bundle, train_dir / 'native')
         elif c == 'determinism':
-            results[c] = check_determinism(args.data, args.karim)
+            if 'forecasting.rgcn' in sys.modules:  # earlier checks imported this tree's forecasting: retrain afresh
+                import subprocess
+                subprocess.run([sys.executable, __file__, 'determinism', '--karim', str(args.karim),
+                                '--data', str(args.data)], check=True)
+                results[c] = json.loads((out_dir(args.data) / 'determinism.json').read_text())
+            else:
+                results[c] = check_determinism(args.data, args.karim)
         elif c == 'latency':
             results[c] = check_latency(args.data, {k: P.bundle_path(k, config) for k in P.CONTEXTS})
     # merge with the checks of earlier invocations (one check per call must not erase the others)

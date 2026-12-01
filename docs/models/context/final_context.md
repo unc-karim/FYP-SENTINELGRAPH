@@ -248,3 +248,34 @@ python -m pytest tests -m "not integration"
 Data are under the git-ignored `.runtime/sg/`:
 - `data/hn-para`, `data/w10-final` (spent), `data/w10-smoke`;
 - `context/w10/{train,eval-internal,eval-final,integration}`.
+
+### 8.1 Bundles on another machine (the station)
+
+The bundles are git-ignored (5.5–6.4 MB each). There are two ways to get them onto the station.
+
+**Copy them.** Each bundle is self-contained: the members' weights, calibration, thresholds and the training
+standardisation. Copy the `.pt` and `.json` pairs into `<repo>/.runtime/forecasting/models/`. `load_bundle` refuses a
+bundle whose SHA-256 does not match its card. A packaged copy with `SHA256SUMS`, `sg-forecast-bundles-w10.zip`
+(18 MB), was made on the development machine under the main checkout's `.runtime/station/`. Unzip it at the repository
+root. The bundles load with `map_location='cpu'`, so no GPU is needed. The
+check of 1 Dec 2026 copied them to another directory and scored 3 sealed runs per context on CPU and on CUDA. The
+probabilities differed by at most 1.6e-8 and the alerts were identical.
+
+| file | context | status | SHA-256 |
+|---|---|---|---|
+| `sg-default-b1.pt` | `b1` | default | `79692c8274d1b6cd2c4ab9a5afafbbbf034cd60ff047624ad5a66f0b6c5b4978` |
+| `sg-fallback-graph-only.pt` | `none` | fallback | `de5b0b37f899cf47ce8fcf06afca6d872f8a457167e3c235cc818ae8122c05cb` |
+| `sg-experimental-b1-unixcoder.pt` | `b1+unixcoder` | experimental | `473e97db23cb1cc5e26642c4bb64d1293dba0b13b65c4a093767146df49ce065` |
+| `native-b1-check.pt` | — | integration check only | `1be0888137a95c6e12b4c5364bb1d6b5cae3685db959268ee309be78bf20a5c3` |
+
+**Rebuild them.** Use the `training.reproduce` command in `configs/forecasting/default.json`. It needs:
+- the `hn-train` cohort under `.runtime/sg/`;
+- Karim's forecasting code at `5aacfc0`;
+- about 2.5 GPU-minutes per seed.
+
+Training is deterministic: the determinism check retrained G-B1 seed 7 and got bit-identical weights, identical to the
+Week 9 member. The bundle file's own SHA-256 is not reproducible, because the bundle stores its `frozen_at` time.
+Compare the members' `state_sha256` values in the card instead.
+
+Environment used: Python 3.12.15 and PyTorch 2.13.0+cu132 (conda env `fyp-ai`). The experimental bundle also needs
+`microsoft/unixcoder-base` at revision `5604afd` in the Hugging Face cache. Run with `HF_HUB_OFFLINE=1`.

@@ -114,3 +114,20 @@ Chronological record, failures included. Branch `feature/week10-final-context-ex
   `{latency: true}`). It now merges; the summary was rebuilt from the eight check files, all passed.
 - Contrast figure: the graph-only row (−0.58) compressed the k = 1 axis so the +0.02 margin was unreadable; it was
   removed from that figure (it remains in the AP figure and the tables).
+
+## Entry 8: pre-merge checks (1 Dec)
+
+- `origin/main` (`ce749aa`) has not moved since this branch was cut, so the merge is a fast-forward.
+- Karim's newer branch (`714e9e8`, Week 10 generalization) was checked against this branch. It is not merged here.
+  - It shares no files with this branch, and a trial merge is clean.
+  - With its `rgcn.py`, the pipeline's forecasts are bit-identical on 8 sealed runs.
+  - Its own end-to-end test needs `xgboost`, which is not installed in the `fyp-ai` environment (noted in `HANDOFF.md`).
+- Full suite: 1,497 passed, 3 skipped (short `--basetemp`).
+- Integration checks rerun: code, online-b1, online-none, karim, e2e and native passed with unchanged numbers.
+  - Determinism crashed inside `all`, because earlier checks had already imported this tree's `forecasting`. Its
+    guard refuses to retrain against anything but Karim's pinned copy.
+  - `all` now runs determinism in a fresh process, which passes: bit-identical, and identical to the Week 9 member.
+  - Previous check files are kept in `context/w10/integration-2026-11-30/`.
+- Bundle transfer: copied bundles load with the SHA-256 check passing. On CPU and CUDA the probabilities differ by
+  ≤ 1.6e-8 and the alerts are identical. A zip with `SHA256SUMS` was made, and the steps are in
+  `final_context.md` §8.1.

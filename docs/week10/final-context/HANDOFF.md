@@ -19,6 +19,13 @@ The pipeline only calls them. These are observations for the owners to decide on
      credential is written.
    - B1 matches it once the credential is stored there: one wording-dependent B1 value in the familiar cohorts.
    - The Week 10 paraphrase banks avoid the word; the familiar text is unchanged.
+4. **Your Week 10 branch is compatible with this one** (`714e9e8`, checked on 1 Dec 2026).
+   - It shares no files with this branch, and a trial merge is clean.
+   - With your `rgcn.py` and `dynamic_rgcn.py`, the pipeline's `b1` and `none` forecasts are bit-identical on 8 sealed
+     runs (828 rows).
+   - In the merged tree, `tests/forecasting` and `tests/context_features` gave 271 passed and 1 failed. The failure
+     is `test_generalization.py::test_every_command_runs_end_to_end_and_writes_only_week10`. It needs `xgboost`,
+     which is not installed in the `fyp-ai` environment.
 
 ## Leen (graph, structured context)
 
