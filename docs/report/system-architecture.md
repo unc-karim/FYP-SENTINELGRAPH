@@ -91,9 +91,15 @@ pins this).
 - Thresholds: F1-optimal on the validation partition, per horizon, frozen before any test scoring.
 - Metrics: average precision (primary; the positive rate is 0.3–5 %), AUROC, and precision, recall and FPR at the
   frozen threshold; group bootstrap over scenario groups for differences; sealed cohorts are scored once.
-- Cohorts: **native** (LLM-driven runtime runs with a held-out task family), **scripted** (scripted-client runs),
+- Cohorts: **native offline fixtures** (`offline_fixture_client` driving the real runtime, with a held-out task family), **scripted** (scripted-client runs),
   **unseen wording** (scripted runtime, held-out paraphrases and names), **counterbalanced hard negatives**
   (`hn-train`; sealed `hn-final` with sealed wording, disjoint names and two unseen attack families).
+
+Scripted captures supply explicit responses to the runtime. Native offline fixtures use
+`offline_fixture_client` with `live_model: false`. Genuine Qwen captures run Qwen through the runtime.
+Offline forecasting replays saved completed-action prefixes, including prefixes captured from real Qwen executions.
+Live online forecasting would score actions as they complete and remains a separate integration milestone.
+See the [offline forecasting handoff](offline-forecast-handoff.md).
 
 ### Y.6 Computational profile (measured on the project workstation: RTX 4000 Ada 20 GB, i9-14900, 64 GB)
 

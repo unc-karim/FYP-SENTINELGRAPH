@@ -1,8 +1,9 @@
 [tool.pytest.ini_options]
 testpaths = ["tests"]
 pythonpath = ["."]
-addopts = "-ra --strict-markers --basetemp=.runtime/pytest"
+addopts = "-ra --strict-markers --basetemp=.runtime/p"
 markers = [
   "integration: requires an already running local Qwen server",
+  "station: verifies the original named research environment",
   "gpu: verifies the existing PyTorch CUDA runtime",
 ]

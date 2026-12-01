@@ -1,0 +1,8 @@
+# Offline replay, forecasting, and regression dependencies.
+-r requirements.txt
+-r requirements-week9.txt
+torch>=2.6,<3
+scikit-learn>=1.6,<2
+networkx>=3.2,<4
+matplotlib>=3.8,<4
+ipython>=8,<10

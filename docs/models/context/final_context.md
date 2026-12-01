@@ -3,7 +3,7 @@
 Status on 1 December 2026: **context-handling research is closed.**
 - **B1 resource binding is the default context mechanism** of the forecasting pipeline
   (`configs/forecasting/default.json`, `context_features/pipeline.py`).
-- **Graph only stays available as the fallback.**
+- **Graph only stays available as an explicitly selected baseline** (`--fallback` or `--context none`).
 - **UniXcoder structured context stays selectable as experimental.** It is not adopted: it missed one pre-registered
   criterion.
 - **B2 / B2R remain under development.**
@@ -123,7 +123,7 @@ What the numbers say:
 
 ![Seed stability](../../week10/final-context/figures/fig_seed_strips.png)
 
-### Native cohort (Hassan's LLM-driven runs; B1 is zero on every row)
+### Native cohort (Hassan's native offline fixture runs; B1 is zero on every row)
 
 | arm | test k = 1 / 3 / 5 | held-out family k = 1 / 3 / 5 |
 |---|---|---|
@@ -222,7 +222,7 @@ within a row group.
 
 ## 7. Limitations
 
-- **Synthetic evidence.** Every B1 gain is on scripted or generated cohorts. On native LLM runs B1 never fires; there,
+- **Synthetic evidence.** Every B1 gain is on scripted or generated cohorts. On the native offline fixture runs B1 never fires; there,
   structured UniXcoder context is the strongest signal, on a small cohort. This needs a larger native cohort.
 - **Look-alikes are still the weak point.** 44 % of look-alike runs alert at k=1 in the end-to-end check. Content-only
   look-alikes stay at chance (0.50); that is B2's job, which remains under development.
@@ -253,9 +253,9 @@ Data are under the git-ignored `.runtime/sg/`:
 
 The bundles are git-ignored (5.5–6.4 MB each). There are two ways to get them onto the station.
 
-**Copy them.** Each bundle is self-contained: the members' weights, calibration, thresholds and the training
-standardisation. Copy the `.pt` and `.json` pairs into `<repo>/.runtime/forecasting/models/`. `load_bundle` refuses a
-bundle whose SHA-256 does not match its card. A packaged copy with `SHA256SUMS`, `sg-forecast-bundles-w10.zip`
+**Install them.** Each bundle contains the weights, calibration, thresholds and training standardization.
+Use the original `.pt` and `.json` pairs with the [offline forecasting handoff](../../report/offline-forecast-handoff.md).
+The default profile checks each file against its published SHA-256 before loading it. A packaged copy with `SHA256SUMS`, `sg-forecast-bundles-w10.zip`
 (18 MB), was made on the development machine under the main checkout's `.runtime/station/`. Unzip it at the repository
 root. The bundles load with `map_location='cpu'`, so no GPU is needed. The
 check of 1 Dec 2026 copied them to another directory and scored 3 sealed runs per context on CPU and on CUDA. The

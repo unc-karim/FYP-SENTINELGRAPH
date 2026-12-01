@@ -14,6 +14,11 @@
   "none": ".runtime/forecasting/models/sg-fallback-graph-only.pt",
   "b1+unixcoder": ".runtime/forecasting/models/sg-experimental-b1-unixcoder.pt"
  },
+ "bundle_sha256": {
+  "b1": "79692c8274d1b6cd2c4ab9a5afafbbbf034cd60ff047624ad5a66f0b6c5b4978",
+  "none": "de5b0b37f899cf47ce8fcf06afca6d872f8a457167e3c235cc818ae8122c05cb",
+  "b1+unixcoder": "473e97db23cb1cc5e26642c4bb64d1293dba0b13b65c4a093767146df49ce065"
+ },
  "training": {
   "experiment_dir": "context/w10/train",
   "cohort": {"b1": "hn-train", "none": "hn-train", "b1+unixcoder": "hn-train"},

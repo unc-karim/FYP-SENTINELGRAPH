@@ -14,7 +14,7 @@ local-only transport and failed-run evidence. They do not load Qwen.
 Integration checks require an already running Qwen server. They verify health,
 one request slot and the full model/tool/resource/events/final-answer flow. An
 unavailable endpoint fails those checks. Tests reuse the server rather than
-loading weights repeatedly. Scratch data is under ignored `.runtime/pytest/`.
+loading weights repeatedly. Scratch data is under the ignored `.runtime/p/` directory. The [offline forecasting handoff](../docs/report/offline-forecast-handoff.md) describes the portable CPU environment, pinned historical forecasting worktree and fixture-bundle tests.
 
 Framework comparison unit tests include filename/path rejection, denied reads,
 trusted identity, native adapter replay and shared authorization. Replay responses

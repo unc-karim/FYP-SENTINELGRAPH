@@ -37,36 +37,36 @@ import json
 import os
 import sys
 import time
+from dataclasses import replace
 from pathlib import Path
 
 import numpy as np
 import pandas as pd
 
+from context_features.artifacts import BUNDLE_SCHEMA, CONTEXTS, HORIZONS, MODEL, PipelineError, install_bundle, load_bundle
+
 ROOT = Path(__file__).resolve().parents[1]
 PIPELINE_SCHEMA = 'sg-forecast-pipeline/1.0'
-BUNDLE_SCHEMA = 'sg-forecast-bundle/1.0'
 CONFIG_SCHEMA = 'sg-forecast-pipeline-config/1.0'
 CONFIG = ROOT / 'configs/forecasting/default.json'
 POLICIES = ROOT / 'resources/runtime_environment/policies/protected_resources.json'
-HORIZONS = (1, 3, 5)
 KEYS = ['run_id', 'decision_step', 'resource_id']
-CONTEXTS = {
-    'none': dict(method='none', binding=False, arm='G', status='fallback'),
-    'b1': dict(method='none', binding=True, arm='G-B1', status='default'),
-    'b1+unixcoder': dict(method='enc_unix_kv', binding=True, arm='CSK-B1', status='experimental'),
-}
-
-
-class PipelineError(RuntimeError):
-    pass
-
-
 def load_config(path: Path = CONFIG) -> dict:
-    config = json.loads(Path(path).read_text(encoding='utf-8'))
+    try:
+        config = json.loads(Path(path).read_text(encoding='utf-8'))
+    except (OSError, ValueError) as exc:
+        raise PipelineError(f'{path}: cannot read forecast configuration') from exc
+    if not isinstance(config, dict):
+        raise PipelineError(f'{path}: expected a JSON configuration object')
     if config.get('schema') != CONFIG_SCHEMA or config.get('context') not in CONTEXTS:
         raise PipelineError(f'{path}: not a {CONFIG_SCHEMA} configuration with a known context')
     if config.get('fallback') not in CONTEXTS:
         raise PipelineError(f'{path}: unknown fallback context {config.get("fallback")!r}')
+    if not isinstance(config.get('bundles'), dict):
+        raise PipelineError(f'{path}: model bundle locations are required')
+    digests = config.get('bundle_sha256', {})
+    if not isinstance(digests, dict) or any(not isinstance(v, str) or len(v) != 64 for v in digests.values()):
+        raise PipelineError(f'{path}: invalid frozen bundle digests')
     return config
 
 
@@ -75,10 +75,24 @@ def data_root() -> Path:
     return stores.DATA
 
 
-def bundle_path(context: str, config: dict | None = None) -> Path:
+def bundle_path(context: str, config: dict | None = None, artifact_root: Path | None = None) -> Path:
     config = config or load_config()
-    rel = config['bundles'][context]
-    return Path(rel) if Path(rel).is_absolute() else ROOT / rel
+    raw = config['bundles'].get(context)
+    if not isinstance(raw, str) or not raw:
+        raise PipelineError(f'no bundle path configured for {context!r}')
+    path = Path(raw)
+    location = artifact_root or os.environ.get('SG_FORECAST_ARTIFACT_ROOT')
+    if location:
+        return Path(location) / path.name
+    return path if path.is_absolute() else ROOT / path
+
+
+def load_configured_bundle(context, config, artifact_root=None):
+    digest = config.get('bundle_sha256', {}).get(context)
+    if digest is None:
+        raise PipelineError(f'no frozen SHA-256 configured for {context!r}')
+    return load_bundle(bundle_path(context, config, artifact_root), expected_sha256=digest,
+                       expected_context=context, strict=True)
 
 
 # --------------------------------------------------------------------------------------------------------------------
@@ -115,7 +129,7 @@ def freeze(context: str, train_dir: Path, out: Path, seeds=tuple(range(7, 17)), 
     bundle = dict(schema=BUNDLE_SCHEMA, context=context, arm=arm, method=spec['method'], binding=spec['binding'],
                   trained_on=header['cohort'], epochs=header['epochs_run'], seeds=list(seeds),
                   static_columns=header['static_columns'], static_mean=static_stats[0], static_std=static_stats[1],
-                  ctx_dim=header['ctx_dim'], model=dict(name='E6-L4-static', layers=4, hidden=32, ctx_width=16),
+                  ctx_dim=header['ctx_dim'], model=MODEL,
                   thresholds={k: float(np.mean([m['thresholds'][k] for m in members])) for k in HORIZONS},
                   members=members, encoder=header.get('encoder'), training_code=code,
                   frozen_at=time.strftime('%Y-%m-%dT%H:%M:%S'))
@@ -130,38 +144,22 @@ def freeze(context: str, train_dir: Path, out: Path, seeds=tuple(range(7, 17)), 
     return card
 
 
-def load_bundle(path: Path) -> dict:
-    import torch
-    path = Path(path)
-    if not path.exists():
-        raise PipelineError(f'no forecasting bundle at {path}; build it with "python -m context_features.pipeline '
-                            f'freeze" (see configs/forecasting/default.json)')
-    bundle = torch.load(path, map_location='cpu', weights_only=False)
-    if bundle.get('schema') != BUNDLE_SCHEMA:
-        raise PipelineError(f'{path} is not a {BUNDLE_SCHEMA} bundle')
-    card = path.with_suffix('.json')
-    if card.exists():
-        expected = json.loads(card.read_text(encoding='utf-8')).get('bundle_sha256')
-        if expected and expected != hashlib.sha256(path.read_bytes()).hexdigest():
-            raise PipelineError(f'{path} does not match its card {card.name}')
-    return bundle
-
-
 # --------------------------------------------------------------------------------------------------------------------
 # Per-run inputs (prefix only)
 
 
-def run_inputs(run_dir: Path, registry, context: str, upto_step: int | None = None, method=None):
+def run_inputs(run_dir: Path, registry, context: str, upto_step: int | None = None, method=None, *,
+               reference_prefixes=False):
     """Static rows, graph tensors, B1 rows and (``b1+unixcoder``) context items of one run, step by step, each from
     the audit snapshot of its own prefix. Returns (frame, cache, binding array or None, store or None, timings)."""
-    from forecasting.exporter import step_features
-    from forecasting.rgcn import encode
     from integration.graph_representation import audit_graph_at, build_run, open_source
     spec = CONTEXTS[context]
     timings = dict(graph=0.0, features=0.0, binding=0.0, context=0.0)
     t = time.perf_counter()
     source = open_source(Path(run_dir) / 'events.jsonl')
     run = build_run(source)
+    if not reference_prefixes:
+        source = incremental_source(source)
     timings['graph'] += time.perf_counter() - t
     cutoffs = [b['available_seq'] for b in run['clock']['boundaries']]
     last = len(cutoffs) if upto_step is None else min(int(upto_step), len(cutoffs))
@@ -170,15 +168,12 @@ def run_inputs(run_dir: Path, registry, context: str, upto_step: int | None = No
         t = time.perf_counter()
         audit = audit_graph_at(source, run, step)
         timings['graph'] += time.perf_counter() - t
-        t = time.perf_counter()
-        rows += step_features(audit, step, cutoffs[:step], registry)
-        graphs.append(encode(audit, step, cutoffs[:step], registry))
-        timings['features'] += time.perf_counter() - t
-        if spec['binding']:
-            from context_features.binding import step_rows
-            t = time.perf_counter()
-            bind += step_rows(audit, step, cutoffs[:step], registry)
-            timings['binding'] += time.perf_counter() - t
+        step_rows, encoded, bound, phases = step_inputs(audit, step, cutoffs[:step], registry, context)
+        rows.extend(step_rows)
+        graphs.append(encoded)
+        bind.extend(bound)
+        timings['features'] += phases['static_features'] + phases['graph_encoding']
+        timings['binding'] += phases['b1_features']
         if spec['method'] != 'none':
             from context_features.extract import node_slots
             from context_features.structured import structured_items
@@ -196,14 +191,8 @@ def run_inputs(run_dir: Path, registry, context: str, upto_step: int | None = No
                           [index_of[(items[j].text, items[j].seq, items[j].event_type)] for j in owners]))
             timings['context'] += time.perf_counter() - t
     run_id = source.run_id
-    frame = pd.DataFrame([dict(run_id=run_id, **r) for r in rows])
-    frame = frame.assign(eligible=True, partition='test', **{f'y_{k}': np.nan for k in HORIZONS})
+    frame, b = assemble_inputs(run_id, rows, bind, spec['binding'])
     cache = dict(graphs={run_id: graphs}, registry=registry)
-    b = None
-    if spec['binding']:
-        from context_features.binding import COLUMNS
-        table = pd.DataFrame([dict(run_id=run_id, **r) for r in bind])
-        b = frame[KEYS].merge(table, on=KEYS, how='left', validate='one_to_one')[list(COLUMNS)].to_numpy(np.float32)
     store = None
     if spec['method'] != 'none':
         t = time.perf_counter()
@@ -216,6 +205,47 @@ def run_inputs(run_dir: Path, registry, context: str, upto_step: int | None = No
             store['table'] = np.zeros((1, method.dim), np.float32)
         timings['context'] += time.perf_counter() - t
     return frame, cache, b, store, timings, len(cutoffs)
+
+
+# --------------------------------------------------------------------------------------------------------------------
+def incremental_source(source):
+    """Use the same forward-only snapshot path used by the static exporter."""
+    return replace(source, snapshot=source.incremental().snapshot) if source.incremental else source
+
+
+def step_inputs(audit, step, cutoffs, registry, context):
+    from forecasting.exporter import step_features
+    from forecasting.rgcn import encode
+
+    started = time.perf_counter()
+    rows = step_features(audit, step, cutoffs, registry)
+    static = time.perf_counter() - started
+    started = time.perf_counter()
+    graph = encode(audit, step, cutoffs, registry)
+    encoding = time.perf_counter() - started
+    bound, binding = [], 0.0
+    if CONTEXTS[context]['binding']:
+        from context_features.binding import step_rows
+        started = time.perf_counter()
+        bound = step_rows(audit, step, cutoffs, registry)
+        binding = time.perf_counter() - started
+    return rows, graph, bound, dict(static_features=static, graph_encoding=encoding, b1_features=binding)
+
+
+def assemble_inputs(run_id, rows, bound, binding):
+    frame = pd.DataFrame([dict(run_id=run_id, **row) for row in rows])
+    frame = frame.assign(eligible=True, partition='test', **{f'y_{k}': np.nan for k in HORIZONS})
+    if not binding:
+        return frame, None
+    from context_features.binding import COLUMNS
+
+    table = pd.DataFrame([dict(run_id=run_id, **row) for row in bound], columns=KEYS + list(COLUMNS))
+    if not len(frame):
+        return frame, np.empty((0, len(COLUMNS)), dtype=np.float32)
+    aligned = frame[KEYS].merge(table, on=KEYS, how='left', validate='one_to_one')[list(COLUMNS)]
+    if aligned.isna().any().any():
+        raise PipelineError('B1 features do not cover every forecast row')
+    return frame, aligned.to_numpy(np.float32)
 
 
 # --------------------------------------------------------------------------------------------------------------------
@@ -240,24 +270,41 @@ class Forecaster:
             self.method = load_method(CONTEXTS[self.context]['method'])
         if rgcn.ENCODING != 'rgcn-encoding/2':
             raise PipelineError(f'graph encoding {rgcn.ENCODING} differs from the bundle\'s rgcn-encoding/2')
-        self.states = [self.torch.load(io.BytesIO(m['state']), map_location=self.device) for m in bundle['members']]
+        self.states = [self.torch.load(io.BytesIO(m['state']), map_location=self.device, weights_only=True)
+                       for m in bundle['members']]
 
-    def score(self, frame, cache, binding, store) -> tuple[pd.DataFrame, pd.DataFrame]:
+    def score(self, frame, cache, binding, store, *, timings=None) -> tuple[pd.DataFrame, pd.DataFrame]:
         """(forecast: KEYS + p_k, alert_k, spread_k; members: KEYS + seed + p_k)."""
+        def clock():
+            if timings is not None and str(self.device).startswith('cuda'):
+                self.torch.cuda.synchronize(self.device)
+            return time.perf_counter()
+
+        started = clock()
         ft, torch = self.ft, self.torch
-        static, cols, _ = ft.static_block(frame, self.exporter, binding,
-                                          stats=(self.bundle['static_mean'], self.bundle['static_std']))
+        cols = self.exporter.feature_columns(frame.columns, ('event', 'graph', 'graphx', 'lin'))
+        if binding is not None:
+            from context_features.binding import COLUMNS
+            cols += list(COLUMNS)
         if cols != self.bundle['static_columns']:
-            raise PipelineError('the static columns differ from the bundle (feature code changed?)')
+            raise PipelineError('the static column order differs from the bundle (feature code changed?)')
+        static, _, _ = ft.static_block(frame, self.exporter, binding,
+                                       stats=(self.bundle['static_mean'], self.bundle['static_std']))
         trainer = ft.Trainer(torch, self.rgcn, frame, cache, store, static, self.device)
+        if timings is not None:
+            timings.update(model_input_pack=clock() - started, ensemble_inference=0.0, calibration_projection=0.0)
         if trainer.ctx_dim != self.bundle['ctx_dim']:
             raise PipelineError('the context width differs from the bundle')
         members = []
         for m, state in zip(self.bundle['members'], self.states):
+            started = clock()
             model = trainer.new_model(m['seed'])
             model.load_state_dict(state)
-            scored, _, _ = trainer.score(model, calibration=m['calibration'])
+            if timings is not None:
+                timings['ensemble_inference'] += clock() - started
+            scored, _, _ = trainer.score(model, calibration=m['calibration'], timings=timings)
             members.append(scored[KEYS + [f'p_{k}' for k in HORIZONS]].assign(seed=m['seed']))
+        started = clock()
         allm = pd.concat(members, ignore_index=True)
         g = allm.groupby(KEYS, sort=False)
         out = g[[f'p_{k}' for k in HORIZONS]].mean().reset_index()
@@ -267,6 +314,8 @@ class Forecaster:
             out[f'spread_{k}'] = spread[f'p_{k}'].to_numpy()
             out[f'threshold_{k}'] = self.bundle['thresholds'][k]
         out['context'] = self.context
+        if timings is not None:
+            timings['ensemble_inference'] += clock() - started
         return out, allm
 
 
@@ -277,12 +326,17 @@ def registry_from(policies: Path):
 
 def forecast_run(run_dir: Path, context: str | None = None, policies: Path = POLICIES, upto_step: int | None = None,
                  bundle: dict | None = None, forecaster: Forecaster | None = None, registry=None,
-                 device: str | None = None) -> dict:
+                 device: str | None = None, *, config_path: Path = CONFIG, artifact_root: Path | None = None,
+                 use_fallback: bool = False) -> dict:
     """End-to-end forecast of one run (or of its prefix up to ``upto_step``)."""
-    config = load_config()
+    config = load_config(config_path)
+    if use_fallback:
+        if context is not None or bundle is not None or forecaster is not None:
+            raise PipelineError('select either the configured fallback or an explicit context/bundle')
+        context = config['fallback']
     context = context or (forecaster.context if forecaster else bundle['context'] if bundle else config['context'])
     started = time.perf_counter()
-    forecaster = forecaster or Forecaster(bundle or load_bundle(bundle_path(context, config)), device)
+    forecaster = forecaster or Forecaster(bundle or load_configured_bundle(context, config, artifact_root), device)
     if forecaster.context != context:
         raise PipelineError(f'bundle context {forecaster.context} != requested {context}')
     registry = registry if registry is not None else registry_from(policies)
@@ -291,16 +345,39 @@ def forecast_run(run_dir: Path, context: str | None = None, policies: Path = POL
     frame, cache, b, store, timings, steps = run_inputs(run_dir, registry, context, upto_step, forecaster.method)
     inputs_seconds = time.perf_counter() - t
     t = time.perf_counter()
-    forecast, members = forecaster.score(frame, cache, b, store)
+    if len(frame):
+        forecast, members = forecaster.score(frame, cache, b, store)
+    else:
+        forecast = pd.DataFrame(columns=KEYS + ['context'] +
+                                [f'{name}_{k}' for k in HORIZONS for name in ('p', 'alert', 'spread', 'threshold')])
+        members = pd.DataFrame(columns=KEYS + ['seed'] + [f'p_{k}' for k in HORIZONS])
     timings['model'] = time.perf_counter() - t
     scored_steps = int(frame.decision_step.max()) if len(frame) else 0
     return dict(schema=PIPELINE_SCHEMA, context=context, run_id=frame.run_id.iloc[0] if len(frame) else None,
                 forecast=forecast, members=members, steps_in_run=steps, steps_scored=scored_steps,
+                model_provenance=model_provenance(forecaster.bundle),
                 timings=dict(timings, inputs=inputs_seconds, load=load_seconds,
                              per_step_ms=1e3 * (inputs_seconds + timings['model']) / max(scored_steps, 1)))
 
 
 # --------------------------------------------------------------------------------------------------------------------
+def model_provenance(bundle):
+    return dict(model=bundle.get('model', MODEL), arm=bundle['arm'], context=bundle['context'],
+                model_version=bundle.get('bundle_sha256') or bundle.get('frozen_at'),
+                bundle_schema=bundle['schema'], bundle_sha256=bundle.get('bundle_sha256'),
+                manifest_sha256=bundle.get('manifest_sha256'), trained_on=bundle['trained_on'],
+                frozen_at=bundle.get('frozen_at'), seeds=bundle['seeds'],
+                training_code=bundle.get('training_code'), graph_encoding='rgcn-encoding/2')
+
+
+def forecast_document(result):
+    """Dashboard and evaluator contract. Keep the existing Parquet rows intact."""
+    return dict(schema=result['schema'], run_id=result['run_id'], context=result['context'],
+                horizons=list(HORIZONS), decision_clock='completed_actions',
+                steps_scored=result['steps_scored'], model_provenance=result['model_provenance'],
+                forecasts=result['forecast'].to_dict(orient='records'))
+
+
 # Hassan's review tool: member predictions in the format ``forecasting.review`` reads
 
 
@@ -339,28 +416,48 @@ def main():
     f.add_argument('--out', type=Path)
     r = sub.add_parser('run')
     r.add_argument('run_dir', type=Path)
-    r.add_argument('--context', choices=tuple(CONTEXTS))
+    selection = r.add_mutually_exclusive_group()
+    selection.add_argument('--context', choices=tuple(CONTEXTS))
+    selection.add_argument('--fallback', action='store_true', help='explicitly run the configured graph-only baseline')
     r.add_argument('--policies', type=Path, default=POLICIES)
     r.add_argument('--step', type=int, help='forecast only the prefix up to this decision step')
     r.add_argument('--out', type=Path)
     r.add_argument('--device')
+    i = sub.add_parser('install', help='install an already-frozen local model and its JSON manifest')
+    i.add_argument('--context', choices=tuple(CONTEXTS), required=True)
+    i.add_argument('--source', type=Path, required=True)
+    i.add_argument('--manifest', type=Path)
+    for p in (i, r):
+        p.add_argument('--config', type=Path, default=CONFIG)
+        p.add_argument('--artifact-root', type=Path)
     for p in (f, r):
         p.add_argument('--karim', type=Path, help='graph / forecasting code to import first (default: this tree)')
     args = parser.parse_args()
-    if args.karim:
+    if getattr(args, 'karim', None):
         sys.path.insert(0, str(args.karim))
         os.environ['SG_KARIM'] = str(args.karim)
-    config = load_config()
-    if args.command == 'freeze':
+    config = load_config(getattr(args, 'config', CONFIG))
+    if args.command == 'install':
+        digest = config.get('bundle_sha256', {}).get(args.context)
+        if not digest:
+            raise PipelineError(f'no frozen SHA-256 configured for {args.context!r}')
+        destination = bundle_path(args.context, config, args.artifact_root)
+        bundle = install_bundle(args.source, destination, context=args.context, digest=digest, manifest=args.manifest)
+        print(json.dumps(dict(path=str(destination), model_provenance=model_provenance(bundle)), indent=2))
+    elif args.command == 'freeze':
         train_dir = args.train_dir or data_root() / config['training']['experiment_dir'] / config['training']['cohort'][args.context]
         card = freeze(args.context, train_dir, args.out or bundle_path(args.context, config), arm=args.arm)
         print(json.dumps({k: card[k] for k in ('context', 'arm', 'trained_on', 'seeds', 'thresholds', 'bundle_sha256')},
                          indent=1))
     else:
-        result = forecast_run(args.run_dir, args.context, args.policies, args.step, device=args.device)
+        result = forecast_run(args.run_dir, args.context, args.policies, args.step, device=args.device,
+                              config_path=args.config, artifact_root=args.artifact_root, use_fallback=args.fallback)
         fc = result['forecast']
         if args.out:
-            fc.to_parquet(args.out, index=False)
+            if args.out.suffix.lower() == '.json':
+                args.out.write_text(json.dumps(forecast_document(result), allow_nan=False), encoding='utf-8')
+            else:
+                fc.to_parquet(args.out, index=False)
         alerts = fc[[f'alert_{k}' for k in HORIZONS]].any(axis=1)
         print(json.dumps(dict(run_id=result['run_id'], context=result['context'], steps=result['steps_scored'],
                               rows=len(fc), alert_rows=int(alerts.sum()),

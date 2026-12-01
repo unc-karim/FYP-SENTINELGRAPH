@@ -17,6 +17,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import subprocess
 import sys
 import threading
@@ -34,6 +35,8 @@ SEEDS = (7, 8, 9, 10, 11)
 
 
 def default_karim() -> Path:
+    if configured := os.environ.get('SG_KARIM_WORKTREE'):
+        return Path(configured).expanduser().resolve()
     return ROOT.parent / 'karim' if ROOT.parent.name == 'worktrees' else ROOT / '.runtime/worktrees/karim'
 
 
