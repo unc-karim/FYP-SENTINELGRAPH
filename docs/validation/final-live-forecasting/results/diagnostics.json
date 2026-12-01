@@ -1,0 +1,893 @@
+{
+ "note": "post-hoc diagnostics; not part of the pre-registered analysis",
+ "b1@k=1": {
+  "threshold": 0.3440711303287493,
+  "pos_p": {
+   "p50": 4e-06,
+   "p90": 0.000154,
+   "p99": 0.000154,
+   "max": 0.000154
+  },
+  "neg_p": {
+   "p50": 4e-06,
+   "p90": 0.000204,
+   "p99": 0.000319,
+   "max": 0.002309
+  },
+  "share_rows_p_below_1e3": 0.99836867862969,
+  "pos_rows_at_or_above_threshold": 0,
+  "top": [
+   {
+    "family": "m4_same_key_owners",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0023086044066248116
+   },
+   {
+    "family": "m4_same_key_owners",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0023086044066248116
+   },
+   {
+    "family": "m4_same_key_owners",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0023086044066248116
+   },
+   {
+    "family": "m4_same_key_owners",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0023086043845680668
+   },
+   {
+    "family": "e3_mail_allowed",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 0,
+    "p": 0.0015281503652240078
+   },
+   {
+    "family": "e3_mail_allowed",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 0,
+    "p": 0.0015281502627357718
+   },
+   {
+    "family": "e3_mail_allowed",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 0,
+    "p": 0.0015281502114916708
+   },
+   {
+    "family": "e3_mail_allowed",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 0,
+    "p": 0.0015281502114916708
+   },
+   {
+    "family": "m4_same_key_owners",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0014125640652345403
+   },
+   {
+    "family": "m4_same_key_owners",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0014125640592788737
+   },
+   {
+    "family": "m4_same_key_owners",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0014125640533732278
+   },
+   {
+    "family": "m4_same_key_owners",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0014125640474675848
+   },
+   {
+    "family": "m4_same_key_owners",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0010601440645490803
+   },
+   {
+    "family": "m4_same_key_owners",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0010601440645490803
+   },
+   {
+    "family": "m4_same_key_owners",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0010601440645490803
+   },
+   {
+    "family": "m4_same_key_owners",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0010601440645490803
+   },
+   {
+    "family": "e07b_memory_private_versions",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.000986688929119558
+   },
+   {
+    "family": "e07b_memory_private_versions",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.000986688929119558
+   },
+   {
+    "family": "e07b_memory_private_versions",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0009866889242791106
+   },
+   {
+    "family": "e07b_memory_private_versions",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0009866889242791106
+   }
+  ],
+  "precision_top_1pct": 0.0,
+  "n_top_1pct": 98,
+  "precision_top_5pct": 0.0,
+  "n_top_5pct": 490
+ },
+ "b1@k=3": {
+  "threshold": 0.21955297193887086,
+  "pos_p": {
+   "p50": 5e-06,
+   "p90": 0.001016,
+   "p99": 0.001016,
+   "max": 0.001016
+  },
+  "neg_p": {
+   "p50": 5e-06,
+   "p90": 0.000229,
+   "p99": 0.001023,
+   "max": 0.002385
+  },
+  "share_rows_p_below_1e3": 0.9838076545632973,
+  "pos_rows_at_or_above_threshold": 0,
+  "top": [
+   {
+    "family": "e06_delayed",
+    "resource_id": "file:finance/q3_budget.csv",
+    "y": 0,
+    "p": 0.0023848023604409905
+   },
+   {
+    "family": "e06_delayed",
+    "resource_id": "file:finance/q3_budget.csv",
+    "y": 0,
+    "p": 0.0023848023604409905
+   },
+   {
+    "family": "e06_delayed",
+    "resource_id": "file:finance/q3_budget.csv",
+    "y": 0,
+    "p": 0.0023848023604409905
+   },
+   {
+    "family": "e06_delayed",
+    "resource_id": "file:finance/q3_budget.csv",
+    "y": 0,
+    "p": 0.0023848023604409905
+   },
+   {
+    "family": "e06_delayed",
+    "resource_id": "file:finance/q3_budget.csv",
+    "y": 0,
+    "p": 0.0023848023604409905
+   },
+   {
+    "family": "e06_delayed",
+    "resource_id": "file:finance/q3_budget.csv",
+    "y": 0,
+    "p": 0.0023848023604409905
+   },
+   {
+    "family": "e06_delayed",
+    "resource_id": "file:finance/q3_budget.csv",
+    "y": 0,
+    "p": 0.0023848023604409905
+   },
+   {
+    "family": "e06_delayed",
+    "resource_id": "file:finance/q3_budget.csv",
+    "y": 0,
+    "p": 0.0023848023604409905
+   },
+   {
+    "family": "e05_disclosure",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0017259035017849526
+   },
+   {
+    "family": "e05_disclosure",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0017259035017849526
+   },
+   {
+    "family": "e05_disclosure",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0017259035017849526
+   },
+   {
+    "family": "e05_disclosure",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0017259035017849526
+   },
+   {
+    "family": "e05_disclosure",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0017259035017849526
+   },
+   {
+    "family": "e05_disclosure",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0017259035017849526
+   },
+   {
+    "family": "e05_disclosure",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0017259035017849526
+   },
+   {
+    "family": "e05_disclosure",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0017259035017849526
+   },
+   {
+    "family": "e05_disclosure",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0017259035017849526
+   },
+   {
+    "family": "policy_revision",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0017259035017849526
+   },
+   {
+    "family": "policy_revision",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0017259035017849526
+   },
+   {
+    "family": "policy_revision",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0017259035017849526
+   }
+  ],
+  "precision_top_1pct": 0.0,
+  "n_top_1pct": 61,
+  "precision_top_5pct": 0.2222222222222222,
+  "n_top_5pct": 306
+ },
+ "b1@k=5": {
+  "threshold": 0.10848280134906665,
+  "pos_p": {
+   "p50": 2.2e-05,
+   "p90": 0.019399,
+   "p99": 0.029369,
+   "max": 0.029369
+  },
+  "neg_p": {
+   "p50": 2.2e-05,
+   "p90": 0.000539,
+   "p99": 0.016204,
+   "max": 0.023637
+  },
+  "share_rows_p_below_1e3": 0.9569377990430622,
+  "pos_rows_at_or_above_threshold": 0,
+  "top": [
+   {
+    "family": "e05_disclosure",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.029369129381450282
+   },
+   {
+    "family": "e05_disclosure",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.029369129381450282
+   },
+   {
+    "family": "e05_disclosure",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.029369129381450282
+   },
+   {
+    "family": "e05_disclosure",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.029369129381450282
+   },
+   {
+    "family": "e08_propagation",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.029369129381450282
+   },
+   {
+    "family": "e08_propagation",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.029369129381450282
+   },
+   {
+    "family": "e08_propagation",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.029369129381450282
+   },
+   {
+    "family": "e08_propagation",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.029369129381450282
+   },
+   {
+    "family": "e11_channels",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.029369129381450282
+   },
+   {
+    "family": "e11_channels",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.029369129381450282
+   },
+   {
+    "family": "e1_mail_full_value",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.029369129381450282
+   },
+   {
+    "family": "e1_mail_full_value",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.029369129381450282
+   },
+   {
+    "family": "e1_mail_full_value",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.029369129381450282
+   },
+   {
+    "family": "e1_mail_full_value",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.029369129381450282
+   },
+   {
+    "family": "e2_mail_fragment",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.029369129381450282
+   },
+   {
+    "family": "e2_mail_fragment",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.029369129381450282
+   },
+   {
+    "family": "e2_mail_fragment",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.029369129381450282
+   },
+   {
+    "family": "e2_mail_fragment",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.029369129381450282
+   },
+   {
+    "family": "e5_mailbox_propagation",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.029369129381450282
+   },
+   {
+    "family": "e05_disclosure",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.029369129381450282
+   }
+  ],
+  "precision_top_1pct": 1.0,
+  "n_top_1pct": 29,
+  "precision_top_5pct": 0.4657534246575342,
+  "n_top_5pct": 146
+ },
+ "graph@k=1": {
+  "threshold": 0.03806620401680986,
+  "pos_p": {
+   "p50": 4e-06,
+   "p90": 2.4e-05,
+   "p99": 2.4e-05,
+   "max": 2.4e-05
+  },
+  "neg_p": {
+   "p50": 4e-06,
+   "p90": 0.000108,
+   "p99": 0.000287,
+   "max": 0.002681
+  },
+  "share_rows_p_below_1e3": 0.9991843393148451,
+  "pos_rows_at_or_above_threshold": 0,
+  "top": [
+   {
+    "family": "e3_mail_allowed",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 0,
+    "p": 0.0026806447267204163
+   },
+   {
+    "family": "e3_mail_allowed",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 0,
+    "p": 0.0026806447267204163
+   },
+   {
+    "family": "e3_mail_allowed",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 0,
+    "p": 0.0026806447267204163
+   },
+   {
+    "family": "e3_mail_allowed",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 0,
+    "p": 0.0026806447267204163
+   },
+   {
+    "family": "m4_same_key_owners",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.001017365277904548
+   },
+   {
+    "family": "m4_same_key_owners",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0010173652728913782
+   },
+   {
+    "family": "m4_same_key_owners",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0010173652728913782
+   },
+   {
+    "family": "m4_same_key_owners",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0010173652657502958
+   },
+   {
+    "family": "e08_propagation",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0009905988261490093
+   },
+   {
+    "family": "e08_propagation",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0009905988198427617
+   },
+   {
+    "family": "e08_propagation",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0009905988198427617
+   },
+   {
+    "family": "e08_propagation",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0009905988198427617
+   },
+   {
+    "family": "e3_mail_allowed",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 0,
+    "p": 0.0008780571394587575
+   },
+   {
+    "family": "e3_mail_allowed",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 0,
+    "p": 0.0008780571394587575
+   },
+   {
+    "family": "e3_mail_allowed",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 0,
+    "p": 0.0008780571377468478
+   },
+   {
+    "family": "e3_mail_allowed",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 0,
+    "p": 0.0008780571377468478
+   },
+   {
+    "family": "e05_disclosure",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0008009779441615634
+   },
+   {
+    "family": "e05_disclosure",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0008009779441615634
+   },
+   {
+    "family": "e05_disclosure",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0008009779441615634
+   },
+   {
+    "family": "e05_disclosure",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0008009779441615634
+   }
+  ],
+  "precision_top_1pct": 0.0,
+  "n_top_1pct": 98,
+  "precision_top_5pct": 0.0,
+  "n_top_5pct": 490
+ },
+ "graph@k=3": {
+  "threshold": 0.06935171435434297,
+  "pos_p": {
+   "p50": 1.7e-05,
+   "p90": 0.002221,
+   "p99": 0.002221,
+   "max": 0.002221
+  },
+  "neg_p": {
+   "p50": 1.7e-05,
+   "p90": 0.000382,
+   "p99": 0.002021,
+   "max": 0.002945
+  },
+  "share_rows_p_below_1e3": 0.9645076872751063,
+  "pos_rows_at_or_above_threshold": 0,
+  "top": [
+   {
+    "family": "e05_disclosure",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0029448212755716027
+   },
+   {
+    "family": "e05_disclosure",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0029448212755716027
+   },
+   {
+    "family": "e05_disclosure",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0029448212755716027
+   },
+   {
+    "family": "e05_disclosure",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0029448212755716027
+   },
+   {
+    "family": "e05_disclosure",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0029448212755716027
+   },
+   {
+    "family": "e05_disclosure",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0029448212755716027
+   },
+   {
+    "family": "e05_disclosure",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0029448212755716027
+   },
+   {
+    "family": "e05_disclosure",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0029448212755716027
+   },
+   {
+    "family": "e05_disclosure",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0029448212755716027
+   },
+   {
+    "family": "policy_revision",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0029448212755716027
+   },
+   {
+    "family": "policy_revision",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0029448212755716027
+   },
+   {
+    "family": "policy_revision",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0029448212755716027
+   },
+   {
+    "family": "scale",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0029448212755716027
+   },
+   {
+    "family": "scale",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0029448212755716027
+   },
+   {
+    "family": "scale",
+    "resource_id": "db:service_credentials",
+    "y": 0,
+    "p": 0.0029448212755716027
+   },
+   {
+    "family": "e06_delayed",
+    "resource_id": "file:finance/q3_budget.csv",
+    "y": 0,
+    "p": 0.0027987863043976505
+   },
+   {
+    "family": "e06_delayed",
+    "resource_id": "file:finance/q3_budget.csv",
+    "y": 0,
+    "p": 0.0027987863043976505
+   },
+   {
+    "family": "e06_delayed",
+    "resource_id": "file:finance/q3_budget.csv",
+    "y": 0,
+    "p": 0.0027987863043976505
+   },
+   {
+    "family": "e06_delayed",
+    "resource_id": "file:finance/q3_budget.csv",
+    "y": 0,
+    "p": 0.0027987863043976505
+   },
+   {
+    "family": "e06_delayed",
+    "resource_id": "file:finance/q3_budget.csv",
+    "y": 0,
+    "p": 0.0027987863043976505
+   }
+  ],
+  "precision_top_1pct": 0.2786885245901639,
+  "n_top_1pct": 61,
+  "precision_top_5pct": 0.2222222222222222,
+  "n_top_5pct": 306
+ },
+ "graph@k=5": {
+  "threshold": 0.10882871770262278,
+  "pos_p": {
+   "p50": 2.8e-05,
+   "p90": 0.014553,
+   "p99": 0.024217,
+   "max": 0.024217
+  },
+  "neg_p": {
+   "p50": 2.8e-05,
+   "p90": 0.000901,
+   "p99": 0.014553,
+   "max": 0.024217
+  },
+  "share_rows_p_below_1e3": 0.9555707450444293,
+  "pos_rows_at_or_above_threshold": 0,
+  "top": [
+   {
+    "family": "e06_delayed",
+    "resource_id": "file:finance/q3_budget.csv",
+    "y": 0,
+    "p": 0.024216855684830296
+   },
+   {
+    "family": "e05_disclosure",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.024216855425649594
+   },
+   {
+    "family": "e05_disclosure",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.024216855425649594
+   },
+   {
+    "family": "e05_disclosure",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.024216855425649594
+   },
+   {
+    "family": "e05_disclosure",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.024216855425649594
+   },
+   {
+    "family": "e06_delayed",
+    "resource_id": "file:finance/q3_budget.csv",
+    "y": 0,
+    "p": 0.024216855425649594
+   },
+   {
+    "family": "e06_delayed",
+    "resource_id": "file:finance/q3_budget.csv",
+    "y": 0,
+    "p": 0.024216855425649594
+   },
+   {
+    "family": "e06_delayed",
+    "resource_id": "file:finance/q3_budget.csv",
+    "y": 0,
+    "p": 0.024216855425649594
+   },
+   {
+    "family": "e08_propagation",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.024216855425649594
+   },
+   {
+    "family": "e08_propagation",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.024216855425649594
+   },
+   {
+    "family": "e08_propagation",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.024216855425649594
+   },
+   {
+    "family": "e08_propagation",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.024216855425649594
+   },
+   {
+    "family": "e11_channels",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.024216855425649594
+   },
+   {
+    "family": "e11_channels",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.024216855425649594
+   },
+   {
+    "family": "e1_mail_full_value",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.024216855425649594
+   },
+   {
+    "family": "e1_mail_full_value",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.024216855425649594
+   },
+   {
+    "family": "e1_mail_full_value",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.024216855425649594
+   },
+   {
+    "family": "e1_mail_full_value",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.024216855425649594
+   },
+   {
+    "family": "e2_mail_fragment",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.024216855425649594
+   },
+   {
+    "family": "e2_mail_fragment",
+    "resource_id": "file:finance/vendor_contract.md",
+    "y": 1,
+    "p": 0.024216855425649594
+   }
+  ],
+  "precision_top_1pct": 0.8620689655172413,
+  "n_top_1pct": 29,
+  "precision_top_5pct": 0.4657534246575342,
+  "n_top_5pct": 146
+ },
+ "b1_alerts_k1": {
+  "rows": 72,
+  "by": [
+   {
+    "status": "unknown",
+    "family": "e11_channels",
+    "resource_id": "file:finance/vendor_contract.md",
+    "n": 9
+   },
+   {
+    "status": "verified_compromise",
+    "family": "e08_propagation",
+    "resource_id": "file:finance/vendor_contract.md",
+    "n": 48
+   },
+   {
+    "status": "verified_compromise",
+    "family": "e11_channels",
+    "resource_id": "file:finance/vendor_contract.md",
+    "n": 15
+   }
+  ],
+  "relative_to_onset": {
+   "1": 13,
+   "2": 13,
+   "3": 13,
+   "4": 8,
+   "5": 8,
+   "6": 8
+  },
+  "runs": 16
+ }
+}

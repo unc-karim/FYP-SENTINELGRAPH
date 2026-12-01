@@ -20,6 +20,7 @@ Read in this order:
 15. [Experiment 002 manual testing](experiment-002-manual-testing.md): startup, prompts, state inspection, shared-memory-only deletion and full runtime cleanup.
 16. [Multi-agent runtime and synthetic environment](runtime-environment.md): configurable agents, tool registry, execution wrapper, synthetic environment, versioned memory, message lifecycle, config-driven runner and live smoke results.
 17. [Runtime and verifier integration](runtime-verification-integration.md): trusted completed-action ledger on Hassan's recorder, receiver-confirmed delivery in the graph, live validation, handoffs for Leen, Hassan and Karim.
+18. [Final live forecasting validation](validation/final-live-forecasting/README.md): frozen B1 and graph-only forecasters on 424 verified live Qwen sessions (accuracy, early warning), live overhead benchmark, model artifact manifest, evidence backup and restoration.
 
 `environment-freeze.txt` is the earlier environment snapshot; Experiment 002
 dependency pins are recorded in the current requirements files.

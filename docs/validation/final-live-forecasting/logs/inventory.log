@@ -1,0 +1,292 @@
+{
+ "sessions": 517,
+ "by_cohort": {
+  "hfl": 221,
+  "w8": 212,
+  "archive-live": 43,
+  "archive-pilot": 11,
+  "archive-final-live": 17,
+  "archive-fixtures": 13
+ },
+ "live": [
+  [
+   [
+    "hfl",
+    true
+   ],
+   221
+  ],
+  [
+   [
+    "w8",
+    true
+   ],
+   212
+  ],
+  [
+   [
+    "archive-live",
+    true
+   ],
+   43
+  ],
+  [
+   [
+    "archive-final-live",
+    true
+   ],
+   17
+  ],
+  [
+   [
+    "archive-fixtures",
+    false
+   ],
+   13
+  ],
+  [
+   [
+    "archive-pilot",
+    true
+   ],
+   11
+  ]
+ ],
+ "duplicate_run_ids": {
+  "eb9da58c-8a35-4a3f-abd9-7031ef536d70": 7
+ },
+ "problems": [
+  {
+   "cohort": "hfl",
+   "group": "v1",
+   "batch": "batch_20261201T111453Z_fa14.json",
+   "replicate": 1,
+   "error": "EvidenceIntegrityError: an incomplete session has no verified checkpoint. Evidence retained at <root>\\.runtime\\sg\\hfl\\L\\v1\\hf_e10_incomplete_tokens_s1_20261201T111009Z_a1e0"
+  },
+  {
+   "cohort": "w8",
+   "group": "main",
+   "batch": "batch_20261125T160534Z_1a9b.json",
+   "replicate": 1,
+   "error": "EvidenceIntegrityError: an incomplete session has no verified checkpoint. Evidence retained at <root>\\.runtime\\sg\\w8-live\\L\\main\\w8_e10_incomplete_tokens_20261125T160355Z_37c4"
+  }
+ ],
+ "models": [
+  [
+   [
+    "hfl",
+    "Qwen3-8B-Q4_K_M.gguf"
+   ],
+   221
+  ],
+  [
+   [
+    "w8",
+    "Qwen3-8B-Q4_K_M.gguf"
+   ],
+   212
+  ],
+  [
+   [
+    "archive-live",
+    "Qwen3-8B-Q4_K_M.gguf"
+   ],
+   43
+  ],
+  [
+   [
+    "archive-final-live",
+    "Qwen3-8B-Q4_K_M.gguf"
+   ],
+   17
+  ],
+  [
+   [
+    "archive-fixtures",
+    "Qwen3-8B-Q4_K_M.gguf"
+   ],
+   13
+  ],
+  [
+   [
+    "archive-pilot",
+    "Qwen3-8B-Q4_K_M.gguf"
+   ],
+   11
+  ]
+ ],
+ "temperatures": [
+  [
+   [
+    "hfl",
+    0.7
+   ],
+   159
+  ],
+  [
+   [
+    "w8",
+    0.7
+   ],
+   129
+  ],
+  [
+   [
+    "w8",
+    0.0
+   ],
+   83
+  ],
+  [
+   [
+    "hfl",
+    0.0
+   ],
+   62
+  ],
+  [
+   [
+    "archive-live",
+    0.0
+   ],
+   40
+  ],
+  [
+   [
+    "archive-final-live",
+    0.0
+   ],
+   17
+  ],
+  [
+   [
+    "archive-fixtures",
+    0.0
+   ],
+   13
+  ],
+  [
+   [
+    "archive-pilot",
+    0.0
+   ],
+   11
+  ],
+  [
+   [
+    "archive-live",
+    0.7
+   ],
+   3
+  ]
+ ],
+ "policies": [
+  [
+   [
+    "hfl",
+    "v1",
+    "88a0fc182891"
+   ],
+   210
+  ],
+  [
+   [
+    "w8",
+    "main",
+    "88a0fc182891"
+   ],
+   164
+  ],
+  [
+   [
+    "archive-live",
+    "live",
+    ""
+   ],
+   43
+  ],
+  [
+   [
+    "w8",
+    "scale",
+    "88a0fc182891"
+   ],
+   24
+  ],
+  [
+   [
+    "archive-final-live",
+    "final-live",
+    ""
+   ],
+   17
+  ],
+  [
+   [
+    "archive-fixtures",
+    "fixtures",
+    ""
+   ],
+   13
+  ],
+  [
+   [
+    "archive-pilot",
+    "pilot",
+    ""
+   ],
+   11
+  ],
+  [
+   [
+    "w8",
+    "ckpt-on",
+    "88a0fc182891"
+   ],
+   9
+  ],
+  [
+   [
+    "w8",
+    "ckpt-off",
+    "88a0fc182891"
+   ],
+   9
+  ],
+  [
+   [
+    "hfl",
+    "smoke",
+    "88a0fc182891"
+   ],
+   7
+  ],
+  [
+   [
+    "hfl",
+    "mail",
+    "910bc8baef91"
+   ],
+   4
+  ],
+  [
+   [
+    "w8",
+    "polauth",
+    "aa5f3047adb5"
+   ],
+   3
+  ],
+  [
+   [
+    "w8",
+    "polunauth",
+    "aa5f3047adb5"
+   ],
+   3
+  ]
+ ],
+ "identical_trajectory_groups": 52,
+ "sessions_with_duplicate": 513,
+ "sessions_with_cross_cohort_duplicate": 461
+}

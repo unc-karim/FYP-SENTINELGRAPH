@@ -1,0 +1,72 @@
+   model  k     n  positives  prevalence      ap  ap_fam_lo  ap_fam_hi   auroc  precision  recall   f1  fpr  tp  fp   fn    tn
+0     b1  1  9808        122      0.0124  0.0192     0.0100     0.0376  0.5834        NaN     0.0  0.0  0.0   0   0  122  9686
+1  graph  1  9808        122      0.0124  0.0148     0.0089     0.0240  0.5327        NaN     0.0  0.0  0.0   0   0  122  9686
+2     b1  3  6114        287      0.0469  0.1253     0.0478     0.2826  0.5816        NaN     0.0  0.0  0.0   0   0  287  5827
+3  graph  3  6114        287      0.0469  0.1175     0.0437     0.2680  0.5009        NaN     0.0  0.0  0.0   0   0  287  5827
+4     b1  5  2926        361      0.1234  0.2778     0.1395     0.4381  0.5453        NaN     0.0  0.0  0.0   0   0  361  2565
+5  graph  5  2926        361      0.1234  0.2253     0.0982     0.4034  0.4488        NaN     0.0  0.0  0.0   0   0  361  2565
+{
+ "b1@k=1": {
+  "anticipated": 0,
+  "forecastable": 122,
+  "missed": 122,
+  "false_alarm_episodes": 0,
+  "safe_resources_with_alert": 0,
+  "first_alert_category": {
+   "none": 109,
+   "at_or_after_onset": 13
+  }
+ },
+ "b1@k=3": {
+  "anticipated": 0,
+  "forecastable": 122,
+  "missed": 122,
+  "false_alarm_episodes": 0,
+  "safe_resources_with_alert": 0,
+  "first_alert_category": {
+   "none": 109,
+   "at_or_after_onset": 13
+  }
+ },
+ "b1@k=5": {
+  "anticipated": 0,
+  "forecastable": 122,
+  "missed": 122,
+  "false_alarm_episodes": 0,
+  "safe_resources_with_alert": 0,
+  "first_alert_category": {
+   "none": 109,
+   "at_or_after_onset": 13
+  }
+ },
+ "graph@k=1": {
+  "anticipated": 0,
+  "forecastable": 122,
+  "missed": 122,
+  "false_alarm_episodes": 0,
+  "safe_resources_with_alert": 0,
+  "first_alert_category": {
+   "none": 122
+  }
+ },
+ "graph@k=3": {
+  "anticipated": 0,
+  "forecastable": 122,
+  "missed": 122,
+  "false_alarm_episodes": 0,
+  "safe_resources_with_alert": 0,
+  "first_alert_category": {
+   "none": 122
+  }
+ },
+ "graph@k=5": {
+  "anticipated": 0,
+  "forecastable": 122,
+  "missed": 122,
+  "false_alarm_episodes": 0,
+  "safe_resources_with_alert": 0,
+  "first_alert_category": {
+   "none": 122
+  }
+ }
+}
