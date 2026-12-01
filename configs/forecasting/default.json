@@ -23,6 +23,6 @@
   "experiment_dir": "context/w10/train",
   "cohort": {"b1": "hn-train", "none": "hn-train", "b1+unixcoder": "hn-train"},
   "trainer": "fast-train/1 (deterministic fp32), 25 epochs, seeds 7-16, best epoch on validation AP at k = 3",
-  "reproduce": "python experiments/final_context/study.py train --cohort hn-train --arms G G-B1; python -m context_features.pipeline freeze --context b1; python -m context_features.pipeline freeze --context none"
+  "reproduce": "python experiments/final_context/study.py train --cohort hn-train --arms G G-B1; python -m context_features.pipeline freeze --context b1 --out .runtime/rebuilt/b1.pt; python -m context_features.pipeline freeze --context none --out .runtime/rebuilt/graph-only.pt"
  }
 }

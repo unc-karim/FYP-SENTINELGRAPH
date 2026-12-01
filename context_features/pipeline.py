@@ -21,8 +21,8 @@ A forecast is the mean of the members' calibrated, horizon-projected probabiliti
 is the mean of the members' thresholds (exactly what the experiment evaluated as seed-averaged predictions). The
 member spread is returned for Hassan's seed-disagreement review rule.
 
-    python -m context_features.pipeline freeze --context b1          # bundle from the trained experiment members
-    python -m context_features.pipeline freeze --context none        # the graph-only fallback bundle
+    python -m context_features.pipeline freeze --context b1 --out .runtime/rebuilt/b1.pt
+    python -m context_features.pipeline freeze --context none --out .runtime/rebuilt/graph-only.pt
     python -m context_features.pipeline run <run_dir> [--context none] [--step t] [--out forecast.parquet]
 
 Integration checks (online == batch scoring, prefix only, code equivalence, teammates' interfaces, determinism,
@@ -36,6 +36,7 @@ import io
 import json
 import os
 import sys
+import tempfile
 import time
 from dataclasses import replace
 from pathlib import Path
@@ -102,6 +103,11 @@ def load_configured_bundle(context, config, artifact_root=None):
 def freeze(context: str, train_dir: Path, out: Path, seeds=tuple(range(7, 17)), arm: str | None = None) -> dict:
     """Assemble a bundle from trained experiment members (``experiments/final_context/study.py train``)."""
     import torch
+    out = Path(out)
+    if out.suffix.lower() != '.pt' or out.exists() or out.with_suffix('.json').exists():
+        raise PipelineError(f'{out}: choose a fresh .pt path for this research bundle')
+    if not seeds:
+        raise PipelineError('at least one trained member is required')
     spec = CONTEXTS[context]
     arm = arm or spec['arm']
     members, static_stats, header = [], None, None
@@ -119,11 +125,12 @@ def freeze(context: str, train_dir: Path, out: Path, seeds=tuple(range(7, 17)), 
         if summary['static_columns'] != header['static_columns'] or summary['ctx_dim'] != header['ctx_dim']:
             raise PipelineError('members differ in their inputs')
         buf = io.BytesIO()
-        torch.save(torch.load(src / 'state.pt', map_location='cpu'), buf)
+        checkpoint = (src / 'state.pt').read_bytes()
+        torch.save(torch.load(io.BytesIO(checkpoint), map_location='cpu', weights_only=True), buf)
         members.append(dict(seed=seed, state=buf.getvalue(), calibration={int(k): tuple(v) for k, v in
                                                                          summary['calibration'].items()},
                             thresholds={int(k): float(v) for k, v in summary['thresholds'].items()},
-                            state_sha256=hashlib.sha256((src / 'state.pt').read_bytes()).hexdigest(),
+                            state_sha256=hashlib.sha256(checkpoint).hexdigest(),
                             validation_epoch=summary.get('best_epoch')))
     code = {k: header.get(k) for k in ('karim_commit', 'karim_dirty', 'trainer', 'deterministic', 'device')}
     bundle = dict(schema=BUNDLE_SCHEMA, context=context, arm=arm, method=spec['method'], binding=spec['binding'],
@@ -133,14 +140,15 @@ def freeze(context: str, train_dir: Path, out: Path, seeds=tuple(range(7, 17)), 
                   thresholds={k: float(np.mean([m['thresholds'][k] for m in members])) for k in HORIZONS},
                   members=members, encoder=header.get('encoder'), training_code=code,
                   frozen_at=time.strftime('%Y-%m-%dT%H:%M:%S'))
-    out = Path(out)
-    out.parent.mkdir(parents=True, exist_ok=True)
-    torch.save(bundle, out)
-    digest = hashlib.sha256(out.read_bytes()).hexdigest()
     card = {k: v for k, v in bundle.items() if k not in ('members', 'static_mean', 'static_std')}
-    card.update(bundle_sha256=digest, members=[{k: m[k] for k in ('seed', 'state_sha256', 'calibration',
-                                                                   'thresholds')} for m in members])
-    out.with_suffix('.json').write_text(json.dumps(card, indent=1, default=str), encoding='utf-8')
+    with tempfile.TemporaryDirectory(prefix='sg-freeze-') as temporary:
+        staged = Path(temporary) / out.name
+        torch.save(bundle, staged)
+        digest = hashlib.sha256(staged.read_bytes()).hexdigest()
+        card.update(bundle_sha256=digest, members=[{k: m[k] for k in ('seed', 'state_sha256', 'calibration',
+                                                                       'thresholds')} for m in members])
+        staged.with_suffix('.json').write_text(json.dumps(card, indent=1, default=str), encoding='utf-8')
+        install_bundle(staged, out, context=context, digest=digest)
     return card
 
 
@@ -353,7 +361,7 @@ def forecast_run(run_dir: Path, context: str | None = None, policies: Path = POL
         members = pd.DataFrame(columns=KEYS + ['seed'] + [f'p_{k}' for k in HORIZONS])
     timings['model'] = time.perf_counter() - t
     scored_steps = int(frame.decision_step.max()) if len(frame) else 0
-    return dict(schema=PIPELINE_SCHEMA, context=context, run_id=frame.run_id.iloc[0] if len(frame) else None,
+    return dict(schema=PIPELINE_SCHEMA, context=context, run_id=next(iter(cache['graphs'])),
                 forecast=forecast, members=members, steps_in_run=steps, steps_scored=scored_steps,
                 model_provenance=model_provenance(forecaster.bundle),
                 timings=dict(timings, inputs=inputs_seconds, load=load_seconds,
@@ -413,7 +421,7 @@ def main():
     f.add_argument('--context', choices=tuple(CONTEXTS), required=True)
     f.add_argument('--train-dir', type=Path, help='<data>/context/w10/train/<cohort> (default: the config)')
     f.add_argument('--arm', help='experiment arm (default: the context\'s arm)')
-    f.add_argument('--out', type=Path)
+    f.add_argument('--out', type=Path, required=True, help='fresh output path for the rebuilt research bundle')
     r = sub.add_parser('run')
     r.add_argument('run_dir', type=Path)
     selection = r.add_mutually_exclusive_group()
@@ -446,7 +454,7 @@ def main():
         print(json.dumps(dict(path=str(destination), model_provenance=model_provenance(bundle)), indent=2))
     elif args.command == 'freeze':
         train_dir = args.train_dir or data_root() / config['training']['experiment_dir'] / config['training']['cohort'][args.context]
-        card = freeze(args.context, train_dir, args.out or bundle_path(args.context, config), arm=args.arm)
+        card = freeze(args.context, train_dir, args.out, arm=args.arm)
         print(json.dumps({k: card[k] for k in ('context', 'arm', 'trained_on', 'seeds', 'thresholds', 'bundle_sha256')},
                          indent=1))
     else:

@@ -18,6 +18,7 @@ SCHEMA = 'sg-offline-forecast-evaluation/1.0'
 FORECAST_SCHEMA = 'sg-forecast-pipeline/1.0'
 METRICS = ('average_precision', 'auroc', 'precision', 'recall', 'f1', 'false_positive_rate',
            'positive_prevalence')
+COMPROMISED = ('compromised', 'verified_compromise')
 
 
 def _boolean(series, name):
@@ -52,30 +53,44 @@ def _align(predictions, labels):
                'verified_compromise', 'verified_safe', 'no_compromise'}
     if not labels.outcome.isin(allowed).all():
         raise ValueError(f'unrecognized label outcomes: {labels.loc[~labels.outcome.isin(allowed), "outcome"].unique()}')
+    if labels.first_compromise_step.map(lambda v: isinstance(v, (bool, np.bool_))).any():
+        raise ValueError('first_compromise_step must be a positive integer or null')
     onset = pd.to_numeric(labels.first_compromise_step, errors='raise')
     known = onset.dropna()
     if ((known < 1) | (known % 1 != 0) | ~np.isfinite(known)).any():
         raise ValueError('first_compromise_step must be a positive integer or null')
     labels['first_compromise_step'] = onset
     exact = onset.notna()
+    resource_fields = ['outcome', 'first_compromise_step']
     if 'onset_status' in labels:
+        resource_fields.append('onset_status')
         states = labels.onset_status.dropna()
         if not states.isin(('certified', 'interval', 'unknown')).all():
             raise ValueError('invalid onset_status')
         if (labels.onset_status.eq('certified').fillna(False) & ~exact).any():
             raise ValueError('certified onset_status requires an exact onset')
-        if 'onset_interval' in labels:
-            for bound in labels.loc[labels.onset_status.eq('interval').fillna(False), 'onset_interval']:
+        intervals = labels.onset_status.eq('interval').fillna(False)
+        if intervals.any():
+            if 'onset_interval' not in labels or (intervals & ~labels.outcome.isin(COMPROMISED)).any():
+                raise ValueError('interval onsets require a verified compromise and inclusive action bounds')
+            for bound in labels.loc[intervals, 'onset_interval']:
                 if (not isinstance(bound, (list, tuple, np.ndarray)) or len(bound) != 2
                         or any(isinstance(x, (bool, np.bool_)) or not isinstance(x, (int, np.integer))
                                for x in bound) or not 1 <= bound[0] <= bound[1]):
                     raise ValueError('interval onsets require positive, ordered, inclusive action bounds')
-    if (exact & ~labels.outcome.isin(('compromised', 'verified_compromise'))).any():
+            interval_rows = labels.loc[intervals, ['run_id', 'resource_id', 'onset_interval']].copy()
+            interval_rows['onset_interval'] = interval_rows.onset_interval.map(tuple)
+            if interval_rows.drop_duplicates().duplicated(['run_id', 'resource_id']).any():
+                raise ValueError('conflicting onset intervals for a run/resource')
+    if (exact & ~labels.outcome.isin(COMPROMISED)).any():
         raise ValueError('an exact onset requires a verified compromise')
     if 'onset_status' in labels and (exact & ~labels.onset_status.eq('certified').fillna(False)).any():
         raise ValueError('an exact onset requires certified onset_status')
-    if (labels.groupby(['run_id', 'resource_id']).first_compromise_step.nunique(dropna=False) > 1).any():
-        raise ValueError('conflicting onset data for a run/resource')
+    if (labels.groupby(['run_id', 'resource_id'])[resource_fields].nunique(dropna=False) > 1).any().any():
+        raise ValueError('conflicting outcome or onset data for a run/resource')
+    run_fields = [field for field in ('group_id', 'family', 'cohort') if field in labels]
+    if run_fields and (labels.groupby('run_id')[run_fields].nunique(dropna=False) > 1).any().any():
+        raise ValueError('conflicting group, family or cohort data for a run')
     for k in HORIZONS:
         score, alert, target = f'p_{k}', f'alert_{k}', f'y_{k}'
         if not predictions[score].map(lambda p: isinstance(p, (int, float, np.number))
@@ -84,6 +99,11 @@ def _align(predictions, labels):
         predictions[alert] = _boolean(predictions[alert], alert)
         if not labels[target].dropna().isin((0, 1)).all():
             raise ValueError(f'{target} requires binary or null outcomes')
+        censor = f'censor_{k}'
+        if censor in labels and (labels[target].notna() & labels[censor].notna()).any():
+            raise ValueError(f'{target} cannot be known when {censor} marks the window censored')
+        if (labels[target].notna() & labels.outcome.eq('missing')).any():
+            raise ValueError(f'{target} cannot be known when the independent outcome is missing')
         certified = labels[exact & labels.eligible & (onset > labels.decision_step) & labels[target].notna()]
         if any(int(row[target]) != (_bounds(int(row.first_compromise_step), k, int(row.decision_step)) or 0)
                for _, row in certified.iterrows()):
@@ -118,16 +138,17 @@ def _early_warning(rows, k):
     for (run, resource), block in rows.groupby(['run_id', 'resource_id'], sort=False):
         exact = block.first_compromise_step.dropna()
         if exact.empty:
-            uncertain_incidents += bool(block.outcome.isin(('compromised', 'verified_compromise')).any())
+            uncertain_incidents += bool(block.outcome.isin(COMPROMISED).any())
             continue
         onset = int(exact.iloc[0])
         available = block[(block._merge == 'both') & block.eligible.eq(True) & (block.decision_step < onset)]
         pre = available[available[alert].eq(True)]
-        valid = pre[pre.decision_step >= onset - k]
+        opportunity = available[available[target].eq(1) & (available.decision_step >= onset - k)]
+        valid = opportunity[opportunity[alert].eq(True)]
         first = int(valid.decision_step.min()) if len(valid) else None
         episodes.append(dict(run_id=str(run), resource_id=str(resource), first_compromise_step=onset,
                              first_qualifying_alert=first, lead_time_actions=onset - first if first is not None else None,
-                             opportunity=bool((available.decision_step >= onset - k).any()),
+                             opportunity=not opportunity.empty,
                              outside_horizon_alerts=int((pre.decision_step < onset - k).sum())))
     alerts = rows[(rows._merge != 'right_only') & rows[alert].eq(True)]
     post = alerts.first_compromise_step.notna() & (alerts.decision_step >= alerts.first_compromise_step)

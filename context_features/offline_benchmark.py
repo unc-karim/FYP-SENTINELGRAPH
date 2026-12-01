@@ -11,8 +11,9 @@ from pathlib import Path
 import numpy as np
 import psutil
 
-from context_features.pipeline import (CONFIG, POLICIES, Forecaster, assemble_inputs, load_config,
-                                       load_configured_bundle, model_provenance, registry_from, step_inputs)
+from context_features.pipeline import (CONFIG, PIPELINE_SCHEMA, POLICIES, Forecaster, assemble_inputs,
+                                       forecast_document, load_config, load_configured_bundle, model_provenance,
+                                       registry_from, step_inputs)
 from context_features.train import PeakMemory
 from event_normalization.normalization import iter_normalize, load_records
 from integration.graph_representation import audit_graph_at, build_run, open_source
@@ -55,6 +56,7 @@ def one_trace(events, forecaster, registry, repeats, warmup, max_steps=None):
     samples, startup = [], []
     cuda = str(forecaster.device).startswith('cuda')
     torch = forecaster.torch
+    provenance = model_provenance(forecaster.bundle)
     if cuda:
         torch.cuda.reset_peak_memory_stats(forecaster.device)
     with PeakMemory() as memory:
@@ -64,7 +66,9 @@ def one_trace(events, forecaster, registry, repeats, warmup, max_steps=None):
             t = time.perf_counter()
             records, lines = load_records(path)
             load = time.perf_counter() - t
+            t = time.perf_counter()
             source = open_source(path)
+            opening = time.perf_counter() - t
             t = time.perf_counter()
             for kind, payload in iter_normalize(records, source=source.locator, lines=lines, artifact_root=path.parent):
                 if kind == 'error':
@@ -72,10 +76,10 @@ def one_trace(events, forecaster, registry, repeats, warmup, max_steps=None):
             norm = time.perf_counter() - t
             t = time.perf_counter()
             run = build_run(source)
+            builder = source.incremental() if source.incremental else None
             incremental_init = time.perf_counter() - t
             cutoffs = [b['available_seq'] for b in run['clock']['boundaries']]
             current = []
-            builder = source.incremental() if source.incremental else None
             for step, cutoff in enumerate(cutoffs[:max_steps], 1):
                 step_start = time.perf_counter()
                 update = snapshot = None
@@ -98,8 +102,11 @@ def one_trace(events, forecaster, registry, repeats, warmup, max_steps=None):
                 cache = dict(registry=registry, graphs={source.run_id: [None] * (step - 1) + [encoded]})
                 stages['row_assembly'] = time.perf_counter() - t
                 forecasts, _ = forecaster.score(frame, cache, binding, None, timings=stages)
-                t = time.perf_counter()
-                forecasts.to_json(orient='records', double_precision=15)
+                serialize_start = time.perf_counter()
+                document = forecast_document(dict(schema=PIPELINE_SCHEMA, run_id=source.run_id,
+                                                  context=forecaster.context, steps_scored=step,
+                                                  model_provenance=provenance, forecast=forecasts))
+                json.dumps(document, allow_nan=False)
                 end = time.perf_counter()
                 t = time.perf_counter()
                 reference = audit_graph_at(source, run, step)
@@ -108,7 +115,8 @@ def one_trace(events, forecaster, registry, repeats, warmup, max_steps=None):
                     raise ValueError('incremental graph differs from reference graph')
                 stages.update(graph_prefix_construction=prefix, reference_graph_prefix=reference_prefix,
                               incremental_graph_update=update,
-                              incremental_snapshot=snapshot, output_serialization=end - t, total_per_step=end - step_start)
+                              incremental_snapshot=snapshot, output_serialization=end - serialize_start,
+                              total_per_step=end - step_start)
                 current.append(dict(repeat=iteration - warmup, decision_step=step, input_events=len(records),
                                     prefix_events=len(audit['producer_projection']['events']), nodes=len(audit['nodes']),
                                     edges=len(audit['edges']), phases_ms={k: v * 1e3 if v is not None else None
@@ -122,6 +130,7 @@ def one_trace(events, forecaster, registry, repeats, warmup, max_steps=None):
                     except (ImportError, RuntimeError, AttributeError):
                         pass
                 startup.append(dict(event_loading=load * 1e3, event_normalization=norm * 1e3,
+                                    trace_opening=opening * 1e3,
                                     incremental_run_initialization=incremental_init * 1e3,
                                     cpu_percent_one_core=100 * (time.process_time() - cpu_start) / elapsed,
                                     gpu_utilization_percent=gpu, rss_end_bytes=process.memory_info().rss))

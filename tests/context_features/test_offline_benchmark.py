@@ -35,4 +35,5 @@ def test_benchmark_sample_clock_and_stage_contract(tmp_path):
         assert phases['reference_graph_prefix'] >= 0
         assert phases['incremental_graph_update'] >= 0
         assert phases['ensemble_inference'] > 0 and phases['calibration_projection'] > 0
+        assert 0 < phases['output_serialization'] <= phases['total_per_step']
     assert bench.stats(list(range(100)))['p99'] is not None

@@ -115,8 +115,6 @@ def _compatible(bundle, card, path, expected_context, strict):
 
 def load_bundle(path: Path, *, expected_sha256=None, expected_context=None, strict=False, manifest=None) -> dict:
     """Read the exact verified bytes. Legacy direct callers can use a SHA-only card."""
-    import torch
-
     path = Path(path)
     manifest = Path(manifest) if manifest is not None else path.with_suffix('.json')
     if not path.is_file():
@@ -134,10 +132,19 @@ def load_bundle(path: Path, *, expected_sha256=None, expected_context=None, stri
     digest = hashlib.sha256(blob).hexdigest()
     if digest != stated:
         raise PipelineError(f'{path}: SHA-256 does not match its manifest {manifest}')
-    # Legacy frozen bundles include NumPy arrays. Only load artifacts from a trusted
-    # provider. The published profiles additionally pin the whole serialized file.
+    import torch
     try:
-        bundle = torch.load(io.BytesIO(blob), map_location='cpu', weights_only=False)
+        from numpy._core.multiarray import _reconstruct
+    except ImportError:  # NumPy 1.x encoded the same function under numpy.core.
+        from numpy.core.multiarray import _reconstruct
+
+    # The frozen format stores two float32 arrays alongside restricted state dicts.
+    array_globals = [np.ndarray, np.dtype, type(np.dtype(np.float32)),
+                     (_reconstruct, 'numpy.core.multiarray._reconstruct'),
+                     (_reconstruct, 'numpy._core.multiarray._reconstruct')]
+    try:
+        with torch.serialization.safe_globals(array_globals):
+            bundle = torch.load(io.BytesIO(blob), map_location='cpu', weights_only=True)
     except Exception as exc:
         raise PipelineError(f'{path}: verified bytes could not be decoded by this PyTorch runtime') from exc
     _compatible(bundle, card, path, expected_context, strict)
@@ -150,6 +157,8 @@ def install_bundle(source, destination, *, context, digest, manifest=None):
     """Stage and verify the local pair before publishing. A partial copy fails closed."""
     source, destination = Path(source), Path(destination)
     manifest = Path(manifest) if manifest is not None else source.with_suffix('.json')
+    if destination.suffix.lower() != '.pt':
+        raise PipelineError('forecasting bundle destination must use the .pt extension')
     if not source.is_file() or not manifest.is_file():
         raise PipelineError(f'expected both {source} and {manifest}')
     destination.parent.mkdir(parents=True, exist_ok=True)

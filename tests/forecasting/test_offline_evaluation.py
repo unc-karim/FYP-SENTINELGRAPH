@@ -116,3 +116,47 @@ def test_positive_label_must_match_certified_horizon():
     rows[1][0]['y_1'] = 1
     with pytest.raises(ValueError, match='completed-action horizon'):
         run(rows)
+
+
+def test_censored_window_does_not_supply_an_early_warning_opportunity():
+    rows = cohort('incident', onset=4, status='verified_compromise', alerts=(3,))
+    rows[1][2].update(y_1=None, censor_1='evidence unavailable at this prefix')
+    one = horizon(run(rows), 1)
+    assert one['alignment']['censored'] == 1
+    assert one['early_warning']['without_forecast_opportunity'] == 1
+    assert one['early_warning']['indeterminate_alerts'] == 1
+    assert one['early_warning']['warnings'] == 0
+    assert horizon(run(rows), 3)['early_warning']['warnings'] == 1
+
+
+def test_known_negative_cannot_be_marked_censored_or_missing():
+    rows = cohort('safe')
+    rows[1][0]['censor_1'] = 'incomplete evidence'
+    with pytest.raises(ValueError, match='marks the window censored'):
+        run(rows)
+    for row in rows[1]:
+        row.update(censor_1=None, outcome='missing')
+    with pytest.raises(ValueError, match='independent outcome is missing'):
+        run(rows)
+
+
+def test_a_verified_negative_window_can_have_an_unknown_final_outcome():
+    rows = cohort('unknown', status='unknown', alerts=(1,))
+    rows[1][0].update(y_1=0, censor_1=None)
+    one = horizon(run(rows), 1)
+    assert one['classification']['negatives'] == 1
+    assert one['early_warning']['false_alarms'] == 1
+    assert one['alignment']['censored'] == len(rows[1]) - 1
+
+
+def test_interval_requires_consistent_independent_outcome_metadata():
+    rows = cohort('incident', status='verified_compromise', coverage=0)
+    for row in rows[1]:
+        row.update(onset_status='interval')
+    with pytest.raises(ValueError, match='inclusive action bounds'):
+        run(rows)
+    for row in rows[1]:
+        row.update(onset_interval=[2, 4])
+    rows[1][0]['onset_interval'] = [1, 4]
+    with pytest.raises(ValueError, match='conflicting onset intervals'):
+        run(rows)

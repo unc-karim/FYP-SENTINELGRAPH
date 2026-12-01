@@ -2,6 +2,7 @@
 import hashlib
 import json
 
+import numpy as np
 import pytest
 
 from context_features import pipeline as P
@@ -92,6 +93,51 @@ def test_integrity_is_checked_before_torch_deserialization(fixture_pair, tmp_pat
     target.with_suffix('.json').unlink()
     with pytest.raises(P.PipelineError, match='manifest'):
         P.load_bundle(target)
+
+
+def test_frozen_bundle_decodes_in_weights_only_mode(fixture_pair, monkeypatch):
+    import torch
+
+    _, sources = fixture_pair
+    original = torch.load
+
+    def require_restricted_load(*args, **kwargs):
+        assert kwargs.get('weights_only') is True
+        return original(*args, **kwargs)
+
+    monkeypatch.setattr(torch, 'load', require_restricted_load)
+    assert P.load_bundle(sources['b1'])['static_mean'].dtype == np.float32
+
+
+def test_freeze_builds_valid_fresh_pair_without_replacing_it(fixture_pair, tmp_path):
+    _, sources = fixture_pair
+    bundle = P.load_bundle(sources['b1'])
+    member = bundle['members'][0]
+    seed = member['seed']
+    source = tmp_path / bundle['arm'] / f'seed{seed}'
+    source.mkdir(parents=True)
+    (source / 'state.pt').write_bytes(member['state'])
+    np.savez(source / 'static_stats.npz', mean=bundle['static_mean'], std=bundle['static_std'])
+    summary = {name: bundle[name] for name in ('binding', 'method', 'ctx_dim', 'static_columns')}
+    summary.update(calibration=member['calibration'], thresholds=member['thresholds'],
+                   cohort=bundle['trained_on'], epochs_run=bundle['epochs'])
+    (source / 'summary.json').write_text(json.dumps(summary), encoding='utf-8')
+    destination = tmp_path / 'rebuilt.pt'
+    card = P.freeze('b1', tmp_path, destination, seeds=(seed,))
+    installed = (destination.read_bytes(), destination.with_suffix('.json').read_bytes())
+    assert P.load_bundle(destination, expected_sha256=card['bundle_sha256'], strict=True)['seeds'] == [seed]
+    with pytest.raises(P.PipelineError, match='fresh .pt path'):
+        P.freeze('b1', tmp_path, destination, seeds=(seed,))
+    assert installed == (destination.read_bytes(), destination.with_suffix('.json').read_bytes())
+
+
+def test_an_empty_forecast_retains_its_capture_identity(fixture_pair):
+    config_path, sources = fixture_pair
+    bundle = P.load_bundle(sources['b1'])
+    result = P.forecast_run(RUN, bundle=bundle, config_path=config_path, device='cpu', upto_step=0)
+    document = P.forecast_document(result)
+    assert document['run_id'] == RUN.name.removeprefix('run_')
+    assert document['steps_scored'] == 0 and document['forecasts'] == []
 
 
 @pytest.mark.parametrize('field', ['schema', 'static_columns', 'context', 'model'])
