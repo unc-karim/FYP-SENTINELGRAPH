@@ -1,0 +1,13 @@
+{
+ "check": "retrain native seed 7 into a fresh folder, compare calibrated predictions",
+ "SH": {
+  "rows": 3333,
+  "identical": true,
+  "max_abs_diff": 0.0
+ },
+ "CSK": {
+  "rows": 3333,
+  "identical": true,
+  "max_abs_diff": 0.0
+ }
+}

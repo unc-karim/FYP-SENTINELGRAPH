@@ -1,0 +1,9 @@
+week,label,ap_k1,color
+W7,"graph only, scripted-trained (hn-final)",0.034,#8f8e8a
+W8,frozen MiniLM messages (hn-final),0.063,#8f8e8a
+W8,A + B1: hard negatives + binding (hn-final),0.566,#8f8e8a
+W9,"B1 + UniXcoder structured (hn-final, scored twice)",0.582,#8f8e8a
+W10,"G (fresh sealed w10-final, sealed wording)",0.0361363112580538,#2a78d6
+W10,"G-B1 (fresh sealed w10-final, sealed wording)",0.6164619998331856,#2a78d6
+W10,"CSK-B1 (fresh sealed w10-final, sealed wording)",0.6237263001437083,#2a78d6
+W10,"CSK-B1-P (fresh sealed w10-final, sealed wording)",0.6356847571350958,#2a78d6

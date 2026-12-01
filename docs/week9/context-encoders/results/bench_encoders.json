@@ -1,0 +1,93 @@
+[
+ {
+  "encoder": "minilm",
+  "unique_inputs": 532,
+  "mean_chars": 72.88345864661655,
+  "device": "cuda",
+  "parameters": 22713216,
+  "dim": 384,
+  "load_seconds": 5.580563300289214,
+  "throughput": {
+   "32": 3991.333111693008,
+   "128": 5361.778970288243,
+   "512": 3164.5870726197422
+  },
+  "latency_ms_p50": 3.552050329744816,
+  "latency_ms_p95": 3.8063698913902044,
+  "peak_gpu_mib": 769.91357421875,
+  "bf16_max_cos_dev": null
+ },
+ {
+  "encoder": "unixcoder",
+  "unique_inputs": 532,
+  "mean_chars": 72.88345864661655,
+  "device": "cuda",
+  "parameters": 125929728,
+  "dim": 768,
+  "load_seconds": 3.815614700317383,
+  "throughput": {
+   "32": 1886.3114404062562,
+   "128": 1920.389735793294,
+   "512": 1542.1291099159903,
+   "bf16_128": 6567.479633805856
+  },
+  "latency_ms_p50": 4.277150146663189,
+  "latency_ms_p95": 4.714295268058773,
+  "peak_gpu_mib": 1101.48291015625,
+  "bf16_max_cos_dev": 0.0004782676696777344
+ },
+ {
+  "encoder": "logbert",
+  "unique_inputs": 532,
+  "mean_chars": 72.88345864661655,
+  "device": "cuda",
+  "parameters": 149026560,
+  "dim": 768,
+  "load_seconds": 4.018757999874651,
+  "throughput": {
+   "32": 1392.768597940511,
+   "128": 1420.7090772693696,
+   "512": 1004.4839261160965,
+   "bf16_128": 3857.2806199754305
+  },
+  "latency_ms_p50": 8.869949728250504,
+  "latency_ms_p95": 9.342164592817426,
+  "peak_gpu_mib": 1176.26416015625,
+  "bf16_max_cos_dev": 0.050537109375
+ },
+ {
+  "encoder": "mpnet",
+  "unique_inputs": 532,
+  "mean_chars": 72.88345864661655,
+  "device": "cuda",
+  "parameters": 109486464,
+  "dim": 768,
+  "load_seconds": 3.6864333003759384,
+  "throughput": {
+   "32": 1784.227828045911,
+   "128": 1820.2596261170654,
+   "512": 1434.9926735597082,
+   "bf16_128": 6092.456474608549
+  },
+  "latency_ms_p50": 4.8778001219034195,
+  "latency_ms_p95": 5.202910350635648,
+  "peak_gpu_mib": 1035.7236328125,
+  "bf16_max_cos_dev": 0.0001805424690246582
+ },
+ {
+  "encoder": "sc_hash",
+  "unique_inputs": 532,
+  "mean_chars": 72.88345864661655,
+  "device": "cpu",
+  "parameters": 0,
+  "dim": 256,
+  "load_seconds": 0.0,
+  "throughput": {
+   "all": 70492.51290078279
+  },
+  "latency_ms_p50": 0.016199424862861633,
+  "latency_ms_p95": 0.017600134015083313,
+  "peak_gpu_mib": 0.0,
+  "bf16_max_cos_dev": null
+ }
+]
