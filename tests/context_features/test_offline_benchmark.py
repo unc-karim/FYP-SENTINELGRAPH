@@ -13,11 +13,11 @@ def test_incremental_inputs_and_frozen_outputs_match_reference():
     registry = P.registry_from(P.POLICIES)
     current = P.run_inputs(RUN, registry, 'b1', upto_step=5)
     reference = P.run_inputs(RUN, registry, 'b1', upto_step=5, reference_prefixes=True)
-    pd.testing.assert_frame_equal(current[0], reference[0])
+    pd.testing.assert_frame_equal(current[0], reference[0], check_exact=True)
     np.testing.assert_array_equal(current[2], reference[2])
     a, _ = model.score(*current[:4])
     b, _ = model.score(*reference[:4])
-    pd.testing.assert_frame_equal(a, b)
+    pd.testing.assert_frame_equal(a, b, check_exact=True)
 
 
 def test_benchmark_sample_clock_and_stage_contract(tmp_path):

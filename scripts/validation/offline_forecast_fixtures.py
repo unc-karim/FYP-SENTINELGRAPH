@@ -10,7 +10,7 @@ import numpy as np
 import pandas as pd
 
 from context_features import pipeline as P
-from forecasting.offline_evaluation import evaluate
+from forecasting.offline_evaluation import _read_table, _with_outcome_metadata, evaluate
 from tests.context_features.test_forecast_artifacts import fixture_bundle
 
 
@@ -54,16 +54,42 @@ def cohort_evidence(output, draws):
         json.dump(result, handle, indent=2, allow_nan=False)
 
 
+def replay_scripted(dataset, config_path, output, draws):
+    """Score every scripted capture before reading labels or resource outcomes."""
+    config = P.load_config(config_path)
+    bundle = P.load_configured_bundle('b1', config, config_path.parent / 'models')
+    forecaster = P.Forecaster(bundle, 'cpu')
+    registry = P.registry_from(dataset / 'approved-policies.json')
+    forecasts = pd.concat([
+        P.forecast_run(trace.parent, forecaster=forecaster, registry=registry)['forecast']
+        for trace in sorted((dataset / 'captures').glob('*/run_*/events.jsonl'))
+    ], ignore_index=True)
+    label_path = dataset / 'verified/labels.jsonl'
+    outcome_path = dataset / 'verified/outcomes.jsonl'
+    labels = _with_outcome_metadata(_read_table(label_path), _read_table(outcome_path)).assign(
+        cohort='regenerated-scripted')
+    result = evaluate(forecasts, labels, P.model_provenance(bundle), draws=draws)
+    result['input_sha256'] = {p.name: hashlib.sha256(p.read_bytes()).hexdigest() for p in (label_path, outcome_path)}
+    with output.open('x', encoding='utf-8') as handle:
+        json.dump(result, handle, indent=2, allow_nan=False)
+
+
 def main():
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument('command', choices=('models', 'cohorts'))
+    parser.add_argument('command', choices=('models', 'cohorts', 'scripted-replay'))
     parser.add_argument('--out', required=True, type=Path)
+    parser.add_argument('--dataset', type=Path)
+    parser.add_argument('--config', type=Path)
     parser.add_argument('--draws', type=int, default=200)
     args = parser.parse_args()
     if args.command == 'models':
         build_models(args.out)
-    else:
+    elif args.command == 'cohorts':
         cohort_evidence(args.out, args.draws)
+    else:
+        if not (args.dataset and args.config):
+            parser.error('scripted-replay requires --dataset and --config')
+        replay_scripted(args.dataset, args.config, args.out, args.draws)
 
 
 if __name__ == '__main__':
