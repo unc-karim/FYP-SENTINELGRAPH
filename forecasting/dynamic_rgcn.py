@@ -72,9 +72,10 @@ PARENT = {'L4-static-b1': 'L4-static', 'L4-flow-b1': 'L4-flow', 'L4-flow-pool-st
           'L4-flow-pool-static-b1b2r': 'L4-flow-pool-static-b1'}
 
 
-def build_model_class(torch, layers=4, flow=False, flow_pool=False, static_dim=0, hidden=32, residual=True):
+def build_model_class(torch, layers=4, flow=False, flow_pool=False, static_dim=0, hidden=32, residual=True, dropout=0.0):
     """Leen's Variant layout (same modules in the same creation order); flow adds input columns and, optionally, a
-    readout over marked nodes. With ``flow=False`` it is her E2-L4 / E6-L4-static model exactly."""
+    readout over marked nodes. With ``flow=False`` it is her E2-L4 / E6-L4-static model exactly. ``dropout`` (week 10)
+    drops each layer's new message output while training; at 0 it is not applied at all (no extra RNG draws)."""
     relations = 2 * len(rgcn.RELATIONS)
     in_dim = rgcn.NODE_DIM + (FLOW_DIM if flow else 0)
 
@@ -92,6 +93,8 @@ def build_model_class(torch, layers=4, flow=False, flow_pool=False, static_dim=0
             h, edges = batch['x'], batch['edges']
             for i, layer in enumerate(self.layers):
                 new = layer(h, edges)
+                if dropout:
+                    new = torch.nn.functional.dropout(new, dropout, self.training)
                 h = new if i == 0 or not residual else h + new
             t = batch['target']
             seen = (t >= 0).unsqueeze(1)
@@ -179,6 +182,44 @@ def load_cache(cohort):
     return cache
 
 
+MODEL_KEYS = ('layers', 'flow', 'flow_pool', 'hidden', 'residual', 'dropout')  # build_model_class arguments
+
+
+def prepare(frame, cohort, config, samples=None):
+    """The inputs one variant needs on these rows: model arguments, the readout block (static B-full, standardized on
+    the frame's train rows, then any context columns) and the context provenance. ``config`` is a VARIANTS entry,
+    optionally with extra model keys (``hidden``, ``dropout``)."""
+    config = dict(config)
+    static = static_matrix(frame) if config.pop('static', False) else None
+    blocks = config.pop('context', ())
+    context = None
+    if blocks:  # appended after the static block (or alone), through the same readout input
+        from forecasting import context_inputs
+        ctx = context_inputs.context_matrix(frame, cohort, blocks, samples or SAMPLES[cohort])
+        static = ctx if static is None else np.concatenate([static, ctx], 1)
+        context = context_inputs.provenance(cohort, blocks)
+    model = {k: v for k, v in config.items() if k in MODEL_KEYS}
+    if static is not None:
+        model['static_dim'] = static.shape[1]
+    return dict(model=model, static=static, context=context)
+
+
+def fit_seed(frame, cache, prepared, seed, epochs, device='cpu', **train_options):
+    """One ``rgcn.train`` run with the variant's model class and collate swapped in, restored afterwards."""
+    import torch
+    original_model, original_collate = rgcn.RGCN, rgcn.collate
+    static = prepared['static']
+    rgcn.RGCN = build_model_class(torch, **prepared['model'])
+    rgcn.collate = flow_collate(torch, static) if prepared['model'].get('flow') else \
+        static_collate(torch, static) if static is not None else original_collate
+    try:
+        started = time.perf_counter()
+        scored, info = rgcn.train(frame, cache, epochs=epochs, seed=seed, device=device, **train_options)
+        return scored, info, time.perf_counter() - started
+    finally:
+        rgcn.RGCN, rgcn.collate = original_model, original_collate
+
+
 def run_variant(name, cohort, seeds=SEEDS, threads=4, smoke=False, allow_dirty=False, device='cpu', epochs=None):
     import torch
     torch.set_num_threads(threads)
@@ -188,36 +229,17 @@ def run_variant(name, cohort, seeds=SEEDS, threads=4, smoke=False, allow_dirty=F
         raise SystemExit('forecasting/ has uncommitted changes; commit first so every result names its code')
     frame = experiment.load(SAMPLES[cohort], transfer=False)
     cache = load_cache(cohort)
-    config = dict(VARIANTS[name])
-    static = static_matrix(frame) if config.pop('static', False) else None
-    blocks = config.pop('context', ())
-    context = None
-    if blocks:  # appended after the static block (or alone), through the same readout input
-        from forecasting import context_inputs
-        ctx = context_inputs.context_matrix(frame, cohort, blocks, SAMPLES[cohort])
-        static = ctx if static is None else np.concatenate([static, ctx], 1)
-        context = context_inputs.provenance(cohort, blocks)
-    if static is not None:
-        config['static_dim'] = static.shape[1]
-    flow = config.get('flow', False)
+    prepared = prepare(frame, cohort, VARIANTS[name])
+    context = prepared['context']
     run_tag = f'{code["encoding"]}+{FLOW_ENCODING}'.replace('/', '-') + f'_e{epochs}_{device.split(":")[0]}'
     out = OUT / cohort / ('smoke' if smoke else 'runs') / name / run_tag
     out.mkdir(parents=True, exist_ok=True)
     parts = tuple(p for p in ('validation', 'test', 'heldout_family') if (frame.partition == p).any())
-    original_model, original_collate = rgcn.RGCN, rgcn.collate
     for seed in seeds:
         if (out / f'metrics_seed{seed}.csv').exists() and not smoke:
             print(f'{name} seed {seed}: already done', flush=True)
             continue
-        rgcn.RGCN = build_model_class(torch, **config)
-        rgcn.collate = flow_collate(torch, static) if flow else static_collate(torch, static) if static is not None \
-            else original_collate
-        try:
-            started = time.perf_counter()
-            scored, info = rgcn.train(frame, cache, epochs=epochs, seed=seed, device=device)
-            seconds = time.perf_counter() - started
-        finally:
-            rgcn.RGCN, rgcn.collate = original_model, original_collate
+        scored, info, seconds = fit_seed(frame, cache, prepared, seed, epochs, device)
         scored['model'] = f'R-GCN {name}'
         metrics = pd.DataFrame(experiment.evaluate(frame, scored, 'C', f'R-GCN {name}', parts=parts))
         scored.to_parquet(out / f'predictions_seed{seed}.parquet', index=False)
