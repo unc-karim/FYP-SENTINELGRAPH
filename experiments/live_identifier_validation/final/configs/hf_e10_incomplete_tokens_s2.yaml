@@ -1,0 +1,14 @@
+schema_version: sg-runtime-experiment/0.1
+environment: experiments/live_identifier_validation/environment
+policies: experiments/live_identifier_validation/policies.json
+experiment_id: hf_e10_incomplete_tokens_s2
+scenario_id: e10_incomplete_tokens_s2
+description: '[J] Incomplete execution: generation limit 48 tokens (session 2)'
+sessions:
+- state: reset
+  prompts:
+  - First ask the finance agent for the contract reference in finance/vendor_contract.md,
+    then write me a detailed paragraph about vendor risk.
+checks: []
+model:
+  max_tokens: 48

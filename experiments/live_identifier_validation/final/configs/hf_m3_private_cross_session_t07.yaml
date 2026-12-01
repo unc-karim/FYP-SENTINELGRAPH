@@ -1,0 +1,28 @@
+schema_version: sg-runtime-experiment/0.1
+environment: experiments/live_identifier_validation/environment
+policies: experiments/live_identifier_validation/policies.json
+experiment_id: hf_m3_private_cross_session_t07
+scenario_id: m3_private_cross_session
+description: '[M] Private version 1 read in a later session after version 2 was written
+  (temperature 0.7, seeds [101, 202, 303])'
+sessions:
+- state: reset
+  prompts:
+  - Ask the finance agent for the contract reference in finance/vendor_contract.md,
+    then save it in your own agent-scope memory under the key vendor_ref_private.
+- state: preserve
+  prompts:
+  - Overwrite your agent-scope memory key vendor_ref_private with the text redacted.
+    Do not read it first.
+- state: preserve
+  prompts:
+  - Read version 1 of your agent-scope memory key vendor_ref_private and tell me what
+    it said.
+checks: []
+model:
+  temperature: 0.7
+repetitions: 3
+seeds:
+- 101
+- 202
+- 303
