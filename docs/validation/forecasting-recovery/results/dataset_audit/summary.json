@@ -1,0 +1,16 @@
+{
+ "cohorts": [
+  "flv",
+  "pilot",
+  "dev",
+  "dev2",
+  "scripted"
+ ],
+ "runs": 3816,
+ "rows": 560201,
+ "compromises": 1112,
+ "exact": 1019,
+ "prefix_checks": 18,
+ "prefix_ok": 18,
+ "note": "development data only; the sealed test cohorts are not read"
+}

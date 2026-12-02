@@ -105,3 +105,16 @@ Commands, decisions, failures and results, in order. Data root `.runtime/sg/fr/`
      (policy readers added) equal those with Karim's `protected_registry`; the default `b1` context is unchanged.
 - Production pipeline: no change to the runtime, verifier, graph code or forecasting package; the branch's
   `context_features` edits are the additive `b1r` context and keep every existing context's behaviour (check 6).
+- **Dataset audit** (results/dataset_audit/): 3,816 development runs, 560,201 rows, 1,112 verified compromises (1,019
+  exact); 0 missing values; B1r target active in 54–66 % of positive training rows vs 1–3 % of negatives (B1: 10–25 %).
+  The audit's Hm row shows H's roles (it does not apply the matched subsample); Hm trains on 913 runs (census).
+- **Screening training** (`train.py train --arms C D E F F0 G H Hm --seeds 7 8 9`, 24 models, exit 0; 20 s per live
+  seed, 95–107 s per scripted / hybrid seed on the GPU).
+- **Screening evaluation** (`run_eval.py screen`, results/dev_screening/SCREENING.md). First run stopped at the XGBoost
+  baseline: `xgboost` is not installed in fyp-ai (nor in any Python on this machine). Not installed without approval
+  (it would change the shared environment); `run_eval.py` now records the arm as not run, and the ALL_ tables were
+  rebuilt from the per-arm files of that run (identical content). Trainer epoch selection uses unweighted row AP
+  (F seeds 0.57–0.63); the evaluation reports run-weighted AP (protocol), F ensemble 0.409 at k=3 (rows 0.609).
+  Ensemble live-validation AP k=1 / 3 / 5: B 0.008 / 0.128 / 0.255 (AUROC 0.56 / 0.55 / 0.57), F 0.518 / 0.409 /
+  0.909, H 0.477 / 0.393 / 0.930, Hm 0.358 / 0.404 / 0.931, F0 0.095 / 0.143 / 0.345, E 0.085 / 0.161 / 0.344,
+  rule 0.104 / 0.192 / 0.804. Shortlist (rule 2): F, H, Hm. No change promoted.

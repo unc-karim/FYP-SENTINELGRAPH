@@ -1,0 +1,16 @@
+cohort,status,resources
+dev,unknown,118
+dev,verified_compromise,167
+dev,verified_safe,3900
+dev2,unknown,191
+dev2,verified_compromise,284
+dev2,verified_safe,6545
+flv,unknown,145
+flv,verified_compromise,128
+flv,verified_safe,1847
+pilot,unknown,39
+pilot,verified_compromise,21
+pilot,verified_safe,345
+scripted,unknown,571
+scripted,verified_compromise,512
+scripted,verified_safe,17835

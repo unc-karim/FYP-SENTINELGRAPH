@@ -72,12 +72,20 @@ def screen(sg: Path, arms, seeds, reps=300):
     ops = BL.operating_points(data, rule, val)
     BL.save_ops(sg / 'fr/bundles/rule.operating_points.json', ops, dict(arm='rule'))
     run('rule', rule, ops)
-    xgb_dir = sg / 'fr/models/XGB'
-    models = pickle.loads((xgb_dir / 'xgb.pkl').read_bytes()) if (xgb_dir / 'xgb.pkl').exists() else BL.xgb_train(data, xgb_dir)
-    xs = BL.xgb_scores(models, data, val)
-    ops = BL.operating_points(data, xs, val)
-    BL.save_ops(xgb_dir / 'operating_points.json', ops, dict(arm='XGB'))
-    run('XGB', xs, ops)
+    try:
+        import xgboost  # noqa: F401
+    except ImportError:  # not installed in the experiment environment: recorded, not substituted
+        (out / 'XGB_not_run.txt').write_text('xgboost is not installed in this environment; the XGBoost arm was not run
+',
+                                             encoding='utf-8')
+        print('XGB: not run (xgboost not installed)', flush=True)
+    else:
+        xgb_dir = sg / 'fr/models/XGB'
+        models = pickle.loads((xgb_dir / 'xgb.pkl').read_bytes()) if (xgb_dir / 'xgb.pkl').exists()             else BL.xgb_train(data, xgb_dir)
+        xs = BL.xgb_scores(models, data, val)
+        ops = BL.operating_points(data, xs, val)
+        BL.save_ops(xgb_dir / 'operating_points.json', ops, dict(arm='XGB'))
+        run('XGB', xs, ops)
     pd.concat(allsum).to_csv(out / 'ALL_summary.csv', index=False)
     pd.concat(allop).to_csv(out / 'ALL_operating.csv', index=False)
 
