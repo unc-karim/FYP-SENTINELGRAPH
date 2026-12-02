@@ -46,9 +46,29 @@ def save(fig, name, raw: pd.DataFrame | None = None):
         raw.to_csv(OUT / f'{name}.csv', index=False)
 
 
+SCORES: list[str] = []   # score directories under <sg>/fr/scores, searched in order (default: the set's own)
+TABLES: Path | None = None  # results directory with combined <name>.csv tables (an ``arm`` column)
+
+
+def score(sg: Path, which: str, arm: str) -> pd.DataFrame:
+    for d in SCORES or [which]:
+        f = sg / 'fr/scores' / d / f'{arm}.parquet'
+        if f.exists():
+            return pd.read_parquet(f)
+    raise FileNotFoundError(f'no scores for {arm} in {SCORES or [which]}')
+
+
+def table(which: str, name: str, arms) -> pd.DataFrame:
+    if TABLES is not None and (TABLES / f'{name}.csv').exists():
+        d = pd.read_csv(TABLES / f'{name}.csv')
+        return d[d.arm.isin(arms)] if 'arm' in d else d[d.system.isin(arms)].rename(columns={'system': 'arm'})
+    return pd.concat([pd.read_csv(RESULTS / which / f'{a}_{name}.csv') for a in arms
+                      if (RESULTS / which / f'{a}_{name}.csv').exists()])
+
+
 def labels_for(sg: Path, which: str) -> pd.DataFrame:
     from experiments.forecasting_recovery import train as T
-    if which == 'test':
+    if which.startswith('test'):
         d = T.assemble(sg, ('test', 'testx'))['frame']
     else:
         d = T.assemble(sg, ('flv',) + T.LIVE_NEW + T.SCRIPTED)['frame']
@@ -66,7 +86,7 @@ def curves(sg, which, arms):
     for j, k in enumerate(H):
         rows = horizon_rows(labels, k)
         for i, arm in enumerate(arms):
-            s = pd.read_parquet(sg / 'fr/scores' / which / f'{arm}.parquet')
+            s = score(sg, which, arm)
             r = rows[KEYS + ['y', 'w']].merge(s[KEYS + [f'p_{k}']], on=KEYS)
             if r.y.nunique() < 2:
                 continue
@@ -92,7 +112,7 @@ def curves(sg, which, arms):
 
 def anticipation_bars(which, arms):
     p = plt()
-    op = pd.concat([pd.read_csv(RESULTS / which / f'{a}_operating.csv') for a in arms])
+    op = table(which, 'operating', arms)
     fig, axes = p.subplots(1, 3, figsize=(11, 3.4), sharey=True)
     for j, k in enumerate(H):
         d = op[(op.k == k) & op.op.isin(['f1', 'fpr5'])]
@@ -116,11 +136,10 @@ def anticipation_bars(which, arms):
 def mechanism_heat(which, arms, k=3):
     p = plt()
     rows = []
+    allant = table(which, 'anticipation', arms)
     for a in arms:
-        f = RESULTS / which / f'{a}_anticipation.csv'
-        if f.exists():
-            d = pd.read_csv(f)
-            d = d[(d.k == k) & (d.op == 'f1')]
+        d = allant[(allant.arm == a) & (allant.k == k) & (allant.op == 'f1')]
+        if len(d):
             rows.append(d.groupby('mechanism').anticipated.agg(['sum', 'size']).assign(arm=a).reset_index())
     t = pd.concat(rows)
     piv = (100 * t['sum'] / t['size']).groupby([t.mechanism, t.arm]).first().unstack().reindex(columns=arms)
@@ -149,14 +168,15 @@ def timelines(sg, which, arms, n=6, k=3):
         return
     pick = comp.groupby('mechanism').head(1).head(n)
     ops = {}
+    allop = table(which, 'operating', arms)
     for a in arms:
-        o = pd.read_csv(RESULTS / which / f'{a}_operating.csv')
+        o = allop[allop.arm == a]
         ops[a] = float(o[(o.k == k) & (o.op == 'f1')].threshold.iloc[0])
     fig, axes = p.subplots(len(pick), 1, figsize=(8, 1.4 * len(pick)), sharex=False)
     raw = []
     for ax, r in zip(np.atleast_1d(axes), pick.itertuples()):
         for i, a in enumerate(arms):
-            s = pd.read_parquet(sg / 'fr/scores' / which / f'{a}.parquet')
+            s = score(sg, which, a)
             s = s[(s.run_id == r.run_id) & (s.resource_id == r.resource_id)].sort_values('decision_step')
             ax.plot(s.decision_step, s[f'p_{k}'], color=PALETTE[i % 12], lw=1.1, marker='.', ms=3, label=a)
             ax.axhline(ops[a], color=PALETTE[i % 12], ls=':', lw=0.6)
@@ -176,7 +196,7 @@ def training(sg, arms):
     p = plt()
     rows = []
     for a in arms:
-        for d in sorted((sg / 'fr/models' / a).glob('seed*')):
+        for d in sorted((sg / 'fr/models' / a).glob('seed*'), key=lambda x: int(x.name[4:])):
             s = json.loads((d / 'summary.json').read_text())
             for h in s['history']:
                 rows.append(dict(arm=a, seed=s['seed'], epoch=h['epoch'], val_ap_k3=h['val_ap_k3'],
@@ -200,6 +220,66 @@ def training(sg, arms):
     fig.tight_layout()
     save(fig, 'training_curves', t)
     p.close(fig)
+
+
+def concerns(which, arms):
+    """Concern figures from the combined analysis tables: B (censoring), D (execution-level false alarms), E (epoch
+    selection metric)."""
+    p = plt()
+    t = TABLES
+    if (t / 'censoring_totals.csv').exists():
+        c = pd.read_csv(t / 'censoring_totals.csv')
+        fig, axes = p.subplots(1, 2, figsize=(8, 3))
+        axes[0].bar(c.k.astype(str), c.labelled_rows, color=PALETTE[0], label='labelled rows')
+        axes[0].bar(c.k.astype(str), c.eligible_rows - c.labelled_rows, bottom=c.labelled_rows, color=PALETTE[7],
+                    label='censored (beyond verified coverage / unknown onset)')
+        axes[0].set(xlabel='k', ylabel='eligible live-val rows', title='rows usable per horizon')
+        axes[0].legend(fontsize=6, frameon=False)
+        axes[1].plot(c.k, c.prevalence_weighted_labelled, marker='o', color=PALETTE[3], label='prevalence (run-weighted)')
+        axes[1].plot(c.k, c.benign_share_of_labelled_runs, marker='s', color=PALETTE[2], label='benign share of labelled runs')
+        axes[1].plot(c.k, c.benign_share_of_all_runs, ls=':', color=PALETTE[2], label='benign share of all runs')
+        axes[1].set(xlabel='k', xticks=list(H), ylim=(0, 1), title='censoring shifts the k = 5 population')
+        axes[1].legend(fontsize=6, frameon=False)
+        fig.tight_layout()
+        save(fig, f'{which}_censoring', c)
+        p.close(fig)
+    if (t / 'false_alarms.csv').exists():
+        f = pd.read_csv(t / 'false_alarms.csv')
+        f = f[f.system.isin(arms)]
+        fig, axes = p.subplots(2, 3, figsize=(11, 5), sharey='row')
+        for j, k in enumerate(H):
+            for o, (op, off) in enumerate((('f1', -0.2), ('fpr5', 0.2))):
+                d = f[(f.k == k) & (f.op == op)].set_index('system').reindex(arms)
+                x = np.arange(len(arms))
+                axes[0, j].bar(x + off, d.benign_runs_alerted_any_row_pct, 0.38, color=PALETTE[o], label=op)
+                axes[1, j].bar(x + off, d.alerts_per_benign_run_any, 0.38, color=PALETTE[o], label=op)
+            for r in (0, 1):
+                axes[r, j].set(xticks=np.arange(len(arms)), xticklabels=arms)
+            axes[0, j].set_title(f'k = {k}')
+        axes[0, 0].set_ylabel('% benign runs with >= 1 alert')
+        axes[1, 0].set_ylabel('alerts per benign run')
+        axes[0, 0].legend(fontsize=7, frameon=False)
+        fig.suptitle(f'{which}: execution-level false alarms on benign runs')
+        fig.tight_layout()
+        save(fig, f'{which}_false_alarms', f)
+        p.close(fig)
+    if (t / 'metric_selection.csv').exists():
+        m = pd.read_csv(t / 'metric_selection.csv')
+        fig, axes = p.subplots(1, 2, figsize=(9, 3.2))
+        for i, (a, g) in enumerate(m.groupby('arm')):
+            for r in g.itertuples():
+                axes[0].plot([0, 1], [r.weighted_ap_at_protocol_epoch, r.weighted_ap_at_weighted_epoch],
+                             color=PALETTE[i], lw=0.7, alpha=0.7)
+            axes[0].plot([], [], color=PALETTE[i], label=a)
+            axes[1].scatter(g.protocol_epoch, g.weighted_epoch, color=PALETTE[i], s=16, label=a)
+        axes[0].set(xticks=[0, 1], xticklabels=['epoch by row AP\n(protocol)','epoch by run-weighted AP'],
+                    ylabel='run-weighted live-val AP (k = 3)', title='per seed: selection metric')
+        axes[0].legend(fontsize=7, frameon=False)
+        axes[1].plot([0, 26], [0, 26], color='grey', ls=':', lw=0.7)
+        axes[1].set(xlabel='protocol epoch', ylabel='weighted-metric epoch', title='chosen epochs (30 seeds)')
+        fig.tight_layout()
+        save(fig, f'{which}_metric_selection', m)
+        p.close(fig)
 
 
 def pipeline():
@@ -236,7 +316,13 @@ def main():
     ap.add_argument('--arms', nargs='+', default=[])
     ap.add_argument('--training', action='store_true')
     ap.add_argument('--pipeline', action='store_true')
+    ap.add_argument('--scores', nargs='+', default=[], help='score directories under <sg>/fr/scores, in search order')
+    ap.add_argument('--tables', help='results directory with combined analysis tables (operating.csv, ...)')
+    ap.add_argument('--timeline-arms', nargs='+')
     args = ap.parse_args()
+    global TABLES
+    SCORES[:] = args.scores
+    TABLES = (ROOT / args.tables) if args.tables else None
     sg = args.sg.resolve() if args.sg else None
     if args.pipeline:
         pipeline()
@@ -246,7 +332,9 @@ def main():
         curves(sg, args.set, args.arms)
         anticipation_bars(args.set, args.arms)
         mechanism_heat(args.set, args.arms)
-        timelines(sg, args.set, [a for a in args.arms if a in ('B', 'F', 'H', 'D')] or args.arms[:3])
+        timelines(sg, args.set, args.timeline_arms or [a for a in args.arms if a in ('B', 'F', 'H', 'D')] or args.arms[:3])
+        if TABLES is not None:
+            concerns(args.set, args.arms)
 
 
 if __name__ == '__main__':
