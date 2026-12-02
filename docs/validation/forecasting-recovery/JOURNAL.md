@@ -118,3 +118,13 @@ Commands, decisions, failures and results, in order. Data root `.runtime/sg/fr/`
   Ensemble live-validation AP k=1 / 3 / 5: B 0.008 / 0.128 / 0.255 (AUROC 0.56 / 0.55 / 0.57), F 0.518 / 0.409 /
   0.909, H 0.477 / 0.393 / 0.930, Hm 0.358 / 0.404 / 0.931, F0 0.095 / 0.143 / 0.345, E 0.085 / 0.161 / 0.344,
   rule 0.104 / 0.192 / 0.804. Shortlist (rule 2): F, H, Hm. No change promoted.
+- **Shortlist training** (seeds 7-16, F / H / Hm): 21 new models, exit 0.
+- **Final stage started** (user authorised the isolated XGBoost environment and the sealed test):
+  - XGBoost env: `$SG/envs/xgb` (Python 3.12.9 venv, pinned xgboost 3.0.5, numpy 2.2.6, pandas 2.3.3, scikit-learn
+    1.7.2, pyarrow 21.0.0; full freeze in `$SG/envs/xgb-freeze.txt`); fyp-ai untouched. `xgb_isolated.py` fits Karim's
+    exact parameters + Platt; fyp-ai exports the identical matrix and applies Karim's projection / evaluation.
+  - Concern E: `metric_selection.py` re-runs the deterministic F / H / Hm training selecting the epoch by run-weighted
+    AP (arms Fw / Hw / Hmw; sensitivity only, protocol unchanged), recording both metrics per epoch.
+  - `analysis.py` (dev / test: shortlist metrics, paired family bootstrap, censoring and common support, rule vs
+    model, execution-level false alarms, monotonicity, independent label rebuild, B1r provenance audit) and
+    `preregister.py` (freeze + hashes before the sealed capture) written; not yet run.

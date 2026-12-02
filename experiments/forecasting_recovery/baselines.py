@@ -99,3 +99,54 @@ def operating_points(data: dict, scores: pd.DataFrame, mask) -> dict:
 
 def save_ops(path: Path, ops: dict, meta: dict):
     path.write_text(json.dumps(dict(meta, operating_points=ops), indent=1), encoding='utf-8')
+
+
+# --- XGBoost in its own pinned environment (xgb_isolated.py); the shared fyp-ai environment has no xgboost ---------
+
+XGB_ENV = 'envs/xgb/Scripts/python.exe'  # relative to $SG
+
+
+def export_matrix(data: dict, path: Path, mask=None):
+    """KEYS, role, eligible, labels and the XGBoost inputs (117 static + 7 B1r columns) of the selected rows."""
+    sel = np.ones(len(data['frame']), bool) if mask is None else np.asarray(mask)
+    x, cols = _x(data, sel)
+    f = data['frame'].loc[sel]
+    out = f[KEYS + ['role', 'eligible'] + [f'y_{k}' for k in HORIZONS]].reset_index(drop=True)
+    out = pd.concat([out, pd.DataFrame(x, columns=cols)], axis=1)
+    path.parent.mkdir(parents=True, exist_ok=True)
+    out.to_parquet(path, index=False)
+    return path
+
+
+def run_isolated(sg: Path, *args):
+    import subprocess
+    here = Path(__file__).resolve().parent / 'xgb_isolated.py'
+    subprocess.run([str(sg / XGB_ENV), '-I', str(here), *map(str, args)], check=True)
+
+
+def import_scores(raw: Path, data: dict, mask=None) -> pd.DataFrame:
+    """Raw Platt-calibrated q_k from the isolated environment -> Karim's projection -> KEYS + p_k for the rows."""
+    from forecasting.projection import project
+    sel = np.ones(len(data['frame']), bool) if mask is None else np.asarray(mask)
+    rows = data['frame'].loc[sel, KEYS].reset_index(drop=True)
+    q = rows.merge(pd.read_parquet(raw), on=KEYS, how='left', validate='one_to_one')
+    if q[[f'q_{k}' for k in HORIZONS]].isna().any().any():
+        raise ValueError(f'{raw}: rows without XGBoost scores')
+    proj = project(q[[f'q_{k}' for k in HORIZONS]].to_numpy())
+    for j, k in enumerate(HORIZONS):
+        rows[f'p_{k}'] = proj[:, j]
+    return rows
+
+
+def xgb_isolated_dev(sg: Path, data: dict, val_mask) -> pd.DataFrame:
+    """Fit once (if not fitted) on the development matrix and score the live validation rows."""
+    d = sg / 'fr/models/XGB'
+    matrix = d / 'dev_matrix.parquet'
+    if not (d / 'platt.json').exists():
+        export_matrix(data, matrix)
+        run_isolated(sg, 'fit', '--matrix', matrix, '--out', d)
+    raw = d / 'raw_live_val.parquet'
+    if not raw.exists():
+        export_matrix(data, d / 'live_val_matrix.parquet', val_mask)
+        run_isolated(sg, 'score', '--matrix', d / 'live_val_matrix.parquet', '--out', d, '--scores', raw)
+    return import_scores(raw, data, val_mask)
