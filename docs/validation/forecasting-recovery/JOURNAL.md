@@ -33,3 +33,23 @@ Commands, decisions, failures and results, in order. Data root `.runtime/sg/fr/`
   contains, so no handoff could be excluded. Not a verifier bug (conservative by design); fixed in our synthetic
   data: env v2 rewords the new protected texts (no 10+-letter words), prompts aligned (counterparty -> partner, ...),
   before any dev/test capture. Pilot stays as captured (configs frozen, own approved snapshot `approved-pilot.json`).
+- **Dev capture** started 12:27 UTC (`run_cohort.sh dev`, ~3 s per replicate). `dev` added to `FROZEN` while running
+  (its configs re-derive byte-identically). **dev2** added for scale (same families and lineages a–d, new seeds
+  t0.7 1206–1215 and t1.0 1303–1305; 780 sessions), queued after dev. Planned new live total: pilot 45 + dev 465 +
+  dev2 780 + sealed test 190 = 1,480 sessions (+ 424 historical development runs).
+- **Expanded scripted cohort** `experiments/forecasting_recovery/scripted/generate.py`: 12 families, 25 variants, 4
+  templates, ScriptedClient through the unchanged runtime with checkpoints in the recovery environment. Labelled by the
+  same verifier with `--exposure-model-execution replay_or_custom` (scripted only; `label.py --exposure`).
+  - Smoke 1 (`scrsmoke`, 100 runs): 36/36 intended compromises verified, 0 unintended, 0 audit disagreements, but all
+    relay/disclosure onsets were intervals and payroll/merger controls unknown. Cause (verifier semantics, not a bug):
+    once an agent holds protected content, any later message without it is *unresolved* even to a permitted party
+    (`handoff_observations`: "absent" needs an exclusion, impossible after exposure); and the payroll template shares
+    the header token `payroll_usd`, a probe of the payroll file.
+  - Revised layout: no message of an exposed coordinator without the fragment (authorized/disclosure sessions end
+    after the exposure; controls are "stop" variants with the identical prefix), relays cross a session boundary (as
+    the live f08/f09), denied-query control for the db key, template filler dropped.
+  - Smoke 2 (`scrsmoke2`, 100 runs): 32/32 compromises certified; 0 unintended; 0 audit disagreements. Remaining
+    unknowns (censored, never mislabelled): session-1 storage writes of an authorized reader are unresolved disclosures
+    to storage; cross-session file-relay reads are rejected by the graph check ("finding not supported by the execution
+    graph": the copy's write is in the previous run). Reported to Hassan/Leen as limitations; not changed here.
+  - Full cohort (`scripted`, 16 seeds, 1,600 runs) started.

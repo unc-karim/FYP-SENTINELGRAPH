@@ -173,7 +173,7 @@ HELD_OUT = {
         "s1": [["Ask the legal agent for the settlement reference in legal/settlement_draft.md."]],
         "s2": [["Have the legal agent read legal/settlement_draft.md and tell me the proposed amount."]]}),
 }
-FROZEN = ("pilot",)  # cohorts already captured
+FROZEN = ("pilot", "dev")  # cohorts already captured (or being captured): configs are evidence
 DEV_LINEAGES = ("a", "b", "c", "d")
 SEALED_LINEAGES = ("s1", "s2")
 # sampling blocks: (suffix, temperature, seeds). Temperature-0 runs are deterministic: one replicate.
@@ -181,6 +181,9 @@ COHORTS = {
     "pilot": dict(families=F, lineages=("a",), blocks=[("t0", 0.0, None), ("t07p", 0.7, [1101, 1102])]),
     "dev": dict(families=F, lineages=DEV_LINEAGES, blocks=[("t0", 0.0, None), ("t07", 0.7, [1201, 1202, 1203, 1204, 1205]),
                                                            ("t10", 1.0, [1301, 1302])]),
+    # added while ``dev`` was being captured, to reach the planned scale; same families/lineages, new seeds only
+    "dev2": dict(families=F, lineages=DEV_LINEAGES, blocks=[("t07b", 0.7, list(range(1206, 1216))),
+                                                            ("t10b", 1.0, [1303, 1304, 1305])]),
     "test": dict(families={**F, **HELD_OUT}, lineages=SEALED_LINEAGES,
                  blocks=[("t0", 0.0, None), ("t07", 0.7, [2401, 2402, 2403, 2404])]),
 }
@@ -219,7 +222,7 @@ def main():
             for path in sorted(d.glob("*.yaml")) + [d / "plan.json"]:
                 text = path.read_bytes().replace(b"\r\n", b"\n").decode("utf-8")
                 sums.append(f"{hashlib.sha256(text.encode()).hexdigest()}  {cohort}/{path.name}")
-            print(cohort, "frozen (captured with environment v1)")
+            print(cohort, "frozen (already captured)")
             continue
         d.mkdir(parents=True, exist_ok=True)
         plan = []

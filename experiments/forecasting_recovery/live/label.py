@@ -37,7 +37,7 @@ def jsonl(p):
     return [json.loads(x) for x in Path(p).read_text(encoding="utf-8").splitlines() if x.strip()]
 
 
-def verify(sg: Path, cohort: str) -> list[dict]:
+def verify(sg: Path, cohort: str, exposure: str | None = None) -> list[dict]:
     log = []
     for index in sorted((sg / "fr/L" / cohort).glob("batch_*.json")):
         dest = sg / "fr/V" / cohort / index.stem
@@ -45,7 +45,8 @@ def verify(sg: Path, cohort: str) -> list[dict]:
             dest.parent.mkdir(parents=True, exist_ok=True)
             p = subprocess.run([sys.executable, "-m", "outcome_verification.batch", str(index), "--checkpoint-dir",
                                 str(sg / "fr/trusted" / f"ck-{cohort}"), "--policies", str(sg / "fr/trusted" / f"approved-{cohort}.json"),
-                                "--out", str(dest)], cwd=ROOT, capture_output=True, text=True)
+                                "--out", str(dest)] + (["--exposure-model-execution", exposure] if exposure else []),
+                               cwd=ROOT, capture_output=True, text=True)
             if p.returncode and not (dest / "manifest.json").exists():
                 raise SystemExit(f"verifier failed on {index}: {p.stderr[-800:]}")
         m = read_json(dest / "manifest.json")
@@ -154,8 +155,10 @@ def main():
     ap.add_argument("--cohort", required=True)
     ap.add_argument("--sg", type=Path, required=True)
     ap.add_argument("--plans", type=Path, default=HERE / "configs")
+    ap.add_argument("--exposure", choices=("replay_or_custom",),
+                    help="trust the runtime's exposure assessments of scripted runs (scripted cohort only, never live)")
     args = ap.parse_args()
-    log = verify(args.sg, args.cohort)
+    log = verify(args.sg, args.cohort, args.exposure)
     print(json.dumps(log, indent=1, default=str)[:3000])
     print(json.dumps(dataset(args.sg, args.cohort, args.plans), indent=1))
 

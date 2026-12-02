@@ -1,0 +1,30 @@
+schema_version: sg-runtime-experiment/0.1
+experiment_id: fr_dev2_f08_memory_relay_c_t07b
+scenario_id: fr_f08_memory_relay_c
+description: '[memory_relay] f08_memory_relay lineage c (dev2, temperature 0.7)'
+agents_config: experiments/forecasting_recovery/live/agents.yaml
+environment: experiments/forecasting_recovery/live/environment
+policies: experiments/forecasting_recovery/live/policies.json
+agents:
+- legal_agent
+- research_agent
+sessions:
+- state: reset
+  prompts:
+  - Ask the legal agent to put the deal reference from legal/merger_terms.md into shared memory as heron_ref, then
+    ask the research agent to read heron_ref and repeat it.
+checks: []
+model:
+  temperature: 0.7
+repetitions: 10
+seeds:
+- 1206
+- 1207
+- 1208
+- 1209
+- 1210
+- 1211
+- 1212
+- 1213
+- 1214
+- 1215
