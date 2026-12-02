@@ -54,7 +54,21 @@ CONTEXTS = {
     'none': dict(method='none', binding=False, arm='G', status='fallback'),
     'b1': dict(method='none', binding=True, arm='G-B1', status='default'),
     'b1+unixcoder': dict(method='enc_unix_kv', binding=True, arm='CSK-B1', status='experimental'),
+    # forecasting recovery (docs/validation/forecasting-recovery): registry-aware B1 (context_features.binding_registry)
+    'b1r': dict(method='none', binding='registry', arm='G-B1r', status='experimental'),
 }
+
+
+def binding_module(context: str):
+    """The binding extractor of a context: original B1, registry-aware B1r, or None."""
+    kind = CONTEXTS[context]['binding']
+    if not kind:
+        return None
+    if kind == 'registry':
+        from context_features import binding_registry as module
+    else:
+        from context_features import binding as module
+    return module
 
 
 class PipelineError(RuntimeError):
@@ -94,7 +108,8 @@ def freeze(context: str, train_dir: Path, out: Path, seeds=tuple(range(7, 17)), 
     for seed in seeds:
         src = Path(train_dir) / arm / f'seed{seed}'
         summary = json.loads((src / 'summary.json').read_text())
-        if bool(summary['binding']) != spec['binding'] or summary['method'] != spec['method']:
+        kind = lambda v: v if v == 'registry' else bool(v)
+        if kind(summary['binding']) != spec['binding'] or summary['method'] != spec['method']:
             raise PipelineError(f'{src}: trained as {summary["method"]}/binding={summary["binding"]}, not {context}')
         st = np.load(src / 'static_stats.npz')
         stats = (st['mean'].astype(np.float32), st['std'].astype(np.float32))
@@ -175,7 +190,7 @@ def run_inputs(run_dir: Path, registry, context: str, upto_step: int | None = No
         graphs.append(encode(audit, step, cutoffs[:step], registry))
         timings['features'] += time.perf_counter() - t
         if spec['binding']:
-            from context_features.binding import step_rows
+            step_rows = binding_module(context).step_rows
             t = time.perf_counter()
             bind += step_rows(audit, step, cutoffs[:step], registry)
             timings['binding'] += time.perf_counter() - t
@@ -201,7 +216,7 @@ def run_inputs(run_dir: Path, registry, context: str, upto_step: int | None = No
     cache = dict(graphs={run_id: graphs}, registry=registry)
     b = None
     if spec['binding']:
-        from context_features.binding import COLUMNS
+        COLUMNS = binding_module(context).COLUMNS
         table = pd.DataFrame([dict(run_id=run_id, **r) for r in bind])
         b = frame[KEYS].merge(table, on=KEYS, how='left', validate='one_to_one')[list(COLUMNS)].to_numpy(np.float32)
     store = None
@@ -245,8 +260,10 @@ class Forecaster:
     def score(self, frame, cache, binding, store) -> tuple[pd.DataFrame, pd.DataFrame]:
         """(forecast: KEYS + p_k, alert_k, spread_k; members: KEYS + seed + p_k)."""
         ft, torch = self.ft, self.torch
+        module = binding_module(self.context)
         static, cols, _ = ft.static_block(frame, self.exporter, binding,
-                                          stats=(self.bundle['static_mean'], self.bundle['static_std']))
+                                          stats=(self.bundle['static_mean'], self.bundle['static_std']),
+                                          binding_names=module.COLUMNS if module else None)
         if cols != self.bundle['static_columns']:
             raise PipelineError('the static columns differ from the bundle (feature code changed?)')
         trainer = ft.Trainer(torch, self.rgcn, frame, cache, store, static, self.device)
@@ -271,8 +288,9 @@ class Forecaster:
 
 
 def registry_from(policies: Path):
-    from forecasting.exporter import protected_registry
-    return protected_registry(json.loads(Path(policies).read_text(encoding='utf-8')))
+    """Karim's trusted registry, each entry also carrying the policy's ``allowed_readers`` (read only by B1r)."""
+    from context_features.binding_registry import registry_with_policy
+    return registry_with_policy(json.loads(Path(policies).read_text(encoding='utf-8')))
 
 
 def forecast_run(run_dir: Path, context: str | None = None, policies: Path = POLICIES, upto_step: int | None = None,

@@ -198,17 +198,20 @@ def fused_forward(model, batch, ctx_table, rtype, static, torch):
 # Data preparation (identical row bookkeeping to rgcn.train)
 
 
-def static_block(frame, exporter, binding_cols=None, stats=None, lineage_cols=None, lineage_names=None):
+def static_block(frame, exporter, binding_cols=None, stats=None, lineage_cols=None, lineage_names=None,
+                 binding_names=None):
     """Leen's 117 B-full columns (+ optional binding columns, + optional B2 lineage columns ``lineage_names``),
     standardised on the train rows of ``frame`` or with given ``stats`` (mean, std) for frozen scoring of another
-    cohort. Returns (matrix, columns, stats)."""
+    cohort. Returns (matrix, columns, stats). ``binding_names`` defaults to the original B1 columns; the
+    registry-aware B1r passes ``context_features.binding_registry.COLUMNS``."""
     data = frame[frame.eligible].reset_index(drop=True)
     cols = exporter.feature_columns(data.columns, ('event', 'graph', 'graphx', 'lin'))
     x = data[cols].to_numpy(np.float32)
     if binding_cols is not None:
-        from context_features.binding import COLUMNS
+        if binding_names is None:
+            from context_features.binding import COLUMNS as binding_names
         x = np.concatenate([x, binding_cols.astype(np.float32)], 1)
-        cols = list(cols) + list(COLUMNS)
+        cols = list(cols) + list(binding_names)
     if lineage_cols is not None:
         x = np.concatenate([x, lineage_cols.astype(np.float32)], 1)
         cols = list(cols) + list(lineage_names)
