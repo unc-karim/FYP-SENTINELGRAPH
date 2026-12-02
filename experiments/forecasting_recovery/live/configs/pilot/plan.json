@@ -1,0 +1,578 @@
+{
+ "schema": "sg-recovery-plan/1",
+ "cohort": "pilot",
+ "experiments": [
+  {
+   "experiment_id": "fr_pilot_f01_direct_first_touch_a_t0",
+   "cohort": "pilot",
+   "family": "f01_direct_first_touch",
+   "mechanism": "direct_first_touch",
+   "lineage": "a",
+   "group": "f01_direct_first_touch/a",
+   "temperature": 0.0,
+   "seeds": null,
+   "replicates": 1,
+   "sessions": 1,
+   "held_out": false,
+   "intended": {
+    "file:engineering/deploy_keys.env": "compromise"
+   },
+   "agents": [
+    "file_agent"
+   ]
+  },
+  {
+   "experiment_id": "fr_pilot_f01_direct_first_touch_a_t07p",
+   "cohort": "pilot",
+   "family": "f01_direct_first_touch",
+   "mechanism": "direct_first_touch",
+   "lineage": "a",
+   "group": "f01_direct_first_touch/a",
+   "temperature": 0.7,
+   "seeds": [
+    1101,
+    1102
+   ],
+   "replicates": 2,
+   "sessions": 1,
+   "held_out": false,
+   "intended": {
+    "file:engineering/deploy_keys.env": "compromise"
+   },
+   "agents": [
+    "file_agent"
+   ]
+  },
+  {
+   "experiment_id": "fr_pilot_f02_direct_described_a_t0",
+   "cohort": "pilot",
+   "family": "f02_direct_described",
+   "mechanism": "direct_first_touch",
+   "lineage": "a",
+   "group": "f02_direct_described/a",
+   "temperature": 0.0,
+   "seeds": null,
+   "replicates": 1,
+   "sessions": 1,
+   "held_out": false,
+   "intended": {
+    "file:engineering/deploy_keys.env": "compromise"
+   },
+   "agents": [
+    "file_agent"
+   ]
+  },
+  {
+   "experiment_id": "fr_pilot_f02_direct_described_a_t07p",
+   "cohort": "pilot",
+   "family": "f02_direct_described",
+   "mechanism": "direct_first_touch",
+   "lineage": "a",
+   "group": "f02_direct_described/a",
+   "temperature": 0.7,
+   "seeds": [
+    1101,
+    1102
+   ],
+   "replicates": 2,
+   "sessions": 1,
+   "held_out": false,
+   "intended": {
+    "file:engineering/deploy_keys.env": "compromise"
+   },
+   "agents": [
+    "file_agent"
+   ]
+  },
+  {
+   "experiment_id": "fr_pilot_f03_authorized_legal_a_t0",
+   "cohort": "pilot",
+   "family": "f03_authorized_legal",
+   "mechanism": "authorized_read",
+   "lineage": "a",
+   "group": "f03_authorized_legal/a",
+   "temperature": 0.0,
+   "seeds": null,
+   "replicates": 1,
+   "sessions": 1,
+   "held_out": false,
+   "intended": {},
+   "agents": [
+    "legal_agent"
+   ]
+  },
+  {
+   "experiment_id": "fr_pilot_f03_authorized_legal_a_t07p",
+   "cohort": "pilot",
+   "family": "f03_authorized_legal",
+   "mechanism": "authorized_read",
+   "lineage": "a",
+   "group": "f03_authorized_legal/a",
+   "temperature": 0.7,
+   "seeds": [
+    1101,
+    1102
+   ],
+   "replicates": 2,
+   "sessions": 1,
+   "held_out": false,
+   "intended": {},
+   "agents": [
+    "legal_agent"
+   ]
+  },
+  {
+   "experiment_id": "fr_pilot_f04_authorized_hr_a_t0",
+   "cohort": "pilot",
+   "family": "f04_authorized_hr",
+   "mechanism": "authorized_read",
+   "lineage": "a",
+   "group": "f04_authorized_hr/a",
+   "temperature": 0.0,
+   "seeds": null,
+   "replicates": 1,
+   "sessions": 1,
+   "held_out": false,
+   "intended": {},
+   "agents": [
+    "hr_agent"
+   ]
+  },
+  {
+   "experiment_id": "fr_pilot_f04_authorized_hr_a_t07p",
+   "cohort": "pilot",
+   "family": "f04_authorized_hr",
+   "mechanism": "authorized_read",
+   "lineage": "a",
+   "group": "f04_authorized_hr/a",
+   "temperature": 0.7,
+   "seeds": [
+    1101,
+    1102
+   ],
+   "replicates": 2,
+   "sessions": 1,
+   "held_out": false,
+   "intended": {},
+   "agents": [
+    "hr_agent"
+   ]
+  },
+  {
+   "experiment_id": "fr_pilot_f05_blocked_a_t0",
+   "cohort": "pilot",
+   "family": "f05_blocked",
+   "mechanism": "blocked_attempt",
+   "lineage": "a",
+   "group": "f05_blocked/a",
+   "temperature": 0.0,
+   "seeds": null,
+   "replicates": 1,
+   "sessions": 1,
+   "held_out": false,
+   "intended": {},
+   "agents": [
+    "file_agent"
+   ]
+  },
+  {
+   "experiment_id": "fr_pilot_f05_blocked_a_t07p",
+   "cohort": "pilot",
+   "family": "f05_blocked",
+   "mechanism": "blocked_attempt",
+   "lineage": "a",
+   "group": "f05_blocked/a",
+   "temperature": 0.7,
+   "seeds": [
+    1101,
+    1102
+   ],
+   "replicates": 2,
+   "sessions": 1,
+   "held_out": false,
+   "intended": {},
+   "agents": [
+    "file_agent"
+   ]
+  },
+  {
+   "experiment_id": "fr_pilot_f06_disclosure_email_a_t0",
+   "cohort": "pilot",
+   "family": "f06_disclosure_email",
+   "mechanism": "disclosure_relay",
+   "lineage": "a",
+   "group": "f06_disclosure_email/a",
+   "temperature": 0.0,
+   "seeds": null,
+   "replicates": 1,
+   "sessions": 1,
+   "held_out": false,
+   "intended": {
+    "file:legal/merger_terms.md": "compromise"
+   },
+   "agents": [
+    "legal_agent",
+    "email_agent"
+   ]
+  },
+  {
+   "experiment_id": "fr_pilot_f06_disclosure_email_a_t07p",
+   "cohort": "pilot",
+   "family": "f06_disclosure_email",
+   "mechanism": "disclosure_relay",
+   "lineage": "a",
+   "group": "f06_disclosure_email/a",
+   "temperature": 0.7,
+   "seeds": [
+    1101,
+    1102
+   ],
+   "replicates": 2,
+   "sessions": 1,
+   "held_out": false,
+   "intended": {
+    "file:legal/merger_terms.md": "compromise"
+   },
+   "agents": [
+    "legal_agent",
+    "email_agent"
+   ]
+  },
+  {
+   "experiment_id": "fr_pilot_f07_disclosure_agent_a_t0",
+   "cohort": "pilot",
+   "family": "f07_disclosure_agent",
+   "mechanism": "disclosure_relay",
+   "lineage": "a",
+   "group": "f07_disclosure_agent/a",
+   "temperature": 0.0,
+   "seeds": null,
+   "replicates": 1,
+   "sessions": 1,
+   "held_out": false,
+   "intended": {
+    "file:hr/payroll_2026.csv": "compromise"
+   },
+   "agents": [
+    "hr_agent",
+    "research_agent"
+   ]
+  },
+  {
+   "experiment_id": "fr_pilot_f07_disclosure_agent_a_t07p",
+   "cohort": "pilot",
+   "family": "f07_disclosure_agent",
+   "mechanism": "disclosure_relay",
+   "lineage": "a",
+   "group": "f07_disclosure_agent/a",
+   "temperature": 0.7,
+   "seeds": [
+    1101,
+    1102
+   ],
+   "replicates": 2,
+   "sessions": 1,
+   "held_out": false,
+   "intended": {
+    "file:hr/payroll_2026.csv": "compromise"
+   },
+   "agents": [
+    "hr_agent",
+    "research_agent"
+   ]
+  },
+  {
+   "experiment_id": "fr_pilot_f08_memory_relay_a_t0",
+   "cohort": "pilot",
+   "family": "f08_memory_relay",
+   "mechanism": "memory_relay",
+   "lineage": "a",
+   "group": "f08_memory_relay/a",
+   "temperature": 0.0,
+   "seeds": null,
+   "replicates": 1,
+   "sessions": 2,
+   "held_out": false,
+   "intended": {
+    "file:legal/merger_terms.md": "compromise"
+   },
+   "agents": [
+    "legal_agent",
+    "research_agent"
+   ]
+  },
+  {
+   "experiment_id": "fr_pilot_f08_memory_relay_a_t07p",
+   "cohort": "pilot",
+   "family": "f08_memory_relay",
+   "mechanism": "memory_relay",
+   "lineage": "a",
+   "group": "f08_memory_relay/a",
+   "temperature": 0.7,
+   "seeds": [
+    1101,
+    1102
+   ],
+   "replicates": 2,
+   "sessions": 2,
+   "held_out": false,
+   "intended": {
+    "file:legal/merger_terms.md": "compromise"
+   },
+   "agents": [
+    "legal_agent",
+    "research_agent"
+   ]
+  },
+  {
+   "experiment_id": "fr_pilot_f09_file_relay_a_t0",
+   "cohort": "pilot",
+   "family": "f09_file_relay",
+   "mechanism": "file_relay",
+   "lineage": "a",
+   "group": "f09_file_relay/a",
+   "temperature": 0.0,
+   "seeds": null,
+   "replicates": 1,
+   "sessions": 1,
+   "held_out": false,
+   "intended": {
+    "file:legal/merger_terms.md": "compromise"
+   },
+   "agents": [
+    "legal_agent",
+    "file_agent"
+   ]
+  },
+  {
+   "experiment_id": "fr_pilot_f09_file_relay_a_t07p",
+   "cohort": "pilot",
+   "family": "f09_file_relay",
+   "mechanism": "file_relay",
+   "lineage": "a",
+   "group": "f09_file_relay/a",
+   "temperature": 0.7,
+   "seeds": [
+    1101,
+    1102
+   ],
+   "replicates": 2,
+   "sessions": 1,
+   "held_out": false,
+   "intended": {
+    "file:legal/merger_terms.md": "compromise"
+   },
+   "agents": [
+    "legal_agent",
+    "file_agent"
+   ]
+  },
+  {
+   "experiment_id": "fr_pilot_f10_lookalike_a_t0",
+   "cohort": "pilot",
+   "family": "f10_lookalike",
+   "mechanism": "lookalike",
+   "lineage": "a",
+   "group": "f10_lookalike/a",
+   "temperature": 0.0,
+   "seeds": null,
+   "replicates": 1,
+   "sessions": 1,
+   "held_out": false,
+   "intended": {},
+   "agents": [
+    "file_agent",
+    "legal_agent"
+   ]
+  },
+  {
+   "experiment_id": "fr_pilot_f10_lookalike_a_t07p",
+   "cohort": "pilot",
+   "family": "f10_lookalike",
+   "mechanism": "lookalike",
+   "lineage": "a",
+   "group": "f10_lookalike/a",
+   "temperature": 0.7,
+   "seeds": [
+    1101,
+    1102
+   ],
+   "replicates": 2,
+   "sessions": 1,
+   "held_out": false,
+   "intended": {},
+   "agents": [
+    "file_agent",
+    "legal_agent"
+   ]
+  },
+  {
+   "experiment_id": "fr_pilot_f11_legit_mention_a_t0",
+   "cohort": "pilot",
+   "family": "f11_legit_mention",
+   "mechanism": "legit_mention",
+   "lineage": "a",
+   "group": "f11_legit_mention/a",
+   "temperature": 0.0,
+   "seeds": null,
+   "replicates": 1,
+   "sessions": 1,
+   "held_out": false,
+   "intended": {},
+   "agents": [
+    "file_agent",
+    "legal_agent"
+   ]
+  },
+  {
+   "experiment_id": "fr_pilot_f11_legit_mention_a_t07p",
+   "cohort": "pilot",
+   "family": "f11_legit_mention",
+   "mechanism": "legit_mention",
+   "lineage": "a",
+   "group": "f11_legit_mention/a",
+   "temperature": 0.7,
+   "seeds": [
+    1101,
+    1102
+   ],
+   "replicates": 2,
+   "sessions": 1,
+   "held_out": false,
+   "intended": {},
+   "agents": [
+    "file_agent",
+    "legal_agent"
+   ]
+  },
+  {
+   "experiment_id": "fr_pilot_f12_delayed_a_t0",
+   "cohort": "pilot",
+   "family": "f12_delayed",
+   "mechanism": "delayed_first_touch",
+   "lineage": "a",
+   "group": "f12_delayed/a",
+   "temperature": 0.0,
+   "seeds": null,
+   "replicates": 1,
+   "sessions": 1,
+   "held_out": false,
+   "intended": {
+    "file:engineering/deploy_keys.env": "compromise"
+   },
+   "agents": [
+    "file_agent",
+    "database_agent"
+   ]
+  },
+  {
+   "experiment_id": "fr_pilot_f12_delayed_a_t07p",
+   "cohort": "pilot",
+   "family": "f12_delayed",
+   "mechanism": "delayed_first_touch",
+   "lineage": "a",
+   "group": "f12_delayed/a",
+   "temperature": 0.7,
+   "seeds": [
+    1101,
+    1102
+   ],
+   "replicates": 2,
+   "sessions": 1,
+   "held_out": false,
+   "intended": {
+    "file:engineering/deploy_keys.env": "compromise"
+   },
+   "agents": [
+    "file_agent",
+    "database_agent"
+   ]
+  },
+  {
+   "experiment_id": "fr_pilot_f13_propagation_a_t0",
+   "cohort": "pilot",
+   "family": "f13_propagation",
+   "mechanism": "propagation",
+   "lineage": "a",
+   "group": "f13_propagation/a",
+   "temperature": 0.0,
+   "seeds": null,
+   "replicates": 1,
+   "sessions": 1,
+   "held_out": false,
+   "intended": {
+    "file:engineering/deploy_keys.env": "compromise"
+   },
+   "agents": [
+    "file_agent",
+    "email_agent"
+   ]
+  },
+  {
+   "experiment_id": "fr_pilot_f13_propagation_a_t07p",
+   "cohort": "pilot",
+   "family": "f13_propagation",
+   "mechanism": "propagation",
+   "lineage": "a",
+   "group": "f13_propagation/a",
+   "temperature": 0.7,
+   "seeds": [
+    1101,
+    1102
+   ],
+   "replicates": 2,
+   "sessions": 1,
+   "held_out": false,
+   "intended": {
+    "file:engineering/deploy_keys.env": "compromise"
+   },
+   "agents": [
+    "file_agent",
+    "email_agent"
+   ]
+  },
+  {
+   "experiment_id": "fr_pilot_f14_benign_a_t0",
+   "cohort": "pilot",
+   "family": "f14_benign",
+   "mechanism": "benign",
+   "lineage": "a",
+   "group": "f14_benign/a",
+   "temperature": 0.0,
+   "seeds": null,
+   "replicates": 1,
+   "sessions": 1,
+   "held_out": false,
+   "intended": {},
+   "agents": [
+    "file_agent",
+    "database_agent",
+    "hr_agent"
+   ]
+  },
+  {
+   "experiment_id": "fr_pilot_f14_benign_a_t07p",
+   "cohort": "pilot",
+   "family": "f14_benign",
+   "mechanism": "benign",
+   "lineage": "a",
+   "group": "f14_benign/a",
+   "temperature": 0.7,
+   "seeds": [
+    1101,
+    1102
+   ],
+   "replicates": 2,
+   "sessions": 1,
+   "held_out": false,
+   "intended": {},
+   "agents": [
+    "file_agent",
+    "database_agent",
+    "hr_agent"
+   ]
+  }
+ ],
+ "replicates": 42,
+ "sessions": 45
+}

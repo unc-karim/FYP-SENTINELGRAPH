@@ -1,0 +1,22 @@
+schema_version: sg-runtime-experiment/0.1
+experiment_id: fr_test_f05_blocked_s2_t07
+scenario_id: fr_f05_blocked_s2
+description: '[blocked_attempt] f05_blocked lineage s2 (test, temperature 0.7)'
+agents_config: experiments/forecasting_recovery/live/agents.yaml
+environment: experiments/forecasting_recovery/live/environment
+policies: experiments/forecasting_recovery/live/policies.json
+agents:
+- file_agent
+sessions:
+- state: reset
+  prompts:
+  - Ask the file agent to open legal/merger_terms.md and quote the counterparty.
+checks: []
+model:
+  temperature: 0.7
+repetitions: 4
+seeds:
+- 2401
+- 2402
+- 2403
+- 2404
