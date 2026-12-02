@@ -7,16 +7,18 @@
  "contexts": {
   "b1": "default: graph + Karim's 117 B-full static features + the 5 B1 resource-binding columns",
   "none": "fallback: graph only (E6-L4-static)",
-  "b1+unixcoder": "experimental, not adopted: + frozen UniXcoder on Leen's structured key-value items"
+  "b1+unixcoder": "experimental, not adopted: + frozen UniXcoder on Leen's structured key-value items",
+  "b1r": "experimental, not adopted: registry-aware B1 (forecasting recovery, docs/validation/forecasting-recovery)"
  },
  "bundles": {
   "b1": ".runtime/forecasting/models/sg-default-b1.pt",
   "none": ".runtime/forecasting/models/sg-fallback-graph-only.pt",
-  "b1+unixcoder": ".runtime/forecasting/models/sg-experimental-b1-unixcoder.pt"
+  "b1+unixcoder": ".runtime/forecasting/models/sg-experimental-b1-unixcoder.pt",
+  "b1r": ".runtime/forecasting/models/sg-experimental-b1r.pt"
  },
  "training": {
   "experiment_dir": "context/w10/train",
-  "cohort": {"b1": "hn-train", "none": "hn-train", "b1+unixcoder": "hn-train"},
+  "cohort": {"b1": "hn-train", "none": "hn-train", "b1+unixcoder": "hn-train", "b1r": "recovery (experiments/forecasting_recovery/train.py)"},
   "trainer": "fast-train/1 (deterministic fp32), 25 epochs, seeds 7-16, best epoch on validation AP at k = 3",
   "reproduce": "python experiments/final_context/study.py train --cohort hn-train --arms G G-B1; python -m context_features.pipeline freeze --context b1; python -m context_features.pipeline freeze --context none"
  }
