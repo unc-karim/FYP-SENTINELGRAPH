@@ -53,3 +53,16 @@ Commands, decisions, failures and results, in order. Data root `.runtime/sg/fr/`
     to storage; cross-session file-relay reads are rejected by the graph check ("finding not supported by the execution
     graph": the copy's write is in the previous run). Reported to Hassan/Leen as limitations; not changed here.
   - Full cohort (`scripted`, 16 seeds, 1,600 runs) started.
+- **Dev labelled** (13:06–13:09 UTC): 434/434 replicates accepted, 0 rejected, 0 runtime errors; 465 sessions,
+  27,081 rows; 167 verified compromises (136 exact, 31 interval) on deploy_keys 112, merger_terms 53, payroll 2;
+  verifier vs independent audit: 0 contradictions (8 audit-compromised resources are verifier-unknown: censored).
+  Intended compromises that Qwen did not carry out: 33 (verified safe); unknown: 118 resources, mostly authorized
+  reads followed by further messages (verifier semantics, see scripted smoke 1) and payroll in f04/f07.
+  Labels k=1/3/5: pos 136/316/380, neg 21,518/13,538/5,993. Featurized: 0 errors.
+- B2 / B2R: not evaluated. Its content observer (`context_features/lineage/observer.py`) grants restricted payload
+  access (read contents, file-write contents) only to the authorised synthetic cohorts; on live logs it runs with
+  memory versions only, so `cont__source_observed` and every overlap column are 0 by construction. Extending the
+  boundary to live logs is a team decision, not taken here (PROTOCOL.md section 5).
+- Dataset audit smoke (flv + pilot): prefix check 18/18 (static, B1r and graph tensors at step t recomputed from the
+  events truncated at the cutoff of t equal the cached ones). B1r target active in 68–79 % of live-train positive rows
+  vs 4–6 % of negatives (original B1: 8–12 % of positives).
