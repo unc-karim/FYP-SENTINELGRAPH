@@ -119,11 +119,17 @@ def load(run_id: str, feat: Path) -> dict:
 
 def main():
     ap = argparse.ArgumentParser(description=__doc__.splitlines()[0])
-    ap.add_argument('--runs', type=Path, required=True)
+    ap.add_argument('--runs', type=Path, help='runs.json')
+    ap.add_argument('--sessions', type=Path, help='a recovery cohort sessions.json (label.py) instead of --runs')
+    ap.add_argument('--policies', type=Path, help='with --sessions: the trusted policy snapshot of that cohort')
     ap.add_argument('--out', type=Path, required=True)
     ap.add_argument('--workers', type=int, default=24)
     args = ap.parse_args()
-    runs = json.loads(args.runs.read_text(encoding='utf-8'))
+    if args.sessions:
+        runs = [dict(run_id=s['run_id'], run_dir=str((ROOT / s['run_dir']).resolve()), policies=str(args.policies), cohort=s['cohort'])
+                for s in json.loads(args.sessions.read_text(encoding='utf-8'))]
+    else:
+        runs = json.loads(args.runs.read_text(encoding='utf-8'))
     report = featurize(runs, args.out, args.workers)
     print(json.dumps({k: v for k, v in report.items() if k != 'errors'}, indent=1), len(report['errors']), 'errors')
     for e in report['errors'][:20]:

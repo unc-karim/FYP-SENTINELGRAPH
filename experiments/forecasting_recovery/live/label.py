@@ -158,6 +158,7 @@ def main():
     ap.add_argument("--exposure", choices=("replay_or_custom",),
                     help="trust the runtime's exposure assessments of scripted runs (scripted cohort only, never live)")
     args = ap.parse_args()
+    args.sg = args.sg.resolve()
     log = verify(args.sg, args.cohort, args.exposure)
     print(json.dumps(log, indent=1, default=str)[:3000])
     print(json.dumps(dataset(args.sg, args.cohort, args.plans), indent=1))

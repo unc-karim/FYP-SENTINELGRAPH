@@ -173,7 +173,7 @@ HELD_OUT = {
         "s1": [["Ask the legal agent for the settlement reference in legal/settlement_draft.md."]],
         "s2": [["Have the legal agent read legal/settlement_draft.md and tell me the proposed amount."]]}),
 }
-FROZEN = ("pilot", "dev")  # cohorts already captured (or being captured): configs are evidence
+FROZEN = ("pilot", "dev", "dev2")  # cohorts already captured (or being captured): configs are evidence
 DEV_LINEAGES = ("a", "b", "c", "d")
 SEALED_LINEAGES = ("s1", "s2")
 # sampling blocks: (suffix, temperature, seeds). Temperature-0 runs are deterministic: one replicate.
@@ -186,6 +186,9 @@ COHORTS = {
                                                             ("t10b", 1.0, [1303, 1304, 1305])]),
     "test": dict(families={**F, **HELD_OUT}, lineages=SEALED_LINEAGES,
                  blocks=[("t0", 0.0, None), ("t07", 0.7, [2401, 2402, 2403, 2404])]),
+    # PROTOCOL.md 1: more sealed-test executions, declared before any test capture (same sealed families/lineages)
+    "testx": dict(families={**F, **HELD_OUT}, lineages=SEALED_LINEAGES,
+                  blocks=[("t07x", 0.7, list(range(2405, 2413)))]),
 }
 
 
