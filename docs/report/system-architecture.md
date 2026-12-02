@@ -1,5 +1,7 @@
 # Final report: system architecture (draft)
 
+> **Update (2 Dec 2026):** the default forecasting context is now **B1r** (registry-aware binding, live-trained F10, `docs/validation/forecasting-recovery/REPORT.md`); B1 and graph-only remain selectable. The forecast is advisory, not a blocking control. The text below records the earlier B1 state.
+
 Draft section for the final FYP report (Youssef Al Hajj Youness). Section numbers are placeholders. Every component
 named here exists on `main` (`ce749aa`), except the Week 10 forecasting pipeline and the B1 default (branch `feature/week10-final-context-experiment`, pending merge); file paths are given in "Implementation" lines so they can move to an
 appendix. The section separates **established architecture** (used by every reported experiment) from **experimental

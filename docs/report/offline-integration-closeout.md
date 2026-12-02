@@ -1,5 +1,7 @@
 # SentinelGraph FYP I offline integration closeout
 
+> **Update (2 Dec 2026):** the default forecasting context is now **B1r** (registry-aware binding, live-trained F10, `docs/validation/forecasting-recovery/REPORT.md`); B1 and graph-only remain selectable. The forecast is advisory, not a blocking control. The text below records the earlier B1 state.
+
 The published default is **E6-L4-static R-GCN with B1 resource binding**. Both B1 and the explicitly selected graph-only configuration passed installation and scoring in an isolated clone using checksum-verified, ten-member random-weight fixtures. Each produced 15 rows over the first five decisions of the recorded shopping-handoff trace. Repeated B1 output was byte-identical (SHA-256 `26081fa24cf8c5ce9a6a517dfc12f68a9638225cc21af8cd975e4da916c82bd2`). Acceptance of the published models requires Youssef's original B1 and graph-only checkpoint/card pairs. All measurements here use offline inference or stored predictions.
 
 Review covered the current `origin/main` at `9d50d34a958010180d3067a066ba23a20385f28e`. It matched the audited snapshot. Existing features, graph clock, R-GCN, comparison outputs and independent labels were reused. The named standalone audit was absent from the checkout, tracked remote history and workspace. The findings in the supplied closeout brief guided the work.

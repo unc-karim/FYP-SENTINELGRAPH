@@ -1,0 +1,3 @@
+# Frozen forecasting bundles are distributed byte-exact (models/forecasting/SHA256SUMS).
+models/forecasting/** -text
+models/forecasting/*.pt binary

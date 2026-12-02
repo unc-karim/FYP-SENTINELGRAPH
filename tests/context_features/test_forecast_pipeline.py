@@ -30,7 +30,9 @@ def _bundle(context: str, seeds=(7, 8)) -> dict:
     from context_features import fasttrain as ft
     import forecasting.exporter as exporter
     frame, cache, b, store, _, _ = P.run_inputs(RUN, _registry(), context)
-    static, cols, stats = ft.static_block(frame.assign(partition='train'), exporter, b)  # stats of the run itself
+    module = P.binding_module(P.CONTEXTS[context]['binding'])
+    static, cols, stats = ft.static_block(frame.assign(partition='train'), exporter, b,  # stats of the run itself
+                                          binding_names=module.COLUMNS if module else None)
     t = ft.setup_torch(deterministic=True)
     import forecasting.rgcn as rgcn
     trainer = ft.Trainer(t, rgcn, frame, cache, store, static, 'cpu')
@@ -55,12 +57,22 @@ def _forecast(path, forecaster, **kw):
     return P.forecast_run(path, forecaster=forecaster, registry=_registry(), **kw)
 
 
-def test_default_configuration_is_b1_with_graph_only_fallback():
+def test_default_configuration_is_b1r_with_b1_and_graph_only_alternatives():
     config = P.load_config()
-    assert config['context'] == 'b1' and config['fallback'] == 'none'
-    assert P.CONTEXTS['b1']['status'] == 'default' and P.CONTEXTS['none']['status'] == 'fallback'
+    assert config['context'] == 'b1r' and config['fallback'] == 'none'
+    assert P.CONTEXTS['b1r']['status'] == 'default' and P.CONTEXTS['none']['status'] == 'fallback'
+    assert P.CONTEXTS['b1']['status'] == 'alternative'
     assert P.CONTEXTS['b1+unixcoder']['status'] == 'experimental'
     assert set(config['bundles']) == set(P.CONTEXTS)
+    assert {'b1r', 'b1', 'none'} <= set(config['bundle_sha256'])
+    assert 'advisory' in config['use'] and 'not' in config['use']
+
+
+def test_b1r_bundle_adds_exactly_the_registry_binding_columns_after_karims_117():
+    from context_features import binding_registry as BR
+    r, g = _bundle('b1r'), _bundle('none')
+    assert r['binding'] == 'registry'
+    assert r['static_columns'] == g['static_columns'] + list(BR.COLUMNS)
 
 
 def test_b1_bundle_adds_exactly_the_five_binding_columns_after_karims_117():

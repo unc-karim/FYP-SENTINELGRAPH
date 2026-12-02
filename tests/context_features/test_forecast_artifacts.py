@@ -35,7 +35,7 @@ def fixture_pair(tmp_path_factory):
     root = tmp_path_factory.mktemp('bundles')
     config = P.load_config()
     sources = {}
-    for context in ('b1', 'none'):
+    for context in ('b1r', 'b1', 'none'):
         src, sha = fixture_bundle(root, context)
         config['bundles'][context] = src.name
         config['bundle_sha256'][context] = sha
@@ -59,11 +59,13 @@ def test_install_run_repeatability_and_fallback(fixture_pair, tmp_path, monkeypa
     assert first == second
     row = first['forecasts'][0]
     assert all(f'{key}_{k}' in row for key in ('p', 'alert', 'spread', 'threshold') for k in (1, 3, 5))
-    assert first['model_provenance']['bundle_sha256'] == config['bundle_sha256']['b1']
+    assert first['model_provenance']['bundle_sha256'] == config['bundle_sha256']['b1r']
     graph = P.forecast_document(P.forecast_run(RUN, use_fallback=True, **kw))
-    assert first['context'] == 'b1'
+    assert first['context'] == 'b1r'
     assert graph['context'] == graph['forecasts'][0]['context'] == 'none'
     assert graph['model_provenance']['bundle_sha256'] != first['model_provenance']['bundle_sha256']
+    b1 = P.forecast_document(P.forecast_run(RUN, context='b1', **kw))  # B1 stays selectable
+    assert b1['context'] == 'b1' and b1['model_provenance']['bundle_sha256'] == config['bundle_sha256']['b1']
 
 
 def test_missing_default_fails_even_with_fallback_installed(fixture_pair, tmp_path):

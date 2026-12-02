@@ -161,7 +161,7 @@ def main():
     parser.add_argument('--max-steps', type=int)
     parser.add_argument('--config', type=Path, default=CONFIG)
     parser.add_argument('--artifact-root', type=Path)
-    parser.add_argument('--context', choices=('b1', 'none'))
+    parser.add_argument('--context', choices=('b1r', 'b1', 'none'))
     parser.add_argument('--policies', type=Path, default=POLICIES)
     parser.add_argument('--device', default='cpu')
     parser.add_argument('--out', required=True, type=Path)

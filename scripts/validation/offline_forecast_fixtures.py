@@ -17,7 +17,7 @@ from tests.context_features.test_forecast_artifacts import fixture_bundle
 def build_models(output):
     output.mkdir(parents=True)
     config = P.load_config()
-    for context in ('b1', 'none'):
+    for context in ('b1r', 'b1', 'none'):
         source, digest = fixture_bundle(output / 'source', context, seeds=tuple(range(7, 17)))
         config['bundles'][context] = source.name
         config['bundle_sha256'][context] = digest

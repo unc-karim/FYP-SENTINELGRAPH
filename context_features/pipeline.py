@@ -1,19 +1,23 @@
 """The default forecasting pipeline: run events -> provenance graph prefix -> features + context -> R-GCN -> forecast.
 
 Schema ``sg-forecast-pipeline/1.0``. The configuration (``configs/forecasting/default.json``) selects the context
-mechanism; the Week 10 decision (``docs/models/context/final_context.md``) made **B1 resource binding** the default:
+mechanism. The forecasting recovery (``docs/validation/forecasting-recovery/REPORT.md``) made the live-trained
+**registry-aware B1r** bundle F10 the default; the Week 10 B1 (``docs/models/context/final_context.md``) stays selectable.
+The forecast is an advisory signal for review and triage, never an automatic blocking control:
 
 | context | inputs at decision step t (all from the audit-graph prefix of t) | status |
 |---|---|---|
-| ``b1``           | Karim's 117 B-full static features + graph + the 5 B1 binding columns | **default** |
+| ``b1r``          | Karim's 117 B-full static features + graph + the 7 B1r registry-binding columns | **default** |
+| ``b1``           | Karim's 117 B-full static features + graph + the 5 B1 binding columns | alternative |
 | ``none``         | Karim's 117 B-full static features + graph (E6-L4-static, graph only) | fallback |
 | ``b1+unixcoder`` | as ``b1`` + frozen UniXcoder vectors of Leen's structured key-value items | experimental, not adopted |
 
 At every decision step t of a run the pipeline builds **one** audit snapshot (``audit_graph_at``: only evidence
 visible at the cutoff of t) and computes from it, for every protected resource of the trusted registry: Karim's static
-row (``forecasting.exporter.step_features``), the graph tensors (``forecasting.rgcn.encode``) and, for ``b1``, the five
-binding numbers (``context_features.binding.step_rows``: resource names in pending instructions are matched in memory;
-no text is stored or returned). No label, verifier output, outcome ledger, content hash or policy hash is read.
+row (``forecasting.exporter.step_features``), the graph tensors (``forecasting.rgcn.encode``) and the binding numbers:
+for ``b1r`` the seven of ``context_features.binding_registry.step_rows`` (pending instructions resolved against the
+trusted registry, including its allowed readers), for ``b1`` the five of ``context_features.binding.step_rows``
+(resource names matched in memory). No text is stored or returned. No label, verifier output, outcome ledger, content hash or policy hash is read.
 
 The model is a frozen **bundle** (``sg-forecast-bundle/1.0``): the 10 seed members of the selected configuration,
 each with its weights, Platt coefficients and validation-F1 thresholds, plus the training rows' standardisation.
@@ -23,7 +27,7 @@ member spread is returned for Hassan's seed-disagreement review rule.
 
     python -m context_features.pipeline freeze --context b1 --out .runtime/rebuilt/b1.pt
     python -m context_features.pipeline freeze --context none --out .runtime/rebuilt/graph-only.pt
-    python -m context_features.pipeline run <run_dir> [--context none] [--step t] [--out forecast.parquet]
+    python -m context_features.pipeline run <run_dir> [--context b1|none] [--step t] [--out forecast.json]
 
 Integration checks (online == batch scoring, prefix only, code equivalence, teammates' interfaces, determinism,
 runtime): ``experiments/final_context/integration_check.py`` and ``tests/context_features/test_forecast_pipeline.py``.

@@ -16,10 +16,11 @@ MODEL = {'name': 'E6-L4-static', 'layers': 4, 'hidden': 32, 'ctx_width': 16}
 INSTALL = 'python -m context_features.pipeline install --context <context> --source <bundle.pt>'
 CONTEXTS = {
     'none': dict(method='none', binding=False, arm='G', status='fallback'),
-    'b1': dict(method='none', binding=True, arm='G-B1', status='default'),
+    'b1': dict(method='none', binding=True, arm='G-B1', status='alternative'),
     'b1+unixcoder': dict(method='enc_unix_kv', binding=True, arm='CSK-B1', status='experimental'),
-    # Registry-aware B1 (context_features.binding_registry; docs/validation/forecasting-recovery).
-    'b1r': dict(method='none', binding='registry', arm='G-B1r', status='experimental'),
+    # Registry-aware B1 (context_features.binding_registry): default since the forecasting recovery
+    # (docs/validation/forecasting-recovery). An advisory forecasting signal, never a blocking control.
+    'b1r': dict(method='none', binding='registry', arm='G-B1r', status='default'),
 }
 
 

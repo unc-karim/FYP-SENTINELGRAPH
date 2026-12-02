@@ -1,0 +1,401 @@
+{
+ "schema": "sg-forecast-bundle/1.0",
+ "context": "b1r",
+ "arm": "F",
+ "method": "none",
+ "binding": "registry",
+ "trained_on": "recovery:F",
+ "epochs": 25,
+ "seeds": [
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16
+ ],
+ "static_columns": [
+  "event__global_count",
+  "event__resource_evidence_event_count",
+  "event__resource_no_event_evidence",
+  "event__resource_registry_age_steps",
+  "event__resource_type_file",
+  "event__resource_type_database",
+  "event__resource_type_account",
+  "event__resource_type_workspace",
+  "event__resource_type_service",
+  "event__global_channel_model",
+  "event__resource_channel_model",
+  "event__global_channel_tool",
+  "event__resource_channel_tool",
+  "event__global_channel_memory",
+  "event__resource_channel_memory",
+  "event__global_channel_message",
+  "event__resource_channel_message",
+  "event__global_channel_resource",
+  "event__resource_channel_resource",
+  "event__global_channel_policy",
+  "event__resource_channel_policy",
+  "event__global_channel_lifecycle",
+  "event__resource_channel_lifecycle",
+  "event__global_channel_other",
+  "event__resource_channel_other",
+  "event__global_status_requested",
+  "event__resource_status_requested",
+  "event__global_status_started",
+  "event__resource_status_started",
+  "event__global_status_succeeded",
+  "event__resource_status_succeeded",
+  "event__global_status_failed",
+  "event__resource_status_failed",
+  "event__global_status_denied",
+  "event__resource_status_denied",
+  "event__global_status_not_found",
+  "event__resource_status_not_found",
+  "event__global_status_unknown",
+  "event__resource_status_unknown",
+  "event__resource_authorization_allowed",
+  "event__resource_authorization_denied",
+  "event__resource_authorization_error",
+  "event__resource_authorization_unknown",
+  "graph__node_count",
+  "graph__observed_edge_count",
+  "graph__resource_node_missing",
+  "graph__resource_observed_incident_edges",
+  "graph__excluded_unobserved_edge_count",
+  "graph__has_producer_gaps",
+  "graph__node_Agent_count",
+  "graph__node_Activity_count",
+  "graph__node_Information_count",
+  "graph__node_Resource_count",
+  "graph__relation_ACTED_BY_count",
+  "graph__resource_relation_ACTED_BY_count",
+  "graph__relation_ACTED_BY_not_implemented",
+  "graph__relation_USED_count",
+  "graph__resource_relation_USED_count",
+  "graph__relation_USED_not_implemented",
+  "graph__relation_GENERATED_count",
+  "graph__resource_relation_GENERATED_count",
+  "graph__relation_GENERATED_not_implemented",
+  "graph__relation_READ_FROM_count",
+  "graph__resource_relation_READ_FROM_count",
+  "graph__relation_READ_FROM_not_implemented",
+  "graph__relation_WROTE_TO_count",
+  "graph__resource_relation_WROTE_TO_count",
+  "graph__relation_WROTE_TO_not_implemented",
+  "graph__relation_SENT_TO_count",
+  "graph__resource_relation_SENT_TO_count",
+  "graph__relation_SENT_TO_not_implemented",
+  "graph__relation_DELETED_count",
+  "graph__resource_relation_DELETED_count",
+  "graph__relation_DELETED_not_implemented",
+  "graph__relation_TARGETED_count",
+  "graph__resource_relation_TARGETED_count",
+  "graph__relation_TARGETED_not_implemented",
+  "graph__relation_HAS_VERSION_count",
+  "graph__resource_relation_HAS_VERSION_count",
+  "graph__relation_HAS_VERSION_not_implemented",
+  "graph__relation_PRECEDES_count",
+  "graph__resource_relation_PRECEDES_count",
+  "graph__relation_PRECEDES_not_implemented",
+  "graph__relation_CAN_REACH_count",
+  "graph__resource_relation_CAN_REACH_count",
+  "graph__relation_CAN_REACH_not_implemented",
+  "graphx__resource_event_share",
+  "graphx__resource_recent_event_count",
+  "graphx__resource_last_event_age_steps",
+  "graphx__prefix_actor_count",
+  "graphx__resource_actor_count",
+  "graphx__resource_pending_action_count",
+  "graphx__resource_role_object",
+  "graphx__resource_role_destination",
+  "graphx__resource_role_memory",
+  "graphx__resource_role_placeholder",
+  "graphx__resource_first_seen_as_destination",
+  "graphx__resource_flow_ancestor_count",
+  "graphx__resource_activity_input_count",
+  "graphx__resource_reachable_memory_version_count",
+  "graphx__flow_edge_missing_success_evidence_count",
+  "graphx__resource_candidate_lineage_ancestor_count",
+  "graphx__lineage_unrecorded",
+  "graphx__conversion_gap_count",
+  "lin__holder_agents",
+  "lin__holder_agents_beyond_reader",
+  "lin__potential_copies",
+  "lin__potential_memory_copies",
+  "lin__potential_shared_copies",
+  "lin__potential_file_copies",
+  "lin__copy_readers",
+  "lin__steps_since_first_copy",
+  "lin__steps_since_last_spread",
+  "lin__has_copy",
+  "lin__memory_versions_by_holders",
+  "lin__protected_reads",
+  "lin__denied_attempts",
+  "bind__pending_names_target",
+  "bind__pending_names_potential_copy",
+  "bind__pending_names_other_resource",
+  "bind__has_pending",
+  "bind__steps_since_pending",
+  "bind__pending_target_allowed_recipient",
+  "bind__pending_target_open"
+ ],
+ "ctx_dim": 1,
+ "model": {
+  "name": "E6-L4-static",
+  "layers": 4,
+  "hidden": 32,
+  "ctx_width": 16
+ },
+ "thresholds": {
+  "1": 0.2930460868295241,
+  "3": 0.1541862824289595,
+  "5": 0.5251814491377425
+ },
+ "encoder": null,
+ "training_code": {
+  "karim_commit": "6df435e741a97948dd808a640f09c368bbcf581c",
+  "karim_dirty": false,
+  "trainer": "fast-train/1",
+  "deterministic": true,
+  "device": "cuda"
+ },
+ "frozen_at": "2026-12-02T18:33:14",
+ "bundle_sha256": "69a4454513a7644299a5ec31a280b51de7c8e97245faa86f1b1297891d8478bb",
+ "members": [
+  {
+   "seed": 7,
+   "state_sha256": "8ab6d54aaa00bb8bc603f947de9af2dfedd9e948db0af51fbdad04d882a150f1",
+   "calibration": {
+    "1": [
+     1.128578543663025,
+     -2.547820568084717
+    ],
+    "3": [
+     1.137661337852478,
+     -2.3849072456359863
+    ],
+    "5": [
+     0.7597508430480957,
+     -3.284902811050415
+    ]
+   },
+   "thresholds": {
+    "1": 0.25654899028679257,
+    "3": 0.10454062933657786,
+    "5": 0.25567690246506547
+   }
+  },
+  {
+   "seed": 8,
+   "state_sha256": "7aa063a822299c40370c99dd70b399beeb0e9417319fd07e7ec874bc9eeb2552",
+   "calibration": {
+    "1": [
+     1.2575280666351318,
+     -3.0411040782928467
+    ],
+    "3": [
+     1.283511996269226,
+     -2.8672029972076416
+    ],
+    "5": [
+     1.2154686450958252,
+     -4.138195514678955
+    ]
+   },
+   "thresholds": {
+    "1": 0.3919254738983289,
+    "3": 0.10506159777189408,
+    "5": 0.6503630530065061
+   }
+  },
+  {
+   "seed": 9,
+   "state_sha256": "64b4fe0f12ee03d25c893f0f2749d37ce58d23289453c0a3c376f4878fcfb992",
+   "calibration": {
+    "1": [
+     1.5454115867614746,
+     -3.577333688735962
+    ],
+    "3": [
+     0.9634867310523987,
+     -3.358848810195923
+    ],
+    "5": [
+     1.0325238704681396,
+     -4.19479513168335
+    ]
+   },
+   "thresholds": {
+    "1": 0.3703971931856416,
+    "3": 0.1150892486371793,
+    "5": 0.4533445032889195
+   }
+  },
+  {
+   "seed": 10,
+   "state_sha256": "b41efcce7bb743795b6fbf5a99cf9c8b580707dd91357fe0393915b777987218",
+   "calibration": {
+    "1": [
+     1.124488115310669,
+     -3.1652157306671143
+    ],
+    "3": [
+     1.0933938026428223,
+     -2.6877150535583496
+    ],
+    "5": [
+     1.3733842372894287,
+     -4.158195495605469
+    ]
+   },
+   "thresholds": {
+    "1": 0.22297146181024458,
+    "3": 0.1339147754847217,
+    "5": 0.6027581866543407
+   }
+  },
+  {
+   "seed": 11,
+   "state_sha256": "dbefbdb898c051d6dce7caac88f7037e01f3770cfedf76fd94873b56a9b1480d",
+   "calibration": {
+    "1": [
+     1.2561335563659668,
+     -2.6395034790039062
+    ],
+    "3": [
+     1.0418118238449097,
+     -2.6624035835266113
+    ],
+    "5": [
+     1.4090749025344849,
+     -4.121383190155029
+    ]
+   },
+   "thresholds": {
+    "1": 0.38047512775664005,
+    "3": 0.10450654576612735,
+    "5": 0.09149779244115919
+   }
+  },
+  {
+   "seed": 12,
+   "state_sha256": "eba0f04619dec6f1768e28ed4a9f8632657b0743474072ac98c55ee1d77d06bb",
+   "calibration": {
+    "1": [
+     1.627901315689087,
+     -2.126424789428711
+    ],
+    "3": [
+     1.4952901601791382,
+     -2.6741857528686523
+    ],
+    "5": [
+     1.608492136001587,
+     -3.526747465133667
+    ]
+   },
+   "thresholds": {
+    "1": 0.22957764193162333,
+    "3": 0.19421953829315391,
+    "5": 0.7365262421013045
+   }
+  },
+  {
+   "seed": 13,
+   "state_sha256": "c6a205957249cce2c84294cd7a0d96a1dc8b6efa20371f19d4716287fc6ab5ec",
+   "calibration": {
+    "1": [
+     1.3018827438354492,
+     -2.7753984928131104
+    ],
+    "3": [
+     1.1392087936401367,
+     -2.7342989444732666
+    ],
+    "5": [
+     1.2905651330947876,
+     -4.076870441436768
+    ]
+   },
+   "thresholds": {
+    "1": 0.18980119531713105,
+    "3": 0.09728166267269453,
+    "5": 0.7321891796788405
+   }
+  },
+  {
+   "seed": 14,
+   "state_sha256": "86accc7a3729ce19c5b3413035eabb9be30dff231330fd0ffeab8b062be463ff",
+   "calibration": {
+    "1": [
+     1.623830795288086,
+     -1.9090449810028076
+    ],
+    "3": [
+     1.1264557838439941,
+     -2.5045554637908936
+    ],
+    "5": [
+     1.4136459827423096,
+     -2.584710121154785
+    ]
+   },
+   "thresholds": {
+    "1": 0.20853203118894278,
+    "3": 0.31311952320746894,
+    "5": 0.7591187865960927
+   }
+  },
+  {
+   "seed": 15,
+   "state_sha256": "14d787874c3d2858c0e014a79e0c57c8211e1c24ebb85b2f261104c2dc720a6b",
+   "calibration": {
+    "1": [
+     1.024320125579834,
+     -2.8166086673736572
+    ],
+    "3": [
+     1.1029058694839478,
+     -2.660883903503418
+    ],
+    "5": [
+     1.1476985216140747,
+     -3.6693851947784424
+    ]
+   },
+   "thresholds": {
+    "1": 0.3230909930511117,
+    "3": 0.23798022079562353,
+    "5": 0.6673077120350464
+   }
+  },
+  {
+   "seed": 16,
+   "state_sha256": "e26d28e9ae69c441b44cc2c63d4222fb66e864e4cb3bec23be280e4f2e6e54eb",
+   "calibration": {
+    "1": [
+     1.270982027053833,
+     -2.813218116760254
+    ],
+    "3": [
+     0.8884162306785583,
+     -2.645118236541748
+    ],
+    "5": [
+     1.1712145805358887,
+     -3.559021472930908
+    ]
+   },
+   "thresholds": {
+    "1": 0.35714075986878474,
+    "3": 0.1361490823241539,
+    "5": 0.3030321331101495
+   }
+  }
+ ]
+}
