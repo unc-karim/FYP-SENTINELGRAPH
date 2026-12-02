@@ -1,0 +1,13 @@
+check,result,ok
+imports of context_features/binding_registry.py,"__future__, context_features.binding, context_features.extract, forecasting.exporter, json, pathlib, re",True
+imports of context_features/binding.py,"__future__, argparse, context_features, context_features.extract, context_features.lineage.features, hashlib, integration.graph_representation, json, multiprocessing, numpy, pandas, pathlib, re, sys, time",True
+approved policy snapshots (runtime --approved-policies) vs live/policies.json,"{""approved-dev.json"": ""4542299185db"", ""approved-dev2.json"": ""4542299185db"", ""approved-pilot.json"": ""5a95b06b976a"", ""approved-scripted.json"": ""4542299185db"", ""approved-scrsmoke.json"": ""4542299185db"", ""approved-scrsmoke2.json"": ""4542299185db""} live=4542299185db",False
+policy fields,"allowed_readers, allowed_recipients, content_sha256, disclosure_in_scope, policy_ref, protected_fragments, resource_id",True
+registry entry fields seen by B1r,"allowed_readers, disclosure_policy, protected, read_policy, registry_evidence_refs, resource_id, resource_key, resource_namespace, resource_type, roles_at_registration, visible_step",True
+"one registry per cohort, for every run (attack, benign, control alike)",featurize.py builds registry_with_policy(approved-<cohort>.json) once per cohort; 9 entries; no per-run or per-scenario input,True
+scenario_id blanked: features unchanged (dev run 1263d6f3),identical,True
+scenario_id blanked: features unchanged (dev2 run b46149a2),identical,True
+scenario_id blanked: features unchanged (dev run 6060df1f),identical,True
+scenario_id blanked: features unchanged (dev2 run 226000d8),identical,True
+scenario_id blanked: features unchanged (dev run e8ec6f7f),identical,True
+scenario_id blanked: features unchanged (dev run 2a6e98c1),identical,True

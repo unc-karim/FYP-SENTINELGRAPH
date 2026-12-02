@@ -1,0 +1,25 @@
+{
+ "cohort": "dev2",
+ "runs": 12,
+ "systems": [
+  "F10",
+  "H10"
+ ],
+ "rows_all_matched": true,
+ "max_abs_dp": 9.329956818238117e-08,
+ "within_1e_6": true,
+ "alert_disagreements": 0,
+ "prefix_max_abs_dp": 5.850936535267692e-08,
+ "latency_ms_per_step": {
+  "F10": {
+   "mean": 71.22,
+   "50%": 60.05,
+   "max": 177.64
+  },
+  "H10": {
+   "mean": 65.13,
+   "50%": 61.99,
+   "max": 81.71
+  }
+ }
+}

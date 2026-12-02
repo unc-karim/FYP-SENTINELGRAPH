@@ -128,3 +128,35 @@ Commands, decisions, failures and results, in order. Data root `.runtime/sg/fr/`
   - `analysis.py` (dev / test: shortlist metrics, paired family bootstrap, censoring and common support, rule vs
     model, execution-level false alarms, monotonicity, independent label rebuild, B1r provenance audit) and
     `preregister.py` (freeze + hashes before the sealed capture) written; not yet run.
+- **Regression suite without `-x`** (results/tests/REGRESSION.md): branch 4 failed / 1,546 passed / 36 skipped before
+  the fix; `origin/main` 9d50d34 7 failed. Encoder tests (unixcoder, logbert, mpnet) fail on both trees: transformers
+  5.19 calls `list_repo_templates` (Hub listing) even with cached weights, and `tests/conftest.py` blocks real network
+  in non-integration tests; they pass with `HF_HUB_OFFLINE=1` on both trees (environmental, pre-existing, not touched).
+  One genuine regression (pipeline config invariant: the `b1r` context was not registered in
+  `configs/forecasting/default.json`) fixed in 72183a3 by registering it as experimental; default `b1` unchanged.
+- **Concern E finished** (`metric_selection.py`, 30 models, exit 0; log `$SG/fr/logs/metric-selection.log`). Selecting
+  the epoch by run-weighted AP (instead of the trainer's unweighted row AP) picks a different epoch in 21/30 seeds;
+  the trainer's histories reproduce the protocol models exactly (deterministic match 30/30). Ensemble live-val AP k=3:
+  Fw10 0.428 vs F10 0.415 (paired diff +0.013, 95 % CI -0.008..0.048), Hw10 0.407 vs H10 0.412 (-0.005), Hmw10 0.436
+  vs Hm10 0.399 (+0.037, CI -0.029..0.122); row AP falls slightly for all three. Applying protocol rule 3 to the
+  weighted variants: Hmw10 0.436 and Fw10 0.428 tie (< 0.01) -> recall at 5 % FPR Fw10 0.594 > Hmw10 0.548 -> the live
+  + B1r arm again. Decision: no correction is scientifically necessary (both criteria are valid, differences are within
+  the CIs and lead to the same arm), so the pre-registered protocol (unweighted selection, F10) is kept and the
+  weighted variants are reported as a sensitivity analysis only. Not scored on the sealed test as candidates.
+- **Development analysis** (`analysis.py dev`, results/dev_final/): 10-seed bundles frozen
+  (`$SG/fr/bundles/recovery-{F,H,Hm,Fw,Hw,Hmw}-10s.pt`); XGBoost fitted and scored in the isolated env. Selection
+  (rule 3): F10 0.415, H10 0.412, Hm10 0.399 -> F10 / H10 tie -> recall at 5 % FPR F10 0.591 > H10 0.558 -> **F10
+  selected** (live + B1r; also the simplest source). XGB 0.338 at k=3 (F10 - XGB +0.077, CI 0.009..0.161).
+  Monotonicity p1 <= p3 <= p5: 0 violations for every system. Independent label rebuild: 0 mismatches, every positive
+  1..k steps before its exact onset, none on interval / unknown onsets. B1r audit: scenario_id blanking leaves features
+  identical (6/6 runs). One audit row is flagged False: `approved-pilot.json` differs from the current
+  `live/policies.json`; the diff is only the `content_sha256` / `version_sha256` digests of four resources (environment
+  v2 changed resource texts after the pilot); readers, recipients, scope and fragments are identical and B1r does not
+  read content digests (grep of binding_registry.py / binding.py). Not a leak; the sealed capture uses the current
+  policies.json, which run_cohort.sh enforces.
+- **Parity on real live traces** (`parity.py`, dev2, 12 sampled live_val runs; results/parity/): F10, H10: all rows
+  matched, max |dp| 9.3e-8, 0 alert disagreements, prefix-only (upto_step) forecasts equal full-run forecasts (max 5.9e-8);
+  per-step latency median 60-62 ms. Baselines A, B, E: max |dp| 7.0e-8; 3 alert disagreements, all E: 2,720 of E's
+  offline k=5 scores (149 at k=1) lie within 1e-6 of its threshold (saturated plateau), so float noise at 1e-8 flips
+  them. F10, B, A have 0 rows within 1e-6 of a threshold. The sealed evaluation is offline and deterministic, so this
+  does not affect it; it is reported as a caveat of E's operating point.
