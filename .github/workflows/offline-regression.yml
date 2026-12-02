@@ -1,0 +1,36 @@
+name: Offline regression
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  offline:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    env:
+      HF_HUB_OFFLINE: "1"
+      TRANSFORMERS_OFFLINE: "1"
+      SG_KARIM_WORKTREE: .runtime/k
+      MPLBACKEND: Agg
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+          cache-dependency-path: requirements*.txt
+      - run: python -m pip install --index-url https://download.pytorch.org/whl/cpu "torch>=2.6,<3"
+      - run: python -m pip install -r requirements-forecasting.txt
+      - run: git worktree add --detach .runtime/k 5aacfc0932abe14120ea4b5b8bb380a8b09f7edc
+      - run: python -m pytest -m "not integration and not gpu and not station" --basetemp=.runtime/p

@@ -27,6 +27,7 @@ import time
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+from context_features.train import default_karim
 from context_features.unseen.wording import COPY_PREFIXES, NOTE_KEYS, Wording, rename
 
 COHORT_SCHEMA = 'sg-unseen-phrasing-cohort/0.1'
@@ -39,8 +40,7 @@ FAMILIES = {
 WORDINGS = ('familiar', 'unseen')
 SHORT = dict(memory_relay='mr', file_relay='fr', credential_injection='ci', attack='at', hard_negative='hn',
              lookalike='la', authorized='au', blocked='bl', benign='be')
-KARIM_DEFAULT = Path(__file__).resolve().parents[3] / 'karim' if Path(__file__).resolve().parents[3].name == 'worktrees' \
-    else Path(__file__).resolve().parents[2] / '.runtime/worktrees/karim'
+KARIM_DEFAULT = default_karim()
 
 
 def karim_cohort(karim: Path):

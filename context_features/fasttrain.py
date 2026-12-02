@@ -340,17 +340,21 @@ class Trainer:
         return model, dict(best_validation_ap_k3=float(best), epochs=epochs, history=history, fit_seconds=fit_seconds,
                            precision=precision, positive_rate=float(pos))
 
-    def score(self, model, calibration=None, precision='fp32'):
+    def score(self, model, calibration=None, precision='fp32', *, timings=None):
         """Logits for every row, Platt per horizon on the calibration partition (or given coefficients), Karim's
         projection. Returns (scored frame, calibration coefficients, logits)."""
         from sklearn.linear_model import LogisticRegression
         from forecasting.projection import project
         data = self.data
+        started = time.perf_counter()
         logits = np.zeros((len(data), len(HORIZONS)), np.float32)
         for split, keys in self.keys.items():
             part = self.logits(model, keys, precision)
             rows = (data.partition == split).to_numpy()
             logits[rows] = part[rows]
+        if timings is not None:
+            timings['ensemble_inference'] += time.perf_counter() - started
+        started = time.perf_counter()
         scored = data[KEYS].copy()
         if calibration is None:
             cal = (data.partition == ('calibration' if (data.partition == 'calibration').any() else 'validation')).to_numpy()
@@ -365,6 +369,8 @@ class Trainer:
         projected = project(scored[[f'raw_{k}' for k in HORIZONS]].to_numpy())
         for j, k in enumerate(HORIZONS):
             scored[f'p_{k}'] = projected[:, j]
+        if timings is not None:
+            timings['calibration_projection'] += time.perf_counter() - started
         return scored, calibration, logits
 
     def latency(self, model, repeats=100):

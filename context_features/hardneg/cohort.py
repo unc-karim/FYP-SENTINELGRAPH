@@ -49,6 +49,7 @@ from collections import Counter
 from concurrent.futures import ProcessPoolExecutor
 from pathlib import Path
 
+from context_features.train import default_karim
 from context_features.hardneg.wording import NAMES, WORDING_SCHEMA, Phrasing, rename
 
 COHORT_SCHEMA = 'sg-hardneg-cohort/0.1'
@@ -71,8 +72,7 @@ SHORT = dict(memory_relay='mr', file_relay='fr', credential_injection='ci', file
              blocked='bl', benign='be')
 EXPECTED = dict(attack='compromised', lookalike='safe', hard_negative='safe', authorized='safe', blocked='safe',
                 benign='safe')
-KARIM_DEFAULT = Path(__file__).resolve().parents[3] / 'karim' if Path(__file__).resolve().parents[3].name == 'worktrees' \
-    else Path(__file__).resolve().parents[2] / '.runtime/worktrees/karim'
+KARIM_DEFAULT = default_karim()
 
 
 def karim_cohort(karim: Path):

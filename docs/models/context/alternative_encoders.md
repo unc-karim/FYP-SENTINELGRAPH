@@ -83,7 +83,7 @@ encoder** CS − CM (UniXcoder), SK − M (MiniLM); **size vs domain** PSK − S
   validation AP at k = 3, averaged over the three training cohorts and seeds 7–9, is its structured arm; PSK advances
   only if it beats both SK and SH on the same average; the encoder arm combined with B1 is the advanced encoder arm
   with the highest hn-train validation AP at k = 3. Test, held-out and evaluation cohorts are never used to choose.
-- Cohorts: **native** (Hassan's LLM runtime runs: test and held-out family partitions), **scripted** (Karim's
+- Cohorts: **native** (Hassan's native offline fixture runs, with test and held-out family partitions), **scripted** (Karim's
   scripted runs: test partition), **unseen wording** (scripted-trained models frozen and scored on 624 runs with
   held-out paraphrases and names), **counterbalanced hard negatives** (hn-train-trained models frozen and scored on
   the sealed `hn-final`, 570 runs, once).
