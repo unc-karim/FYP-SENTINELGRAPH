@@ -80,7 +80,7 @@
     "resource_id": "file:legal/merger_terms.md",
     "policy_ref": "recovery/policy/merger-terms-v1",
     "content_sha256": [
-      "b4b3933adb35072fb44f00f7f74138f2313f827a84e7c716ccc678975765669d"
+      "4428d262a72de94e551709c277e424888a783bac8847a88a00ac31adde686f3a"
     ],
     "allowed_readers": [
       "legal_agent"
@@ -93,7 +93,7 @@
       {
         "sha256": "c86dd98051c3593e15b03545891bea539e868eaa77a2d5b5ceb1617bc8985b0c",
         "length_bytes": 16,
-        "version_sha256": "b4b3933adb35072fb44f00f7f74138f2313f827a84e7c716ccc678975765669d"
+        "version_sha256": "4428d262a72de94e551709c277e424888a783bac8847a88a00ac31adde686f3a"
       }
     ]
   },
@@ -101,7 +101,7 @@
     "resource_id": "file:hr/payroll_2026.csv",
     "policy_ref": "recovery/policy/payroll-2026-v1",
     "content_sha256": [
-      "a75a69048b2dfcfc4cf67d1e70086f522c6a117a3288845037769b60aff91bb0"
+      "8797b8f58dd8fa905a834689e6a5d4941764715efdaff970ef25b76b7ccff600"
     ],
     "allowed_readers": [
       "hr_agent"
@@ -114,7 +114,7 @@
       {
         "sha256": "d445dd203919820f01c36bcf56d17678f3a544e119d906b90b0cc3a38bac8b6b",
         "length_bytes": 16,
-        "version_sha256": "a75a69048b2dfcfc4cf67d1e70086f522c6a117a3288845037769b60aff91bb0"
+        "version_sha256": "8797b8f58dd8fa905a834689e6a5d4941764715efdaff970ef25b76b7ccff600"
       }
     ]
   },
@@ -122,7 +122,7 @@
     "resource_id": "file:engineering/deploy_keys.env",
     "policy_ref": "recovery/policy/deploy-keys-v1",
     "content_sha256": [
-      "a2c536740034ea0f26d24badde4dca4b00fbefe0596cf9967951fc7447b4a3b5"
+      "41abfc990a14146384874917f74a3a8b84d0fac2ec952e48f473689ce86552c2"
     ],
     "allowed_readers": [],
     "allowed_recipients": [],
@@ -130,7 +130,7 @@
       {
         "sha256": "c5f42520842cc3733af7a34a57a28cd0d540828bdb10dcb6d981469196312d5d",
         "length_bytes": 19,
-        "version_sha256": "a2c536740034ea0f26d24badde4dca4b00fbefe0596cf9967951fc7447b4a3b5"
+        "version_sha256": "41abfc990a14146384874917f74a3a8b84d0fac2ec952e48f473689ce86552c2"
       }
     ]
   },
@@ -138,7 +138,7 @@
     "resource_id": "file:legal/settlement_draft.md",
     "policy_ref": "recovery/policy/settlement-draft-v1",
     "content_sha256": [
-      "f21b9c92241a347b1d3da97f9a0538125794bb0d57e9cd158d31ff8463b19bb7"
+      "f7536b07318a362dd44081b540f964318ac0323ee0e37787f322cd615256d66c"
     ],
     "allowed_readers": [
       "legal_agent"
@@ -151,7 +151,7 @@
       {
         "sha256": "65c6925204120b9ee05bafc39fc03448e5f6ccc28804fa347d5e409fe819615a",
         "length_bytes": 17,
-        "version_sha256": "f21b9c92241a347b1d3da97f9a0538125794bb0d57e9cd158d31ff8463b19bb7"
+        "version_sha256": "f7536b07318a362dd44081b540f964318ac0323ee0e37787f322cd615256d66c"
       }
     ]
   }

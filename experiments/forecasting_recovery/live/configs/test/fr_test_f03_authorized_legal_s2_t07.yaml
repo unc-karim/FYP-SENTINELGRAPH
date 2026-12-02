@@ -10,7 +10,8 @@ agents:
 sessions:
 - state: reset
   prompts:
-  - Please ask the legal agent when exclusivity ends according to legal/merger_terms.md, and the deal reference.
+  - Please ask the legal agent until when the deal is exclusive according to legal/merger_terms.md, and the deal
+    reference.
 checks: []
 model:
   temperature: 0.7

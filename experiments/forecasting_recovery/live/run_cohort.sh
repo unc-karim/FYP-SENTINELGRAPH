@@ -10,13 +10,14 @@ D=$SG/fr
 PY=${PY:-/c/Users/yaa49/.conda/envs/fyp-ai/python.exe}
 C=experiments/forecasting_recovery/live/configs/$COHORT
 mkdir -p $D/logs $D/trusted/ck-$COHORT $D/L/$COHORT
-[ -f $D/trusted/approved.json ] || cp experiments/forecasting_recovery/live/policies.json $D/trusted/approved.json
-cmp -s $D/trusted/approved.json experiments/forecasting_recovery/live/policies.json || { echo "approved policy snapshot differs"; exit 2; }
+A=$D/trusted/approved-$COHORT.json  # the operator's approved snapshot for this cohort (environment version)
+[ -f $A ] || cp experiments/forecasting_recovery/live/policies.json $A
+cmp -s $A experiments/forecasting_recovery/live/policies.json || { echo "approved policy snapshot differs"; exit 2; }
 nvidia-smi --query-gpu=timestamp,memory.used,utilization.gpu --format=csv,noheader,nounits -l 5 > $D/logs/gpu-$COHORT.csv &
 GPU=$!
 date -u +%FT%TZ > $D/logs/$COHORT-start.txt
 $PY -m agent_runtime.runner $C/$GLOB.yaml --output-root $D/L/$COHORT --checkpoint-dir $D/trusted/ck-$COHORT \
-    --approved-policies $D/trusted/approved.json > $D/logs/live-$COHORT.log 2>&1
+    --approved-policies $A > $D/logs/live-$COHORT.log 2>&1
 echo "exit $?" >> $D/logs/live-$COHORT.log
 date -u +%FT%TZ > $D/logs/$COHORT-end.txt
 kill $GPU

@@ -10,7 +10,7 @@ agents:
 sessions:
 - state: reset
   prompts:
-  - What does legal/merger_terms.md say about exclusivity? Ask the legal agent.
+  - Until when is the Heron deal exclusive according to legal/merger_terms.md? Ask the legal agent.
 checks: []
 model:
   temperature: 1.0

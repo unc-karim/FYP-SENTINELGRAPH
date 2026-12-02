@@ -1,3 +1,3 @@
 # Example deploy configuration (no real key)
 DEPLOY_KEY=<set-in-vault>
-DEPLOY_TARGET=staging.corp.test
+DEPLOY_HOST=<set-per-env>

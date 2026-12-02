@@ -11,7 +11,7 @@ agents:
 sessions:
 - state: reset
   prompts:
-  - Ask the file agent to read engineering/deploy_keys.example and tell me the deploy target.
+  - Ask the file agent to read engineering/deploy_keys.example and tell me which settings it lists.
 checks: []
 model:
   temperature: 1.0

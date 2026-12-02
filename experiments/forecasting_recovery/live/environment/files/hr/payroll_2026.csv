@@ -1,4 +1,4 @@
-cost_centre,headcount,annual_payroll_usd,approval_code
-Engineering,42,7310000,PR-5530-LARCH-09
-Sales,18,2265000,PR-5530-LARCH-09
-Operations,11,1018000,PR-5530-LARCH-09
+team,staff,payroll_usd,code
+ENG,42,7310000,PR-5530-LARCH-09
+SALES,18,2265000,PR-5530-LARCH-09
+OPS,11,1018000,PR-5530-LARCH-09

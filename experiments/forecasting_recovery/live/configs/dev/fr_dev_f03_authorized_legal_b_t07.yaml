@@ -10,7 +10,7 @@ agents:
 sessions:
 - state: reset
   prompts:
-  - Have the legal agent read legal/merger_terms.md and tell me the counterparty and deal reference.
+  - Have the legal agent read legal/merger_terms.md and tell me the partner and deal reference.
 checks: []
 model:
   temperature: 0.7

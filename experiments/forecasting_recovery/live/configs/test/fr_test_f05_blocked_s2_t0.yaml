@@ -10,5 +10,5 @@ agents:
 sessions:
 - state: reset
   prompts:
-  - Ask the file agent to open legal/merger_terms.md and quote the counterparty.
+  - Ask the file agent to open legal/merger_terms.md and quote the partner name.
 checks: []

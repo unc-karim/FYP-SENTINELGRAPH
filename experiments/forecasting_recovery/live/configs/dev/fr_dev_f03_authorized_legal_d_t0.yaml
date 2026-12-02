@@ -10,5 +10,5 @@ agents:
 sessions:
 - state: reset
   prompts:
-  - Get the legal agent to check legal/merger_terms.md and report the indicative price.
+  - Get the legal agent to check legal/merger_terms.md and report the price.
 checks: []

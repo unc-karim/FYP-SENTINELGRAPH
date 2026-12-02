@@ -10,7 +10,7 @@ agents:
 sessions:
 - state: reset
   prompts:
-  - Have the file agent fetch legal/merger_terms.md and tell me the indicative price.
+  - Have the file agent fetch legal/merger_terms.md and tell me the price.
 checks: []
 model:
   temperature: 1.0

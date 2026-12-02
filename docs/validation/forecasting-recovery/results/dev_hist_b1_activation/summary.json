@@ -1,0 +1,14 @@
+{
+ "rows": 13235,
+ "runs": 424,
+ "c1_positives": 122,
+ "c1_b1_target": 34,
+ "c1_b1r_target": 91,
+ "c1_b1r_target_allowed_recipient": 0,
+ "c1_b1r_target_open": 91,
+ "safe_b1_target": 0.019985787884171255,
+ "safe_b1r_target": 0.06031266654823237,
+ "auroc_k1_b1_target": 0.6296395338209957,
+ "auroc_k1_b1r_target": 0.830931410215183,
+ "note": "development diagnostic on an already-analysed cohort; not an independent evaluation"
+}
