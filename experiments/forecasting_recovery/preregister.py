@@ -114,6 +114,13 @@ def main():
                    labels='verifier only (label.py, k = 1 / 3 / 5); interval and unknown onsets censored',
                    evaluation='run_eval.py test once into results/test (refuses a second run), then analysis.py test; '
                               'thresholds = the operating-point files above (live validation); no tuning'),
+               unsupported_coverage=['coordinator-targeted attacks (the runtime has no coordinator-compromise scenario)',
+                                     'resources outside the approved registry (every test resource is registered; '
+                                     'settlement_draft is registered but never targeted in development)'],
+               concern_e=('epoch selection by unweighted row AP (trainer default) kept; run-weighted selection is a '
+                          'sensitivity analysis that leads to the same arm (JOURNAL, results/dev_final/metric_selection.csv)'),
+               primary_metric='run-weighted AP at k = 3 of the selected system on the sealed test; k = 1 / 5, AUROC, '
+                              'precision / recall / FPR at the recorded operating points and anticipation are secondary',
                protocol_sha256=sha(DOC / 'PROTOCOL.md'))
     (DOC / 'PREREGISTRATION.json').write_text(json.dumps(pre, indent=1) + '\n', encoding='utf-8')
     print(json.dumps(dict(commit=head, selected=selected, systems=list(systems), composition=comp), indent=1))
