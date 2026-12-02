@@ -160,3 +160,31 @@ Commands, decisions, failures and results, in order. Data root `.runtime/sg/fr/`
   offline k=5 scores (149 at k=1) lie within 1e-6 of its threshold (saturated plateau), so float noise at 1e-8 flips
   them. F10, B, A have 0 rows within 1e-6 of a threshold. The sealed evaluation is offline and deterministic, so this
   does not affect it; it is reported as a caveat of E's operating point.
+- **Pre-registration** (`preregister.py --sg ../sg`; frozen code commit 00be0eb, file committed in 96ec691, sha256
+  `921b400f…25df`): selected F10; systems A, B, E, F0, F10, H10, Hm10, rule, XGB with bundle / operating-point hashes;
+  composition test 72 configs / 190 sessions, testx 36 configs / 304 sessions; unsupported coverage recorded
+  (coordinator-targeted attacks, unregistered resources); primary metric run-weighted AP k = 3 of F10.
+- **Sealed capture** (`run_cohort.sh test`, then `testx`; 17:31-~18:15 UTC): exit 0 both, 0 runtime errors.
+  Labelled: 180 + 288 replicates accepted (all), 0 rejected; test 63 compromises (53 exact), testx 96 (80 exact);
+  0 unintended compromises; verifier vs independent audit 0 contradictions. Featurized (8 workers), audited
+  (`results/test_audit`; its fixed "development data only" note string is a leftover of the development audit; the
+  sealed cohorts were read in this call).
+- **Sealed evaluation, once** (`run_eval.py test`, results/test; `analysis.py test`, results/test_analysis). AP k=1/3/5:
+  B 0.010 / 0.128 / 0.217; rule 0.074 / 0.118 / 0.595; F0 0.029 / 0.112 / 0.276; XGB 0.310 / 0.363 / 0.788; F10 0.360 /
+  0.373 / 0.784; H10 0.372 / 0.378 / 0.783; Hm10 0.275 / 0.386 / 0.772. Anticipated (k = 3, F1): B 0/133, rule 91,
+  F10 91, H10 100; at 5 % FPR F10 107. Memory relay 0/26 for every system. Labels rebuilt: 0 mismatches; monotonicity:
+  0 violations. No tuning or re-evaluation after scoring; H10's higher test anticipation is reported, not acted on.
+- **Parity on sealed traces** (12 runs each of test / testx; F10, B, A): all rows matched, max |dp| 1.3e-7, 0 alert
+  disagreements, prefix-only exact; median 61-71 ms per step for every bundle.
+- **Final regression**: default env 3 failed (encoder Hub listing, pre-existing) / 1,547 passed; `HF_HUB_OFFLINE=1`
+  1,552 passed, 0 failed. Karim-dependent tests: they resolve `<worktree>/.runtime/worktrees/karim` (not the env var);
+  a git-ignored junction to `.runtime/worktrees/karim` (5aacfc0, unchanged) was added; 88 passed, 3 skipped.
+- **Integration**: Hassan's review tool on genuine F10 / B ensembles over 30 sealed runs: aggregate = offline scores
+  (max |dp| 1.7e-7; `review_check.py`). Karim's dashboard (template + `run_view`, unchanged) on 18 sealed runs, one
+  page per model (`dashboard.py`; picks by a fixed rule, independent of scores). Operator CLI
+  `python -m context_features.pipeline run <run> --context b1r --policies <approved snapshot>` works.
+- **Packaging**: F10 copied to `.runtime/forecasting/models/sg-experimental-b1r.pt` (+ card, operating points); sha256
+  `69a44545…78bb` = the pre-registered bundle; frozen A `de5b0b37…` and B `79692c82…` unchanged. Default config unchanged.
+- **Historical evidence**: `sha256sum -c historical-evidence-pre.sha256` -> 183,293 files OK, 0 mismatches.
+- **Deliverables**: REPORT.md, PRESENTATION.md, figures (dev_final_* and test_*, PNG + SVG + CSV). Not pushed, merged
+  or promoted.
