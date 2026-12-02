@@ -1,0 +1,7 @@
+cohort,role,k,pos,neg,censored,excluded
+test,test,1,53,8965,1963,188
+test,test,3,119,5691,5171,188
+test,test,5,158,2604,8219,188
+testx,test,1,80,14329,3162,285
+testx,test,3,176,9095,8300,285
+testx,test,5,223,4134,13214,285

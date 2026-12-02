@@ -1,0 +1,7 @@
+source,phase,o_pending_names_target,o_pending_names_potential_copy,o_pending_names_other_resource,o_has_pending,o_steps_since_pending,r_pending_names_target,r_pending_names_potential_copy,r_pending_names_other_resource,r_has_pending,r_steps_since_pending,r_pending_target_allowed_recipient,r_pending_target_open,rows
+live,C-1,0.0752,0.0,0.1353,0.2105,0.203,0.6842,0.0,0.1353,0.6842,0.0752,0.0,0.6842,133
+live,at/after C,0.685,0.0042,0.1163,0.6977,0.6934,0.685,0.0042,0.1163,0.6977,0.6934,0.0,0.5159,473
+live,before C-1,0.0268,0.0,0.2493,0.2761,0.2761,0.2681,0.0,0.2493,0.4718,0.2306,0.0268,0.2681,373
+live,interval onset,0.7778,0.6667,0.0,0.7778,0.6667,1.0,0.6667,0.0,1.0,0.6667,0.1111,0.8889,234
+live,safe,0.0079,0.0,0.5248,0.5327,0.5162,0.0225,0.0,0.7282,0.7457,0.5203,0.0069,0.018,27094
+live,unknown,0.6643,0.1086,0.0,0.6643,0.6476,1.0,0.1086,0.0,1.0,0.6657,0.1769,0.8412,718

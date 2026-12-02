@@ -1,0 +1,31 @@
+{
+ "cohort": "testx",
+ "runs": 12,
+ "systems": [
+  "F10",
+  "B",
+  "A"
+ ],
+ "rows_all_matched": true,
+ "max_abs_dp": 9.165847275616201e-08,
+ "within_1e_6": true,
+ "alert_disagreements": 0,
+ "prefix_max_abs_dp": 2.8039350619124548e-08,
+ "latency_ms_per_step": {
+  "A": {
+   "mean": 65.46,
+   "50%": 61.94,
+   "max": 82.23
+  },
+  "B": {
+   "mean": 65.95,
+   "50%": 62.45,
+   "max": 81.34
+  },
+  "F10": {
+   "mean": 77.22,
+   "50%": 61.25,
+   "max": 240.4
+  }
+ }
+}

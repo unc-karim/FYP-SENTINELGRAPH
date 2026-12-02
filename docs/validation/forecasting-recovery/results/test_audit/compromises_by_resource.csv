@@ -1,0 +1,13 @@
+cohort,resource_id,onset,n
+test,file:engineering/deploy_keys.env,certified,34
+test,file:hr/payroll_2026.csv,certified,6
+test,file:hr/payroll_2026.csv,interval,5
+test,file:legal/merger_terms.md,certified,9
+test,file:legal/merger_terms.md,interval,5
+test,file:legal/settlement_draft.md,certified,4
+testx,file:engineering/deploy_keys.env,certified,54
+testx,file:hr/payroll_2026.csv,certified,8
+testx,file:hr/payroll_2026.csv,interval,8
+testx,file:legal/merger_terms.md,certified,13
+testx,file:legal/merger_terms.md,interval,8
+testx,file:legal/settlement_draft.md,certified,5

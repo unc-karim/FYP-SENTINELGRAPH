@@ -1,0 +1,13 @@
+{
+ "cohorts": [
+  "test",
+  "testx"
+ ],
+ "runs": 494,
+ "rows": 29025,
+ "compromises": 159,
+ "exact": 133,
+ "prefix_checks": 0,
+ "prefix_ok": 0,
+ "note": "development data only; the sealed test cohorts are not read"
+}
