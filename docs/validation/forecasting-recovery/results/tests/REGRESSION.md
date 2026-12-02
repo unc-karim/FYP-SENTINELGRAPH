@@ -7,7 +7,9 @@ Command (fyp-ai, from the worktree root; `--basetemp=t` keeps paths under Window
 |---|---|
 | branch `feature/forecasting-recovery` before the fix | 4 failed, 1,546 passed, 36 skipped (12 min 45 s) |
 | unchanged `origin/main` 9d50d34 (temporary worktree `.runtime/mainbase`, since removed) | 7 failed, 1,510 passed, 36 skipped |
-| branch at finalisation | recorded in the final section below |
+| branch at finalisation (1d07126), default environment | 3 failed (the encoder tests, item 1), 1,547 passed, 36 skipped (11 min 27 s) |
+| branch at finalisation (1d07126), `HF_HUB_OFFLINE=1` | **1,552 passed, 0 failed**, 34 skipped (11 min 13 s) |
+| Karim-dependent files with his worktree linked (see below) | **88 passed**, 3 skipped (cohorts not on this machine) |
 
 ## Failures
 
@@ -28,5 +30,14 @@ Command (fyp-ai, from the worktree root; `--basetemp=t` keeps paths under Window
    artefacts under `.runtime\mainbase\t\...` (the longer worktree name pushes the paths past MAX_PATH). They pass on
    the branch (`.runtime\fr`).
 
-Skipped (36): tests needing Karim's read-only worktree (`SG_KARIM_WORKTREE`), `cryptography` (evidence seal) and the
-gpu / integration markers; identical on origin/main.
+Skipped (36): 30 tests needing Karim's read-only worktree, `cryptography` (evidence seal, 1), symlink privilege (1),
+the native forecasting dataset (1) and others; identical on origin/main. The Karim-dependent tests resolve his worktree
+as `<worktree>/.runtime/worktrees/karim` (`context_features.train.default_karim`; the `SG_KARIM_WORKTREE` variable is
+not read by these files), which does not exist in the `.runtime/fr` layout. At finalisation a git-ignored directory
+junction `.runtime/fr/.runtime/worktrees/karim -> .runtime/worktrees/karim` (Karim `5aacfc0`, read-only, 0 changes
+before and after) was added and the six files were run: `test_binding`, `test_fasttrain`, `test_hardneg`,
+`test_lineage`, `test_rounding`, `test_unseen_phrasing` — 88 passed, 3 skipped (hard-negative / B2 sealed cohorts not
+present under this worktree). Logs: `$SG/fr/logs/pytest-final-{default,offline-karim,karim-files}.log`.
+
+Conclusion: no failing test remains that is attributable to this work; the only failures are the three
+environment-dependent encoder tests, which fail identically on the unchanged origin/main and pass offline.
