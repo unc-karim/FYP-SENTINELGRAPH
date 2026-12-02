@@ -1,0 +1,18 @@
+{
+ "note": "exploratory, historical live evaluation; not a validated result",
+ "k1": [
+  {
+   "binding": "none",
+   "rows": 9106,
+   "positives": 31.0,
+   "positive_rate": 0.003404348781023501
+  },
+  {
+   "binding": "unauthorized_recipient",
+   "rows": 702,
+   "positives": 91.0,
+   "positive_rate": 0.12962962962962962
+  }
+ ],
+ "positives_total": 122
+}

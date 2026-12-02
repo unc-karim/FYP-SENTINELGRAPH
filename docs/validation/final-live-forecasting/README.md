@@ -11,6 +11,7 @@ artifact packaging and the evidence backup. The report is [`REPORT.md`](REPORT.m
 | [`EVIDENCE_BACKUP.md`](EVIDENCE_BACKUP.md) | backup contents and hashes, restoration procedure (tested), publication plan |
 | [`HANDOFF_HASSAN.md`](HANDOFF_HASSAN.md) | clean-clone model loading and the shared contracts |
 | [`JOURNAL.md`](JOURNAL.md) | working journal: decisions, deviations, problems |
+| [`rootcause/ROOT_CAUSE.md`](rootcause/ROOT_CAUSE.md) | root-cause investigation (2 Dec) of the 0/122 early-warning result |
 | `model-manifest.json` | `sg-forecast-bundle-manifest/1.0` for both frozen bundles (no weights) |
 | `data/` | derived tables: sessions, resources, per-row labels (`rows.parquet`), per-row predictions of both models (`predictions.parquet`), exclusions, `SHA256SUMS` |
 | `results/` | metrics, breakdowns, sensitivity, member AP, early-warning cases and summary, false alarms, post-hoc diagnostics, overhead summaries |
