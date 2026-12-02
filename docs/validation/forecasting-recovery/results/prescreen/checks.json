@@ -1,0 +1,18 @@
+{
+ "labels": true,
+ "partitions": true,
+ "feature_columns": true,
+ "prefix": true,
+ "counterfactual_pairs": true,
+ "scaling": true,
+ "sealed": true,
+ "default_path": true,
+ "cohorts": [
+  "flv",
+  "pilot",
+  "dev",
+  "dev2",
+  "scripted"
+ ],
+ "note": "development data only"
+}

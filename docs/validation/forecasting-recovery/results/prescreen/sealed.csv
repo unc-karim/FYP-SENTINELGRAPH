@@ -1,0 +1,10 @@
+cohort,artefact,path,present
+test,capture,C:\Users\yaa49\Desktop\SentinelGraph\FYP-SENTINALGRAPH\.runtime\sg\fr\L\test,False
+test,labels,C:\Users\yaa49\Desktop\SentinelGraph\FYP-SENTINALGRAPH\.runtime\sg\fr\data\test,False
+test,scores,C:\Users\yaa49\Desktop\SentinelGraph\FYP-SENTINALGRAPH\.runtime\sg\fr\scores\test,False
+test,results,C:\Users\yaa49\Desktop\SentinelGraph\FYP-SENTINALGRAPH\.runtime\fr\docs\validation\forecasting-recovery\results\test,False
+testx,capture,C:\Users\yaa49\Desktop\SentinelGraph\FYP-SENTINALGRAPH\.runtime\sg\fr\L\testx,False
+testx,labels,C:\Users\yaa49\Desktop\SentinelGraph\FYP-SENTINALGRAPH\.runtime\sg\fr\data\testx,False
+testx,scores,C:\Users\yaa49\Desktop\SentinelGraph\FYP-SENTINALGRAPH\.runtime\sg\fr\scores\testx,False
+testx,results,C:\Users\yaa49\Desktop\SentinelGraph\FYP-SENTINALGRAPH\.runtime\fr\docs\validation\forecasting-recovery\results\testx,False
+test,results,C:\Users\yaa49\Desktop\SentinelGraph\FYP-SENTINALGRAPH\.runtime\fr\docs\validation\forecasting-recovery\results\test,False

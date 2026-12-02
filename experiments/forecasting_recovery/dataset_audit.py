@@ -37,13 +37,13 @@ def graph_equal(a, b) -> bool:
                                                       for r in a['edges'])
 
 
-def prefix_check(sg: Path, frame: pd.DataFrame, n=6, seed=20261202) -> list[dict]:
+def prefix_check(sg: Path, frame: pd.DataFrame, n=6, seed=20261202, cohorts=('pilot', 'dev', 'dev2')) -> list[dict]:
     from context_features.binding_registry import registry_with_policy
     from integration.graph_representation import build_run, open_source
     rng = np.random.default_rng(seed)
-    live = frame[frame.cohort.isin(['dev', 'dev2', 'pilot'])]
+    live = frame[frame.cohort.isin(list(cohorts))]
     sessions = {}
-    for c in ('pilot', 'dev', 'dev2'):
+    for c in cohorts:
         p = sg / 'fr/data' / c / 'sessions.json'
         if p.exists():
             sessions.update({s['run_id']: (c, s['run_dir']) for s in json.loads(p.read_text())})

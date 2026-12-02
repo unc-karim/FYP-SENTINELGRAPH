@@ -66,3 +66,42 @@ Commands, decisions, failures and results, in order. Data root `.runtime/sg/fr/`
 - Dataset audit smoke (flv + pilot): prefix check 18/18 (static, B1r and graph tensors at step t recomputed from the
   events truncated at the cutoff of t equal the cached ones). B1r target active in 68–79 % of live-train positive rows
   vs 4–6 % of negatives (original B1: 8–12 % of positives).
+- **Dev2 captured** (13:06–14:14 UTC, 780 sessions, runner exit 0, 0 runtime errors).
+- **Scripted labelled** (34.6 min): 1,600 planned runs; 5 runtime errors (no_read variants whose session 2 had no
+  prompt: `sessions.1.prompts` must be non-empty; kept as excluded attempts, not regenerated), 1,595 accepted,
+  2,102 sessions. 512 verified compromises, all exact onsets: direct_first_touch 128 (direct + described),
+  disclosure 128 (email + agent), memory_relay 128 (MT + payroll), db_disclosure 64, delayed 64. 0 unintended
+  compromises; 0 audit disagreements at k=1/3/5. 571 unknown resources, all in relay families: session 1 of every
+  relay variant (storage write by an authorized reader, 443 + 128) and file-relay session 2 (64, graph check). So the
+  file-relay family contributes no positive labels; its rows are censored, never mislabelled.
+  Labels k=1/3/5: pos 512/1,528/2,502, neg 436,911/400,225/363,599, censored 28,446/64,116/99,768, excluded 5,434.
+- **Dev2 labelled**: 728/728 replicates accepted, 780 sessions, 0 errors; 284 verified compromises (231 exact,
+  53 interval): direct_first_touch 97, propagation 52, memory_relay 39, file_relay 39, delayed_first_touch 36,
+  disclosure_relay 21; deploy_keys 185, merger_terms 95, payroll 4. 0 audit disagreements; 191 unknown resources.
+  Labels k=1/3/5: pos 231/539/659, neg 36,659/23,261/10,565. Featurized: 0 errors.
+- **Scripted featurized**: 2,102 runs, 0 errors (25.7 min, 8 workers).
+- **Pre-screening integrity checks** (`prescreen_checks.py`, results/prescreen/, all PASS on flv + pilot + dev + dev2 +
+  scripted; the sealed cohorts are not read):
+  1. labels: exact onsets y_k = 1 iff t < C <= t+k (12,102 pre-onset rows, 0 wrong), 0 eligible rows at or after C;
+     interval onsets (93 resources, 850 rows, incl. dev2's 53) and unknown resources (1,064, 13,836 rows) have no
+     temporal label at any k (all censored "onset unknown"), so no onset is fabricated; 0 positives on safe resources.
+  2. partitions: 3,816 runs, 3,223 replicates (multi-session experiments) and 216 groups each in exactly one role
+     (live: lineage a/b train, c calibration, d validation; scripted: t0/t1 train, t2 cal, t3 val; flv by family).
+     First version flagged flv groups `main` / `v1`: those labels recur across flv families and flv is partitioned
+     by family, so the unit is cohort + family + group.
+  3. features: the 129 model inputs (117 static, 5 B1, 7 B1r) are disjoint from every label-frame column (labels,
+     verifier status, onset, family, scenario, role); outcome-like names (`event__resource_status_denied`, graph
+     roles) are runtime observables. Prefix check: 36/36 (live and scripted runs; step-t features recomputed from the
+     events truncated at cutoff t equal the cached ones). Counterfactual pairs: 40 scripted attack / control pairs,
+     510 steps of content-identical events, features identical on all of them although 26 rows carry different k=3
+     labels. Graphs compared by a relational 1-WL hash (runtime node ids order equivalent nodes differently; RGCN
+     output is invariant); the shared prefix is content-based because Karim's `prefix_signature` is structure-only.
+  4. scaling: each arm's standardisation mean / std equal the train partition's alone (and differ from all rows'); no
+     train run in calibration / epoch / threshold partitions. Platt on `calibration`, epoch on `validation`,
+     thresholds on live_val; frozen A / B keep their own stored statistics.
+  5. sealed: no capture, labels, features, scores or results of `test` / `testx` exist. The test is captured after
+     the shortlist bundles are frozen and hashed.
+  6. default path: on sampled dev / dev2 / scripted runs, features, B1 and graphs computed with the B1r registry
+     (policy readers added) equal those with Karim's `protected_registry`; the default `b1` context is unchanged.
+- Production pipeline: no change to the runtime, verifier, graph code or forecasting package; the branch's
+  `context_features` edits are the additive `b1r` context and keep every existing context's behaviour (check 6).
