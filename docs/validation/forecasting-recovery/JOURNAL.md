@@ -188,3 +188,21 @@ Commands, decisions, failures and results, in order. Data root `.runtime/sg/fr/`
 - **Historical evidence**: `sha256sum -c historical-evidence-pre.sha256` -> 183,293 files OK, 0 mismatches.
 - **Deliverables**: REPORT.md, PRESENTATION.md, figures (dev_final_* and test_*, PNG + SVG + CSV). Not pushed, merged
   or promoted.
+
+## 2 Dec 2026: integration into main (authorised)
+
+- **Merge**: `origin/main` c7a61b0 (Hassan's artifact install and loader, CI workflow) merged into the branch (4441601),
+  no rebase. The `pipeline.py` conflict was resolved onto Hassan's structure. `artifacts.CONTEXTS` gained `b1r`, and
+  the strict loader accepts the registry binding. No teammate file was deleted, and `forecasting/` is unchanged.
+- **Promotion**: the default profile is `b1r` (F10); `b1` is an alternative and graph-only is the fallback. The three
+  frozen pairs are committed byte-exact in `models/forecasting/` (`SHA256SUMS`, `.gitattributes -text`), so a clean
+  checkout runs them. F10 sha256 `69a44545…8478bb`: unchanged, not retrained, not re-thresholded.
+- **Advisory only**: the agent runtime does not import the forecasting pipeline. FYP II gaps are in `FYP-II.md`.
+- **E2E smoke** (merged default CLI, 8 sealed runs, test and testx): context b1r, 666 rows; max |dp| against the sealed
+  `F10` scores 6.2e-8; alerts identical. Also checked: `--context b1`, `--fallback`, `install` into an artifact root,
+  Karim's `forecasting.offline_evaluation` on b1r JSON with Hassan's verifier labels, and `offline_benchmark --context b1r`.
+- **Evidence**: no file of the recovery results, figures or pre-registration changed since 869231a (only `FYP-II.md`
+  added). The protocol sha256 equals the pre-registered value. Historical evidence: 183,293 files OK.
+- **Regression** (offline CI selection, `HF_HUB_OFFLINE=1`): a clean short-path checkout of the branch had 1,595 passed,
+  0 failed and 6 skipped (environmental). The nested worktree had 4 failures in `test_qwen_memory_acceptance.py`,
+  caused by the Windows 260-character path limit; they pass in the clean checkout.
