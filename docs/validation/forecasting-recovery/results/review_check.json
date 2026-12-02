@@ -1,0 +1,42 @@
+{
+ "F10": {
+  "bundle": "C:\\Users\\yaa49\\Desktop\\SentinelGraph\\FYP-SENTINALGRAPH\\.runtime\\sg\\fr\\bundles\\recovery-F-10s.pt",
+  "runs": 30,
+  "members": [
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16
+  ],
+  "rows": 1800,
+  "rows_matched_offline": 1800,
+  "max_abs_dp_review_vs_offline": 1.748753996194674e-07,
+  "within_1e_6": true
+ },
+ "B": {
+  "bundle": "C:\\Users\\yaa49\\Desktop\\SentinelGraph\\FYP-SENTINALGRAPH\\.runtime\\fr\\.runtime\\forecasting\\models\\sg-default-b1.pt",
+  "runs": 30,
+  "members": [
+   7,
+   8,
+   9,
+   10,
+   11,
+   12,
+   13,
+   14,
+   15,
+   16
+  ],
+  "rows": 1800,
+  "rows_matched_offline": 1800,
+  "max_abs_dp_review_vs_offline": 5.566369837284313e-08,
+  "within_1e_6": true
+ }
+}
