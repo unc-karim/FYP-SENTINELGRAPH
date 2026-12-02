@@ -235,23 +235,40 @@ def train(sg: Path, arms, seeds, device='cuda'):
                   flush=True)
 
 
-def freeze(sg: Path, arms, seeds):
+def freeze(sg: Path, arms, seeds, data=None):
+    """Bundle of an arm's members (``context_features.pipeline.freeze``) plus its operating points: the bundle's F1
+    threshold (members' mean, the deployed rule) and the 1 / 5 / 10 % FPR thresholds of the *ensemble* on the live
+    validation partition."""
     from context_features.pipeline import freeze as pfreeze
+    data = data or assemble(sg, ('flv',) + LIVE_NEW + SCRIPTED)
+    val = (data['frame'].role == 'live_val').to_numpy()
     cards = {}
     for arm in arms:
         context = CONTEXT[ARMS[arm]['binding']]
         out = sg / 'fr/bundles' / f'recovery-{arm}-{len(seeds)}s.pt'
         cards[arm] = pfreeze(context, sg / 'fr/models', out, seeds=tuple(seeds), arm=arm)
-        s0 = json.loads((sg / 'fr/models' / arm / f'seed{seeds[0]}/summary.json').read_text())
-        ops = {k: {name: float(np.mean([json.loads((sg / 'fr/models' / arm / f'seed{s}/summary.json').read_text())
-                                         ['operating_points'][str(k)][name] for s in seeds]))
-                   for name in ('f1', 'fpr1', 'fpr5', 'fpr10')} for k in HORIZONS}
-        side = out.with_name(out.stem + '.operating_points.json')
-        side.write_text(json.dumps(dict(arm=arm, seeds=list(seeds), operating_points=ops,
-                                        bundle_sha256=cards[arm]['bundle_sha256'], train_roles=s0['train_roles']),
-                                   indent=1), encoding='utf-8')
+        write_operating_points(out, data, val, dict(arm=arm, seeds=list(seeds), bundle_sha256=cards[arm]['bundle_sha256']))
         print(arm, out, cards[arm]['bundle_sha256'][:16])
     return cards
+
+
+def write_operating_points(bundle_path: Path, data: dict, val_mask, meta: dict, side: Path | None = None) -> dict:
+    from context_features.pipeline import load_bundle
+    bundle = load_bundle(bundle_path)
+    scores = score_bundle(bundle_path, data, val_mask)
+    rows = data['frame'][val_mask]
+    ops = {}
+    for k in HORIZONS:
+        h = rows[rows.eligible & rows[f'y_{k}'].notna()].copy()
+        h['w'] = 1.0 / h.groupby('run_id').run_id.transform('size')
+        h = h[KEYS + [f'y_{k}', 'w']].merge(scores[KEYS + [f'p_{k}']], on=KEYS)
+        y, p, w = h[f'y_{k}'].astype(int).to_numpy(), h[f'p_{k}'].to_numpy(), h.w.to_numpy()
+        ops[k] = dict(f1=float(bundle['thresholds'][k]),
+                      **{f'fpr{int(q * 100)}': weighted_threshold_at_fpr(p, y, w, q) for q in (0.01, 0.05, 0.10)})
+    side = side or Path(bundle_path).with_name(Path(bundle_path).stem + '.operating_points.json')
+    side.write_text(json.dumps(dict(meta, operating_points=ops, source='live validation partition'), indent=1),
+                    encoding='utf-8')
+    return ops
 
 
 def score_bundle(bundle_path: Path, data: dict, mask=None) -> pd.DataFrame:
