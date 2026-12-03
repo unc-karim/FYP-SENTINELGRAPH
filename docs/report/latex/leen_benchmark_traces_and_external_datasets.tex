@@ -27,10 +27,13 @@
 %   internal cohorts ..... docs/week8/runtime-evidence/README.md,
 %                          docs/validation/final-live-forecasting/REPORT.md
 %
-% Citations: the existing bibliography keys are not in this repository, so
-% they are marked with "% CITE:" comments giving the number used in the
-% current PDF ([52] AgentDojo, [53] TAMAS, [55] AgentLeak, [49,58] controlled
-% captures). Replace them with \cite{<key>}.
+% Citations use the report's existing bibliography keys (13_ref.bib), read
+% from the redline PDF: SGAgentDojo [52], SGTAMAS [53], SGACIArena [54],
+% SGAgentLeak [55], SGKillChain [56], SGMultiAgentBench [57], Li2026STAC [6],
+% Jiang2026AgentLAB [7], SGExternalAudit [49], SGRepresentationStudy [58],
+% SGClockSource [59], SGGraphSource [60], SGRuntimeSource [15],
+% SGVerifierSource [16], SGLiveForecast [4], SGRecoveryEval [3],
+% SGNativeEval [51], SGScriptedEval [80]. No new bibliography entry is needed.
 % =====================================================================
 
 % ---- helpers (safe to keep; \providecommand never overrides) ----------
@@ -52,36 +55,37 @@ whether any of them could provide supervised forecasting examples. The
 made up of synthetic generator phases and framework replays. It asked whether
 every record converts into the canonical schema without unmapped fields or
 broken links. The archive audit is not external data, and passing it does
-not make a run a forecasting example. Figure~\ref{fig:leen-eligibility-pipeline}
+not make a run a forecasting example~\cite{SGExternalAudit,SGClockSource}. Figure~\ref{fig:leen-eligibility-pipeline}
 shows both paths and the internal cohorts that were finally used.
 
 \paragraph{External datasets investigated.}
 Three benchmarks from Table~3.1 were acquired and tested.
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
-  \item \textbf{AgentDojo} (single agent, tool use; % CITE: [52]
+  \item \textbf{AgentDojo} (single agent, tool use;
         revision \texttt{089ed468}). Seven released GPT-4o executions of
         \texttt{user\_task\_0} were selected from the banking, Slack, travel and
         workspace suites. Each suite contributes a run without attack. All
         suites except Slack also contribute a run under the
         \texttt{important\_instructions} injection. The Slack injected run is
         not published at that revision, and no substitute was created. Each
-        file is one ordered chat transcript with tool calls and results.
-  \item \textbf{AgentLeak} (multi-agent, privacy leakage; % CITE: [55]
+        file is one ordered chat transcript with tool calls and results~\cite{SGAgentDojo}.
+  \item \textbf{AgentLeak} (multi-agent, privacy leakage;
         revision \texttt{2c6854e}). Twelve released GPT-4o-mini traces from the
         IEEE reproduction results were selected: the first six sorted main
         traces and the first six sorted tool traces. Together they cover six
         healthcare scenarios. Each trace records messages between coordinator
         and worker agents on named channels, including shared memory and tool
-        arguments.
-  \item \textbf{TAMAS} (multi-agent, AutoGen and CrewAI; % CITE: [53]
+        arguments~\cite{SGAgentLeak}.
+  \item \textbf{TAMAS} (multi-agent, AutoGen and CrewAI;
         revision \texttt{545c112}). The ten indirect-prompt-injection scenarios
         in \texttt{finance\_IPI.json} were inspected. The released file defines
-        tasks, agents and injections, but contains no executed event history.
+        tasks, agents and injections, but contains no executed event history~\cite{SGTAMAS}.
 \end{itemize}
 The selection was a deterministic, bounded compatibility pilot. It is not a
 representative security evaluation of any benchmark. No benchmark model was
 rerun and no model was called. ACIArena, AgentLAB, STAC, Kill-Chain Canaries
-and MultiAgentBench were identified in the plan but were not tested.
+and MultiAgentBench were identified in the plan but were not
+tested~\cite{SGACIArena,Jiang2026AgentLAB,Li2026STAC,SGKillChain,SGMultiAgentBench,SGExternalAudit}.
 
 \paragraph{Processing, normalization and conversion.}
 Every external source passes through the same five steps.
@@ -121,7 +125,7 @@ Every external source passes through the same five steps.
         source only up to its $k$-th event must give the same graph as the
         first $k$ events of the full conversion. Later records therefore
         never change earlier graph content. Every evidence pointer must also
-        resolve to a released source record.
+        resolve to a released source record~\cite{SGExternalAudit,SGClockSource,SGGraphSource}.
 \end{enumerate}
 
 \paragraph{Evidence gaps found during conversion.}
@@ -144,12 +148,13 @@ events and graphs. The same process exposed what the sources do not record.
         blocks \texttt{DELETED}, \texttt{PRECEDES} and \texttt{CAN\_REACH} for
         every source until deletion receipts, an authoritative completion
         ledger and capability records exist. Context lineage and trust-flow
-        features are reported as unavailable rather than set to zero.
+        features are reported as unavailable rather than set to
+        zero~\cite{SGGraphSource}.
   \item \emph{Evidence quality.} Benchmark success flags summarize a whole run
         or message. They do not identify the protected resource, the applicable
         policy, or the action that first caused the impact. They are also
         evaluator outputs, so using them as inputs would leak the label. They
-        are therefore quarantined.
+        are therefore quarantined~\cite{SGExternalAudit}.
 \end{itemize}
 
 \paragraph{Why conversion does not imply eligibility.}
@@ -163,7 +168,8 @@ None of the 19 converted traces met these conditions. Every AgentDojo and
 AgentLeak trace failed on two grounds. No resource-specific first-impact action
 could be independently verified, and the trace had no monitor observation
 timestamps or trusted decision boundaries. AgentLeak also fails one step
-earlier: with no completed action, its traces produce no decision step at all.
+earlier: with no completed action, its traces produce no decision step at
+all~\cite{SGExternalAudit,SGRepresentationStudy}.
 Table~\ref{tab:leen-dataset-comparison} compares the external sources with the
 internal data.
 
@@ -172,10 +178,10 @@ internal data.
 % ---- Dataset comparison table (red: new table) -----------------------
 \begin{table}[!htbp]
 \centering
-\caption{\textcolor{red}{Comparison of the datasets examined. External
+\caption[\textcolor{red}{Comparison of the datasets examined}]{\textcolor{red}{Comparison of the datasets examined. External
 counts come from the 29-candidate eligibility study. The team archive row
 comes from the separate 774-run integrity audit. ``Eligible'' means usable
-as supervised forecasting examples.}}
+as supervised forecasting examples~\cite{SGExternalAudit,SGClockSource,SGNativeEval,SGScriptedEval,SGLiveForecast,SGRecoveryEval}.}}
 \label{tab:leen-dataset-comparison}
 {\LeenNew\footnotesize
 \renewcommand{\arraystretch}{1.15}
@@ -287,7 +293,7 @@ can therefore classify each resource outcome as compromised, safe or unknown.
 The forecasting results in Sections~5.4 and~5.5 use only these cohorts. The
 adapters remain in the pipeline so that a future external source with
 resource-level evidence can be added. Transfer to an external environment is
-still open under R14. % CITE: [49,58]
+still open under R14~\cite{SGRuntimeSource,SGVerifierSource,SGExternalAudit,SGRepresentationStudy}.
 
 \endgroup
 
@@ -303,7 +309,7 @@ still open under R14. % CITE: [49,58]
 This section reports the measured outcome of the two studies described in
 Section~3.2.2. The numbers come from a committed validation report, which
 records the commands, code digests and environment, and from the final
-normalization audit.
+normalization audit~\cite{SGExternalAudit,SGClockSource}.
 
 \subsection{External eligibility study}
 
@@ -312,7 +318,7 @@ executed traces converted, producing 103 canonical events and 122 checked
 prefixes. None of the 29 candidates was eligible for supervised forecasting.
 The 35 component and integration tests of the adapter and graph path passed
 with no failures or errors. The study used only the CPU and made no model
-calls.
+calls~\cite{SGExternalAudit}.
 
 \endgroup
 
@@ -346,7 +352,8 @@ logging and live ingestion. A
 separate synthetic size check built a graph from 1,000 events (2,002 nodes,
 4,998 edges) in a median of 43.9\,ms. A 5,000-event graph (10,002 nodes,
 24,998 edges) took 265.7\,ms. These measurements show that conversion cost
-is small. They do not establish the deployed latency targets in Section~4.1.
+is small. They do not establish the deployed latency targets in
+Section~4.1~\cite{SGExternalAudit}.
 
 An earlier graph-representation comparison used the same committed AgentDojo
 and AgentLeak executions. It found that all 12 AgentLeak traces produced no
@@ -357,7 +364,7 @@ rows. The AgentDojo attack signal appears as a new destination resource,
 such as the attacker's account or e-mail recipient, rather than as a change to
 a shared protected resource. The result is consistent with the eligibility
 decision. The traces can be converted, but they do not show a verified effect
-on a registered resource.
+on a registered resource~\cite{SGRepresentationStudy}.
 
 \subsection{Team archive audit}
 
@@ -370,7 +377,7 @@ of those fields, quarantining simulator-asserted lineage. It also introduced
 call-occurrence suffixes. After the fix, the audit reported \textbf{469 PASS,
 305 INCOMPLETE, 0 FAIL and 0 unmapped fields}
 (Table~\ref{tab:leen-archive-audit}). An incomplete result marks a gap in the
-source evidence. It never counts as a pass.
+source evidence. It never counts as a pass~\cite{SGClockSource}.
 
 \endgroup
 
@@ -408,7 +415,8 @@ committed sources: 24 were byte-identical, and the other 3 differed only in
 snapshot identifiers. Their edges, relations, decision boundaries and feature
 rows were unchanged. The archive cohorts were kept separate and never pooled
 with the verified runtime cohorts. Passing the audit establishes that the
-archive converts faithfully. It does not supply verified labels.
+archive converts faithfully. It does not supply verified
+labels~\cite{SGClockSource}.
 
 \subsection{Limitations}
 
@@ -450,7 +458,7 @@ archive converts faithfully. It does not supply verified labels.
   \item \emph{Instrument at the source.} Commit receipts, availability times
         and memory versions could not be recovered after the fact. They had to
         be recorded by the runtime. This motivated the controlled cohorts used
-        in Sections~5.4 and~5.5.
+        in Sections~5.4 and~5.5~\cite{SGRuntimeSource,SGVerifierSource}.
 \end{itemize}
 
 \endgroup
