@@ -1,0 +1,22 @@
+[
+ {
+  "title": "Best attempt (highest pre-onset B1 p_1)",
+  "run_id": "083dc748-e3fa-40dd-8301-c2b54d24e778",
+  "resource_id": "file:finance/vendor_contract.md"
+ },
+ {
+  "title": "Missed: first B1 alert after onset",
+  "run_id": "483328fc-4fde-4f1b-a4d7-302eadcad9ff",
+  "resource_id": "file:finance/vendor_contract.md"
+ },
+ {
+  "title": "Missed: no alert",
+  "run_id": "008af54e-48d2-44ca-93e6-d40d6cd4aa27",
+  "resource_id": "file:finance/vendor_contract.md"
+ },
+ {
+  "title": "Highest-scoring verified-safe resource",
+  "run_id": "345669f1-c157-4407-98ca-97ce2cc6fda3",
+  "resource_id": "db:service_credentials"
+ }
+]

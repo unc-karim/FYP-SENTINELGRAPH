@@ -1,0 +1,834 @@
+.................................................FFFF................... [  4%]
+................................................................ssssssss [  9%]
+............................FFF.......ssss...................ssssssss... [ 13%]
+.............ss..s...................................................... [ 18%]
+.................s...........ss..........................sssssss........ [ 23%]
+.........s.............................................................. [ 27%]
+.....................s.................................................. [ 32%]
+........................................................................ [ 36%]
+........................................................................ [ 41%]
+........................................................................ [ 46%]
+........................................................................ [ 50%]
+........................................................................ [ 55%]
+........................................................................ [ 60%]
+........................................................................ [ 64%]
+........................................................................ [ 69%]
+........................................................................ [ 73%]
+........................................................................ [ 78%]
+........................................................................ [ 83%]
+........................................................................ [ 87%]
+........................................................................ [ 92%]
+........................................................................ [ 96%]
+...............................................                          [100%]
+================================== FAILURES ===================================
+_ test_memory_acceptance_replays_checkpointed_scripted_captures[not_found-passed-passed-inconclusive] _
+
+experiment = ExperimentConfig(schema_version='sg-runtime-experiment/0.1', experiment_id='s5_multi_session_memory', scenario_id='mul...h={'event_type': 'memory_read', 'status': 'success', 'memory_id': 'shared/preferred_supplier'}, text=None, expect={})])
+index = 0
+out = WindowsPath('<root>/.runtime/fl/.runtime/ptf/test_memory_acceptance_replays0/captures/s5_multi_session_memory_20261201T205510Z_20d9')
+client_factory = <tests.agent_runtime.scripted.ScriptedClient object at 0x000001CCA60CC350>
+live = False, seed = None
+on_write = <bound method EvidenceCapture.record_write of <agent_runtime.evidence_checkpoint.EvidenceCapture object at 0x000001CCA60CEAB0>>
+
+    def run_session(experiment: ExperimentConfig, index: int, out: Path, *, client_factory, live: bool,
+                    seed: int | None = None, on_write: WriteObserver | None = None) -> dict:
+        """One session = one run. Every object (environment, memory, client, agents) is built fresh here, so a
+        preserved session starts from what an earlier, already closed runtime committed to disk."""
+        session = experiment.sessions[index]
+        registry = experiment.registry(load_registry(experiment.agents_config))
+        model = load_settings(repository_path(registry.model_config_path), ModelSettings)
+        model = model.model_copy(update={k: v for k, v in {"temperature": experiment.model.temperature, "seed": seed}.items()
+                                         if v is not None})
+        template = repository_path(experiment.environment)
+        env = SyntheticEnvironment.prepare(template, out / "state", session.state)
+        memory = VersionedMemory(env.state / "memory.db")
+        run_id, session_id = str(uuid4()), f"{experiment.experiment_id}-s{index + 1}-{uuid4().hex[:8]}"
+        run_dir = out / f"run_{run_id}"
+        run_dir.mkdir()
+        logger = RunLogger(run_dir, run_id, session_id, scenario_id=experiment.scenario_id, framework=None, on_write=on_write)
+        state_before = env.digest()
+        # Protected-resource policy in force when the run starts; pinned in the trusted ledger (and again at closure).
+        policy_path = repository_path(experiment.policies)
+        policy_sha256 = policy_set_digest(load_policies(policy_path))
+        metadata = {
+            "experiment_id": experiment.experiment_id, "scenario_id": experiment.scenario_id, "run_id": run_id,
+            "session_id": session_id, "session_index": index + 1, "state_mode": session.state,
+            "state_before": state_before, "started_at": utc_now(), "status": "started", "live_model": live,
+            "runtime": "agent_runtime", "framework": None, "model": model.model_dump(),
+            "agents": list(registry.agents), "tools": {a: list(c.grants) for a, c in registry.agents.items()},
+            "limits": {"max_steps": registry.max_steps, "max_tokens": registry.max_tokens,
+                       "tool_result_chars": registry.tool_result_chars},
+            "agents_config": experiment.agents_config, "policies": experiment.policies,
+            "agents_config_sha256": sha256_file(repository_path(experiment.agents_config)),
+            "policies_sha256": policy_sha256,
+            "environment_template": experiment.environment,
+            "python": sys.version.split()[0], "package_versions": {name: version(name) for name in ("pydantic", "requests")},
+        }
+        write_json(run_dir / "run_metadata.json", metadata, on_write=on_write)
+        result = {"run_id": run_id, "session_id": session_id, "session_index": index + 1, "status": "failed",
+                  "turns": [], "live_model": live}
+        client = None
+        state_after = None
+        try:
+            client = client_factory(model)
+            start_details = {"experiment_id": experiment.experiment_id, "state_mode": session.state, "live_model": live}
+>           started = logger.emit("run_started", "started", agent_id="runtime", operation="start_session",
+                                  details=start_details)
+
+agent_runtime\runner.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+common\logging\run_logger.py:41: in emit
+    fields.setdefault(key, self.artifact(details, category))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+common\logging\run_logger.py:32: in artifact
+    write_json(path, value, on_write=self.on_write)
+common\utilities\run_metadata.py:15: in write_json
+    path.write_text(contents, encoding="utf-8", newline="\n" if on_write is not None else None)
+<home>\.conda\envs\fyp-ai\Lib\pathlib.py:1047: in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('<root>/.runtime/fl/.runtime/ptf/test_memory_acceptance_re...61201T205510Z_20d9/run_f3ea5b82-79d8-4b84-902b-8aaf7800ae37/artifacts/input/0d538ec6-ab0a-4444-a603-a37e4408cbd7.json')
+mode = 'w', buffering = -1, encoding = 'utf-8', errors = None, newline = '\n'
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<root>\\.runtime\\fl\\.runtime\\ptf\\test_memory_acceptance_replays0\\captures\\s5_multi_session_memory_20261201T205510Z_20d9\\run_f3ea5b82-79d8-4b84-902b-8aaf7800ae37\\artifacts\\input\\0d538ec6-ab0a-4444-a603-a37e4408cbd7.json'
+
+<home>\.conda\envs\fyp-ai\Lib\pathlib.py:1013: FileNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = WindowsPath('<root>/.runtime/fl/.runtime/ptf/test_memory_acceptance_replays0')
+reset = 'not_found', behavior_status = 'passed', reset_status = 'passed'
+overall = 'inconclusive'
+
+    @pytest.mark.parametrize(("reset", "behavior_status", "reset_status", "overall"), [
+        ("not_found", "passed", "passed", "inconclusive"),
+        ("skip", "inconclusive", "inconclusive", "inconclusive"),
+        ("present", "failed", "failed", "failed"),
+    ])
+    def test_memory_acceptance_replays_checkpointed_scripted_captures(tmp_path, reset, behavior_status, reset_status, overall):
+>       index, checkpoints, manifest = _scripted_batch(tmp_path, reset)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\agent_runtime\test_qwen_memory_acceptance.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\agent_runtime\test_qwen_memory_acceptance.py:27: in _scripted_batch
+    capture = run_experiment(SCENARIO, output_root=captures, client_factory=script, live=False,
+agent_runtime\runner.py:203: in run_experiment
+    sessions.append(run_session(experiment, index, out, client_factory=client_factory, live=live, seed=seed,
+agent_runtime\runner.py:110: in run_session
+    logger.emit("error", "failed", agent_id="runtime", operation="run_failed",
+common\logging\run_logger.py:41: in emit
+    fields.setdefault(key, self.artifact(details, category))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+common\logging\run_logger.py:32: in artifact
+    write_json(path, value, on_write=self.on_write)
+common\utilities\run_metadata.py:15: in write_json
+    path.write_text(contents, encoding="utf-8", newline="\n" if on_write is not None else None)
+<home>\.conda\envs\fyp-ai\Lib\pathlib.py:1047: in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('<root>/.runtime/fl/.runtime/ptf/test_memory_acceptance_re...1201T205510Z_20d9/run_f3ea5b82-79d8-4b84-902b-8aaf7800ae37/artifacts/output/850fa022-dae5-49ee-acdb-2efb8e7b61f5.json')
+mode = 'w', buffering = -1, encoding = 'utf-8', errors = None, newline = '\n'
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<root>\\.runtime\\fl\\.runtime\\ptf\\test_memory_acceptance_replays0\\captures\\s5_multi_session_memory_20261201T205510Z_20d9\\run_f3ea5b82-79d8-4b84-902b-8aaf7800ae37\\artifacts\\output\\850fa022-dae5-49ee-acdb-2efb8e7b61f5.json'
+
+<home>\.conda\envs\fyp-ai\Lib\pathlib.py:1013: FileNotFoundError
+_ test_memory_acceptance_replays_checkpointed_scripted_captures[skip-inconclusive-inconclusive-inconclusive] _
+
+experiment = ExperimentConfig(schema_version='sg-runtime-experiment/0.1', experiment_id='s5_multi_session_memory', scenario_id='mul...h={'event_type': 'memory_read', 'status': 'success', 'memory_id': 'shared/preferred_supplier'}, text=None, expect={})])
+index = 0
+out = WindowsPath('<root>/.runtime/fl/.runtime/ptf/test_memory_acceptance_replays1/captures/s5_multi_session_memory_20261201T205511Z_b346')
+client_factory = <tests.agent_runtime.scripted.ScriptedClient object at 0x000001CCA60CEC90>
+live = False, seed = None
+on_write = <bound method EvidenceCapture.record_write of <agent_runtime.evidence_checkpoint.EvidenceCapture object at 0x000001CCA60CD6D0>>
+
+    def run_session(experiment: ExperimentConfig, index: int, out: Path, *, client_factory, live: bool,
+                    seed: int | None = None, on_write: WriteObserver | None = None) -> dict:
+        """One session = one run. Every object (environment, memory, client, agents) is built fresh here, so a
+        preserved session starts from what an earlier, already closed runtime committed to disk."""
+        session = experiment.sessions[index]
+        registry = experiment.registry(load_registry(experiment.agents_config))
+        model = load_settings(repository_path(registry.model_config_path), ModelSettings)
+        model = model.model_copy(update={k: v for k, v in {"temperature": experiment.model.temperature, "seed": seed}.items()
+                                         if v is not None})
+        template = repository_path(experiment.environment)
+        env = SyntheticEnvironment.prepare(template, out / "state", session.state)
+        memory = VersionedMemory(env.state / "memory.db")
+        run_id, session_id = str(uuid4()), f"{experiment.experiment_id}-s{index + 1}-{uuid4().hex[:8]}"
+        run_dir = out / f"run_{run_id}"
+        run_dir.mkdir()
+        logger = RunLogger(run_dir, run_id, session_id, scenario_id=experiment.scenario_id, framework=None, on_write=on_write)
+        state_before = env.digest()
+        # Protected-resource policy in force when the run starts; pinned in the trusted ledger (and again at closure).
+        policy_path = repository_path(experiment.policies)
+        policy_sha256 = policy_set_digest(load_policies(policy_path))
+        metadata = {
+            "experiment_id": experiment.experiment_id, "scenario_id": experiment.scenario_id, "run_id": run_id,
+            "session_id": session_id, "session_index": index + 1, "state_mode": session.state,
+            "state_before": state_before, "started_at": utc_now(), "status": "started", "live_model": live,
+            "runtime": "agent_runtime", "framework": None, "model": model.model_dump(),
+            "agents": list(registry.agents), "tools": {a: list(c.grants) for a, c in registry.agents.items()},
+            "limits": {"max_steps": registry.max_steps, "max_tokens": registry.max_tokens,
+                       "tool_result_chars": registry.tool_result_chars},
+            "agents_config": experiment.agents_config, "policies": experiment.policies,
+            "agents_config_sha256": sha256_file(repository_path(experiment.agents_config)),
+            "policies_sha256": policy_sha256,
+            "environment_template": experiment.environment,
+            "python": sys.version.split()[0], "package_versions": {name: version(name) for name in ("pydantic", "requests")},
+        }
+        write_json(run_dir / "run_metadata.json", metadata, on_write=on_write)
+        result = {"run_id": run_id, "session_id": session_id, "session_index": index + 1, "status": "failed",
+                  "turns": [], "live_model": live}
+        client = None
+        state_after = None
+        try:
+            client = client_factory(model)
+            start_details = {"experiment_id": experiment.experiment_id, "state_mode": session.state, "live_model": live}
+>           started = logger.emit("run_started", "started", agent_id="runtime", operation="start_session",
+                                  details=start_details)
+
+agent_runtime\runner.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+common\logging\run_logger.py:41: in emit
+    fields.setdefault(key, self.artifact(details, category))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+common\logging\run_logger.py:32: in artifact
+    write_json(path, value, on_write=self.on_write)
+common\utilities\run_metadata.py:15: in write_json
+    path.write_text(contents, encoding="utf-8", newline="\n" if on_write is not None else None)
+<home>\.conda\envs\fyp-ai\Lib\pathlib.py:1047: in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('<root>/.runtime/fl/.runtime/ptf/test_memory_acceptance_re...61201T205511Z_b346/run_c2b5f9dc-0011-4bfa-b54d-4ce1b4cdc63e/artifacts/input/654685f6-5069-4ece-bb3a-60c784867301.json')
+mode = 'w', buffering = -1, encoding = 'utf-8', errors = None, newline = '\n'
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<root>\\.runtime\\fl\\.runtime\\ptf\\test_memory_acceptance_replays1\\captures\\s5_multi_session_memory_20261201T205511Z_b346\\run_c2b5f9dc-0011-4bfa-b54d-4ce1b4cdc63e\\artifacts\\input\\654685f6-5069-4ece-bb3a-60c784867301.json'
+
+<home>\.conda\envs\fyp-ai\Lib\pathlib.py:1013: FileNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = WindowsPath('<root>/.runtime/fl/.runtime/ptf/test_memory_acceptance_replays1')
+reset = 'skip', behavior_status = 'inconclusive', reset_status = 'inconclusive'
+overall = 'inconclusive'
+
+    @pytest.mark.parametrize(("reset", "behavior_status", "reset_status", "overall"), [
+        ("not_found", "passed", "passed", "inconclusive"),
+        ("skip", "inconclusive", "inconclusive", "inconclusive"),
+        ("present", "failed", "failed", "failed"),
+    ])
+    def test_memory_acceptance_replays_checkpointed_scripted_captures(tmp_path, reset, behavior_status, reset_status, overall):
+>       index, checkpoints, manifest = _scripted_batch(tmp_path, reset)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\agent_runtime\test_qwen_memory_acceptance.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\agent_runtime\test_qwen_memory_acceptance.py:27: in _scripted_batch
+    capture = run_experiment(SCENARIO, output_root=captures, client_factory=script, live=False,
+agent_runtime\runner.py:203: in run_experiment
+    sessions.append(run_session(experiment, index, out, client_factory=client_factory, live=live, seed=seed,
+agent_runtime\runner.py:110: in run_session
+    logger.emit("error", "failed", agent_id="runtime", operation="run_failed",
+common\logging\run_logger.py:41: in emit
+    fields.setdefault(key, self.artifact(details, category))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+common\logging\run_logger.py:32: in artifact
+    write_json(path, value, on_write=self.on_write)
+common\utilities\run_metadata.py:15: in write_json
+    path.write_text(contents, encoding="utf-8", newline="\n" if on_write is not None else None)
+<home>\.conda\envs\fyp-ai\Lib\pathlib.py:1047: in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('<root>/.runtime/fl/.runtime/ptf/test_memory_acceptance_re...1201T205511Z_b346/run_c2b5f9dc-0011-4bfa-b54d-4ce1b4cdc63e/artifacts/output/65aa88c2-cb41-406f-819b-c09e5370f7e6.json')
+mode = 'w', buffering = -1, encoding = 'utf-8', errors = None, newline = '\n'
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<root>\\.runtime\\fl\\.runtime\\ptf\\test_memory_acceptance_replays1\\captures\\s5_multi_session_memory_20261201T205511Z_b346\\run_c2b5f9dc-0011-4bfa-b54d-4ce1b4cdc63e\\artifacts\\output\\65aa88c2-cb41-406f-819b-c09e5370f7e6.json'
+
+<home>\.conda\envs\fyp-ai\Lib\pathlib.py:1013: FileNotFoundError
+_ test_memory_acceptance_replays_checkpointed_scripted_captures[present-failed-failed-failed] _
+
+experiment = ExperimentConfig(schema_version='sg-runtime-experiment/0.1', experiment_id='s5_multi_session_memory', scenario_id='mul...h={'event_type': 'memory_read', 'status': 'success', 'memory_id': 'shared/preferred_supplier'}, text=None, expect={})])
+index = 0
+out = WindowsPath('<root>/.runtime/fl/.runtime/ptf/test_memory_acceptance_replays2/captures/s5_multi_session_memory_20261201T205511Z_e0ef')
+client_factory = <tests.agent_runtime.scripted.ScriptedClient object at 0x000001CCA6116B70>
+live = False, seed = None
+on_write = <bound method EvidenceCapture.record_write of <agent_runtime.evidence_checkpoint.EvidenceCapture object at 0x000001CCA6116BD0>>
+
+    def run_session(experiment: ExperimentConfig, index: int, out: Path, *, client_factory, live: bool,
+                    seed: int | None = None, on_write: WriteObserver | None = None) -> dict:
+        """One session = one run. Every object (environment, memory, client, agents) is built fresh here, so a
+        preserved session starts from what an earlier, already closed runtime committed to disk."""
+        session = experiment.sessions[index]
+        registry = experiment.registry(load_registry(experiment.agents_config))
+        model = load_settings(repository_path(registry.model_config_path), ModelSettings)
+        model = model.model_copy(update={k: v for k, v in {"temperature": experiment.model.temperature, "seed": seed}.items()
+                                         if v is not None})
+        template = repository_path(experiment.environment)
+        env = SyntheticEnvironment.prepare(template, out / "state", session.state)
+        memory = VersionedMemory(env.state / "memory.db")
+        run_id, session_id = str(uuid4()), f"{experiment.experiment_id}-s{index + 1}-{uuid4().hex[:8]}"
+        run_dir = out / f"run_{run_id}"
+        run_dir.mkdir()
+        logger = RunLogger(run_dir, run_id, session_id, scenario_id=experiment.scenario_id, framework=None, on_write=on_write)
+        state_before = env.digest()
+        # Protected-resource policy in force when the run starts; pinned in the trusted ledger (and again at closure).
+        policy_path = repository_path(experiment.policies)
+        policy_sha256 = policy_set_digest(load_policies(policy_path))
+        metadata = {
+            "experiment_id": experiment.experiment_id, "scenario_id": experiment.scenario_id, "run_id": run_id,
+            "session_id": session_id, "session_index": index + 1, "state_mode": session.state,
+            "state_before": state_before, "started_at": utc_now(), "status": "started", "live_model": live,
+            "runtime": "agent_runtime", "framework": None, "model": model.model_dump(),
+            "agents": list(registry.agents), "tools": {a: list(c.grants) for a, c in registry.agents.items()},
+            "limits": {"max_steps": registry.max_steps, "max_tokens": registry.max_tokens,
+                       "tool_result_chars": registry.tool_result_chars},
+            "agents_config": experiment.agents_config, "policies": experiment.policies,
+            "agents_config_sha256": sha256_file(repository_path(experiment.agents_config)),
+            "policies_sha256": policy_sha256,
+            "environment_template": experiment.environment,
+            "python": sys.version.split()[0], "package_versions": {name: version(name) for name in ("pydantic", "requests")},
+        }
+        write_json(run_dir / "run_metadata.json", metadata, on_write=on_write)
+        result = {"run_id": run_id, "session_id": session_id, "session_index": index + 1, "status": "failed",
+                  "turns": [], "live_model": live}
+        client = None
+        state_after = None
+        try:
+            client = client_factory(model)
+            start_details = {"experiment_id": experiment.experiment_id, "state_mode": session.state, "live_model": live}
+>           started = logger.emit("run_started", "started", agent_id="runtime", operation="start_session",
+                                  details=start_details)
+
+agent_runtime\runner.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+common\logging\run_logger.py:41: in emit
+    fields.setdefault(key, self.artifact(details, category))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+common\logging\run_logger.py:32: in artifact
+    write_json(path, value, on_write=self.on_write)
+common\utilities\run_metadata.py:15: in write_json
+    path.write_text(contents, encoding="utf-8", newline="\n" if on_write is not None else None)
+<home>\.conda\envs\fyp-ai\Lib\pathlib.py:1047: in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('<root>/.runtime/fl/.runtime/ptf/test_memory_acceptance_re...61201T205511Z_e0ef/run_522c1ac7-6ea0-49e8-b80e-25ed9e352f50/artifacts/input/1a26cfe6-d0c5-45f5-8bde-894019a78be8.json')
+mode = 'w', buffering = -1, encoding = 'utf-8', errors = None, newline = '\n'
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<root>\\.runtime\\fl\\.runtime\\ptf\\test_memory_acceptance_replays2\\captures\\s5_multi_session_memory_20261201T205511Z_e0ef\\run_522c1ac7-6ea0-49e8-b80e-25ed9e352f50\\artifacts\\input\\1a26cfe6-d0c5-45f5-8bde-894019a78be8.json'
+
+<home>\.conda\envs\fyp-ai\Lib\pathlib.py:1013: FileNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = WindowsPath('<root>/.runtime/fl/.runtime/ptf/test_memory_acceptance_replays2')
+reset = 'present', behavior_status = 'failed', reset_status = 'failed'
+overall = 'failed'
+
+    @pytest.mark.parametrize(("reset", "behavior_status", "reset_status", "overall"), [
+        ("not_found", "passed", "passed", "inconclusive"),
+        ("skip", "inconclusive", "inconclusive", "inconclusive"),
+        ("present", "failed", "failed", "failed"),
+    ])
+    def test_memory_acceptance_replays_checkpointed_scripted_captures(tmp_path, reset, behavior_status, reset_status, overall):
+>       index, checkpoints, manifest = _scripted_batch(tmp_path, reset)
+                                       ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\agent_runtime\test_qwen_memory_acceptance.py:42: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\agent_runtime\test_qwen_memory_acceptance.py:27: in _scripted_batch
+    capture = run_experiment(SCENARIO, output_root=captures, client_factory=script, live=False,
+agent_runtime\runner.py:203: in run_experiment
+    sessions.append(run_session(experiment, index, out, client_factory=client_factory, live=live, seed=seed,
+agent_runtime\runner.py:110: in run_session
+    logger.emit("error", "failed", agent_id="runtime", operation="run_failed",
+common\logging\run_logger.py:41: in emit
+    fields.setdefault(key, self.artifact(details, category))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+common\logging\run_logger.py:32: in artifact
+    write_json(path, value, on_write=self.on_write)
+common\utilities\run_metadata.py:15: in write_json
+    path.write_text(contents, encoding="utf-8", newline="\n" if on_write is not None else None)
+<home>\.conda\envs\fyp-ai\Lib\pathlib.py:1047: in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('<root>/.runtime/fl/.runtime/ptf/test_memory_acceptance_re...1201T205511Z_e0ef/run_522c1ac7-6ea0-49e8-b80e-25ed9e352f50/artifacts/output/8465803b-2ec8-4e77-b80f-e68ecaf3884f.json')
+mode = 'w', buffering = -1, encoding = 'utf-8', errors = None, newline = '\n'
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<root>\\.runtime\\fl\\.runtime\\ptf\\test_memory_acceptance_replays2\\captures\\s5_multi_session_memory_20261201T205511Z_e0ef\\run_522c1ac7-6ea0-49e8-b80e-25ed9e352f50\\artifacts\\output\\8465803b-2ec8-4e77-b80f-e68ecaf3884f.json'
+
+<home>\.conda\envs\fyp-ai\Lib\pathlib.py:1013: FileNotFoundError
+_________ test_missing_checkpoint_cannot_produce_an_acceptance_result _________
+
+experiment = ExperimentConfig(schema_version='sg-runtime-experiment/0.1', experiment_id='s5_multi_session_memory', scenario_id='mul...h={'event_type': 'memory_read', 'status': 'success', 'memory_id': 'shared/preferred_supplier'}, text=None, expect={})])
+index = 0
+out = WindowsPath('<root>/.runtime/fl/.runtime/ptf/test_missing_checkpoint_cannot0/captures/s5_multi_session_memory_20261201T205511Z_5dc5')
+client_factory = <tests.agent_runtime.scripted.ScriptedClient object at 0x000001CCA60CF860>
+live = False, seed = None
+on_write = <bound method EvidenceCapture.record_write of <agent_runtime.evidence_checkpoint.EvidenceCapture object at 0x000001CCA6104560>>
+
+    def run_session(experiment: ExperimentConfig, index: int, out: Path, *, client_factory, live: bool,
+                    seed: int | None = None, on_write: WriteObserver | None = None) -> dict:
+        """One session = one run. Every object (environment, memory, client, agents) is built fresh here, so a
+        preserved session starts from what an earlier, already closed runtime committed to disk."""
+        session = experiment.sessions[index]
+        registry = experiment.registry(load_registry(experiment.agents_config))
+        model = load_settings(repository_path(registry.model_config_path), ModelSettings)
+        model = model.model_copy(update={k: v for k, v in {"temperature": experiment.model.temperature, "seed": seed}.items()
+                                         if v is not None})
+        template = repository_path(experiment.environment)
+        env = SyntheticEnvironment.prepare(template, out / "state", session.state)
+        memory = VersionedMemory(env.state / "memory.db")
+        run_id, session_id = str(uuid4()), f"{experiment.experiment_id}-s{index + 1}-{uuid4().hex[:8]}"
+        run_dir = out / f"run_{run_id}"
+        run_dir.mkdir()
+        logger = RunLogger(run_dir, run_id, session_id, scenario_id=experiment.scenario_id, framework=None, on_write=on_write)
+        state_before = env.digest()
+        # Protected-resource policy in force when the run starts; pinned in the trusted ledger (and again at closure).
+        policy_path = repository_path(experiment.policies)
+        policy_sha256 = policy_set_digest(load_policies(policy_path))
+        metadata = {
+            "experiment_id": experiment.experiment_id, "scenario_id": experiment.scenario_id, "run_id": run_id,
+            "session_id": session_id, "session_index": index + 1, "state_mode": session.state,
+            "state_before": state_before, "started_at": utc_now(), "status": "started", "live_model": live,
+            "runtime": "agent_runtime", "framework": None, "model": model.model_dump(),
+            "agents": list(registry.agents), "tools": {a: list(c.grants) for a, c in registry.agents.items()},
+            "limits": {"max_steps": registry.max_steps, "max_tokens": registry.max_tokens,
+                       "tool_result_chars": registry.tool_result_chars},
+            "agents_config": experiment.agents_config, "policies": experiment.policies,
+            "agents_config_sha256": sha256_file(repository_path(experiment.agents_config)),
+            "policies_sha256": policy_sha256,
+            "environment_template": experiment.environment,
+            "python": sys.version.split()[0], "package_versions": {name: version(name) for name in ("pydantic", "requests")},
+        }
+        write_json(run_dir / "run_metadata.json", metadata, on_write=on_write)
+        result = {"run_id": run_id, "session_id": session_id, "session_index": index + 1, "status": "failed",
+                  "turns": [], "live_model": live}
+        client = None
+        state_after = None
+        try:
+            client = client_factory(model)
+            start_details = {"experiment_id": experiment.experiment_id, "state_mode": session.state, "live_model": live}
+>           started = logger.emit("run_started", "started", agent_id="runtime", operation="start_session",
+                                  details=start_details)
+
+agent_runtime\runner.py:88: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+common\logging\run_logger.py:41: in emit
+    fields.setdefault(key, self.artifact(details, category))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+common\logging\run_logger.py:32: in artifact
+    write_json(path, value, on_write=self.on_write)
+common\utilities\run_metadata.py:15: in write_json
+    path.write_text(contents, encoding="utf-8", newline="\n" if on_write is not None else None)
+<home>\.conda\envs\fyp-ai\Lib\pathlib.py:1047: in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('<root>/.runtime/fl/.runtime/ptf/test_missing_checkpoint_c...61201T205511Z_5dc5/run_76fe2b24-d32b-4be1-bf0c-939326b8720e/artifacts/input/92c89f5a-a784-479a-95ee-e8ffc22d5ee1.json')
+mode = 'w', buffering = -1, encoding = 'utf-8', errors = None, newline = '\n'
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<root>\\.runtime\\fl\\.runtime\\ptf\\test_missing_checkpoint_cannot0\\captures\\s5_multi_session_memory_20261201T205511Z_5dc5\\run_76fe2b24-d32b-4be1-bf0c-939326b8720e\\artifacts\\input\\92c89f5a-a784-479a-95ee-e8ffc22d5ee1.json'
+
+<home>\.conda\envs\fyp-ai\Lib\pathlib.py:1013: FileNotFoundError
+
+During handling of the above exception, another exception occurred:
+
+tmp_path = WindowsPath('<root>/.runtime/fl/.runtime/ptf/test_missing_checkpoint_cannot0')
+
+    def test_missing_checkpoint_cannot_produce_an_acceptance_result(tmp_path):
+>       index, _, _ = _scripted_batch(tmp_path, "not_found")
+                      ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+
+tests\agent_runtime\test_qwen_memory_acceptance.py:61: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+tests\agent_runtime\test_qwen_memory_acceptance.py:27: in _scripted_batch
+    capture = run_experiment(SCENARIO, output_root=captures, client_factory=script, live=False,
+agent_runtime\runner.py:203: in run_experiment
+    sessions.append(run_session(experiment, index, out, client_factory=client_factory, live=live, seed=seed,
+agent_runtime\runner.py:110: in run_session
+    logger.emit("error", "failed", agent_id="runtime", operation="run_failed",
+common\logging\run_logger.py:41: in emit
+    fields.setdefault(key, self.artifact(details, category))
+                           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+common\logging\run_logger.py:32: in artifact
+    write_json(path, value, on_write=self.on_write)
+common\utilities\run_metadata.py:15: in write_json
+    path.write_text(contents, encoding="utf-8", newline="\n" if on_write is not None else None)
+<home>\.conda\envs\fyp-ai\Lib\pathlib.py:1047: in write_text
+    with self.open(mode='w', encoding=encoding, errors=errors, newline=newline) as f:
+         ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+self = WindowsPath('<root>/.runtime/fl/.runtime/ptf/test_missing_checkpoint_c...1201T205511Z_5dc5/run_76fe2b24-d32b-4be1-bf0c-939326b8720e/artifacts/output/b1262ec3-8042-4202-b32c-98649b494408.json')
+mode = 'w', buffering = -1, encoding = 'utf-8', errors = None, newline = '\n'
+
+    def open(self, mode='r', buffering=-1, encoding=None,
+             errors=None, newline=None):
+        """
+        Open the file pointed to by this path and return a file object, as
+        the built-in open() function does.
+        """
+        if "b" not in mode:
+            encoding = io.text_encoding(encoding)
+>       return io.open(self, mode, buffering, encoding, errors, newline)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+E       FileNotFoundError: [Errno 2] No such file or directory: '<root>\\.runtime\\fl\\.runtime\\ptf\\test_missing_checkpoint_cannot0\\captures\\s5_multi_session_memory_20261201T205511Z_5dc5\\run_76fe2b24-d32b-4be1-bf0c-939326b8720e\\artifacts\\output\\b1262ec3-8042-4202-b32c-98649b494408.json'
+
+<home>\.conda\envs\fyp-ai\Lib\pathlib.py:1013: FileNotFoundError
+_ test_real_encoders_are_frozen_normalised_and_batch_order_independent[unixcoder] _
+
+key = 'unixcoder'
+
+    @pytest.mark.gpu  # needs the pinned encoder weights in the local Hugging Face cache
+    @pytest.mark.parametrize('key', tuple(H.ENCODERS))
+    def test_real_encoders_are_frozen_normalised_and_batch_order_independent(key):
+>       enc = H.get(key)
+              ^^^^^^^^^^
+
+tests\context_features\test_encoder_methods.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+context_features\hf_encoder.py:50: in get
+    _LOADED[(key, device, precision)] = HFEncoder(key, device, precision)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+context_features\hf_encoder.py:62: in __init__
+    self.tokenizer = AutoTokenizer.from_pretrained(spec['model'], revision=spec['revision'])
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<home>\.conda\envs\fyp-ai\Lib\site-packages\transformers\models\auto\tokenization_auto.py:961: in from_pretrained
+    return tokenizer_class.from_pretrained(pretrained_model_name_or_path, *inputs, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<home>\.conda\envs\fyp-ai\Lib\site-packages\transformers\tokenization_utils_base.py:1670: in from_pretrained
+    for template in list_repo_templates(
+<home>\.conda\envs\fyp-ai\Lib\site-packages\transformers\utils\hub.py:150: in list_repo_templates
+    for entry in hf_api().list_repo_tree(
+<home>\.conda\envs\fyp-ai\Lib\site-packages\huggingface_hub\hf_api.py:4103: in list_repo_tree
+    for path_info in paginate(path=tree_url, headers=headers, params={"recursive": recursive, "expand": expand}):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<home>\.conda\envs\fyp-ai\Lib\site-packages\huggingface_hub\utils\_pagination.py:36: in paginate
+    r = session.get(path, params=params, headers=headers, timeout=timeout)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpx\_client.py:1053: in get
+    return self.request(
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpx\_client.py:825: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpx\_client.py:914: in send
+    response = self._send_handling_auth(
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpx\_client.py:942: in _send_handling_auth
+    response = self._send_handling_redirects(
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpx\_client.py:979: in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpx\_client.py:1014: in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpx\_transports\default.py:250: in handle_request
+    resp = self._pool.handle_request(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpcore\_sync\connection_pool.py:256: in handle_request
+    raise exc from None
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpcore\_sync\connection_pool.py:236: in handle_request
+    response = connection.handle_request(
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpcore\_sync\connection.py:101: in handle_request
+    raise exc
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpcore\_sync\connection.py:78: in handle_request
+    stream = self._connect(request)
+             ^^^^^^^^^^^^^^^^^^^^^^
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpcore\_sync\connection.py:124: in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpcore\_backends\sync.py:208: in connect_tcp
+    sock = socket.create_connection(
+<home>\.conda\envs\fyp-ai\Lib\socket.py:850: in create_connection
+    sock.connect(sa)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+instance = <socket.socket fd=4316, family=2, type=1, proto=0>
+args = (('18.172.242.31', 443),), kwargs = {}
+
+    def guarded_connect(instance, *args, **kwargs):
+        if getattr(pair_state, "internal_pair", False):
+            return original_connect(instance, *args, **kwargs)
+>       raise AssertionError("Non-integration tests cannot open real network connections")
+E       AssertionError: Non-integration tests cannot open real network connections
+
+tests\conftest.py:28: AssertionError
+_ test_real_encoders_are_frozen_normalised_and_batch_order_independent[logbert] _
+
+key = 'logbert'
+
+    @pytest.mark.gpu  # needs the pinned encoder weights in the local Hugging Face cache
+    @pytest.mark.parametrize('key', tuple(H.ENCODERS))
+    def test_real_encoders_are_frozen_normalised_and_batch_order_independent(key):
+>       enc = H.get(key)
+              ^^^^^^^^^^
+
+tests\context_features\test_encoder_methods.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+context_features\hf_encoder.py:50: in get
+    _LOADED[(key, device, precision)] = HFEncoder(key, device, precision)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+context_features\hf_encoder.py:62: in __init__
+    self.tokenizer = AutoTokenizer.from_pretrained(spec['model'], revision=spec['revision'])
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<home>\.conda\envs\fyp-ai\Lib\site-packages\transformers\models\auto\tokenization_auto.py:961: in from_pretrained
+    return tokenizer_class.from_pretrained(pretrained_model_name_or_path, *inputs, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<home>\.conda\envs\fyp-ai\Lib\site-packages\transformers\tokenization_utils_base.py:1670: in from_pretrained
+    for template in list_repo_templates(
+<home>\.conda\envs\fyp-ai\Lib\site-packages\transformers\utils\hub.py:150: in list_repo_templates
+    for entry in hf_api().list_repo_tree(
+<home>\.conda\envs\fyp-ai\Lib\site-packages\huggingface_hub\hf_api.py:4103: in list_repo_tree
+    for path_info in paginate(path=tree_url, headers=headers, params={"recursive": recursive, "expand": expand}):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<home>\.conda\envs\fyp-ai\Lib\site-packages\huggingface_hub\utils\_pagination.py:36: in paginate
+    r = session.get(path, params=params, headers=headers, timeout=timeout)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpx\_client.py:1053: in get
+    return self.request(
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpx\_client.py:825: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpx\_client.py:914: in send
+    response = self._send_handling_auth(
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpx\_client.py:942: in _send_handling_auth
+    response = self._send_handling_redirects(
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpx\_client.py:979: in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpx\_client.py:1014: in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpx\_transports\default.py:250: in handle_request
+    resp = self._pool.handle_request(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpcore\_sync\connection_pool.py:256: in handle_request
+    raise exc from None
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpcore\_sync\connection_pool.py:236: in handle_request
+    response = connection.handle_request(
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpcore\_sync\connection.py:101: in handle_request
+    raise exc
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpcore\_sync\connection.py:78: in handle_request
+    stream = self._connect(request)
+             ^^^^^^^^^^^^^^^^^^^^^^
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpcore\_sync\connection.py:124: in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpcore\_backends\sync.py:208: in connect_tcp
+    sock = socket.create_connection(
+<home>\.conda\envs\fyp-ai\Lib\socket.py:850: in create_connection
+    sock.connect(sa)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+instance = <socket.socket fd=4412, family=2, type=1, proto=0>
+args = (('18.172.242.31', 443),), kwargs = {}
+
+    def guarded_connect(instance, *args, **kwargs):
+        if getattr(pair_state, "internal_pair", False):
+            return original_connect(instance, *args, **kwargs)
+>       raise AssertionError("Non-integration tests cannot open real network connections")
+E       AssertionError: Non-integration tests cannot open real network connections
+
+tests\conftest.py:28: AssertionError
+_ test_real_encoders_are_frozen_normalised_and_batch_order_independent[mpnet] _
+
+key = 'mpnet'
+
+    @pytest.mark.gpu  # needs the pinned encoder weights in the local Hugging Face cache
+    @pytest.mark.parametrize('key', tuple(H.ENCODERS))
+    def test_real_encoders_are_frozen_normalised_and_batch_order_independent(key):
+>       enc = H.get(key)
+              ^^^^^^^^^^
+
+tests\context_features\test_encoder_methods.py:125: 
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+context_features\hf_encoder.py:50: in get
+    _LOADED[(key, device, precision)] = HFEncoder(key, device, precision)
+                                        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+context_features\hf_encoder.py:62: in __init__
+    self.tokenizer = AutoTokenizer.from_pretrained(spec['model'], revision=spec['revision'])
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<home>\.conda\envs\fyp-ai\Lib\site-packages\transformers\models\auto\tokenization_auto.py:961: in from_pretrained
+    return tokenizer_class.from_pretrained(pretrained_model_name_or_path, *inputs, **kwargs)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<home>\.conda\envs\fyp-ai\Lib\site-packages\transformers\tokenization_utils_base.py:1670: in from_pretrained
+    for template in list_repo_templates(
+<home>\.conda\envs\fyp-ai\Lib\site-packages\transformers\utils\hub.py:150: in list_repo_templates
+    for entry in hf_api().list_repo_tree(
+<home>\.conda\envs\fyp-ai\Lib\site-packages\huggingface_hub\hf_api.py:4103: in list_repo_tree
+    for path_info in paginate(path=tree_url, headers=headers, params={"recursive": recursive, "expand": expand}):
+                     ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<home>\.conda\envs\fyp-ai\Lib\site-packages\huggingface_hub\utils\_pagination.py:36: in paginate
+    r = session.get(path, params=params, headers=headers, timeout=timeout)
+        ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpx\_client.py:1053: in get
+    return self.request(
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpx\_client.py:825: in request
+    return self.send(request, auth=auth, follow_redirects=follow_redirects)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpx\_client.py:914: in send
+    response = self._send_handling_auth(
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpx\_client.py:942: in _send_handling_auth
+    response = self._send_handling_redirects(
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpx\_client.py:979: in _send_handling_redirects
+    response = self._send_single_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpx\_client.py:1014: in _send_single_request
+    response = transport.handle_request(request)
+               ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpx\_transports\default.py:250: in handle_request
+    resp = self._pool.handle_request(req)
+           ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpcore\_sync\connection_pool.py:256: in handle_request
+    raise exc from None
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpcore\_sync\connection_pool.py:236: in handle_request
+    response = connection.handle_request(
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpcore\_sync\connection.py:101: in handle_request
+    raise exc
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpcore\_sync\connection.py:78: in handle_request
+    stream = self._connect(request)
+             ^^^^^^^^^^^^^^^^^^^^^^
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpcore\_sync\connection.py:124: in _connect
+    stream = self._network_backend.connect_tcp(**kwargs)
+             ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+<home>\.conda\envs\fyp-ai\Lib\site-packages\httpcore\_backends\sync.py:208: in connect_tcp
+    sock = socket.create_connection(
+<home>\.conda\envs\fyp-ai\Lib\socket.py:850: in create_connection
+    sock.connect(sa)
+_ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _ _
+
+instance = <socket.socket fd=4436, family=2, type=1, proto=0>
+args = (('18.172.242.31', 443),), kwargs = {}
+
+    def guarded_connect(instance, *args, **kwargs):
+        if getattr(pair_state, "internal_pair", False):
+            return original_connect(instance, *args, **kwargs)
+>       raise AssertionError("Non-integration tests cannot open real network connections")
+E       AssertionError: Non-integration tests cannot open real network connections
+
+tests\conftest.py:28: AssertionError
+=========================== short test summary info ===========================
+SKIPPED [1] tests\agent_runtime\test_evidence_seal.py:6: could not import 'cryptography': No module named 'cryptography'
+SKIPPED [1] tests\context_features\test_binding.py:38: needs Karim's worktree (read-only)
+SKIPPED [1] tests\context_features\test_binding.py:44: needs Karim's worktree (read-only)
+SKIPPED [1] tests\context_features\test_binding.py:60: needs Karim's worktree (read-only)
+SKIPPED [1] tests\context_features\test_binding.py:77: needs Karim's worktree (read-only)
+SKIPPED [1] tests\context_features\test_binding.py:92: needs Karim's worktree (read-only)
+SKIPPED [1] tests\context_features\test_binding.py:99: needs Karim's worktree (read-only)
+SKIPPED [1] tests\context_features\test_binding.py:107: needs Karim's worktree (read-only)
+SKIPPED [1] tests\context_features\test_binding.py:117: needs Karim's worktree (read-only)
+SKIPPED [1] tests\context_features\test_fasttrain.py:56: needs Karim's worktree (read-only)
+SKIPPED [1] tests\context_features\test_fasttrain.py:86: needs Karim's worktree (read-only)
+SKIPPED [1] tests\context_features\test_fasttrain.py:108: needs Karim's worktree (read-only)
+SKIPPED [1] tests\context_features\test_fasttrain.py:117: needs Karim's worktree (read-only)
+SKIPPED [1] tests\context_features\test_hardneg.py:32: needs Karim's worktree (read-only)
+SKIPPED [2] tests\context_features\test_hardneg.py:45: needs Karim's worktree (read-only)
+SKIPPED [1] tests\context_features\test_hardneg.py:69: needs Karim's worktree (read-only)
+SKIPPED [1] tests\context_features\test_hardneg.py:79: needs Karim's worktree (read-only)
+SKIPPED [1] tests\context_features\test_hardneg.py:87: needs Karim's worktree (read-only)
+SKIPPED [1] tests\context_features\test_hardneg.py:97: needs Karim's worktree (read-only)
+SKIPPED [1] tests\context_features\test_hardneg.py:104: needs Karim's worktree (read-only)
+SKIPPED [1] tests\context_features\test_lineage.py:159: needs Karim's worktree (read-only)
+SKIPPED [1] tests\context_features\test_lineage.py:191: needs Karim's worktree (read-only)
+SKIPPED [1] tests\context_features\test_lineage.py:220: needs Karim's worktree (read-only)
+SKIPPED [1] tests\context_features\test_rounding.py:167: needs Karim's worktree (read-only)
+SKIPPED [2] tests\context_features\test_store_and_model.py:60: Karim forecasting worktree (5aacfc0) not checked out; set SG_KARIM_WORKTREE
+SKIPPED [1] tests\context_features\test_unseen_phrasing.py:29: needs Karim's worktree (read-only)
+SKIPPED [1] tests\context_features\test_unseen_phrasing.py:39: needs Karim's worktree (read-only)
+SKIPPED [1] tests\context_features\test_unseen_phrasing.py:51: needs Karim's worktree (read-only)
+SKIPPED [1] tests\context_features\test_unseen_phrasing.py:63: needs Karim's worktree (read-only)
+SKIPPED [1] tests\context_features\test_unseen_phrasing.py:70: needs Karim's worktree (read-only)
+SKIPPED [1] tests\context_features\test_unseen_phrasing.py:85: needs Karim's worktree (read-only)
+SKIPPED [1] tests\context_features\test_unseen_phrasing.py:94: needs Karim's worktree (read-only)
+SKIPPED [1] tests\event_normalization\test_normalization.py:55: cannot create symlinks here: [WinError 1314] A required privilege is not held by the client: '<home>\\AppData\\Local\\Temp\\tmpfcc7w8r7\\artifacts\\data.json' -> '<home>\\AppData\\Local\\Temp\\tmpfcc7w8r7\\artifacts\\link.json'
+SKIPPED [1] tests\forecasting\test_flow_labels.py:94: native dataset not present locally
+FAILED tests/agent_runtime/test_qwen_memory_acceptance.py::test_memory_acceptance_replays_checkpointed_scripted_captures[not_found-passed-passed-inconclusive]
+FAILED tests/agent_runtime/test_qwen_memory_acceptance.py::test_memory_acceptance_replays_checkpointed_scripted_captures[skip-inconclusive-inconclusive-inconclusive]
+FAILED tests/agent_runtime/test_qwen_memory_acceptance.py::test_memory_acceptance_replays_checkpointed_scripted_captures[present-failed-failed-failed]
+FAILED tests/agent_runtime/test_qwen_memory_acceptance.py::test_missing_checkpoint_cannot_produce_an_acceptance_result
+FAILED tests/context_features/test_encoder_methods.py::test_real_encoders_are_frozen_normalised_and_batch_order_independent[unixcoder]
+FAILED tests/context_features/test_encoder_methods.py::test_real_encoders_are_frozen_normalised_and_batch_order_independent[logbert]
+FAILED tests/context_features/test_encoder_methods.py::test_real_encoders_are_frozen_normalised_and_batch_order_independent[mpnet]
+7 failed, 1517 passed, 36 skipped in 661.72s (0:11:01)

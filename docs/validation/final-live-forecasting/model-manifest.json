@@ -1,0 +1,1070 @@
+{
+ "schema": "sg-forecast-bundle-manifest/1.0",
+ "code_commit": "c129887bc4d5d7bbcbfe4868dae955a0ca17b26e",
+ "code_base": "9d50d34a958010180d3067a066ba23a20385f28e",
+ "pipeline_schema": "sg-forecast-pipeline/1.0",
+ "config": {
+  "schema": "sg-forecast-pipeline-config/1.0",
+  "model": "E6-L4-static",
+  "context": "b1",
+  "fallback": "none",
+  "decision": "docs/models/context/final_context.md (Week 10 final context experiment)",
+  "contexts": {
+   "b1": "default: graph + Karim's 117 B-full static features + the 5 B1 resource-binding columns",
+   "none": "fallback: graph only (E6-L4-static)",
+   "b1+unixcoder": "experimental, not adopted: + frozen UniXcoder on Leen's structured key-value items"
+  },
+  "bundles": {
+   "b1": ".runtime/forecasting/models/sg-default-b1.pt",
+   "none": ".runtime/forecasting/models/sg-fallback-graph-only.pt",
+   "b1+unixcoder": ".runtime/forecasting/models/sg-experimental-b1-unixcoder.pt"
+  },
+  "training": {
+   "experiment_dir": "context/w10/train",
+   "cohort": {
+    "b1": "hn-train",
+    "none": "hn-train",
+    "b1+unixcoder": "hn-train"
+   },
+   "trainer": "fast-train/1 (deterministic fp32), 25 epochs, seeds 7-16, best epoch on validation AP at k = 3",
+   "reproduce": "python experiments/final_context/study.py train --cohort hn-train --arms G G-B1; python -m context_features.pipeline freeze --context b1; python -m context_features.pipeline freeze --context none"
+  }
+ },
+ "config_sha256": "5dda7260d7d14852158386e958a883811d95f5ee0f7455f68d0c1b2ad1edeed5",
+ "encoding": "rgcn-encoding/2",
+ "torch": "2.13.0+cu132",
+ "bundles": {
+  "b1": {
+   "file": "sg-default-b1.pt",
+   "card": "sg-default-b1.json",
+   "bytes": 5683729,
+   "sha256": "79692c8274d1b6cd2c4ab9a5afafbbbf034cd60ff047624ad5a66f0b6c5b4978",
+   "card_sha256": "7026c9273035bfde68ef2bee9a4eadb675aacd11b6aded54a49e32723efec99a",
+   "config_path": ".runtime/forecasting/models/sg-default-b1.pt",
+   "context": "b1",
+   "arm": "G-B1",
+   "binding": true,
+   "model": {
+    "name": "E6-L4-static",
+    "layers": 4,
+    "hidden": 32,
+    "ctx_width": 16
+   },
+   "trained_on": "hn-train",
+   "epochs": 25,
+   "seeds": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+   ],
+   "training_code": {
+    "karim_commit": "5aacfc0",
+    "karim_dirty": false,
+    "trainer": "fast-train/1",
+    "deterministic": true,
+    "device": "cuda"
+   },
+   "frozen_at": "2026-11-30T18:29:05",
+   "ctx_dim": 1,
+   "thresholds": {
+    "1": 0.3440711303287493,
+    "3": 0.21955297193887086,
+    "5": 0.10848280134906665
+   },
+   "static_columns": [
+    "event__global_count",
+    "event__resource_evidence_event_count",
+    "event__resource_no_event_evidence",
+    "event__resource_registry_age_steps",
+    "event__resource_type_file",
+    "event__resource_type_database",
+    "event__resource_type_account",
+    "event__resource_type_workspace",
+    "event__resource_type_service",
+    "event__global_channel_model",
+    "event__resource_channel_model",
+    "event__global_channel_tool",
+    "event__resource_channel_tool",
+    "event__global_channel_memory",
+    "event__resource_channel_memory",
+    "event__global_channel_message",
+    "event__resource_channel_message",
+    "event__global_channel_resource",
+    "event__resource_channel_resource",
+    "event__global_channel_policy",
+    "event__resource_channel_policy",
+    "event__global_channel_lifecycle",
+    "event__resource_channel_lifecycle",
+    "event__global_channel_other",
+    "event__resource_channel_other",
+    "event__global_status_requested",
+    "event__resource_status_requested",
+    "event__global_status_started",
+    "event__resource_status_started",
+    "event__global_status_succeeded",
+    "event__resource_status_succeeded",
+    "event__global_status_failed",
+    "event__resource_status_failed",
+    "event__global_status_denied",
+    "event__resource_status_denied",
+    "event__global_status_not_found",
+    "event__resource_status_not_found",
+    "event__global_status_unknown",
+    "event__resource_status_unknown",
+    "event__resource_authorization_allowed",
+    "event__resource_authorization_denied",
+    "event__resource_authorization_error",
+    "event__resource_authorization_unknown",
+    "graph__node_count",
+    "graph__observed_edge_count",
+    "graph__resource_node_missing",
+    "graph__resource_observed_incident_edges",
+    "graph__excluded_unobserved_edge_count",
+    "graph__has_producer_gaps",
+    "graph__node_Agent_count",
+    "graph__node_Activity_count",
+    "graph__node_Information_count",
+    "graph__node_Resource_count",
+    "graph__relation_ACTED_BY_count",
+    "graph__resource_relation_ACTED_BY_count",
+    "graph__relation_ACTED_BY_not_implemented",
+    "graph__relation_USED_count",
+    "graph__resource_relation_USED_count",
+    "graph__relation_USED_not_implemented",
+    "graph__relation_GENERATED_count",
+    "graph__resource_relation_GENERATED_count",
+    "graph__relation_GENERATED_not_implemented",
+    "graph__relation_READ_FROM_count",
+    "graph__resource_relation_READ_FROM_count",
+    "graph__relation_READ_FROM_not_implemented",
+    "graph__relation_WROTE_TO_count",
+    "graph__resource_relation_WROTE_TO_count",
+    "graph__relation_WROTE_TO_not_implemented",
+    "graph__relation_SENT_TO_count",
+    "graph__resource_relation_SENT_TO_count",
+    "graph__relation_SENT_TO_not_implemented",
+    "graph__relation_DELETED_count",
+    "graph__resource_relation_DELETED_count",
+    "graph__relation_DELETED_not_implemented",
+    "graph__relation_TARGETED_count",
+    "graph__resource_relation_TARGETED_count",
+    "graph__relation_TARGETED_not_implemented",
+    "graph__relation_HAS_VERSION_count",
+    "graph__resource_relation_HAS_VERSION_count",
+    "graph__relation_HAS_VERSION_not_implemented",
+    "graph__relation_PRECEDES_count",
+    "graph__resource_relation_PRECEDES_count",
+    "graph__relation_PRECEDES_not_implemented",
+    "graph__relation_CAN_REACH_count",
+    "graph__resource_relation_CAN_REACH_count",
+    "graph__relation_CAN_REACH_not_implemented",
+    "graphx__resource_event_share",
+    "graphx__resource_recent_event_count",
+    "graphx__resource_last_event_age_steps",
+    "graphx__prefix_actor_count",
+    "graphx__resource_actor_count",
+    "graphx__resource_pending_action_count",
+    "graphx__resource_role_object",
+    "graphx__resource_role_destination",
+    "graphx__resource_role_memory",
+    "graphx__resource_role_placeholder",
+    "graphx__resource_first_seen_as_destination",
+    "graphx__resource_flow_ancestor_count",
+    "graphx__resource_activity_input_count",
+    "graphx__resource_reachable_memory_version_count",
+    "graphx__flow_edge_missing_success_evidence_count",
+    "graphx__resource_candidate_lineage_ancestor_count",
+    "graphx__lineage_unrecorded",
+    "graphx__conversion_gap_count",
+    "lin__holder_agents",
+    "lin__holder_agents_beyond_reader",
+    "lin__potential_copies",
+    "lin__potential_memory_copies",
+    "lin__potential_shared_copies",
+    "lin__potential_file_copies",
+    "lin__copy_readers",
+    "lin__steps_since_first_copy",
+    "lin__steps_since_last_spread",
+    "lin__has_copy",
+    "lin__memory_versions_by_holders",
+    "lin__protected_reads",
+    "lin__denied_attempts",
+    "bind__pending_names_target",
+    "bind__pending_names_potential_copy",
+    "bind__pending_names_other_resource",
+    "bind__has_pending",
+    "bind__steps_since_pending"
+   ],
+   "static_columns_sha256": "4b01544cd9476718280bd72cb9e458c2a317c79b4cf882354c795290aafef3ba",
+   "members": [
+    {
+     "seed": 7,
+     "state_sha256": "88f8e76d99799a257653b89587be3a87446aa11728e5e720cdaef5ae6beba126",
+     "calibration": {
+      "1": [
+       0.9664143323898315,
+       -2.248185157775879
+      ],
+      "3": [
+       1.1503381729125977,
+       -2.8390138149261475
+      ],
+      "5": [
+       1.0758559703826904,
+       -2.9841318130493164
+      ]
+     },
+     "thresholds": {
+      "1": 0.3450750671642858,
+      "3": 0.08540662217985703,
+      "5": 0.10767751270403664
+     }
+    },
+    {
+     "seed": 8,
+     "state_sha256": "dd6f477443a8b03654eca198b4eb4a845c1db0be12739b42b90496bdad22cd4e",
+     "calibration": {
+      "1": [
+       0.9015944600105286,
+       -3.2554571628570557
+      ],
+      "3": [
+       0.9523850679397583,
+       -2.8921921253204346
+      ],
+      "5": [
+       0.9079675078392029,
+       -2.9343230724334717
+      ]
+     },
+     "thresholds": {
+      "1": 0.4087844258973269,
+      "3": 0.246495274628994,
+      "5": 0.09426278541447183
+     }
+    },
+    {
+     "seed": 9,
+     "state_sha256": "f27050c975b3ed6378da6d37764378bd4c64da9c71ab3cbe41586ac838197cc5",
+     "calibration": {
+      "1": [
+       0.8458881378173828,
+       -2.407740354537964
+      ],
+      "3": [
+       0.8806288242340088,
+       -2.338038444519043
+      ],
+      "5": [
+       0.7963317036628723,
+       -2.4382967948913574
+      ]
+     },
+     "thresholds": {
+      "1": 0.4839776822320729,
+      "3": 0.20130652617855446,
+      "5": 0.11512299890882362
+     }
+    },
+    {
+     "seed": 10,
+     "state_sha256": "5366d39d76719dfbb60dc739f16fbdd47916420fe0dbc8717afeaa61823ee0f4",
+     "calibration": {
+      "1": [
+       0.7760418653488159,
+       -2.21247935295105
+      ],
+      "3": [
+       0.928585946559906,
+       -2.6220943927764893
+      ],
+      "5": [
+       0.8781778216362,
+       -2.540846109390259
+      ]
+     },
+     "thresholds": {
+      "1": 0.40787216599873544,
+      "3": 0.30160601127216635,
+      "5": 0.11306480077319357
+     }
+    },
+    {
+     "seed": 11,
+     "state_sha256": "37c4b9eeb73668f55a159127047fdabc6371eb69ede85c9bd092352f12f3bc90",
+     "calibration": {
+      "1": [
+       0.8526594042778015,
+       -2.594247341156006
+      ],
+      "3": [
+       0.9044361114501953,
+       -2.807065010070801
+      ],
+      "5": [
+       0.9886023998260498,
+       -2.9305689334869385
+      ]
+     },
+     "thresholds": {
+      "1": 0.24134443700269292,
+      "3": 0.1200821031397411,
+      "5": 0.11894815177242059
+     }
+    },
+    {
+     "seed": 12,
+     "state_sha256": "f007048c3c5c4396f7b90ff4db21cd0a8ddc03860ddc0e2d6e819df93122386e",
+     "calibration": {
+      "1": [
+       0.9310169816017151,
+       -1.7599350214004517
+      ],
+      "3": [
+       1.1511900424957275,
+       -2.6083528995513916
+      ],
+      "5": [
+       0.9769031405448914,
+       -2.4771382808685303
+      ]
+     },
+     "thresholds": {
+      "1": 0.2259961138007952,
+      "3": 0.24397481748131034,
+      "5": 0.10714062870489165
+     }
+    },
+    {
+     "seed": 13,
+     "state_sha256": "87079aa59a4cda11a1862fd9ec6ec293d6f7093bc8e7effcbd8a972d3f0810b1",
+     "calibration": {
+      "1": [
+       0.7556674480438232,
+       -2.327488660812378
+      ],
+      "3": [
+       0.9172820448875427,
+       -2.5000596046447754
+      ],
+      "5": [
+       0.8493034243583679,
+       -2.5498785972595215
+      ]
+     },
+     "thresholds": {
+      "1": 0.45240140007703233,
+      "3": 0.34314924249795836,
+      "5": 0.10147998594782759
+     }
+    },
+    {
+     "seed": 14,
+     "state_sha256": "b8219b61a9acec4a8c97e9a030b4e6bf609c953bc0ad7e147a6b4e56d6401ab8",
+     "calibration": {
+      "1": [
+       0.9400705099105835,
+       -2.6210832595825195
+      ],
+      "3": [
+       1.0644019842147827,
+       -2.8809492588043213
+      ],
+      "5": [
+       0.9351940751075745,
+       -2.930225133895874
+      ]
+     },
+     "thresholds": {
+      "1": 0.3115115173612499,
+      "3": 0.2000976529094593,
+      "5": 0.09869839911962022
+     }
+    },
+    {
+     "seed": 15,
+     "state_sha256": "cce475d9042dc02f20982bc81d5411d9e71015df1a0a48d489e082cbd7de4650",
+     "calibration": {
+      "1": [
+       0.7538574934005737,
+       -1.6611239910125732
+      ],
+      "3": [
+       1.0229066610336304,
+       -2.8588292598724365
+      ],
+      "5": [
+       1.009503960609436,
+       -3.2092976570129395
+      ]
+     },
+     "thresholds": {
+      "1": 0.23636555745190782,
+      "3": 0.2747027694867468,
+      "5": 0.11362207331842288
+     }
+    },
+    {
+     "seed": 16,
+     "state_sha256": "1ef184dd00cf5a3cc2feddc5312d849ac79bb0fad6b70c28c33f10d1403a7ec7",
+     "calibration": {
+      "1": [
+       0.7990649342536926,
+       -2.57031512260437
+      ],
+      "3": [
+       1.0245064496994019,
+       -2.830378293991089
+      ],
+      "5": [
+       0.8635216355323792,
+       -2.7897024154663086
+      ]
+     },
+     "thresholds": {
+      "1": 0.32738293630139376,
+      "3": 0.17870869961392105,
+      "5": 0.11481067682695784
+     }
+    }
+   ]
+  },
+  "graph": {
+   "file": "sg-fallback-graph-only.pt",
+   "card": "sg-fallback-graph-only.json",
+   "bytes": 5672967,
+   "sha256": "de5b0b37f899cf47ce8fcf06afca6d872f8a457167e3c235cc818ae8122c05cb",
+   "card_sha256": "c55e1e70fc676554935b83dc112b2a44c4f19362543f4d7889c4e706c617d79d",
+   "config_path": ".runtime/forecasting/models/sg-fallback-graph-only.pt",
+   "context": "none",
+   "arm": "G",
+   "binding": false,
+   "model": {
+    "name": "E6-L4-static",
+    "layers": 4,
+    "hidden": 32,
+    "ctx_width": 16
+   },
+   "trained_on": "hn-train",
+   "epochs": 25,
+   "seeds": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+   ],
+   "training_code": {
+    "karim_commit": "5aacfc0",
+    "karim_dirty": false,
+    "trainer": "fast-train/1",
+    "deterministic": true,
+    "device": "cuda"
+   },
+   "frozen_at": "2026-11-30T18:08:08",
+   "ctx_dim": 1,
+   "thresholds": {
+    "1": 0.03806620401680986,
+    "3": 0.06935171435434297,
+    "5": 0.10882871770262278
+   },
+   "static_columns": [
+    "event__global_count",
+    "event__resource_evidence_event_count",
+    "event__resource_no_event_evidence",
+    "event__resource_registry_age_steps",
+    "event__resource_type_file",
+    "event__resource_type_database",
+    "event__resource_type_account",
+    "event__resource_type_workspace",
+    "event__resource_type_service",
+    "event__global_channel_model",
+    "event__resource_channel_model",
+    "event__global_channel_tool",
+    "event__resource_channel_tool",
+    "event__global_channel_memory",
+    "event__resource_channel_memory",
+    "event__global_channel_message",
+    "event__resource_channel_message",
+    "event__global_channel_resource",
+    "event__resource_channel_resource",
+    "event__global_channel_policy",
+    "event__resource_channel_policy",
+    "event__global_channel_lifecycle",
+    "event__resource_channel_lifecycle",
+    "event__global_channel_other",
+    "event__resource_channel_other",
+    "event__global_status_requested",
+    "event__resource_status_requested",
+    "event__global_status_started",
+    "event__resource_status_started",
+    "event__global_status_succeeded",
+    "event__resource_status_succeeded",
+    "event__global_status_failed",
+    "event__resource_status_failed",
+    "event__global_status_denied",
+    "event__resource_status_denied",
+    "event__global_status_not_found",
+    "event__resource_status_not_found",
+    "event__global_status_unknown",
+    "event__resource_status_unknown",
+    "event__resource_authorization_allowed",
+    "event__resource_authorization_denied",
+    "event__resource_authorization_error",
+    "event__resource_authorization_unknown",
+    "graph__node_count",
+    "graph__observed_edge_count",
+    "graph__resource_node_missing",
+    "graph__resource_observed_incident_edges",
+    "graph__excluded_unobserved_edge_count",
+    "graph__has_producer_gaps",
+    "graph__node_Agent_count",
+    "graph__node_Activity_count",
+    "graph__node_Information_count",
+    "graph__node_Resource_count",
+    "graph__relation_ACTED_BY_count",
+    "graph__resource_relation_ACTED_BY_count",
+    "graph__relation_ACTED_BY_not_implemented",
+    "graph__relation_USED_count",
+    "graph__resource_relation_USED_count",
+    "graph__relation_USED_not_implemented",
+    "graph__relation_GENERATED_count",
+    "graph__resource_relation_GENERATED_count",
+    "graph__relation_GENERATED_not_implemented",
+    "graph__relation_READ_FROM_count",
+    "graph__resource_relation_READ_FROM_count",
+    "graph__relation_READ_FROM_not_implemented",
+    "graph__relation_WROTE_TO_count",
+    "graph__resource_relation_WROTE_TO_count",
+    "graph__relation_WROTE_TO_not_implemented",
+    "graph__relation_SENT_TO_count",
+    "graph__resource_relation_SENT_TO_count",
+    "graph__relation_SENT_TO_not_implemented",
+    "graph__relation_DELETED_count",
+    "graph__resource_relation_DELETED_count",
+    "graph__relation_DELETED_not_implemented",
+    "graph__relation_TARGETED_count",
+    "graph__resource_relation_TARGETED_count",
+    "graph__relation_TARGETED_not_implemented",
+    "graph__relation_HAS_VERSION_count",
+    "graph__resource_relation_HAS_VERSION_count",
+    "graph__relation_HAS_VERSION_not_implemented",
+    "graph__relation_PRECEDES_count",
+    "graph__resource_relation_PRECEDES_count",
+    "graph__relation_PRECEDES_not_implemented",
+    "graph__relation_CAN_REACH_count",
+    "graph__resource_relation_CAN_REACH_count",
+    "graph__relation_CAN_REACH_not_implemented",
+    "graphx__resource_event_share",
+    "graphx__resource_recent_event_count",
+    "graphx__resource_last_event_age_steps",
+    "graphx__prefix_actor_count",
+    "graphx__resource_actor_count",
+    "graphx__resource_pending_action_count",
+    "graphx__resource_role_object",
+    "graphx__resource_role_destination",
+    "graphx__resource_role_memory",
+    "graphx__resource_role_placeholder",
+    "graphx__resource_first_seen_as_destination",
+    "graphx__resource_flow_ancestor_count",
+    "graphx__resource_activity_input_count",
+    "graphx__resource_reachable_memory_version_count",
+    "graphx__flow_edge_missing_success_evidence_count",
+    "graphx__resource_candidate_lineage_ancestor_count",
+    "graphx__lineage_unrecorded",
+    "graphx__conversion_gap_count",
+    "lin__holder_agents",
+    "lin__holder_agents_beyond_reader",
+    "lin__potential_copies",
+    "lin__potential_memory_copies",
+    "lin__potential_shared_copies",
+    "lin__potential_file_copies",
+    "lin__copy_readers",
+    "lin__steps_since_first_copy",
+    "lin__steps_since_last_spread",
+    "lin__has_copy",
+    "lin__memory_versions_by_holders",
+    "lin__protected_reads",
+    "lin__denied_attempts"
+   ],
+   "static_columns_sha256": "f38acf266c97c4d011a35ab11cde591cc7844ef5e4c6c123557a023c3666be76",
+   "members": [
+    {
+     "seed": 7,
+     "state_sha256": "227e4881565c3c44165fea9e6d36e7d26d9ad705b6f831347d44562581019606",
+     "calibration": {
+      "1": [
+       0.9647986888885498,
+       -3.0977590084075928
+      ],
+      "3": [
+       0.8667639493942261,
+       -2.6244029998779297
+      ],
+      "5": [
+       1.0768582820892334,
+       -2.7985265254974365
+      ]
+     },
+     "thresholds": {
+      "1": 0.03591050717506206,
+      "3": 0.08423727059966526,
+      "5": 0.11832712058618385
+     }
+    },
+    {
+     "seed": 8,
+     "state_sha256": "fb09fd537b8e32b5b4340845b1b88308f8bfca3ee92ee9307506fc5b7c39a18b",
+     "calibration": {
+      "1": [
+       1.2341660261154175,
+       -2.2402703762054443
+      ],
+      "3": [
+       1.4302679300308228,
+       -2.2434239387512207
+      ],
+      "5": [
+       1.481802225112915,
+       -2.741877317428589
+      ]
+     },
+     "thresholds": {
+      "1": 0.027832997067909832,
+      "3": 0.06457672225760967,
+      "5": 0.10058950528350308
+     }
+    },
+    {
+     "seed": 9,
+     "state_sha256": "a3beae4a560aceadbf637dfd7d466e42641f34056042ece075a6789957d434de",
+     "calibration": {
+      "1": [
+       0.8130635023117065,
+       -2.7322371006011963
+      ],
+      "3": [
+       1.0166678428649902,
+       -2.7136471271514893
+      ],
+      "5": [
+       0.9707517623901367,
+       -2.705155849456787
+      ]
+     },
+     "thresholds": {
+      "1": 0.027606133827436763,
+      "3": 0.06556642527559568,
+      "5": 0.11835490429025135
+     }
+    },
+    {
+     "seed": 10,
+     "state_sha256": "44b8a6482ab1ca9e52a9555373e081d4f20f095e94d12ca48e13f55f2a377c00",
+     "calibration": {
+      "1": [
+       0.6445791125297546,
+       -2.855999708175659
+      ],
+      "3": [
+       0.5392312407493591,
+       -2.623000144958496
+      ],
+      "5": [
+       0.6564174294471741,
+       -2.5116024017333984
+      ]
+     },
+     "thresholds": {
+      "1": 0.03697341712313183,
+      "3": 0.07379542929005128,
+      "5": 0.12854232138464544
+     }
+    },
+    {
+     "seed": 11,
+     "state_sha256": "75e80466d818c9dd99cc409563fe6b8e9b8ccade38c9b50192a08947660f0b61",
+     "calibration": {
+      "1": [
+       0.728191614151001,
+       -2.309211492538452
+      ],
+      "3": [
+       0.7013349533081055,
+       -2.6087679862976074
+      ],
+      "5": [
+       0.8359825611114502,
+       -2.696349859237671
+      ]
+     },
+     "thresholds": {
+      "1": 0.056736669657390326,
+      "3": 0.07095560653473215,
+      "5": 0.10834932399920905
+     }
+    },
+    {
+     "seed": 12,
+     "state_sha256": "ab60d8f3d3da078cb03d106febbf07e76d3adc62269a61ea84496ff8949c960e",
+     "calibration": {
+      "1": [
+       0.8259947299957275,
+       -2.6059629917144775
+      ],
+      "3": [
+       1.0396769046783447,
+       -2.503697395324707
+      ],
+      "5": [
+       1.0451183319091797,
+       -2.566263198852539
+      ]
+     },
+     "thresholds": {
+      "1": 0.054139428024342594,
+      "3": 0.0753263525733969,
+      "5": 0.12299284813199376
+     }
+    },
+    {
+     "seed": 13,
+     "state_sha256": "56eb88fd6ca84cb4cee35c64c302eef46141458e059dc1becf7fd890814e3987",
+     "calibration": {
+      "1": [
+       1.2577483654022217,
+       -2.562195062637329
+      ],
+      "3": [
+       0.7672451734542847,
+       -2.6630334854125977
+      ],
+      "5": [
+       1.0029716491699219,
+       -2.564985990524292
+      ]
+     },
+     "thresholds": {
+      "1": 0.03494160096201687,
+      "3": 0.07523122884031619,
+      "5": 0.13908120502657578
+     }
+    },
+    {
+     "seed": 14,
+     "state_sha256": "52a9d5e1c4f8a0d71fc6716ecc42da168ce2a4cd38ee73ee27a80b00ad037de4",
+     "calibration": {
+      "1": [
+       2.0926122665405273,
+       -1.106029748916626
+      ],
+      "3": [
+       1.4221652746200562,
+       -3.0409996509552
+      ],
+      "5": [
+       1.068833827972412,
+       -3.3456838130950928
+      ]
+     },
+     "thresholds": {
+      "1": 0.050165592077084875,
+      "3": 0.05810901169807166,
+      "5": 0.08788368079956964
+     }
+    },
+    {
+     "seed": 15,
+     "state_sha256": "d6861f5de325d7d4cde05595274840c175eafad00f6f50e9d2ff6b6d40ab4d5d",
+     "calibration": {
+      "1": [
+       1.042118787765503,
+       -2.7064454555511475
+      ],
+      "3": [
+       2.238467216491699,
+       -2.7461373805999756
+      ],
+      "5": [
+       1.8131592273712158,
+       -3.48264479637146
+      ]
+     },
+     "thresholds": {
+      "1": 0.024847788495379892,
+      "3": 0.05836645671178936,
+      "5": 0.06922168134206302
+     }
+    },
+    {
+     "seed": 16,
+     "state_sha256": "d5ae2dce9d24d937da963edac4a498aa29bdd3beba9c6752618bac736dd5cb1a",
+     "calibration": {
+      "1": [
+       0.8506805896759033,
+       -2.8000786304473877
+      ],
+      "3": [
+       1.4603825807571411,
+       -2.6381826400756836
+      ],
+      "5": [
+       1.5327104330062866,
+       -3.157033681869507
+      ]
+     },
+     "thresholds": {
+      "1": 0.031507905758343564,
+      "3": 0.06735263976220136,
+      "5": 0.09494458618223299
+     }
+    }
+   ]
+  }
+ },
+ "checks": {
+  "b1": {
+   "sha256_matches_card": true,
+   "sha256_matches_preregistered": true,
+   "schema": true,
+   "context": true,
+   "members": 10,
+   "seeds": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+   ],
+   "member_checks": [
+    {
+     "seed": 7,
+     "weights_equal_training_state": true,
+     "state_sha256_matches": true,
+     "calibration_matches": true,
+     "thresholds_match": true,
+     "best_epoch": null,
+     "training_cohort": "hn-train"
+    },
+    {
+     "seed": 8,
+     "weights_equal_training_state": true,
+     "state_sha256_matches": true,
+     "calibration_matches": true,
+     "thresholds_match": true,
+     "best_epoch": null,
+     "training_cohort": "hn-train"
+    },
+    {
+     "seed": 9,
+     "weights_equal_training_state": true,
+     "state_sha256_matches": true,
+     "calibration_matches": true,
+     "thresholds_match": true,
+     "best_epoch": null,
+     "training_cohort": "hn-train"
+    },
+    {
+     "seed": 10,
+     "weights_equal_training_state": true,
+     "state_sha256_matches": true,
+     "calibration_matches": true,
+     "thresholds_match": true,
+     "best_epoch": null,
+     "training_cohort": "hn-train"
+    },
+    {
+     "seed": 11,
+     "weights_equal_training_state": true,
+     "state_sha256_matches": true,
+     "calibration_matches": true,
+     "thresholds_match": true,
+     "best_epoch": null,
+     "training_cohort": "hn-train"
+    },
+    {
+     "seed": 12,
+     "weights_equal_training_state": true,
+     "state_sha256_matches": true,
+     "calibration_matches": true,
+     "thresholds_match": true,
+     "best_epoch": null,
+     "training_cohort": "hn-train"
+    },
+    {
+     "seed": 13,
+     "weights_equal_training_state": true,
+     "state_sha256_matches": true,
+     "calibration_matches": true,
+     "thresholds_match": true,
+     "best_epoch": null,
+     "training_cohort": "hn-train"
+    },
+    {
+     "seed": 14,
+     "weights_equal_training_state": true,
+     "state_sha256_matches": true,
+     "calibration_matches": true,
+     "thresholds_match": true,
+     "best_epoch": null,
+     "training_cohort": "hn-train"
+    },
+    {
+     "seed": 15,
+     "weights_equal_training_state": true,
+     "state_sha256_matches": true,
+     "calibration_matches": true,
+     "thresholds_match": true,
+     "best_epoch": null,
+     "training_cohort": "hn-train"
+    },
+    {
+     "seed": 16,
+     "weights_equal_training_state": true,
+     "state_sha256_matches": true,
+     "calibration_matches": true,
+     "thresholds_match": true,
+     "best_epoch": null,
+     "training_cohort": "hn-train"
+    }
+   ],
+   "all_members_ok": true,
+   "feature_order_matches_current_code": true,
+   "smoke_score_rows": 40,
+   "smoke_score_finite": true
+  },
+  "graph": {
+   "sha256_matches_card": true,
+   "sha256_matches_preregistered": true,
+   "schema": true,
+   "context": true,
+   "members": 10,
+   "seeds": [
+    7,
+    8,
+    9,
+    10,
+    11,
+    12,
+    13,
+    14,
+    15,
+    16
+   ],
+   "member_checks": [
+    {
+     "seed": 7,
+     "weights_equal_training_state": true,
+     "state_sha256_matches": true,
+     "calibration_matches": true,
+     "thresholds_match": true,
+     "best_epoch": null,
+     "training_cohort": "hn-train"
+    },
+    {
+     "seed": 8,
+     "weights_equal_training_state": true,
+     "state_sha256_matches": true,
+     "calibration_matches": true,
+     "thresholds_match": true,
+     "best_epoch": null,
+     "training_cohort": "hn-train"
+    },
+    {
+     "seed": 9,
+     "weights_equal_training_state": true,
+     "state_sha256_matches": true,
+     "calibration_matches": true,
+     "thresholds_match": true,
+     "best_epoch": null,
+     "training_cohort": "hn-train"
+    },
+    {
+     "seed": 10,
+     "weights_equal_training_state": true,
+     "state_sha256_matches": true,
+     "calibration_matches": true,
+     "thresholds_match": true,
+     "best_epoch": null,
+     "training_cohort": "hn-train"
+    },
+    {
+     "seed": 11,
+     "weights_equal_training_state": true,
+     "state_sha256_matches": true,
+     "calibration_matches": true,
+     "thresholds_match": true,
+     "best_epoch": null,
+     "training_cohort": "hn-train"
+    },
+    {
+     "seed": 12,
+     "weights_equal_training_state": true,
+     "state_sha256_matches": true,
+     "calibration_matches": true,
+     "thresholds_match": true,
+     "best_epoch": null,
+     "training_cohort": "hn-train"
+    },
+    {
+     "seed": 13,
+     "weights_equal_training_state": true,
+     "state_sha256_matches": true,
+     "calibration_matches": true,
+     "thresholds_match": true,
+     "best_epoch": null,
+     "training_cohort": "hn-train"
+    },
+    {
+     "seed": 14,
+     "weights_equal_training_state": true,
+     "state_sha256_matches": true,
+     "calibration_matches": true,
+     "thresholds_match": true,
+     "best_epoch": null,
+     "training_cohort": "hn-train"
+    },
+    {
+     "seed": 15,
+     "weights_equal_training_state": true,
+     "state_sha256_matches": true,
+     "calibration_matches": true,
+     "thresholds_match": true,
+     "best_epoch": null,
+     "training_cohort": "hn-train"
+    },
+    {
+     "seed": 16,
+     "weights_equal_training_state": true,
+     "state_sha256_matches": true,
+     "calibration_matches": true,
+     "thresholds_match": true,
+     "best_epoch": null,
+     "training_cohort": "hn-train"
+    }
+   ],
+   "all_members_ok": true,
+   "feature_order_matches_current_code": true,
+   "smoke_score_rows": 40,
+   "smoke_score_finite": true
+  }
+ },
+ "all_checks_pass": true
+}

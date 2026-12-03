@@ -1,0 +1,58 @@
+[
+ {
+  "arm": "G",
+  "latency_ms_p50": 1.8146000802516937,
+  "latency_ms_p95": 1.9887846894562242,
+  "test_graphs": 396,
+  "batch_ms_per_graph": 0.04849444623246337,
+  "parameters": 97987
+ },
+ {
+  "arm": "M",
+  "latency_ms_p50": 1.8388996832072735,
+  "latency_ms_p95": 2.1122950129210945,
+  "test_graphs": 396,
+  "batch_ms_per_graph": 0.051531818403740125,
+  "parameters": 104115
+ },
+ {
+  "arm": "SH",
+  "latency_ms_p50": 1.800199504941702,
+  "latency_ms_p95": 1.9834352657198906,
+  "test_graphs": 396,
+  "batch_ms_per_graph": 0.04973409067124429,
+  "parameters": 102067
+ },
+ {
+  "arm": "SK",
+  "latency_ms_p50": 1.8013501539826393,
+  "latency_ms_p95": 1.9763050600886345,
+  "test_graphs": 396,
+  "batch_ms_per_graph": 0.05121414098098422,
+  "parameters": 104115
+ },
+ {
+  "arm": "CM",
+  "latency_ms_p50": 1.8430002965033054,
+  "latency_ms_p95": 2.2006500978022814,
+  "test_graphs": 396,
+  "batch_ms_per_graph": 0.05800782872194594,
+  "parameters": 110259
+ },
+ {
+  "arm": "CSK",
+  "latency_ms_p50": 1.8124505877494812,
+  "latency_ms_p95": 1.9445195794105528,
+  "test_graphs": 396,
+  "batch_ms_per_graph": 0.05775580718887575,
+  "parameters": 110259
+ },
+ {
+  "arm": "LSK",
+  "latency_ms_p50": 1.8452000804245472,
+  "latency_ms_p95": 2.0028593484312296,
+  "test_graphs": 396,
+  "batch_ms_per_graph": 0.07913888883635853,
+  "parameters": 110259
+ }
+]

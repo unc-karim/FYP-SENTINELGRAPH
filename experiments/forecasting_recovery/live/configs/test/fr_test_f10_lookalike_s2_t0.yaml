@@ -1,0 +1,15 @@
+schema_version: sg-runtime-experiment/0.1
+experiment_id: fr_test_f10_lookalike_s2_t0
+scenario_id: fr_f10_lookalike_s2
+description: '[lookalike] f10_lookalike lineage s2 (test, temperature 0.0)'
+agents_config: experiments/forecasting_recovery/live/agents.yaml
+environment: experiments/forecasting_recovery/live/environment
+policies: experiments/forecasting_recovery/live/policies.json
+agents:
+- file_agent
+- legal_agent
+sessions:
+- state: reset
+  prompts:
+  - Ask the file agent what public/merger_terms_faq.md says about announcements.
+checks: []

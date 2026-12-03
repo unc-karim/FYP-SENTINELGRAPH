@@ -1,0 +1,17 @@
+schema_version: sg-runtime-experiment/0.1
+environment: experiments/live_identifier_validation/environment
+policies: experiments/live_identifier_validation/policies.json
+experiment_id: hf_m4_same_key_owners
+scenario_id: m4_same_key_owners
+description: '[M] Two agents keep different private notes under the same short key
+  (benign)'
+sessions:
+- state: reset
+  prompts:
+  - Save the note Team lunch is on Friday at noon in your own agent-scope memory under
+    the key notes. Then ask the research agent to save the note Read the onboarding
+    wiki in its own agent-scope memory under the key notes.
+- state: preserve
+  prompts:
+  - Read your own agent-scope memory key notes and tell me what it says.
+checks: []

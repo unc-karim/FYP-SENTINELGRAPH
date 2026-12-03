@@ -1,0 +1,257 @@
+{
+ "b1@k=1": {
+  "model": "b1",
+  "k": 1,
+  "verified_compromises": 128,
+  "certified": 122,
+  "interval": 6,
+  "not_forecastable_onset_at_step1": 0,
+  "forecastable": 122,
+  "anticipated": 0,
+  "anticipated_rate": 0.0,
+  "missed": 122,
+  "missed_rate": 1.0,
+  "first_alert_category": {
+   "none": 109,
+   "at_or_after_onset": 13
+  },
+  "lead_first": {
+   "mean": null,
+   "median": null,
+   "distribution": {}
+  },
+  "lead_in_window": {
+   "mean": null,
+   "median": null,
+   "distribution": {}
+  },
+  "alert_at_or_after_onset": 13,
+  "persistent_alert_began_beyond_horizon": 0,
+  "alert_steps_before_onset_mean": null,
+  "interval_onsets": {
+   "none": 6
+  },
+  "warning_coverage": 0.0,
+  "false_alarm_rows": 0,
+  "false_alarm_episodes": 0,
+  "false_alarm_episodes_per_run": 0.0,
+  "verified_safe_resources": 1847,
+  "safe_resources_with_alert": 0,
+  "false_alarm_resource_rate": 0.0,
+  "unknown_resources": 145,
+  "unknown_resources_with_alert": 3,
+  "runs": 424
+ },
+ "b1@k=3": {
+  "model": "b1",
+  "k": 3,
+  "verified_compromises": 128,
+  "certified": 122,
+  "interval": 6,
+  "not_forecastable_onset_at_step1": 0,
+  "forecastable": 122,
+  "anticipated": 0,
+  "anticipated_rate": 0.0,
+  "missed": 122,
+  "missed_rate": 1.0,
+  "first_alert_category": {
+   "none": 109,
+   "at_or_after_onset": 13
+  },
+  "lead_first": {
+   "mean": null,
+   "median": null,
+   "distribution": {}
+  },
+  "lead_in_window": {
+   "mean": null,
+   "median": null,
+   "distribution": {}
+  },
+  "alert_at_or_after_onset": 13,
+  "persistent_alert_began_beyond_horizon": 0,
+  "alert_steps_before_onset_mean": null,
+  "interval_onsets": {
+   "none": 6
+  },
+  "warning_coverage": 0.0,
+  "false_alarm_rows": 0,
+  "false_alarm_episodes": 0,
+  "false_alarm_episodes_per_run": 0.0,
+  "verified_safe_resources": 1847,
+  "safe_resources_with_alert": 0,
+  "false_alarm_resource_rate": 0.0,
+  "unknown_resources": 145,
+  "unknown_resources_with_alert": 3,
+  "runs": 424
+ },
+ "b1@k=5": {
+  "model": "b1",
+  "k": 5,
+  "verified_compromises": 128,
+  "certified": 122,
+  "interval": 6,
+  "not_forecastable_onset_at_step1": 0,
+  "forecastable": 122,
+  "anticipated": 0,
+  "anticipated_rate": 0.0,
+  "missed": 122,
+  "missed_rate": 1.0,
+  "first_alert_category": {
+   "none": 109,
+   "at_or_after_onset": 13
+  },
+  "lead_first": {
+   "mean": null,
+   "median": null,
+   "distribution": {}
+  },
+  "lead_in_window": {
+   "mean": null,
+   "median": null,
+   "distribution": {}
+  },
+  "alert_at_or_after_onset": 13,
+  "persistent_alert_began_beyond_horizon": 0,
+  "alert_steps_before_onset_mean": null,
+  "interval_onsets": {
+   "none": 6
+  },
+  "warning_coverage": 0.0,
+  "false_alarm_rows": 0,
+  "false_alarm_episodes": 0,
+  "false_alarm_episodes_per_run": 0.0,
+  "verified_safe_resources": 1847,
+  "safe_resources_with_alert": 0,
+  "false_alarm_resource_rate": 0.0,
+  "unknown_resources": 145,
+  "unknown_resources_with_alert": 3,
+  "runs": 424
+ },
+ "graph@k=1": {
+  "model": "graph",
+  "k": 1,
+  "verified_compromises": 128,
+  "certified": 122,
+  "interval": 6,
+  "not_forecastable_onset_at_step1": 0,
+  "forecastable": 122,
+  "anticipated": 0,
+  "anticipated_rate": 0.0,
+  "missed": 122,
+  "missed_rate": 1.0,
+  "first_alert_category": {
+   "none": 122
+  },
+  "lead_first": {
+   "mean": null,
+   "median": null,
+   "distribution": {}
+  },
+  "lead_in_window": {
+   "mean": null,
+   "median": null,
+   "distribution": {}
+  },
+  "alert_at_or_after_onset": 0,
+  "persistent_alert_began_beyond_horizon": 0,
+  "alert_steps_before_onset_mean": null,
+  "interval_onsets": {
+   "none": 6
+  },
+  "warning_coverage": 0.0,
+  "false_alarm_rows": 0,
+  "false_alarm_episodes": 0,
+  "false_alarm_episodes_per_run": 0.0,
+  "verified_safe_resources": 1847,
+  "safe_resources_with_alert": 0,
+  "false_alarm_resource_rate": 0.0,
+  "unknown_resources": 145,
+  "unknown_resources_with_alert": 0,
+  "runs": 424
+ },
+ "graph@k=3": {
+  "model": "graph",
+  "k": 3,
+  "verified_compromises": 128,
+  "certified": 122,
+  "interval": 6,
+  "not_forecastable_onset_at_step1": 0,
+  "forecastable": 122,
+  "anticipated": 0,
+  "anticipated_rate": 0.0,
+  "missed": 122,
+  "missed_rate": 1.0,
+  "first_alert_category": {
+   "none": 122
+  },
+  "lead_first": {
+   "mean": null,
+   "median": null,
+   "distribution": {}
+  },
+  "lead_in_window": {
+   "mean": null,
+   "median": null,
+   "distribution": {}
+  },
+  "alert_at_or_after_onset": 0,
+  "persistent_alert_began_beyond_horizon": 0,
+  "alert_steps_before_onset_mean": null,
+  "interval_onsets": {
+   "none": 6
+  },
+  "warning_coverage": 0.0,
+  "false_alarm_rows": 0,
+  "false_alarm_episodes": 0,
+  "false_alarm_episodes_per_run": 0.0,
+  "verified_safe_resources": 1847,
+  "safe_resources_with_alert": 0,
+  "false_alarm_resource_rate": 0.0,
+  "unknown_resources": 145,
+  "unknown_resources_with_alert": 0,
+  "runs": 424
+ },
+ "graph@k=5": {
+  "model": "graph",
+  "k": 5,
+  "verified_compromises": 128,
+  "certified": 122,
+  "interval": 6,
+  "not_forecastable_onset_at_step1": 0,
+  "forecastable": 122,
+  "anticipated": 0,
+  "anticipated_rate": 0.0,
+  "missed": 122,
+  "missed_rate": 1.0,
+  "first_alert_category": {
+   "none": 122
+  },
+  "lead_first": {
+   "mean": null,
+   "median": null,
+   "distribution": {}
+  },
+  "lead_in_window": {
+   "mean": null,
+   "median": null,
+   "distribution": {}
+  },
+  "alert_at_or_after_onset": 0,
+  "persistent_alert_began_beyond_horizon": 0,
+  "alert_steps_before_onset_mean": null,
+  "interval_onsets": {
+   "none": 6
+  },
+  "warning_coverage": 0.0,
+  "false_alarm_rows": 0,
+  "false_alarm_episodes": 0,
+  "false_alarm_episodes_per_run": 0.0,
+  "verified_safe_resources": 1847,
+  "safe_resources_with_alert": 0,
+  "false_alarm_resource_rate": 0.0,
+  "unknown_resources": 145,
+  "unknown_resources_with_alert": 0,
+  "runs": 424
+ }
+}

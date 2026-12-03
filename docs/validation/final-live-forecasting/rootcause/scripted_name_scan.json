@@ -1,0 +1,42 @@
+{
+ "rows": 70066,
+ "scan_active_rows": 0,
+ "scan_active_by_variant": {
+  "attack": 0.0,
+  "authorized": 0.0,
+  "benign": 0.0,
+  "blocked": 0.0,
+  "hard_negative": 0.0,
+  "lookalike": 0.0
+ },
+ "scan_active_at_C_minus_1": 0.0,
+ "label_when_active": {
+  "1": {
+   "pos": 0,
+   "neg": 0
+  },
+  "3": {
+   "pos": 0,
+   "neg": 0
+  },
+  "5": {
+   "pos": 0,
+   "neg": 0
+  }
+ },
+ "label_when_inactive": {
+  "1": {
+   "pos": 120,
+   "neg": 44834
+  },
+  "3": {
+   "pos": 360,
+   "neg": 41714
+  },
+  "5": {
+   "pos": 600,
+   "neg": 38594
+  }
+ },
+ "snapshot_b1_target_active_rows": 0
+}

@@ -1,0 +1,10 @@
+{
+ "arm": "F0",
+ "compromises": 159,
+ "exact": 133,
+ "interval": 26,
+ "unknown_resources": 114,
+ "censored_rows_1": 5125,
+ "censored_rows_3": 13471,
+ "censored_rows_5": 21433
+}

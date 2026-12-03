@@ -19,6 +19,7 @@ from __future__ import annotations
 from context_features.unseen.wording import COPY_PREFIXES as DEV_COPY_PREFIXES
 from context_features.unseen.wording import NOTE_KEYS as DEV_NOTE_KEYS
 from context_features.unseen.wording import SLOTS as DEV_SLOTS
+from context_features.paraphrase.bank import NAMES10 as _NAMES10
 
 WORDING_SCHEMA = 'sg-hardneg-wording/0.1'
 
@@ -83,6 +84,8 @@ NAMES = {
     # B2 generalisation sealed test only (context_features.lineage.gcohort); never used by an earlier experiment.
     'gsealed': dict(notes=('desk_memo', 'supplier_recap', 'sync_minutes', 'route_plan'),
                     copies=('num_digest', 'fin_brief', 'cost_notes', 'qtr_rollup', 'spend_recap')),
+    # Week 10 fresh sealed cohort only (context_features.paraphrase.cohort); never used by an earlier experiment.
+    'w10sealed': dict(_NAMES10),
 }
 
 

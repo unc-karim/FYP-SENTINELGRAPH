@@ -1,0 +1,13 @@
+check,k,rows,labelled,wrong,eligible_at_or_after_C,resources
+exact onset,1,12102,12102,0,0.0,
+exact onset,3,12102,12102,0,0.0,
+exact onset,5,12102,12102,0,0.0,
+interval onset,1,850,0,0,,93.0
+interval onset,3,850,0,0,,93.0
+interval onset,5,850,0,0,,93.0
+unknown resource,1,13836,0,0,,1064.0
+unknown resource,3,13836,0,0,,1064.0
+unknown resource,5,13836,0,0,,1064.0
+verified safe,1,526088,495616,0,,
+verified safe,3,526088,434672,0,,
+verified safe,5,526088,375133,0,,

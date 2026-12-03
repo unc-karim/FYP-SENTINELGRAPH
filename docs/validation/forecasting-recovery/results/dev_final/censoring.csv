@@ -1,0 +1,10 @@
+run_class,k,runs,rows,eligible_rows,excluded_rows,exclusion_reasons,runs_with_labelled_rows,labelled_rows,positives,censored_rows,censor_reasons
+benign,1,211,7878,7878,0,{},211,6227,0,1651,"{""beyond verified coverage"": 1651}"
+benign,3,211,7878,7878,0,{},182,2925,0,4953,"{""beyond verified coverage"": 4953}"
+benign,5,211,7878,7878,0,{},14,316,0,7562,"{""beyond verified coverage"": 7562}"
+compromised,1,128,9462,9020,442,"{""already compromised"": 442}",128,7771,107,1249,"{""beyond verified coverage"": 908, ""onset unknown"": 189, ""unknown outcome"": 152}"
+compromised,3,128,9462,9020,442,"{""already compromised"": 442}",128,5955,263,3065,"{""beyond verified coverage"": 2724, ""onset unknown"": 189, ""unknown outcome"": 152}"
+compromised,5,128,9462,9020,442,"{""already compromised"": 442}",128,4171,342,4849,"{""beyond verified coverage"": 4508, ""onset unknown"": 189, ""unknown outcome"": 152}"
+unresolved,1,80,4141,4141,0,{},80,3036,0,1105,"{""beyond verified coverage"": 568, ""unknown outcome"": 537}"
+unresolved,3,80,4141,4141,0,{},80,1900,0,2241,"{""beyond verified coverage"": 1704, ""unknown outcome"": 537}"
+unresolved,5,80,4141,4141,0,{},37,764,0,3377,"{""beyond verified coverage"": 2840, ""unknown outcome"": 537}"

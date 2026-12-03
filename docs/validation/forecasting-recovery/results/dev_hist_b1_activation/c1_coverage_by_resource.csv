@@ -1,0 +1,3 @@
+resource_id,positives,b1_target,b1r_target,b1r_any
+file:engineering/service_credentials.txt,57,0.0,57.0,57.0
+file:finance/vendor_contract.md,65,34.0,34.0,34.0

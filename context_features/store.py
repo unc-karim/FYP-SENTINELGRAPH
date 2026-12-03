@@ -35,7 +35,8 @@ DATA = Path(os.environ.get('SG_CONTEXT_DATA') or (ROOT.parents[2] if ROOT.parent
             / '.runtime/sg')
 
 
-COHORTS = ('native', 'scripted', 'unseen', 'hn-train', 'hn-final', 'b2-train', 'b2-final', 'b2g-final', 'b2g-smoke')
+COHORTS = ('native', 'scripted', 'unseen', 'hn-train', 'hn-final', 'b2-train', 'b2-final', 'b2g-final', 'b2g-smoke',
+           'hn-para', 'w10-final', 'w10-smoke', 'para-smoke')
 
 
 def cohort_paths(cohort: str, data: Path = DATA) -> dict:
@@ -47,7 +48,8 @@ def cohort_paths(cohort: str, data: Path = DATA) -> dict:
         return dict(dataset=data / 'cohort', samples=data / 'samples', graphs=data / 'graphs.pkl')
     if cohort == 'unseen':  # unseen-phrasing evaluation cohort (context_features.unseen.cohort); scripted runtime
         return dict(dataset=data / 'uw/cohort', samples=data / 'uw/samples', graphs=data / 'uw/graphs.pkl')
-    if cohort in ('hn-train', 'hn-final', 'b2-train', 'b2-final', 'b2g-final', 'b2g-smoke'):  # hardneg.cohort / lineage.cohort layouts
+    if cohort in ('hn-train', 'hn-final', 'b2-train', 'b2-final', 'b2g-final', 'b2g-smoke',
+                  'hn-para', 'w10-final', 'w10-smoke', 'para-smoke'):  # hardneg / lineage / paraphrase cohort layouts
         return dict(dataset=data / cohort / 'cohort', samples=data / cohort / 'samples', graphs=data / cohort / 'graphs.pkl')
     raise ValueError(cohort)
 

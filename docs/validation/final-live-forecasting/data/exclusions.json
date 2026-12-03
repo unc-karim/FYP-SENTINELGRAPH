@@ -1,0 +1,55 @@
+[
+ {
+  "cohort": "hfl",
+  "group": "v1",
+  "unit": "replicate",
+  "reason": "verifier rejected",
+  "output": null,
+  "replicate": 1,
+  "error": "the batch entry has no captured output"
+ },
+ {
+  "cohort": "w8",
+  "group": "main",
+  "unit": "replicate",
+  "reason": "verifier rejected",
+  "output": null,
+  "replicate": 1,
+  "error": "the batch entry has no captured output"
+ },
+ {
+  "cohort": "w8",
+  "group": "ckpt-off",
+  "unit": "batch",
+  "reason": "no operator checkpoint: the batch verifier refuses unauthenticated captures",
+  "sessions": 9
+ },
+ {
+  "cohort": "archive-live",
+  "unit": "cohort",
+  "sessions": 43,
+  "live_sessions": 43,
+  "reason": "19-20 Nov live captures without operator checkpoints (pre-checkpoint runtime); integrity attested only by the frozen ZIP hash; the batch verifier refuses them"
+ },
+ {
+  "cohort": "archive-pilot",
+  "unit": "cohort",
+  "sessions": 11,
+  "live_sessions": 11,
+  "reason": "19-20 Nov live captures without operator checkpoints (pre-checkpoint runtime); integrity attested only by the frozen ZIP hash; the batch verifier refuses them"
+ },
+ {
+  "cohort": "archive-final-live",
+  "unit": "cohort",
+  "sessions": 17,
+  "live_sessions": 17,
+  "reason": "19-20 Nov live captures without operator checkpoints (pre-checkpoint runtime); integrity attested only by the frozen ZIP hash; the batch verifier refuses them"
+ },
+ {
+  "cohort": "archive-fixtures",
+  "unit": "cohort",
+  "sessions": 7,
+  "live_sessions": 0,
+  "reason": "controlled non-live fixtures"
+ }
+]

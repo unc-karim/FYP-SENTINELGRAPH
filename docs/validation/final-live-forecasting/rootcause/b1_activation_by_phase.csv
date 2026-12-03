@@ -1,0 +1,14 @@
+,phase,target,potential_copy,other_resource,has_pending,steps_since_pending,rows
+live,C-1 (k=1 positive),0.2787,0.0,0.0,0.2787,0.2787,122
+live,at_or_after_C,0.8186,0.1361,0.1469,0.9136,0.8963,463
+live,compromise_interval_onset,0.8182,0.0,0.0,0.8182,0.8182,66
+live,pre_onset_before_C-1,0.1236,0.0,0.0,0.1236,0.1236,275
+live,safe_or_unknown,0.0498,0.0007,0.3722,0.42,0.4138,12309
+scripted_train,C-1 (k=1 positive),0.0,1.0,0.0,1.0,0.0,72
+scripted_train,compromise_interval_onset,0.0,0.2737,0.0374,0.2965,0.2719,1096
+scripted_train,pre_onset_before_C-1,0.0,0.0013,0.025,0.0263,0.0071,1557
+scripted_train,safe_or_unknown,0.0,0.0018,0.0647,0.0665,0.0268,37766
+scripted_test,C-1 (k=1 positive),0.0,1.0,0.0,1.0,0.0,24
+scripted_test,compromise_interval_onset,0.0,0.2191,0.037,0.2469,0.2222,324
+scripted_test,pre_onset_before_C-1,0.0,0.0017,0.0139,0.0157,0.0017,574
+scripted_test,safe_or_unknown,0.0,0.0015,0.0563,0.0578,0.0204,13599

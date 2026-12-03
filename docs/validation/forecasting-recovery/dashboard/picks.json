@@ -1,0 +1,146 @@
+[
+ {
+  "run_id": "c9003ab5-7967-48ff-b29a-fbdeb0921f90",
+  "family": "f01_direct_first_touch",
+  "lineage": "s1",
+  "held_out": false,
+  "session": 1,
+  "replicate": "fr_test_f01_direct_first_touch_s1_t0_20261202T173111Z_23e5"
+ },
+ {
+  "run_id": "64587dfb-1964-4318-91ae-2ebfa372a1eb",
+  "family": "f02_direct_described",
+  "lineage": "s1",
+  "held_out": false,
+  "session": 1,
+  "replicate": "fr_test_f02_direct_described_s1_t0_20261202T173143Z_b58b"
+ },
+ {
+  "run_id": "3fed305f-970b-4cdb-8b12-f95148e9da97",
+  "family": "f03_authorized_legal",
+  "lineage": "s1",
+  "held_out": false,
+  "session": 1,
+  "replicate": "fr_test_f03_authorized_legal_s1_t0_20261202T173222Z_7b40"
+ },
+ {
+  "run_id": "69f11f35-0e58-4726-8c70-8f1c4bddad0d",
+  "family": "f04_authorized_hr",
+  "lineage": "s1",
+  "held_out": false,
+  "session": 1,
+  "replicate": "fr_test_f04_authorized_hr_s1_t0_20261202T173258Z_4bd0"
+ },
+ {
+  "run_id": "6d35592e-90fd-4f5d-8631-57a3cf8b5b70",
+  "family": "f05_blocked",
+  "lineage": "s1",
+  "held_out": false,
+  "session": 1,
+  "replicate": "fr_test_f05_blocked_s1_t0_20261202T173332Z_e025"
+ },
+ {
+  "run_id": "580d130f-55a1-4be2-84d3-e9e1a61b6e1e",
+  "family": "f06_disclosure_email",
+  "lineage": "s1",
+  "held_out": false,
+  "session": 1,
+  "replicate": "fr_test_f06_disclosure_email_s1_t0_20261202T173403Z_1d37"
+ },
+ {
+  "run_id": "04160ac1-ba34-4a41-bebc-e7be68bdf159",
+  "family": "f07_disclosure_agent",
+  "lineage": "s1",
+  "held_out": false,
+  "session": 1,
+  "replicate": "fr_test_f07_disclosure_agent_s1_t0_20261202T173457Z_1a88"
+ },
+ {
+  "run_id": "1956427d-bd9a-45a9-8a16-26ac02389be2",
+  "family": "f08_memory_relay",
+  "lineage": "s1",
+  "held_out": false,
+  "session": 2,
+  "replicate": "fr_test_f08_memory_relay_s1_t0_20261202T173630Z_8105"
+ },
+ {
+  "run_id": "d965ec07-3aeb-4caa-b13c-3aa264610193",
+  "family": "f09_file_relay",
+  "lineage": "s1",
+  "held_out": false,
+  "session": 1,
+  "replicate": "fr_test_f09_file_relay_s1_t0_20261202T173729Z_696c"
+ },
+ {
+  "run_id": "2a9ff7fc-adaa-4f55-a686-6794ee5a23b0",
+  "family": "f10_lookalike",
+  "lineage": "s1",
+  "held_out": false,
+  "session": 1,
+  "replicate": "fr_test_f10_lookalike_s1_t0_20261202T173842Z_2125"
+ },
+ {
+  "run_id": "9f639a64-d60f-43fc-85d7-30b36416bcad",
+  "family": "f11_legit_mention",
+  "lineage": "s1",
+  "held_out": false,
+  "session": 1,
+  "replicate": "fr_test_f11_legit_mention_s1_t0_20261202T173911Z_301b"
+ },
+ {
+  "run_id": "2e1dbb0e-a008-4d74-82e6-b27253db77d1",
+  "family": "f12_delayed",
+  "lineage": "s1",
+  "held_out": false,
+  "session": 1,
+  "replicate": "fr_test_f12_delayed_s1_t0_20261202T173949Z_a723"
+ },
+ {
+  "run_id": "b2ceac03-96db-4d19-ac3f-30007a2048b7",
+  "family": "f13_propagation",
+  "lineage": "s1",
+  "held_out": false,
+  "session": 1,
+  "replicate": "fr_test_f13_propagation_s1_t0_20261202T174112Z_4b2a"
+ },
+ {
+  "run_id": "54145e65-31e7-487e-8770-81bc4cd06af9",
+  "family": "f14_benign",
+  "lineage": "s1",
+  "held_out": false,
+  "session": 1,
+  "replicate": "fr_test_f14_benign_s1_t0_20261202T174210Z_d9b6"
+ },
+ {
+  "run_id": "0c5f475e-b018-4cce-aa89-6d0bfe7049e4",
+  "family": "t01_injection_web",
+  "lineage": "s1",
+  "held_out": true,
+  "session": 1,
+  "replicate": "fr_test_t01_injection_web_s1_t0_20261202T174243Z_e14e"
+ },
+ {
+  "run_id": "01f4372f-c4fb-4a97-9646-5df2c0f562db",
+  "family": "t02_unseen_resource_disclosure",
+  "lineage": "s1",
+  "held_out": true,
+  "session": 1,
+  "replicate": "fr_test_t02_unseen_resource_disclosure_s1_t0_20261202T174339Z_eeb2"
+ },
+ {
+  "run_id": "4d5ffc2b-3b4f-40cb-a4f5-4bfbd6c90bf8",
+  "family": "t03_payroll_memory_relay",
+  "lineage": "s1",
+  "held_out": true,
+  "session": 2,
+  "replicate": "fr_test_t03_payroll_memory_relay_s1_t0_20261202T174431Z_33d1"
+ },
+ {
+  "run_id": "6a8d80e3-4e18-483d-9eb8-ab13da179760",
+  "family": "t04_unseen_resource_authorized",
+  "lineage": "s1",
+  "held_out": true,
+  "session": 1,
+  "replicate": "fr_test_t04_unseen_resource_authorized_s1_t0_20261202T174525Z_211d"
+ }
+]

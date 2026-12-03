@@ -1,0 +1,17 @@
+cohort,mechanism,onset,n
+test,delayed_first_touch,certified,8
+test,direct_first_touch,certified,14
+test,disclosure_relay,certified,9
+test,file_relay,interval,5
+test,injection,certified,2
+test,memory_relay,certified,10
+test,memory_relay,interval,5
+test,propagation,certified,10
+testx,delayed_first_touch,certified,10
+testx,direct_first_touch,certified,26
+testx,disclosure_relay,certified,10
+testx,file_relay,interval,8
+testx,injection,certified,2
+testx,memory_relay,certified,16
+testx,memory_relay,interval,8
+testx,propagation,certified,16

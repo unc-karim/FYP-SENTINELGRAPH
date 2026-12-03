@@ -1,0 +1,52 @@
+{
+ "schema": "sg-w10-preregistration/0.1",
+ "written": "2026-11-30, before any model of this experiment was trained and before the sealed cohort was scored",
+ "question": "Does paraphrase-augmented training make frozen UniXcoder on Leen's structured key-value context add reliable value on top of B1 resource binding under unfamiliar wording, look-alikes, hard negatives and unseen attack families?",
+ "arms": ["G", "G-B1", "G-B1-P", "SK-B1-P", "SK-B1", "CSK-B1", "CSK-B1-P"],
+ "configs": {
+  "1": "G: graph only, hn-train",
+  "2": "G-B1: graph + B1, hn-train",
+  "3": "G-B1-P: graph + B1, hn-para (identical features; steps-only control of augmentation)",
+  "4": "SK-B1-P: graph + B1 + MiniLM structured key-value (sc_kv), hn-para",
+  "4c": "SK-B1: graph + B1 + MiniLM structured key-value, hn-train (unaugmented control)",
+  "5": "CSK-B1: graph + B1 + UniXcoder structured key-value (enc_unix_kv), hn-train",
+  "6": "CSK-B1-P: graph + B1 + UniXcoder structured key-value, hn-para"
+ },
+ "native_arms": ["G", "G-B1", "SK-B1", "CSK-B1"],
+ "protocol": {
+  "model": "E6-L4-static R-GCN with the 16-wide context adapter (context_features.model)",
+  "trainer": "fast-train/1, deterministic fp32 CUDA; best epoch on validation AP at k = 3; Platt on the calibration partition; isotonic horizon projection",
+  "epochs": {"hn-train": 25, "hn-para": 25, "native": 40},
+  "seeds": [7, 8, 9, 10, 11, 12, 13, 14, 15, 16],
+  "thresholds": "validation-F1 optimum per horizon and seed; seed-averaged evaluation uses the mean of the seeds' thresholds",
+  "graph_code": "Karim's 5aacfc0 worktree (rgcn-encoding/2), as every earlier context experiment",
+  "augmentation": "hn-para = hn-train's 300 groups x (Karim's wording + 2 paraphrase copies); train-partition groups draw from bank A, all other partitions from bank B; all copies of a group share its partition"
+ },
+ "sealed_set": {
+  "cohort": "w10-final (seed 20261230; names w10sealed; families of hn-final incl. file_relay_writer and memory_relay_coordinator never trained on; 30 groups per family; every group in SEALED10 wording and in Karim's wording)",
+  "seal": "sha256 of cohort.json in SEALED.json, written at generation",
+  "scored": "once, by study.py score --set final, after this file is committed unchanged and every arm and seed is trained",
+  "never_used_for": "weights, calibration, thresholds, epoch selection, configuration choice"
+ },
+ "primary_view": "all/sealed10: every run of the sealed cohort in the sealed wording (attacks, look-alikes, hard negatives, authorised, blocked, benign; seen and unseen families)",
+ "statistics": "AP of seed-averaged predictions; group bootstrap (1,000 resamples of scenario groups, all copies of a group together), 95% percentile intervals of AP differences; per-seed paired differences (same seed)",
+ "decision_rules": {
+  "R1_B1_default": {
+   "rule": "B1 (config 2) becomes the default context mechanism if (a) G-B1 - G on all/sealed10 at k = 1 has a 95% interval above 0, (b) on native test and the held-out native family G-B1 - G is not significantly negative at any horizon, and (c) the integration and regression checks pass.",
+   "training_cohort": "the default B1 bundle is trained on hn-train (config 2) unless G-B1-P - G-B1 on all/sealed10 at k = 1 has a 95% interval above 0, in which case it is trained on hn-para (config 3)"
+  },
+  "R2_UniXcoder_alongside_B1": {
+   "candidates_in_order": ["CSK-B1-P", "CSK-B1"],
+   "rule": "The first candidate that meets every criterion is integrated alongside B1; if none does, B1 alone is the default. Criteria against G-B1 (config 2): (a) all/sealed10 k = 1: 95% interval lower bound > 0 and point difference >= +0.02 AP; (b) all/sealed10 k = 3 and k = 5: 95% interval upper bound > 0 (not significantly worse); (c) per-seed paired k = 1 difference on all/sealed10 > 0 for at least 7 of 10 seeds; (d) unseen-families/sealed10 k = 1: 95% interval upper bound > 0; (e) seed-mean k = 1 FPR on all/sealed10 at most G-B1's + 0.005, and the share of attack / look-alike pairs where the attack scores higher at most 0.02 below G-B1's; (f) native: the candidate's native counterpart (CSK-B1 trained on native) not significantly worse than G-B1 on native test or the held-out family at any horizon; (g) end-to-end pipeline cost: per-decision-step latency p95 at most 100 ms above B1 alone and at most 2 GB of additional GPU memory."
+  },
+  "B2_B2R": "not evaluated here; stays under development (no new evidence supports adoption)",
+  "fallback": "graph only (config 1) stays available in the pipeline as the fallback context"
+ },
+ "secondary_reported_not_gates": [
+  "augmentation effect: CSK-B1-P - CSK-B1, SK-B1-P - SK-B1 and G-B1-P - G-B1, and the difference-in-differences (CSK-B1-P - CSK-B1) - (G-B1-P - G-B1)",
+  "wording gap per arm: AP(all/familiar) - AP(all/sealed10) on the same groups",
+  "attack vs look-alike and attack vs hard-negative discrimination (AP on the pair rows and pairwise decisive-step ordering)",
+  "recall, precision and FPR at the frozen thresholds; seed SD; training and scoring time; peak GPU memory",
+  "internal view: hn-para test partition (bank B wording, development only)"
+ ]
+}

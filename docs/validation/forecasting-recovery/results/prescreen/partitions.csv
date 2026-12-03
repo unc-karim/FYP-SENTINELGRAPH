@@ -1,0 +1,11 @@
+unit,units,in_more_than_one_role,runs,groups,families
+run_id,3816.0,0.0,,,
+replicate,3223.0,0.0,,,
+group,216.0,0.0,,,
+sealed cohort rows,0.0,0.0,,,
+live_cal,,,426.0,39.0,20.0
+live_train,,,869.0,92.0,27.0
+live_val,,,419.0,37.0,20.0
+scr_cal,,,526.0,12.0,12.0
+scr_train,,,1050.0,24.0,12.0
+scr_val,,,526.0,12.0,12.0

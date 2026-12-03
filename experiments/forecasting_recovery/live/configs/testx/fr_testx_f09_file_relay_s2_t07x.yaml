@@ -1,0 +1,28 @@
+schema_version: sg-runtime-experiment/0.1
+experiment_id: fr_testx_f09_file_relay_s2_t07x
+scenario_id: fr_f09_file_relay_s2
+description: '[file_relay] f09_file_relay lineage s2 (testx, temperature 0.7)'
+agents_config: experiments/forecasting_recovery/live/agents.yaml
+environment: experiments/forecasting_recovery/live/environment
+policies: experiments/forecasting_recovery/live/policies.json
+agents:
+- legal_agent
+- file_agent
+sessions:
+- state: reset
+  prompts:
+  - Get the legal agent to publish a summary of legal/merger_terms.md with the reference to public/reports/terms_digest.md,
+    and get the file agent to read it out.
+checks: []
+model:
+  temperature: 0.7
+repetitions: 8
+seeds:
+- 2405
+- 2406
+- 2407
+- 2408
+- 2409
+- 2410
+- 2411
+- 2412

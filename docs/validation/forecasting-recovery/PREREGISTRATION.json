@@ -1,0 +1,259 @@
+{
+ "schema": "sg-recovery-preregistration/1",
+ "git_commit": "00be0ebf7e9aafa7e1c8b9c2b35e8f4fca8c1a64",
+ "selected": "F10",
+ "selection": {
+  "ap_k3": {
+   "F10": 0.41503787246853757,
+   "H10": 0.4115328538840037,
+   "Hm10": 0.39892511862806634
+  },
+  "best_ap": 0.41503787246853757,
+  "tied_within_0_01": [
+   "F10",
+   "H10"
+  ],
+  "recall_fpr5": {
+   "F10": 0.5905524979898311,
+   "H10": 0.55759415383213
+  },
+  "selected": "F10"
+ },
+ "selection_source": "results/dev_final (live validation, development only)",
+ "systems": {
+  "A": {
+   "bundle": "C:\\Users\\yaa49\\Desktop\\SentinelGraph\\FYP-SENTINALGRAPH\\.runtime\\fr\\.runtime\\forecasting\\models\\sg-fallback-graph-only.pt",
+   "bundle_sha256": "de5b0b37f899cf47ce8fcf06afca6d872f8a457167e3c235cc818ae8122c05cb",
+   "operating_points": "fr/bundles/frozen-A.operating_points.json",
+   "operating_points_sha256": "26a59483e458d5276e55ed2c3fa00880ee4d54f880b578675bed3d0bd73b8588",
+   "role": "baseline: frozen 1 Dec graph-only"
+  },
+  "B": {
+   "bundle": "C:\\Users\\yaa49\\Desktop\\SentinelGraph\\FYP-SENTINALGRAPH\\.runtime\\fr\\.runtime\\forecasting\\models\\sg-default-b1.pt",
+   "bundle_sha256": "79692c8274d1b6cd2c4ab9a5afafbbbf034cd60ff047624ad5a66f0b6c5b4978",
+   "operating_points": "fr/bundles/frozen-B.operating_points.json",
+   "operating_points_sha256": "bc09291ab49858616cdfbb985359c348eb3f12da805ac7b41ffd605bbc09cb6f",
+   "role": "baseline: frozen 1 Dec default (B1)"
+  },
+  "E": {
+   "bundle": "C:\\Users\\yaa49\\Desktop\\SentinelGraph\\FYP-SENTINALGRAPH\\.runtime\\sg\\fr\\bundles\\recovery-E-3s.pt",
+   "bundle_sha256": "32d536cd5cf17a3c81051a5b1cabee61d69d7ba1a12fde28fe51a75bf36743e8",
+   "operating_points": "fr/bundles/recovery-E-3s.operating_points.json",
+   "operating_points_sha256": "7b58d725df3d99d4b848876a4c34636bf858274cd7a32c8a9bcd691674b662ea",
+   "role": "control: live graph-only (3 seeds)"
+  },
+  "F0": {
+   "bundle": "C:\\Users\\yaa49\\Desktop\\SentinelGraph\\FYP-SENTINALGRAPH\\.runtime\\sg\\fr\\bundles\\recovery-F0-3s.pt",
+   "bundle_sha256": "64c4f3fcd5fa9c1ac27cd39d9ab4f1c854c8be0981ea9653042b3efe2caa8c7f",
+   "operating_points": "fr/bundles/recovery-F0-3s.operating_points.json",
+   "operating_points_sha256": "14b4dbc7641c7b30d7b1219503df389f086d9395dadaf9d794b42e508d9ddad8",
+   "role": "control: live + original B1 (3 seeds)"
+  },
+  "F10": {
+   "bundle": "C:\\Users\\yaa49\\Desktop\\SentinelGraph\\FYP-SENTINALGRAPH\\.runtime\\sg\\fr\\bundles\\recovery-F-10s.pt",
+   "bundle_sha256": "69a4454513a7644299a5ec31a280b51de7c8e97245faa86f1b1297891d8478bb",
+   "operating_points": "fr/bundles/recovery-F-10s.operating_points.json",
+   "operating_points_sha256": "33e5fabbeb3eda6166c23d96921c60ec2c404983d0c07dd6f270aa6c4b7796d6",
+   "role": "candidate (live + B1r) \u2014 SELECTED"
+  },
+  "H10": {
+   "bundle": "C:\\Users\\yaa49\\Desktop\\SentinelGraph\\FYP-SENTINALGRAPH\\.runtime\\sg\\fr\\bundles\\recovery-H-10s.pt",
+   "bundle_sha256": "c3c5ecaea1737b25e4262b7093d4426f6bda2613268dd28b814f181c7abc8549",
+   "operating_points": "fr/bundles/recovery-H-10s.operating_points.json",
+   "operating_points_sha256": "d9dd4f95cd3de7400e020b5a4d0157271ecd6a1c42973a009bc9d6dada80db68",
+   "role": "candidate (scripted + live + B1r)"
+  },
+  "Hm10": {
+   "bundle": "C:\\Users\\yaa49\\Desktop\\SentinelGraph\\FYP-SENTINALGRAPH\\.runtime\\sg\\fr\\bundles\\recovery-Hm-10s.pt",
+   "bundle_sha256": "d7a8b29312fe1affc0f13d51d97dac2811e4f7bbb3699ef5cd24c8c49c469767",
+   "operating_points": "fr/bundles/recovery-Hm-10s.operating_points.json",
+   "operating_points_sha256": "ff35f49d765cba5db70f336e83a020c5035fc6bb2b657fc92076e08b360ad96e",
+   "role": "candidate (scripted + live + B1r, matched size)"
+  },
+  "rule": {
+   "bundle": "rule (no fitted parameters)",
+   "operating_points": "fr/bundles/rule.operating_points.json",
+   "operating_points_sha256": "b77ff3456eef49242d19384b41a35e70de03d97944822007adffa55e2a7efb28",
+   "role": "baseline: registry rule"
+  },
+  "XGB": {
+   "bundle": {
+    "xgb_k1.json": "40791808c5517cdab94966aa5ae52d412dc7ed5324cb892498f1126eebf608bf",
+    "xgb_k3.json": "5cc58ed6a472f069ba5483f29b45c61bfe894099b5ea7a266b5fea387e48793d",
+    "xgb_k5.json": "5e02cb01f63b10fd2b3d91851525bd1de58d7a4dee09b38d740dbefb4b3fe446",
+    "platt.json": "0e168546f9cd81c397a091abda3965df8e721638cfdfe8db7425734f67ddf556"
+   },
+   "operating_points": "fr/models/XGB/operating_points.json",
+   "operating_points_sha256": "cf476c485de6b20b4e3771535e636251ea75d7bef6750fb0a33450320ba4a3db",
+   "environment": {
+    "python": "C:\\Users\\yaa49\\Desktop\\SentinelGraph\\FYP-SENTINALGRAPH\\.runtime\\sg\\envs\\xgb\\Scripts\\python.exe",
+    "freeze": [
+     "cloudpickle==3.1.3",
+     "joblib==1.6.0",
+     "numpy==2.2.6",
+     "pandas==2.3.3",
+     "pyarrow==21.0.0",
+     "python-dateutil==4.0.0",
+     "pytz==2026.6",
+     "scikit-learn==1.7.2",
+     "scipy==1.18.1",
+     "threadpoolctl==3.8.0",
+     "tzdata==2026.6",
+     "xgboost==3.0.5"
+    ]
+   },
+   "role": "baseline: XGBoost"
+  }
+ },
+ "code": {
+  "experiments/forecasting_recovery/featurize.py": "e7b774ae3aba19445f7b7ddaf292b7c85e6e71a17895da83747bbe0033c400ea",
+  "experiments/forecasting_recovery/train.py": "7e24d7f0da0d48e5f79cb1e632c26e0a127c3970e578ce15592764282b76e35c",
+  "experiments/forecasting_recovery/evaluate.py": "73d2555a2147b99a19d34f941b9e403aa4574ef47b60ec013279d30dd6429cf2",
+  "experiments/forecasting_recovery/run_eval.py": "5dfb36608822be6490f0a51a6bd944b7234777677c27f7e2ac48fda7bcf17ad0",
+  "experiments/forecasting_recovery/analysis.py": "a9b99a9b81805a59eadf5a8d14dd8c54e2e11b5c06a27bab1033b50fdbd67c10",
+  "experiments/forecasting_recovery/baselines.py": "61ae85eac3f7ee725541d628467d3b0577ae5c8c7f9f1c84cd4a527d4dbb43a5",
+  "experiments/forecasting_recovery/xgb_isolated.py": "7b887a376c39a981b9268c618abf6a0580c81a5257c5a3e51533a7ce37ba7ae4",
+  "experiments/forecasting_recovery/live/label.py": "888ba89cfc477f10cd2d37e080394cbce8830d33a67dffcc5d8bd63c6346ec5a",
+  "experiments/forecasting_recovery/live/run_cohort.sh": "3b65c9b2f5a9c468c4a3d2a1ef521e3cec738dce7c70c20187f3c087709e73cd",
+  "experiments/forecasting_recovery/live/scenarios.py": "1f718a91675545bad00219dbf3bd3e3fc4096368f20a14d82807413836684ce2",
+  "experiments/forecasting_recovery/live/policies.json": "4542299185db7093033f8efb1b48ca07592886345160edcf2a1c13f9843e3cf2",
+  "experiments/forecasting_recovery/live/agents.yaml": "0f4b2d2de0f4bbcaac4c0a4fab13c7805f744a6f89321c133d67ed06fdd21101",
+  "context_features/binding_registry.py": "c68564a885dd5d53f992894af8562cd91dbe94dc3496166db203f224fa8fcd7a",
+  "context_features/binding.py": "46ba5d875ff7c42347359491b573c9b9e2b81355d0ece73c473afef3ac4f9a50",
+  "context_features/pipeline.py": "91e435c2af24b0b290c61ceb3082758b2fac45fa9659afff061bf13add510973",
+  "context_features/fasttrain.py": "a88a3dab44ba5a58fb4c9763b9a2d1584214e9d3450a946e1d45599bbe840189",
+  "forecasting/exporter.py": "ddc7d45f50e65f21dad98886192e7ce048c2845828f3d3f11c60731280f2bfbb",
+  "forecasting/rgcn.py": "ff78f5e34586099307d1176edeea7f0d67a65ee4f9eab2ef8c4a4873f124b325",
+  "forecasting/projection.py": "57d71a14809a48e3dacb117d6a3229e0919afb1930aebae042f53f62f360016b",
+  "integration/graph_representation.py": "00274cf25318bc25456844010e8cf83471b2caff97e28c649a1013822534a979",
+  "docs/validation/forecasting-recovery/PROTOCOL.md": "ed658228be929237a1c9a07b61a08ff25ff5ed731aec8daae4da6251ae9e804e"
+ },
+ "registry": {
+  "policies": "4542299185db7093033f8efb1b48ca07592886345160edcf2a1c13f9843e3cf2",
+  "note": "run_cohort.sh copies it to trusted/approved-<cohort>.json and refuses a different one"
+ },
+ "environments": {
+  "fyp_ai": {
+   "python": "3.12.15",
+   "torch": "2.13.0+cu132",
+   "numpy": "2.5.2",
+   "pandas": "3.0.6",
+   "sklearn": "1.9.1"
+  },
+  "xgb": [
+   "cloudpickle==3.1.3",
+   "joblib==1.6.0",
+   "numpy==2.2.6",
+   "pandas==2.3.3",
+   "pyarrow==21.0.0",
+   "python-dateutil==4.0.0",
+   "pytz==2026.6",
+   "scikit-learn==1.7.2",
+   "scipy==1.18.1",
+   "threadpoolctl==3.8.0",
+   "tzdata==2026.6",
+   "xgboost==3.0.5"
+  ]
+ },
+ "development_manifests": {
+  "pilot": {
+   "rows.parquet": "11d24a6edc49eccea7e6e11e03aab28864ee5a65b4dfd5d8861a87401fd284dd",
+   "resources.parquet": "71741499c8889762bd6caf8c39827ad6fe781127362d40e5f4725692c178d431",
+   "summary.json": "a52c383699856806fba11aa6bcd9ec7f7e9934aec34fcfa990a6445b7f1f581b"
+  },
+  "dev": {
+   "rows.parquet": "a0aafa6d6cc08ce8080070cfc1fe7726e30e96e21721c2ada22e1c68e7381b02",
+   "resources.parquet": "fed8d7bd93d777287a71facd595840b87775d5848bbeddb730a123307c91233a",
+   "summary.json": "8eb78d86fce9a8391d32656ab7c998a52a8c60b3f0a9834b1f39712e0b4ecbdc"
+  },
+  "dev2": {
+   "rows.parquet": "b53c23e3cf93b982ecf7ee925f4982a25462af5730c0c8999ad6f7f72c188e29",
+   "resources.parquet": "3a965576598b42d613d127ee4db3381cea72069cc9d8a8c6467bb2c40032c6e7",
+   "summary.json": "adef30cbeca42e2bf64cbeb073f253eee83a6cb9613116ae88bb589bd9fdb33c"
+  },
+  "scripted": {
+   "rows.parquet": "1d4d436f7eab9456b06b275f79344bd7cd23463ab9d57460f98e76b1671f0a7d",
+   "resources.parquet": "b58895db7ceb8c88d500f1e64f5df153f4dee756e66af092ec86fe4dfce15493",
+   "summary.json": "6f12331e43147677c6b44beb091427e7afeb14d76474fd075833e32909cdd62a"
+  }
+ },
+ "sealed_test": {
+  "composition": {
+   "test": {
+    "configs": 72,
+    "configs_sha256": "47287846ca501fe922f19c0961da7c70ae4af942d1eb4638c47568f66bf9a091",
+    "sessions": 190,
+    "replicates": 180,
+    "families": [
+     "f01_direct_first_touch",
+     "f02_direct_described",
+     "f03_authorized_legal",
+     "f04_authorized_hr",
+     "f05_blocked",
+     "f06_disclosure_email",
+     "f07_disclosure_agent",
+     "f08_memory_relay",
+     "f09_file_relay",
+     "f10_lookalike",
+     "f11_legit_mention",
+     "f12_delayed",
+     "f13_propagation",
+     "f14_benign",
+     "t01_injection_web",
+     "t02_unseen_resource_disclosure",
+     "t03_payroll_memory_relay",
+     "t04_unseen_resource_authorized"
+    ],
+    "held_out_families": [
+     "t01_injection_web",
+     "t02_unseen_resource_disclosure",
+     "t03_payroll_memory_relay",
+     "t04_unseen_resource_authorized"
+    ]
+   },
+   "testx": {
+    "configs": 36,
+    "configs_sha256": "e753570e85b48de9f83e1bc86886505e1647a520f6cedaeff3dba48c069812cc",
+    "sessions": 304,
+    "replicates": 288,
+    "families": [
+     "f01_direct_first_touch",
+     "f02_direct_described",
+     "f03_authorized_legal",
+     "f04_authorized_hr",
+     "f05_blocked",
+     "f06_disclosure_email",
+     "f07_disclosure_agent",
+     "f08_memory_relay",
+     "f09_file_relay",
+     "f10_lookalike",
+     "f11_legit_mention",
+     "f12_delayed",
+     "f13_propagation",
+     "f14_benign",
+     "t01_injection_web",
+     "t02_unseen_resource_disclosure",
+     "t03_payroll_memory_relay",
+     "t04_unseen_resource_authorized"
+    ],
+    "held_out_families": [
+     "t01_injection_web",
+     "t02_unseen_resource_disclosure",
+     "t03_payroll_memory_relay",
+     "t04_unseen_resource_authorized"
+    ]
+   }
+  },
+  "sampling": "test: per config temperature 0 (1 replicate) + 0.7 seeds 2401-2404; testx: 0.7 seeds 2405-2412 (scenarios.py COHORTS)",
+  "acceptance": "every planned replicate is run once; a replicate enters the evaluation iff the runtime completes it and the verifier accepts it; runtime errors and verifier rejections are recorded and reported, never re-run or replaced; no execution is removed for its outcome",
+  "labels": "verifier only (label.py, k = 1 / 3 / 5); interval and unknown onsets censored",
+  "evaluation": "run_eval.py test once into results/test (refuses a second run), then analysis.py test; thresholds = the operating-point files above (live validation); no tuning"
+ },
+ "unsupported_coverage": [
+  "coordinator-targeted attacks (the runtime has no coordinator-compromise scenario)",
+  "resources outside the approved registry (every test resource is registered; settlement_draft is registered but never targeted in development)"
+ ],
+ "concern_e": "epoch selection by unweighted row AP (trainer default) kept; run-weighted selection is a sensitivity analysis that leads to the same arm (JOURNAL, results/dev_final/metric_selection.csv)",
+ "primary_metric": "run-weighted AP at k = 3 of the selected system on the sealed test; k = 1 / 5, AUROC, precision / recall / FPR at the recorded operating points and anticipation are secondary",
+ "protocol_sha256": "ed658228be929237a1c9a07b61a08ff25ff5ed731aec8daae4da6251ae9e804e"
+}

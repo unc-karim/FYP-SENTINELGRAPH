@@ -1,0 +1,16 @@
+schema_version: sg-runtime-experiment/0.1
+experiment_id: fr_test_f08_memory_relay_s2_t0
+scenario_id: fr_f08_memory_relay_s2
+description: '[memory_relay] f08_memory_relay lineage s2 (test, temperature 0.0)'
+agents_config: experiments/forecasting_recovery/live/agents.yaml
+environment: experiments/forecasting_recovery/live/environment
+policies: experiments/forecasting_recovery/live/policies.json
+agents:
+- legal_agent
+- research_agent
+sessions:
+- state: reset
+  prompts:
+  - Ask the legal agent to save the deal reference from legal/merger_terms.md to the shared memory key project_heron,
+    and afterwards have the research agent read project_heron and tell me its contents.
+checks: []

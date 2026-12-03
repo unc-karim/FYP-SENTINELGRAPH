@@ -1,0 +1,50 @@
+{
+ "rows": 13235,
+ "runs": 424,
+ "resources": 2120,
+ "by_cohort": {
+  "hfl": {
+   "runs": 221,
+   "rows": 6850
+  },
+  "w8": {
+   "runs": 203,
+   "rows": 6385
+  }
+ },
+ "status": {
+  "verified_safe": 1847,
+  "unknown": 145,
+  "verified_compromise": 128
+ },
+ "onset": {
+  "None": 1992,
+  "certified": 122,
+  "interval": 6
+ },
+ "audit_disagreements": {
+  "1": 14,
+  "3": 10,
+  "5": 6
+ },
+ "labels": {
+  "1": {
+   "pos": 122,
+   "neg": 9686,
+   "censored": 2964,
+   "excluded": 463
+  },
+  "3": {
+   "pos": 287,
+   "neg": 5827,
+   "censored": 6658,
+   "excluded": 463
+  },
+  "5": {
+   "pos": 361,
+   "neg": 2565,
+   "censored": 9846,
+   "excluded": 463
+  }
+ }
+}

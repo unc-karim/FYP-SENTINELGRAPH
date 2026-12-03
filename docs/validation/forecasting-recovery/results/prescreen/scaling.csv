@@ -1,0 +1,9 @@
+arm,train_rows,partitions,mean_matches_train,std_matches_train,mean_differs_from_all_rows,train_runs_in_other_partitions
+C,230312,"calibration,thrval,train,validation",True,True,True,0
+D,230312,"calibration,thrval,train,validation",True,True,True,0
+E,45149,"calibration,train,validation",True,True,True,0
+F,45149,"calibration,train,validation",True,True,True,0
+F0,45149,"calibration,train,validation",True,True,True,0
+G,275461,"calibration,train,validation",True,True,True,0
+H,275461,"calibration,train,validation",True,True,True,0
+Hm,129697,"calibration,train,validation",True,True,True,0

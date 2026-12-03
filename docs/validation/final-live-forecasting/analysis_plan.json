@@ -1,0 +1,55 @@
+{
+ "schema": "sg-final-live-forecasting-plan/1.0",
+ "fixed_before_scoring": true,
+ "cohorts": {
+  "primary": [
+   "hfl",
+   "w8"
+  ],
+  "excluded": [
+   "w8/ckpt-off",
+   "archive-live",
+   "archive-pilot",
+   "archive-final-live",
+   "archive-fixtures"
+  ]
+ },
+ "verifier": {
+  "code": "9d50d34a958010180d3067a066ba23a20385f28e",
+  "label_rule": "strict"
+ },
+ "models": {
+  "b1": {
+   "bundle": "sg-default-b1.pt",
+   "sha256": "79692c8274d1b6cd2c4ab9a5afafbbbf034cd60ff047624ad5a66f0b6c5b4978"
+  },
+  "graph": {
+   "bundle": "sg-fallback-graph-only.pt",
+   "sha256": "de5b0b37f899cf47ce8fcf06afca6d872f8a457167e3c235cc818ae8122c05cb"
+  }
+ },
+ "horizons": [
+  1,
+  3,
+  5
+ ],
+ "rows": "y_k in {0,1}; identical for both models",
+ "bootstrap": {
+  "unit": "family",
+  "secondary_unit": "run",
+  "B": 2000,
+  "seed": 20261201,
+  "ci": 0.95
+ },
+ "breakdown_ci_min_positives": 10,
+ "sensitivity": [
+  "cohort_only",
+  "drop_audit_uncertain_or_missing",
+  "per_seed_member_ap",
+  "temperature_0_only"
+ ],
+ "decision": {
+  "forecasts": "B1 family-bootstrap AP CI lower bound > prevalence",
+  "b1_vs_graph": "paired difference CI excludes 0"
+ }
+}

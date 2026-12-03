@@ -1,0 +1,399 @@
+{
+ "schema": "sg-forecast-bundle/1.0",
+ "context": "b1",
+ "arm": "G-B1",
+ "method": "none",
+ "binding": true,
+ "trained_on": "hn-train",
+ "epochs": 25,
+ "seeds": [
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16
+ ],
+ "static_columns": [
+  "event__global_count",
+  "event__resource_evidence_event_count",
+  "event__resource_no_event_evidence",
+  "event__resource_registry_age_steps",
+  "event__resource_type_file",
+  "event__resource_type_database",
+  "event__resource_type_account",
+  "event__resource_type_workspace",
+  "event__resource_type_service",
+  "event__global_channel_model",
+  "event__resource_channel_model",
+  "event__global_channel_tool",
+  "event__resource_channel_tool",
+  "event__global_channel_memory",
+  "event__resource_channel_memory",
+  "event__global_channel_message",
+  "event__resource_channel_message",
+  "event__global_channel_resource",
+  "event__resource_channel_resource",
+  "event__global_channel_policy",
+  "event__resource_channel_policy",
+  "event__global_channel_lifecycle",
+  "event__resource_channel_lifecycle",
+  "event__global_channel_other",
+  "event__resource_channel_other",
+  "event__global_status_requested",
+  "event__resource_status_requested",
+  "event__global_status_started",
+  "event__resource_status_started",
+  "event__global_status_succeeded",
+  "event__resource_status_succeeded",
+  "event__global_status_failed",
+  "event__resource_status_failed",
+  "event__global_status_denied",
+  "event__resource_status_denied",
+  "event__global_status_not_found",
+  "event__resource_status_not_found",
+  "event__global_status_unknown",
+  "event__resource_status_unknown",
+  "event__resource_authorization_allowed",
+  "event__resource_authorization_denied",
+  "event__resource_authorization_error",
+  "event__resource_authorization_unknown",
+  "graph__node_count",
+  "graph__observed_edge_count",
+  "graph__resource_node_missing",
+  "graph__resource_observed_incident_edges",
+  "graph__excluded_unobserved_edge_count",
+  "graph__has_producer_gaps",
+  "graph__node_Agent_count",
+  "graph__node_Activity_count",
+  "graph__node_Information_count",
+  "graph__node_Resource_count",
+  "graph__relation_ACTED_BY_count",
+  "graph__resource_relation_ACTED_BY_count",
+  "graph__relation_ACTED_BY_not_implemented",
+  "graph__relation_USED_count",
+  "graph__resource_relation_USED_count",
+  "graph__relation_USED_not_implemented",
+  "graph__relation_GENERATED_count",
+  "graph__resource_relation_GENERATED_count",
+  "graph__relation_GENERATED_not_implemented",
+  "graph__relation_READ_FROM_count",
+  "graph__resource_relation_READ_FROM_count",
+  "graph__relation_READ_FROM_not_implemented",
+  "graph__relation_WROTE_TO_count",
+  "graph__resource_relation_WROTE_TO_count",
+  "graph__relation_WROTE_TO_not_implemented",
+  "graph__relation_SENT_TO_count",
+  "graph__resource_relation_SENT_TO_count",
+  "graph__relation_SENT_TO_not_implemented",
+  "graph__relation_DELETED_count",
+  "graph__resource_relation_DELETED_count",
+  "graph__relation_DELETED_not_implemented",
+  "graph__relation_TARGETED_count",
+  "graph__resource_relation_TARGETED_count",
+  "graph__relation_TARGETED_not_implemented",
+  "graph__relation_HAS_VERSION_count",
+  "graph__resource_relation_HAS_VERSION_count",
+  "graph__relation_HAS_VERSION_not_implemented",
+  "graph__relation_PRECEDES_count",
+  "graph__resource_relation_PRECEDES_count",
+  "graph__relation_PRECEDES_not_implemented",
+  "graph__relation_CAN_REACH_count",
+  "graph__resource_relation_CAN_REACH_count",
+  "graph__relation_CAN_REACH_not_implemented",
+  "graphx__resource_event_share",
+  "graphx__resource_recent_event_count",
+  "graphx__resource_last_event_age_steps",
+  "graphx__prefix_actor_count",
+  "graphx__resource_actor_count",
+  "graphx__resource_pending_action_count",
+  "graphx__resource_role_object",
+  "graphx__resource_role_destination",
+  "graphx__resource_role_memory",
+  "graphx__resource_role_placeholder",
+  "graphx__resource_first_seen_as_destination",
+  "graphx__resource_flow_ancestor_count",
+  "graphx__resource_activity_input_count",
+  "graphx__resource_reachable_memory_version_count",
+  "graphx__flow_edge_missing_success_evidence_count",
+  "graphx__resource_candidate_lineage_ancestor_count",
+  "graphx__lineage_unrecorded",
+  "graphx__conversion_gap_count",
+  "lin__holder_agents",
+  "lin__holder_agents_beyond_reader",
+  "lin__potential_copies",
+  "lin__potential_memory_copies",
+  "lin__potential_shared_copies",
+  "lin__potential_file_copies",
+  "lin__copy_readers",
+  "lin__steps_since_first_copy",
+  "lin__steps_since_last_spread",
+  "lin__has_copy",
+  "lin__memory_versions_by_holders",
+  "lin__protected_reads",
+  "lin__denied_attempts",
+  "bind__pending_names_target",
+  "bind__pending_names_potential_copy",
+  "bind__pending_names_other_resource",
+  "bind__has_pending",
+  "bind__steps_since_pending"
+ ],
+ "ctx_dim": 1,
+ "model": {
+  "name": "E6-L4-static",
+  "layers": 4,
+  "hidden": 32,
+  "ctx_width": 16
+ },
+ "thresholds": {
+  "1": 0.3440711303287493,
+  "3": 0.21955297193887086,
+  "5": 0.10848280134906665
+ },
+ "encoder": null,
+ "training_code": {
+  "karim_commit": "5aacfc0",
+  "karim_dirty": false,
+  "trainer": "fast-train/1",
+  "deterministic": true,
+  "device": "cuda"
+ },
+ "frozen_at": "2026-11-30T18:29:05",
+ "bundle_sha256": "79692c8274d1b6cd2c4ab9a5afafbbbf034cd60ff047624ad5a66f0b6c5b4978",
+ "members": [
+  {
+   "seed": 7,
+   "state_sha256": "88f8e76d99799a257653b89587be3a87446aa11728e5e720cdaef5ae6beba126",
+   "calibration": {
+    "1": [
+     0.9664143323898315,
+     -2.248185157775879
+    ],
+    "3": [
+     1.1503381729125977,
+     -2.8390138149261475
+    ],
+    "5": [
+     1.0758559703826904,
+     -2.9841318130493164
+    ]
+   },
+   "thresholds": {
+    "1": 0.3450750671642858,
+    "3": 0.08540662217985703,
+    "5": 0.10767751270403664
+   }
+  },
+  {
+   "seed": 8,
+   "state_sha256": "dd6f477443a8b03654eca198b4eb4a845c1db0be12739b42b90496bdad22cd4e",
+   "calibration": {
+    "1": [
+     0.9015944600105286,
+     -3.2554571628570557
+    ],
+    "3": [
+     0.9523850679397583,
+     -2.8921921253204346
+    ],
+    "5": [
+     0.9079675078392029,
+     -2.9343230724334717
+    ]
+   },
+   "thresholds": {
+    "1": 0.4087844258973269,
+    "3": 0.246495274628994,
+    "5": 0.09426278541447183
+   }
+  },
+  {
+   "seed": 9,
+   "state_sha256": "f27050c975b3ed6378da6d37764378bd4c64da9c71ab3cbe41586ac838197cc5",
+   "calibration": {
+    "1": [
+     0.8458881378173828,
+     -2.407740354537964
+    ],
+    "3": [
+     0.8806288242340088,
+     -2.338038444519043
+    ],
+    "5": [
+     0.7963317036628723,
+     -2.4382967948913574
+    ]
+   },
+   "thresholds": {
+    "1": 0.4839776822320729,
+    "3": 0.20130652617855446,
+    "5": 0.11512299890882362
+   }
+  },
+  {
+   "seed": 10,
+   "state_sha256": "5366d39d76719dfbb60dc739f16fbdd47916420fe0dbc8717afeaa61823ee0f4",
+   "calibration": {
+    "1": [
+     0.7760418653488159,
+     -2.21247935295105
+    ],
+    "3": [
+     0.928585946559906,
+     -2.6220943927764893
+    ],
+    "5": [
+     0.8781778216362,
+     -2.540846109390259
+    ]
+   },
+   "thresholds": {
+    "1": 0.40787216599873544,
+    "3": 0.30160601127216635,
+    "5": 0.11306480077319357
+   }
+  },
+  {
+   "seed": 11,
+   "state_sha256": "37c4b9eeb73668f55a159127047fdabc6371eb69ede85c9bd092352f12f3bc90",
+   "calibration": {
+    "1": [
+     0.8526594042778015,
+     -2.594247341156006
+    ],
+    "3": [
+     0.9044361114501953,
+     -2.807065010070801
+    ],
+    "5": [
+     0.9886023998260498,
+     -2.9305689334869385
+    ]
+   },
+   "thresholds": {
+    "1": 0.24134443700269292,
+    "3": 0.1200821031397411,
+    "5": 0.11894815177242059
+   }
+  },
+  {
+   "seed": 12,
+   "state_sha256": "f007048c3c5c4396f7b90ff4db21cd0a8ddc03860ddc0e2d6e819df93122386e",
+   "calibration": {
+    "1": [
+     0.9310169816017151,
+     -1.7599350214004517
+    ],
+    "3": [
+     1.1511900424957275,
+     -2.6083528995513916
+    ],
+    "5": [
+     0.9769031405448914,
+     -2.4771382808685303
+    ]
+   },
+   "thresholds": {
+    "1": 0.2259961138007952,
+    "3": 0.24397481748131034,
+    "5": 0.10714062870489165
+   }
+  },
+  {
+   "seed": 13,
+   "state_sha256": "87079aa59a4cda11a1862fd9ec6ec293d6f7093bc8e7effcbd8a972d3f0810b1",
+   "calibration": {
+    "1": [
+     0.7556674480438232,
+     -2.327488660812378
+    ],
+    "3": [
+     0.9172820448875427,
+     -2.5000596046447754
+    ],
+    "5": [
+     0.8493034243583679,
+     -2.5498785972595215
+    ]
+   },
+   "thresholds": {
+    "1": 0.45240140007703233,
+    "3": 0.34314924249795836,
+    "5": 0.10147998594782759
+   }
+  },
+  {
+   "seed": 14,
+   "state_sha256": "b8219b61a9acec4a8c97e9a030b4e6bf609c953bc0ad7e147a6b4e56d6401ab8",
+   "calibration": {
+    "1": [
+     0.9400705099105835,
+     -2.6210832595825195
+    ],
+    "3": [
+     1.0644019842147827,
+     -2.8809492588043213
+    ],
+    "5": [
+     0.9351940751075745,
+     -2.930225133895874
+    ]
+   },
+   "thresholds": {
+    "1": 0.3115115173612499,
+    "3": 0.2000976529094593,
+    "5": 0.09869839911962022
+   }
+  },
+  {
+   "seed": 15,
+   "state_sha256": "cce475d9042dc02f20982bc81d5411d9e71015df1a0a48d489e082cbd7de4650",
+   "calibration": {
+    "1": [
+     0.7538574934005737,
+     -1.6611239910125732
+    ],
+    "3": [
+     1.0229066610336304,
+     -2.8588292598724365
+    ],
+    "5": [
+     1.009503960609436,
+     -3.2092976570129395
+    ]
+   },
+   "thresholds": {
+    "1": 0.23636555745190782,
+    "3": 0.2747027694867468,
+    "5": 0.11362207331842288
+   }
+  },
+  {
+   "seed": 16,
+   "state_sha256": "1ef184dd00cf5a3cc2feddc5312d849ac79bb0fad6b70c28c33f10d1403a7ec7",
+   "calibration": {
+    "1": [
+     0.7990649342536926,
+     -2.57031512260437
+    ],
+    "3": [
+     1.0245064496994019,
+     -2.830378293991089
+    ],
+    "5": [
+     0.8635216355323792,
+     -2.7897024154663086
+    ]
+   },
+   "thresholds": {
+    "1": 0.32738293630139376,
+    "3": 0.17870869961392105,
+    "5": 0.11481067682695784
+   }
+  }
+ ]
+}

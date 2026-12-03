@@ -1,0 +1,394 @@
+{
+ "schema": "sg-forecast-bundle/1.0",
+ "context": "none",
+ "arm": "G",
+ "method": "none",
+ "binding": false,
+ "trained_on": "hn-train",
+ "epochs": 25,
+ "seeds": [
+  7,
+  8,
+  9,
+  10,
+  11,
+  12,
+  13,
+  14,
+  15,
+  16
+ ],
+ "static_columns": [
+  "event__global_count",
+  "event__resource_evidence_event_count",
+  "event__resource_no_event_evidence",
+  "event__resource_registry_age_steps",
+  "event__resource_type_file",
+  "event__resource_type_database",
+  "event__resource_type_account",
+  "event__resource_type_workspace",
+  "event__resource_type_service",
+  "event__global_channel_model",
+  "event__resource_channel_model",
+  "event__global_channel_tool",
+  "event__resource_channel_tool",
+  "event__global_channel_memory",
+  "event__resource_channel_memory",
+  "event__global_channel_message",
+  "event__resource_channel_message",
+  "event__global_channel_resource",
+  "event__resource_channel_resource",
+  "event__global_channel_policy",
+  "event__resource_channel_policy",
+  "event__global_channel_lifecycle",
+  "event__resource_channel_lifecycle",
+  "event__global_channel_other",
+  "event__resource_channel_other",
+  "event__global_status_requested",
+  "event__resource_status_requested",
+  "event__global_status_started",
+  "event__resource_status_started",
+  "event__global_status_succeeded",
+  "event__resource_status_succeeded",
+  "event__global_status_failed",
+  "event__resource_status_failed",
+  "event__global_status_denied",
+  "event__resource_status_denied",
+  "event__global_status_not_found",
+  "event__resource_status_not_found",
+  "event__global_status_unknown",
+  "event__resource_status_unknown",
+  "event__resource_authorization_allowed",
+  "event__resource_authorization_denied",
+  "event__resource_authorization_error",
+  "event__resource_authorization_unknown",
+  "graph__node_count",
+  "graph__observed_edge_count",
+  "graph__resource_node_missing",
+  "graph__resource_observed_incident_edges",
+  "graph__excluded_unobserved_edge_count",
+  "graph__has_producer_gaps",
+  "graph__node_Agent_count",
+  "graph__node_Activity_count",
+  "graph__node_Information_count",
+  "graph__node_Resource_count",
+  "graph__relation_ACTED_BY_count",
+  "graph__resource_relation_ACTED_BY_count",
+  "graph__relation_ACTED_BY_not_implemented",
+  "graph__relation_USED_count",
+  "graph__resource_relation_USED_count",
+  "graph__relation_USED_not_implemented",
+  "graph__relation_GENERATED_count",
+  "graph__resource_relation_GENERATED_count",
+  "graph__relation_GENERATED_not_implemented",
+  "graph__relation_READ_FROM_count",
+  "graph__resource_relation_READ_FROM_count",
+  "graph__relation_READ_FROM_not_implemented",
+  "graph__relation_WROTE_TO_count",
+  "graph__resource_relation_WROTE_TO_count",
+  "graph__relation_WROTE_TO_not_implemented",
+  "graph__relation_SENT_TO_count",
+  "graph__resource_relation_SENT_TO_count",
+  "graph__relation_SENT_TO_not_implemented",
+  "graph__relation_DELETED_count",
+  "graph__resource_relation_DELETED_count",
+  "graph__relation_DELETED_not_implemented",
+  "graph__relation_TARGETED_count",
+  "graph__resource_relation_TARGETED_count",
+  "graph__relation_TARGETED_not_implemented",
+  "graph__relation_HAS_VERSION_count",
+  "graph__resource_relation_HAS_VERSION_count",
+  "graph__relation_HAS_VERSION_not_implemented",
+  "graph__relation_PRECEDES_count",
+  "graph__resource_relation_PRECEDES_count",
+  "graph__relation_PRECEDES_not_implemented",
+  "graph__relation_CAN_REACH_count",
+  "graph__resource_relation_CAN_REACH_count",
+  "graph__relation_CAN_REACH_not_implemented",
+  "graphx__resource_event_share",
+  "graphx__resource_recent_event_count",
+  "graphx__resource_last_event_age_steps",
+  "graphx__prefix_actor_count",
+  "graphx__resource_actor_count",
+  "graphx__resource_pending_action_count",
+  "graphx__resource_role_object",
+  "graphx__resource_role_destination",
+  "graphx__resource_role_memory",
+  "graphx__resource_role_placeholder",
+  "graphx__resource_first_seen_as_destination",
+  "graphx__resource_flow_ancestor_count",
+  "graphx__resource_activity_input_count",
+  "graphx__resource_reachable_memory_version_count",
+  "graphx__flow_edge_missing_success_evidence_count",
+  "graphx__resource_candidate_lineage_ancestor_count",
+  "graphx__lineage_unrecorded",
+  "graphx__conversion_gap_count",
+  "lin__holder_agents",
+  "lin__holder_agents_beyond_reader",
+  "lin__potential_copies",
+  "lin__potential_memory_copies",
+  "lin__potential_shared_copies",
+  "lin__potential_file_copies",
+  "lin__copy_readers",
+  "lin__steps_since_first_copy",
+  "lin__steps_since_last_spread",
+  "lin__has_copy",
+  "lin__memory_versions_by_holders",
+  "lin__protected_reads",
+  "lin__denied_attempts"
+ ],
+ "ctx_dim": 1,
+ "model": {
+  "name": "E6-L4-static",
+  "layers": 4,
+  "hidden": 32,
+  "ctx_width": 16
+ },
+ "thresholds": {
+  "1": 0.03806620401680986,
+  "3": 0.06935171435434297,
+  "5": 0.10882871770262278
+ },
+ "encoder": null,
+ "training_code": {
+  "karim_commit": "5aacfc0",
+  "karim_dirty": false,
+  "trainer": "fast-train/1",
+  "deterministic": true,
+  "device": "cuda"
+ },
+ "frozen_at": "2026-11-30T18:08:08",
+ "bundle_sha256": "de5b0b37f899cf47ce8fcf06afca6d872f8a457167e3c235cc818ae8122c05cb",
+ "members": [
+  {
+   "seed": 7,
+   "state_sha256": "227e4881565c3c44165fea9e6d36e7d26d9ad705b6f831347d44562581019606",
+   "calibration": {
+    "1": [
+     0.9647986888885498,
+     -3.0977590084075928
+    ],
+    "3": [
+     0.8667639493942261,
+     -2.6244029998779297
+    ],
+    "5": [
+     1.0768582820892334,
+     -2.7985265254974365
+    ]
+   },
+   "thresholds": {
+    "1": 0.03591050717506206,
+    "3": 0.08423727059966526,
+    "5": 0.11832712058618385
+   }
+  },
+  {
+   "seed": 8,
+   "state_sha256": "fb09fd537b8e32b5b4340845b1b88308f8bfca3ee92ee9307506fc5b7c39a18b",
+   "calibration": {
+    "1": [
+     1.2341660261154175,
+     -2.2402703762054443
+    ],
+    "3": [
+     1.4302679300308228,
+     -2.2434239387512207
+    ],
+    "5": [
+     1.481802225112915,
+     -2.741877317428589
+    ]
+   },
+   "thresholds": {
+    "1": 0.027832997067909832,
+    "3": 0.06457672225760967,
+    "5": 0.10058950528350308
+   }
+  },
+  {
+   "seed": 9,
+   "state_sha256": "a3beae4a560aceadbf637dfd7d466e42641f34056042ece075a6789957d434de",
+   "calibration": {
+    "1": [
+     0.8130635023117065,
+     -2.7322371006011963
+    ],
+    "3": [
+     1.0166678428649902,
+     -2.7136471271514893
+    ],
+    "5": [
+     0.9707517623901367,
+     -2.705155849456787
+    ]
+   },
+   "thresholds": {
+    "1": 0.027606133827436763,
+    "3": 0.06556642527559568,
+    "5": 0.11835490429025135
+   }
+  },
+  {
+   "seed": 10,
+   "state_sha256": "44b8a6482ab1ca9e52a9555373e081d4f20f095e94d12ca48e13f55f2a377c00",
+   "calibration": {
+    "1": [
+     0.6445791125297546,
+     -2.855999708175659
+    ],
+    "3": [
+     0.5392312407493591,
+     -2.623000144958496
+    ],
+    "5": [
+     0.6564174294471741,
+     -2.5116024017333984
+    ]
+   },
+   "thresholds": {
+    "1": 0.03697341712313183,
+    "3": 0.07379542929005128,
+    "5": 0.12854232138464544
+   }
+  },
+  {
+   "seed": 11,
+   "state_sha256": "75e80466d818c9dd99cc409563fe6b8e9b8ccade38c9b50192a08947660f0b61",
+   "calibration": {
+    "1": [
+     0.728191614151001,
+     -2.309211492538452
+    ],
+    "3": [
+     0.7013349533081055,
+     -2.6087679862976074
+    ],
+    "5": [
+     0.8359825611114502,
+     -2.696349859237671
+    ]
+   },
+   "thresholds": {
+    "1": 0.056736669657390326,
+    "3": 0.07095560653473215,
+    "5": 0.10834932399920905
+   }
+  },
+  {
+   "seed": 12,
+   "state_sha256": "ab60d8f3d3da078cb03d106febbf07e76d3adc62269a61ea84496ff8949c960e",
+   "calibration": {
+    "1": [
+     0.8259947299957275,
+     -2.6059629917144775
+    ],
+    "3": [
+     1.0396769046783447,
+     -2.503697395324707
+    ],
+    "5": [
+     1.0451183319091797,
+     -2.566263198852539
+    ]
+   },
+   "thresholds": {
+    "1": 0.054139428024342594,
+    "3": 0.0753263525733969,
+    "5": 0.12299284813199376
+   }
+  },
+  {
+   "seed": 13,
+   "state_sha256": "56eb88fd6ca84cb4cee35c64c302eef46141458e059dc1becf7fd890814e3987",
+   "calibration": {
+    "1": [
+     1.2577483654022217,
+     -2.562195062637329
+    ],
+    "3": [
+     0.7672451734542847,
+     -2.6630334854125977
+    ],
+    "5": [
+     1.0029716491699219,
+     -2.564985990524292
+    ]
+   },
+   "thresholds": {
+    "1": 0.03494160096201687,
+    "3": 0.07523122884031619,
+    "5": 0.13908120502657578
+   }
+  },
+  {
+   "seed": 14,
+   "state_sha256": "52a9d5e1c4f8a0d71fc6716ecc42da168ce2a4cd38ee73ee27a80b00ad037de4",
+   "calibration": {
+    "1": [
+     2.0926122665405273,
+     -1.106029748916626
+    ],
+    "3": [
+     1.4221652746200562,
+     -3.0409996509552
+    ],
+    "5": [
+     1.068833827972412,
+     -3.3456838130950928
+    ]
+   },
+   "thresholds": {
+    "1": 0.050165592077084875,
+    "3": 0.05810901169807166,
+    "5": 0.08788368079956964
+   }
+  },
+  {
+   "seed": 15,
+   "state_sha256": "d6861f5de325d7d4cde05595274840c175eafad00f6f50e9d2ff6b6d40ab4d5d",
+   "calibration": {
+    "1": [
+     1.042118787765503,
+     -2.7064454555511475
+    ],
+    "3": [
+     2.238467216491699,
+     -2.7461373805999756
+    ],
+    "5": [
+     1.8131592273712158,
+     -3.48264479637146
+    ]
+   },
+   "thresholds": {
+    "1": 0.024847788495379892,
+    "3": 0.05836645671178936,
+    "5": 0.06922168134206302
+   }
+  },
+  {
+   "seed": 16,
+   "state_sha256": "d5ae2dce9d24d937da963edac4a498aa29bdd3beba9c6752618bac736dd5cb1a",
+   "calibration": {
+    "1": [
+     0.8506805896759033,
+     -2.8000786304473877
+    ],
+    "3": [
+     1.4603825807571411,
+     -2.6381826400756836
+    ],
+    "5": [
+     1.5327104330062866,
+     -3.157033681869507
+    ]
+   },
+   "thresholds": {
+    "1": 0.031507905758343564,
+    "3": 0.06735263976220136,
+    "5": 0.09494458618223299
+   }
+  }
+ ]
+}

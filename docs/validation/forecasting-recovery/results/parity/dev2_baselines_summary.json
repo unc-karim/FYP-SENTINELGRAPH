@@ -1,0 +1,31 @@
+{
+ "cohort": "dev2",
+ "runs": 12,
+ "systems": [
+  "B",
+  "A",
+  "E"
+ ],
+ "rows_all_matched": true,
+ "max_abs_dp": 7.009557712045478e-08,
+ "within_1e_6": true,
+ "alert_disagreements": 3,
+ "prefix_max_abs_dp": 2.8001591489967836e-08,
+ "latency_ms_per_step": {
+  "A": {
+   "mean": 62.22,
+   "50%": 60.08,
+   "max": 73.26
+  },
+  "B": {
+   "mean": 69.23,
+   "50%": 61.62,
+   "max": 170.78
+  },
+  "E": {
+   "mean": 49.72,
+   "50%": 47.98,
+   "max": 71.57
+  }
+ }
+}

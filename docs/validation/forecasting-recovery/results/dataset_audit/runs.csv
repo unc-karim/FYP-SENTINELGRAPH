@@ -1,0 +1,14 @@
+cohort,role,runs,families,groups,rows
+dev,live_cal,120,14,14,6768
+dev,live_train,225,14,28,13473
+dev,live_val,120,14,14,6840
+dev2,live_cal,195,14,14,11268
+dev2,live_train,390,14,28,23076
+dev2,live_val,195,14,14,11601
+flv,live_cal,111,6,4,3100
+flv,live_train,209,13,6,7095
+flv,live_val,104,6,2,3040
+pilot,live_train,45,14,14,2637
+scripted,scr_cal,526,12,12,116154
+scripted,scr_train,1050,12,24,232983
+scripted,scr_val,526,12,12,122166

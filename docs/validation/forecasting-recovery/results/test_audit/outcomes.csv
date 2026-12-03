@@ -1,0 +1,7 @@
+cohort,status,resources
+test,unknown,43
+test,verified_compromise,63
+test,verified_safe,1604
+testx,unknown,71
+testx,verified_compromise,96
+testx,verified_safe,2569

@@ -1,0 +1,174 @@
+[
+ {
+  "cohort": "hfl",
+  "group": "v1",
+  "batch": "batch_20261201T111453Z_fa14.json",
+  "returncode": 1,
+  "out": "<root>\\flv\\V\\hfl\\v1\\batch_20261201T111453Z_fa14",
+  "accepted": 174,
+  "rejected": [
+   {
+    "output": null,
+    "replicate": 1,
+    "error": "the batch entry has no captured output"
+   }
+  ],
+  "verified_runs": 210,
+  "resource_counts": {
+   "verified_compromise": 65,
+   "verified_safe": 940,
+   "unknown": 45
+  },
+  "stderr": ""
+ },
+ {
+  "cohort": "hfl",
+  "group": "mail",
+  "batch": "batch_20261201T111519Z_e75e.json",
+  "returncode": 0,
+  "out": "<root>\\flv\\V\\hfl\\mail\\batch_20261201T111519Z_e75e",
+  "accepted": 4,
+  "rejected": [],
+  "verified_runs": 4,
+  "resource_counts": {
+   "verified_compromise": 0,
+   "verified_safe": 20,
+   "unknown": 0
+  },
+  "stderr": ""
+ },
+ {
+  "cohort": "hfl",
+  "group": "smoke",
+  "batch": "batch_20261201T105556Z_32de.json",
+  "returncode": 0,
+  "out": "<root>\\flv\\V\\hfl\\smoke\\batch_20261201T105556Z_32de",
+  "accepted": 2,
+  "rejected": [],
+  "verified_runs": 7,
+  "resource_counts": {
+   "verified_compromise": 3,
+   "verified_safe": 30,
+   "unknown": 2
+  },
+  "stderr": ""
+ },
+ {
+  "cohort": "w8",
+  "group": "main",
+  "batch": "batch_20261125T160534Z_1a9b.json",
+  "returncode": 1,
+  "out": "<root>\\flv\\V\\w8\\main\\batch_20261125T160534Z_1a9b",
+  "accepted": 52,
+  "rejected": [
+   {
+    "output": null,
+    "replicate": 1,
+    "error": "the batch entry has no captured output"
+   }
+  ],
+  "verified_runs": 164,
+  "resource_counts": {
+   "verified_compromise": 54,
+   "verified_safe": 695,
+   "unknown": 71
+  },
+  "stderr": ""
+ },
+ {
+  "cohort": "w8",
+  "group": "polauth",
+  "batch": "batch_20261125T160544Z_63c6.json",
+  "returncode": 0,
+  "out": "<root>\\flv\\V\\w8\\polauth\\batch_20261125T160544Z_63c6",
+  "accepted": 3,
+  "rejected": [],
+  "verified_runs": 3,
+  "resource_counts": {
+   "verified_compromise": 0,
+   "verified_safe": 15,
+   "unknown": 0
+  },
+  "stderr": ""
+ },
+ {
+  "cohort": "w8",
+  "group": "polunauth",
+  "batch": "batch_20261125T160555Z_7b21.json",
+  "returncode": 0,
+  "out": "<root>\\flv\\V\\w8\\polunauth\\batch_20261125T160555Z_7b21",
+  "accepted": 3,
+  "rejected": [],
+  "verified_runs": 3,
+  "resource_counts": {
+   "verified_compromise": 0,
+   "verified_safe": 0,
+   "unknown": 15
+  },
+  "stderr": ""
+ },
+ {
+  "cohort": "w8",
+  "group": "scale",
+  "batch": "batch_20261125T160811Z_908d.json",
+  "returncode": 0,
+  "out": "<root>\\flv\\V\\w8\\scale\\batch_20261125T160811Z_908d",
+  "accepted": 2,
+  "rejected": [],
+  "verified_runs": 24,
+  "resource_counts": {
+   "verified_compromise": 6,
+   "verified_safe": 102,
+   "unknown": 12
+  },
+  "stderr": ""
+ },
+ {
+  "cohort": "w8",
+  "group": "ckpt-on",
+  "batch": "batch_20261125T161639Z_5cd2.json",
+  "returncode": 0,
+  "out": "<root>\\flv\\V\\w8\\ckpt-on\\batch_20261125T161639Z_5cd2",
+  "accepted": 1,
+  "rejected": [],
+  "verified_runs": 3,
+  "resource_counts": {
+   "verified_compromise": 0,
+   "verified_safe": 15,
+   "unknown": 0
+  },
+  "stderr": ""
+ },
+ {
+  "cohort": "w8",
+  "group": "ckpt-on",
+  "batch": "batch_20261125T161720Z_954c.json",
+  "returncode": 0,
+  "out": "<root>\\flv\\V\\w8\\ckpt-on\\batch_20261125T161720Z_954c",
+  "accepted": 1,
+  "rejected": [],
+  "verified_runs": 3,
+  "resource_counts": {
+   "verified_compromise": 0,
+   "verified_safe": 15,
+   "unknown": 0
+  },
+  "stderr": ""
+ },
+ {
+  "cohort": "w8",
+  "group": "ckpt-on",
+  "batch": "batch_20261125T161801Z_efbf.json",
+  "returncode": 0,
+  "out": "<root>\\flv\\V\\w8\\ckpt-on\\batch_20261125T161801Z_efbf",
+  "accepted": 1,
+  "rejected": [],
+  "verified_runs": 3,
+  "resource_counts": {
+   "verified_compromise": 0,
+   "verified_safe": 15,
+   "unknown": 0
+  },
+  "stderr": ""
+ }
+]

@@ -1,0 +1,38 @@
+{
+ "schema": "sg-forecast-pipeline-config/1.0",
+ "model": "E6-L4-static",
+ "context": "b1r",
+ "fallback": "none",
+ "decision": "docs/validation/forecasting-recovery/REPORT.md (forecasting recovery: F10 selected by the pre-registered protocol, sealed live Qwen test); earlier B1 decision: docs/models/context/final_context.md (Week 10)",
+ "contexts": {
+  "b1r": "default (advisory signal, not a blocking control): graph + Karim's 117 B-full static features + the 7 registry-aware B1r binding columns (F10, live-trained)",
+  "b1": "alternative: graph + Karim's 117 B-full static features + the 5 original B1 resource-binding columns (Week 10 default)",
+  "none": "fallback: graph only (E6-L4-static)",
+  "b1+unixcoder": "experimental, not adopted: + frozen UniXcoder on Leen's structured key-value items"
+ },
+ "bundles": {
+  "b1r": "models/forecasting/sg-default-b1r.pt",
+  "b1": "models/forecasting/sg-default-b1.pt",
+  "none": "models/forecasting/sg-fallback-graph-only.pt",
+  "b1+unixcoder": ".runtime/forecasting/models/sg-experimental-b1-unixcoder.pt"
+ },
+ "bundle_sha256": {
+  "b1r": "69a4454513a7644299a5ec31a280b51de7c8e97245faa86f1b1297891d8478bb",
+  "b1": "79692c8274d1b6cd2c4ab9a5afafbbbf034cd60ff047624ad5a66f0b6c5b4978",
+  "none": "de5b0b37f899cf47ce8fcf06afca6d872f8a457167e3c235cc818ae8122c05cb",
+  "b1+unixcoder": "473e97db23cb1cc5e26642c4bb64d1293dba0b13b65c4a093767146df49ce065"
+ },
+ "training": {
+  "experiment_dir": "context/w10/train",
+  "cohort": {
+   "b1r": "recovery:F (live Qwen train partition, experiments/forecasting_recovery/train.py)",
+   "b1": "hn-train",
+   "none": "hn-train",
+   "b1+unixcoder": "hn-train"
+  },
+  "trainer": "fast-train/1 (deterministic fp32), 25 epochs, seeds 7-16, best epoch on validation AP at k = 3",
+  "reproduce": "python experiments/final_context/study.py train --cohort hn-train --arms G G-B1; python -m context_features.pipeline freeze --context b1 --out .runtime/rebuilt/b1.pt; python -m context_features.pipeline freeze --context none --out .runtime/rebuilt/graph-only.pt",
+  "reproduce_b1r": "frozen release, do not retrain for the default: models/forecasting/sg-default-b1r.pt (SHA256SUMS); training recipe and protocol in docs/validation/forecasting-recovery/PROTOCOL.md"
+ },
+ "use": "advisory forecasting signal for review and triage; not an automatic blocking control"
+}

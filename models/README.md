@@ -1,5 +1,7 @@
 # Model storage
 
+The frozen forecasting bundles are committed in `forecasting/` (see `forecasting/README.md`).
+
 One model is stored here, excluded from Git:
 `qwen3-8b/Qwen3-8B-Q4_K_M.gguf` (5,027,783,488 bytes, about 4.68 GiB).
 

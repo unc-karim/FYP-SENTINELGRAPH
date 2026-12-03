@@ -15,6 +15,7 @@ def test_required_import(module):
     importlib.import_module(module)
 
 
+@pytest.mark.station
 def test_python_environment():
     assert sys.version_info[:2] == (3, 12)
     assert Path(sys.prefix).name == "fyp-ai"
