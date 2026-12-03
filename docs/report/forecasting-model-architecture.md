@@ -3,7 +3,7 @@
 > Draft section for the final FYP report (Karim Abdallah, week 10). Section numbers are placeholders.
 > - Methodology (task, data, protocol, metrics): [`risk-forecasting-methodology.md`](risk-forecasting-methodology.md).
 > - How the graphs are built: [`event-normalization-and-graph-construction.md`](event-normalization-and-graph-construction.md).
-> - Code: `forecasting/rgcn.py` (encoding and trainer), `forecasting/dynamic_rgcn.py` (layer-count, flow and context
+> - Code: `forecasting/rgcn.py` (encoding and trainer), `forecasting/rgcn_train.py` (the trainer with the week-10 options), `forecasting/dynamic_rgcn.py` (layer-count, flow and context
 >   variants), `forecasting/flow_labels.py` (flow marks), `context_features/binding_registry.py` (B1r, Youssef).
 
 ---

@@ -43,7 +43,7 @@ import numpy as np
 import pandas as pd
 
 from common.config.settings import ROOT
-from forecasting import experiment, exporter, rgcn
+from forecasting import experiment, exporter, rgcn, rgcn_train
 from forecasting.flow_labels import FLOW_DIM, FLOW_ENCODING, cache_path, dense
 
 HORIZONS = (1, 3, 5)
@@ -223,7 +223,8 @@ def prepare(frame, cohort, config, samples=None, context_columns=None):
 
 
 def fit_seed(frame, cache, prepared, seed, epochs, device='cpu', **train_options):
-    """One ``rgcn.train`` run with the variant's model class and collate swapped in, restored afterwards."""
+    """One training run (``rgcn_train.train``: ``rgcn.train`` plus the week-10 options, which leave ``rgcn.py``
+    byte-identical to main) with the variant's model class and collate swapped in on ``rgcn``, restored afterwards."""
     import torch
     original_model, original_collate = rgcn.RGCN, rgcn.collate
     static = prepared['static']
@@ -232,7 +233,7 @@ def fit_seed(frame, cache, prepared, seed, epochs, device='cpu', **train_options
         static_collate(torch, static) if static is not None else original_collate
     try:
         started = time.perf_counter()
-        scored, info = rgcn.train(frame, cache, epochs=epochs, seed=seed, device=device, **train_options)
+        scored, info = rgcn_train.train(frame, cache, epochs=epochs, seed=seed, device=device, **train_options)
         return scored, info, time.perf_counter() - started
     finally:
         rgcn.RGCN, rgcn.collate = original_model, original_collate

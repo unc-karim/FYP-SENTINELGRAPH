@@ -65,6 +65,9 @@ def toy_sg(tmp_path, monkeypatch):
     sg = tmp_path / 'sg'
     flow = sg / 'karim' / 'flow'
     flow.mkdir(parents=True)
+    from experiments.forecasting_recovery import featurize as FZ
+    (sg / 'fr/feat').mkdir(parents=True)
+    (sg / 'fr/feat/toy-run.pkl').write_bytes(pickle.dumps(dict(code=FZ.CODE, run_id='toy-run')))
     rng = np.random.default_rng(1)
     for run, steps in data['cache']['graphs'].items():
         marks = []
@@ -189,6 +192,15 @@ def test_events_index_prefers_sessions_then_runs_json_then_scans(tmp_path):
     assert set(L.events_index(sg, ['A', 'B'])) == {'A', 'B'}  # no scan needed
     index = L.events_index(sg, ['A', 'B', 'C'], roots=[tmp_path / 'runs'])
     assert index['C'] == str((c / 'events.jsonl').resolve())
+
+
+def test_features_from_another_feature_code_stop_the_study_before_any_stage(toy_sg):
+    sg, _ = toy_sg
+    path = sg / 'fr/feat/toy-run.pkl'
+    assert L.check_features(sg) == pickle.loads(path.read_bytes())['code']
+    path.write_bytes(pickle.dumps(dict(code='84fe7d27ef2d19cd-other', run_id='toy-run')))
+    with pytest.raises(SystemExit, match='never rebuild'):
+        L.load(sg)
 
 
 def test_attach_flow_refuses_marks_from_other_code(toy_sg):

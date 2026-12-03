@@ -2,7 +2,7 @@
 
 Advisor's task (meeting 11, 28 Nov 2026): improve predictive performance and generalization, evaluate alternative
 forecasting configurations, investigate model adaptation. Every experiment reuses the week-9 protocol unchanged
-(``forecasting.rgcn.train`` through ``dynamic_rgcn.fit_seed``: loss, pos_weight, best epoch on validation AP at
+(``forecasting.rgcn_train.train``, i.e. ``rgcn.train`` with options, through ``dynamic_rgcn.fit_seed``: loss, pos_weight, best epoch on validation AP at
 k = 3, Platt calibration, horizon projection; ``experiment.evaluate`` and the group bootstrap; seeds 7-11), and every
 choice is made on validation only. Held-out and test rows are scored, never used to choose.
 
@@ -41,7 +41,7 @@ from forecasting.projection import project
 
 HORIZONS = dr.HORIZONS
 KEYS = experiment.KEYS
-TRAIN_KEYS = ('lr', 'weight_decay', 'pos_weight_power', 'focal_gamma')  # rgcn.train options; the rest is the model
+TRAIN_KEYS = ('lr', 'weight_decay', 'pos_weight_power', 'focal_gamma')  # rgcn_train.train options; the rest is the model
 STATIC_BLOCKS = ('event', 'graph', 'graphx', 'lin')
 SPLIT_SEED = 42  # the outcome-blind group draws (resplitting a family, choosing evaluation groups)
 

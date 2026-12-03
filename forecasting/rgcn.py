@@ -257,22 +257,9 @@ def to_device(batch, device):
             for k, v in batch.items()}
 
 
-TRAIN_DEFAULTS = dict(lr=3e-3, weight_decay=1e-4, pos_weight_power=0.5, focal_gamma=0.0, train_partition='train',
-                      calibrate_on=None, select_best=True)
-
-
-def train(frame, cache, epochs=25, seed=7, batch_size=48, device=None, layers=None, residual=False, static=False, *,
-          lr=3e-3, weight_decay=1e-4, pos_weight_power=0.5, focal_gamma=0.0, train_partition='train',
-          calibrate_on=None, select_best=True, init_state=None, state_out=None):
+def train(frame, cache, epochs=25, seed=7, batch_size=48, device=None, layers=None, residual=False, static=False):
     """``layers``/``residual``/``static`` select ``RGCNVariant`` (E6-L4-static: layers=4, residual=True, static=True).
-    Left at their defaults, training is exactly the original 2-layer ``RGCN`` (same model, batches and results).
-
-    Keyword-only options (week 10; their defaults are the original expressions, so the default path is unchanged):
-    ``lr``, ``weight_decay``; ``pos_weight_power`` (pos_weight = (neg/pos) ** power: 0.5 original, 0 none, 1 full);
-    ``focal_gamma`` (> 0 multiplies the loss by (1 - p_t) ** gamma); ``train_partition`` (rows fitted, and the rows the
-    positive rate is taken from); ``calibrate_on`` (Platt partition; default calibration, else validation);
-    ``select_best`` (False keeps the last epoch: fine-tuning, where no target validation exists);
-    ``init_state`` (start from these weights); ``state_out`` (a dict that receives the kept weights, on CPU)."""
+    Left at their defaults, training is exactly the original 2-layer ``RGCN`` (same model, batches and results)."""
     from sklearn.linear_model import LogisticRegression
     from sklearn.metrics import average_precision_score
     torch.manual_seed(seed)
@@ -297,18 +284,15 @@ def train(frame, cache, epochs=25, seed=7, batch_size=48, device=None, layers=No
     y = torch.tensor(np.nan_to_num(data[[f'y_{k}' for k in HORIZONS]].to_numpy(float)), dtype=torch.float32)
     known = torch.tensor(data[[f'y_{k}' for k in HORIZONS]].notna().to_numpy(), dtype=torch.float32)
     w = torch.tensor(1.0 / data.groupby('run_id').run_id.transform('size').to_numpy(), dtype=torch.float32).unsqueeze(1)
-    pos = positive_rate(y, known, torch.tensor((data.partition == train_partition).to_numpy()))
-    loss_fn = torch.nn.BCEWithLogitsLoss(reduction='none',
-                                         pos_weight=torch.tensor(((1 - pos) / max(pos, 1e-3)) ** pos_weight_power))
+    pos = positive_rate(y, known, torch.tensor((data.partition == 'train').to_numpy()))
+    loss_fn = torch.nn.BCEWithLogitsLoss(reduction='none', pos_weight=torch.tensor(((1 - pos) / max(pos, 1e-3)) ** 0.5))
     device = torch.device(device or ('cuda' if torch.cuda.is_available() else 'cpu'))
     print('device', device, flush=True)
     y, known, w = y.to(device), known.to(device), w.to(device)
     loss_fn.pos_weight = loss_fn.pos_weight.to(device)
     model = (RGCNVariant(layers=layers or 2, residual=residual, static_dim=0 if static_x is None else static_x.shape[1])
              if variant else RGCN()).to(device)
-    if init_state is not None:
-        model.load_state_dict(init_state)
-    optimizer = torch.optim.Adam(model.parameters(), lr=lr, weight_decay=weight_decay)
+    optimizer = torch.optim.Adam(model.parameters(), lr=3e-3, weight_decay=1e-4)
 
     def logits_for(split):
         model.eval()
@@ -322,41 +306,26 @@ def train(frame, cache, epochs=25, seed=7, batch_size=48, device=None, layers=No
 
     best, best_state, started = -1, None, time.perf_counter()
     rng = np.random.default_rng(seed)
-    fitted = keys[train_partition]
     for epoch in range(epochs):
         model.train()
-        order = rng.permutation(len(fitted))
+        order = rng.permutation(len(keys['train']))
         for i in range(0, len(order), batch_size):
-            chunk = [fitted[j] for j in order[i:i + batch_size]]
+            chunk = [keys['train'][j] for j in order[i:i + batch_size]]
             batch, rows = make_batch([(graphs[r][s - 1], by_graph[(r, s)]) for r, s in chunk])
             rows = torch.tensor(rows, device=device)
             batch = to_device(batch, device)
             optimizer.zero_grad()
             mask = known[rows] * w[rows]
-            logits = model(batch)
-            losses = loss_fn(logits, y[rows])
-            if focal_gamma:
-                p = torch.sigmoid(logits)
-                p_t = y[rows] * p + (1 - y[rows]) * (1 - p)
-                losses = losses * (1 - p_t) ** focal_gamma
-            loss = (losses * mask).sum() / mask.sum().clamp(min=1e-9)
+            loss = (loss_fn(model(batch), y[rows]) * mask).sum() / mask.sum().clamp(min=1e-9)
             loss.backward()
             optimizer.step()
-        sel = (data.partition == 'validation') & data.y_3.notna()
-        if not select_best and data.y_3[sel].nunique() < 2:
-            print(f'epoch {epoch + 1}: (no validation AP; last epoch kept)', flush=True)
-            continue
         val = logits_for('validation')
+        sel = (data.partition == 'validation') & data.y_3.notna()
         ap = average_precision_score(data.y_3[sel].astype(int), val[sel.to_numpy(), 1])
         print(f'epoch {epoch + 1}: validation AP(K=3) {ap:.3f}', flush=True)
-        if select_best and ap > best:
+        if ap > best:
             best, best_state = ap, {k: v.clone() for k, v in model.state_dict().items()}
-        elif not select_best:
-            best = ap  # the last epoch's validation AP, reported only
-    if select_best:
-        model.load_state_dict(best_state)
-    if state_out is not None:
-        state_out.update({k: v.detach().cpu().clone() for k, v in model.state_dict().items()})
+    model.load_state_dict(best_state)
     fit_seconds = time.perf_counter() - started
     logits = np.zeros((len(data), len(HORIZONS)), np.float32)
     t = time.perf_counter()
@@ -366,8 +335,7 @@ def train(frame, cache, epochs=25, seed=7, batch_size=48, device=None, layers=No
         logits[rows] = part[rows]
     batch_us = 1e6 * (time.perf_counter() - t) / len(data)
     scored = data[KEYS].copy()
-    cal = (data.partition == (calibrate_on or ('calibration' if (data.partition == 'calibration').any()
-                                               else 'validation'))).to_numpy()
+    cal = (data.partition == ('calibration' if (data.partition == 'calibration').any() else 'validation')).to_numpy()
     for j, k in enumerate(HORIZONS):
         sel = cal & data[f'y_{k}'].notna().to_numpy()
         platt = LogisticRegression(C=1e6, max_iter=1000).fit(logits[sel, j:j + 1], data[f'y_{k}'][sel].astype(int))
@@ -377,8 +345,7 @@ def train(frame, cache, epochs=25, seed=7, batch_size=48, device=None, layers=No
     for j, k in enumerate(HORIZONS):
         scored[f'p_{k}'] = projected[:, j]
     scored['method'], scored['model'] = 'C', 'R-GCN' if not variant else model_name(layers, residual, static)
-    probe = keys['test'][0] if keys.get('test') else next(iter(by_graph))  # timing probe: first test graph
-    one = to_device(make_batch([(graphs[probe[0]][probe[1] - 1], by_graph[probe])])[0], device)
+    one = to_device(make_batch([(graphs[keys['test'][0][0]][keys['test'][0][1] - 1], by_graph[keys['test'][0]])])[0], device)
     times = []
     model.eval()
     with torch.no_grad():
@@ -388,15 +355,9 @@ def train(frame, cache, epochs=25, seed=7, batch_size=48, device=None, layers=No
     costs = {k: dict(fit_seconds=fit_seconds, model_bytes=4 * params, batch_inference_us_per_row=batch_us,
                      single_row_p50_ms=1e3 * float(np.median(times)), single_row_p95_ms=1e3 * float(np.quantile(times, .95)))
              for k in HORIZONS}
-    options = dict(lr=lr, weight_decay=weight_decay, pos_weight_power=pos_weight_power, focal_gamma=focal_gamma,
-                   train_partition=train_partition, calibrate_on=calibrate_on, select_best=select_best)
-    changed = {k: v for k, v in options.items() if TRAIN_DEFAULTS[k] != v}
-    if init_state is not None:
-        changed['init_state'] = 'given'
     return scored, dict(raw_inconsistency=inconsistency_rate(raw), best_validation_ap_k3=best, parameters=params,
                         costs=costs, epochs=epochs, device=str(device), seed=seed, encoding=ENCODING,
-                        model=dict(layers=layers or 2, residual=residual, static=static),
-                        **(dict(train_options=changed) if changed else {}))
+                        model=dict(layers=layers or 2, residual=residual, static=static))
 
 
 def main():

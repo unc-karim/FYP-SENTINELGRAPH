@@ -5,7 +5,7 @@ Data and protocol are Youssef's forecasting-recovery study, reused unchanged (``
 ``docs/validation/forecasting-recovery/PROTOCOL.md``): the same live Qwen3-8B cohorts (historical ``flv`` + ``pilot``,
 ``dev``, ``dev2``), rows, verifier labels, B1r columns, graph tensors (``train.assemble``) and partitions (live
 lineages a/b train, c calibration, d validation; historical runs by whole family). Training is Karim's
-``forecasting.rgcn.train`` (25 epochs, best epoch on validation AP at k = 3, Platt on calibration, horizon
+``forecasting.rgcn_train.train`` (= ``rgcn.train`` with the week-10 options; 25 epochs, best epoch on validation AP at k = 3, Platt on calibration, horizon
 projection) through ``dynamic_rgcn``; metrics are Youssef's (``evaluate.evaluate``: run-weighted AP with a
 scenario-family bootstrap, anticipation of exact-onset compromises, false alarms; ``analysis.paired``).
 
@@ -32,7 +32,7 @@ protocol, and the **prompt-injection detector** that AgentDojo (NeurIPS 2024) an
 evaluate, used zero-shot on tool outputs. The recovery study's XGBoost (117 static + 7 B1r) and registry rule stay in
 every table as internal references, and frozen F10 is the team default.
 
-    python -m forecasting.live_study flow --sg .runtime/sg --workers 8
+    python -m forecasting.live_study flow --sg .runtime/sg --workers 4
     python -m forecasting.live_study variants --sg .runtime/sg --device cuda
     python -m forecasting.live_study final --sg .runtime/sg --device cuda
 """
@@ -120,8 +120,28 @@ def frame_of(data):
     return frame, dict(b1r=data['b1r'][keep])
 
 
+def check_features(sg):
+    """Stops early, with the cause, when Youssef's cached features were built under another feature code than this
+    checkout's: ``featurize.load`` would otherwise refuse every run, one by one. The code hashes forecasting/rgcn.py
+    (and five other files), which must stay byte-identical to the version the cache was built with."""
+    _, _, FZ, _ = recovery()
+    sample = next(iter(sorted((Path(sg) / 'fr/feat').glob('*.pkl'))), None)
+    if sample is None:
+        raise SystemExit(f'no cached features under {Path(sg) / "fr/feat"}')
+    with sample.open('rb') as stream:
+        built = pickle.load(stream)['code']
+    if built != FZ.CODE:
+        raise SystemExit(f'the cached features ({Path(sg) / "fr/feat"}) were built under feature code {built}, this '
+                         f'checkout computes {FZ.CODE}. One of the hashed files differs from the version they were built '
+                         'with (experiments/forecasting_recovery/featurize.code_version: forecasting/rgcn.py, '
+                         'forecasting/exporter.py, integration/graph_representation.py, context_features/binding*.py, '
+                         'event_normalization/__init__.py). Restore those files; never rebuild <sg>/fr/feat.')
+    return built
+
+
 def load(sg, with_test=False, flow=False, smoke=False):
     _, _, _, T = recovery()
+    check_features(sg)
     started = time.perf_counter()
     data = T.assemble(Path(sg), DEV + (TEST if with_test else ()))
     frame, ctx = frame_of(data)
@@ -242,11 +262,12 @@ def _flow_task(item):
     return run_id, 'ok'
 
 
-def build_flow(sg, workers=8, with_test=True, roots=None):
+def build_flow(sg, workers=4, with_test=True, roots=None):
     """Flow marks for every labelled live run (development and sealed test, so the final model can score both)."""
     import multiprocessing as mp
     _, _, _, T = recovery()
     sg = Path(sg)
+    check_features(sg)
     runs = sorted(pd.concat([T.label_rows(sg, c)[['run_id']] for c in DEV + (TEST if with_test else ())]).run_id.unique())
     index = events_index(sg, runs, roots)
     missing = [r for r in runs if r not in index]
@@ -709,7 +730,8 @@ def main():
     parser.add_argument('--sg', type=Path, default=ROOT / '.runtime/sg')
     parser.add_argument('--device', default='cuda')
     parser.add_argument('--threads', type=int, default=4)
-    parser.add_argument('--workers', type=int, default=8, help='flow: worker processes')
+    parser.add_argument('--workers', type=int, default=4, help='flow: worker processes (each holds whole runs in '
+                        'memory; more than ~4 next to llama-server exhausted the Windows paging file)')
     parser.add_argument('--roots', type=Path, nargs='+', help='flow: folders to search for events.jsonl')
     parser.add_argument('--variant', nargs='+', choices=tuple(LIVE_VARIANTS))
     parser.add_argument('--names', nargs='+', help='final: configurations (default: the selection and E6-b1r)')

@@ -11,7 +11,7 @@ import torch
 
 from forecasting import dynamic_rgcn as dr
 from forecasting import generalization as g
-from forecasting import rgcn
+from forecasting import rgcn, rgcn_train
 from forecasting.flow_labels import FLOW_DIM, sparse
 
 RID = 'db:secret'
@@ -54,9 +54,26 @@ def test_default_options_reproduce_the_original_training_exactly():
     frame, cache = toy()
     prepared = dr.prepare(frame, 'native', dr.VARIANTS['L4-flow-pool-static'])
     a, info_a, _ = dr.fit_seed(frame, cache, prepared, 7, 2, 'cpu')
-    b, info_b, _ = dr.fit_seed(frame, cache, prepared, 7, 2, 'cpu', **{k: v for k, v in rgcn.TRAIN_DEFAULTS.items()})
+    b, info_b, _ = dr.fit_seed(frame, cache, prepared, 7, 2, 'cpu', **{k: v for k, v in rgcn_train.TRAIN_DEFAULTS.items()})
     pd.testing.assert_frame_equal(a, b)
     assert 'train_options' not in info_a and 'train_options' not in info_b  # default runs record nothing new
+
+
+@pytest.mark.parametrize('model', [dict(), dict(layers=4, residual=True, static=True)])
+def test_the_week10_trainer_at_its_defaults_is_exactly_rgcn_train(model):
+    frame, cache = toy()
+    a, info_a = rgcn.train(frame, cache, epochs=2, seed=7, device='cpu', **model)
+    b, info_b = rgcn_train.train(frame, cache, epochs=2, seed=7, device='cpu', **model)
+    pd.testing.assert_frame_equal(a, b)
+    assert info_a['best_validation_ap_k3'] == info_b['best_validation_ap_k3']
+
+
+def test_rgcn_py_keeps_the_feature_code_of_the_frozen_recovery_cache():
+    """featurize.code_version() hashes all of forecasting/rgcn.py (and five other files). Youssef's frozen features in
+    <sg>/fr/feat were built under 84fe7d27ef2d19cd, and featurize.load refuses every run under any other hash, so the
+    whole live study stops. Training options belong in forecasting/rgcn_train.py, never in rgcn.py."""
+    from experiments.forecasting_recovery import featurize
+    assert featurize.code_version() == '84fe7d27ef2d19cd'
 
 
 def test_changed_options_are_recorded_and_change_the_model():
@@ -223,6 +240,7 @@ def toy_world(tmp_path, monkeypatch):
 
 
 def test_every_command_runs_end_to_end_and_writes_only_week10(toy_world):
+    pytest.importorskip('xgboost', reason='the synthetic study\'s XGBoost reference needs xgboost')
     from pathlib import Path as P
     week9 = toy_world / 'native' / 'runs' / 'L4' / g.run_tag(40, 'cpu')
     week9.mkdir(parents=True)

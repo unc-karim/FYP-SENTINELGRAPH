@@ -31,7 +31,7 @@ written):
     sequence   the LSTM, 10 seeds, scores for every labelled row (development and sealed test)
     detector   the prompt-injection detector (downloads the classifier once; per-text scores are cached)
 
-    python -m forecasting.literature_baselines streams --sg .runtime/sg --workers 12
+    python -m forecasting.literature_baselines streams --sg .runtime/sg --workers 4
     python -m forecasting.literature_baselines sequence --sg .runtime/sg --device cuda
     python -m forecasting.literature_baselines detector --sg .runtime/sg --device cuda
 
@@ -170,12 +170,13 @@ def _stream_task(item):
     return run_id, 'ok', (len(tool), sum(bool(t['text']) for t in tool))
 
 
-def build_streams(sg, workers=8, roots=None, allow_missing_text=False):
+def build_streams(sg, workers=4, roots=None, allow_missing_text=False):
     """Event streams of every labelled live run (development and sealed test)."""
     import multiprocessing as mp
     from forecasting import live_study as L
     _, _, _, T = L.recovery()
     sg = Path(sg)
+    L.check_features(sg)
     runs = sorted(pd.concat([T.label_rows(sg, c)[['run_id']] for c in L.DEV + L.TEST]).run_id.unique())
     index = L.events_index(sg, runs, roots)
     missing = [r for r in runs if r not in index]
@@ -533,7 +534,7 @@ def main():
     parser.add_argument('command', choices=('streams', 'sequence', 'detector'))
     parser.add_argument('--sg', type=Path, default=ROOT / '.runtime/sg')
     parser.add_argument('--device', default='cuda')
-    parser.add_argument('--workers', type=int, default=8)
+    parser.add_argument('--workers', type=int, default=4, help='streams: worker processes (memory-bound)')
     parser.add_argument('--roots', type=Path, nargs='+', help='streams: folders to search for events.jsonl')
     parser.add_argument('--allow-missing-text', action='store_true')
     parser.add_argument('--seeds', type=int, nargs='+')

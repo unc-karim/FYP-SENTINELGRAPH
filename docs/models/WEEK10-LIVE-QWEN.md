@@ -166,10 +166,10 @@ benchmarks.
 
 ```bash
 python -m pytest -q --noconftest tests/forecasting/test_live_study.py
-python -m forecasting.literature_baselines streams --sg .runtime/sg --workers 12
+python -m forecasting.literature_baselines streams --sg .runtime/sg --workers 4
 python -m forecasting.literature_baselines sequence --sg .runtime/sg --device cuda
 python -m forecasting.literature_baselines detector --sg .runtime/sg --device cuda   # downloads the classifier once
-python -m forecasting.live_study flow --sg .runtime/sg --workers 12
+python -m forecasting.live_study flow --sg .runtime/sg --workers 4
 python -m forecasting.live_study variants --sg .runtime/sg --device cuda
 python -m forecasting.live_study grid --sg .runtime/sg --device cuda
 python -m forecasting.live_study final --sg .runtime/sg --device cuda
