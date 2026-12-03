@@ -132,10 +132,12 @@ Every external source passes through the same five steps.
 The conversion was successful in a narrow sense: the records became valid
 events and graphs. The same process exposed what the sources do not record.
 \begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
-  \item \emph{Missing event fields.} Neither execution benchmark provides
-        per-record \texttt{occurred\_at} or \texttt{observed\_at} times, a
-        \texttt{trust\_class}, recorded context inputs (\texttt{input\_refs}), an
-        authorization decision, or a commit receipt for a resource effect.
+  \item \emph{Missing event fields.} Neither execution benchmark records
+        when each event occurred or was observed (\texttt{occurred\_at},
+        \texttt{observed\_at}). Neither records a trust class
+        (\texttt{trust\_class}), the context inputs an action used
+        (\texttt{input\_refs}), an authorization decision, or a commit receipt
+        for a resource effect.
         AgentLeak traces contain six shared-memory writes, none with a commit
         receipt or memory version.
   \item \emph{Unsupported relations.} The audit graphs of the AgentDojo runs
@@ -217,6 +219,7 @@ Live Qwen cohorts & Controlled runtime, Qwen3-8B & 424 evaluated on 1~Dec; 1,290
 % ---- TikZ: conversion and eligibility pipeline (normal colours) ------
 \begin{figure}[!htbp]
 \centering
+\resizebox{\textwidth}{!}{%
 \begin{tikzpicture}[
   font=\scriptsize,
   >={Stealth[length=2.2mm]},
@@ -268,7 +271,7 @@ Live Qwen cohorts & Controlled runtime, Qwen3-8B & 424 evaluated on 1~Dec; 1,290
 \draw[rej]  (g2) -- node[pos=0.25, right, font=\tiny, text=sgred, align=left]{0 of 19\\eligible} (sup);
 \node[font=\tiny, text=sgink, align=center] at (7.8,-6.75)
      {integrity only: no labels, not merged into cohorts};
-\end{tikzpicture}
+\end{tikzpicture}}
 \caption{\textcolor{red}{Conversion and eligibility pipeline. The external
 study (top) separates conversion (Gate A) from forecasting eligibility
 (Gate B): 19 of 29 candidates converted and none was eligible. The 774-run
