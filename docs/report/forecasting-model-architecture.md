@@ -126,16 +126,20 @@ evidence learned for one horizon helps the others.
 | flow (Karim, week 9) | 4, residual | 38 + 10 marks | ± static, ± marked-node pooling, ± B1r | best on the native synthetic cohort in week 9; evaluated on live data in week 10 **[lab PC]** |
 | week-10 grid | 3 or 5 layers, width 64, dropout 0.2, learning rate, weight decay, positive weighting, focal loss | | | one change at a time around the best live variant **[lab PC]** |
 
-**Why a graph network at all, when XGBoost on the same features comes close?**
+**Why a graph network at all?** Two comparisons address this:
 
-- **On the sealed test the two are statistically tied at *k* = 3** (paired difference +0.010, interval −0.039 to
-  0.139). The graph model is ahead at *k* = 1 (0.360 against 0.310).
+- **Against a sequence model of the same events** (the LSTM baseline from the literature, methodology §Z.6), the
+  question is whether the provenance structure (which agent read what, where content went) adds anything over the
+  order of events. **[lab PC]**
+- **Against XGBoost on the same tabular features** (internal reference), the two are statistically tied on the sealed
+  test at *k* = 3 (paired difference +0.010, interval −0.039 to 0.139). The graph model is ahead at *k* = 1 (0.360
+  against 0.310).
 - **The graph is also what makes the forecast explainable.** It identifies the nodes, and the path through them, that
   carry the risk. This is the basis of the dashboard's explanation.
 - **It is the natural place for the flow marks**, which have no tabular equivalent.
 
 The week-10 study settles on live data whether marks or a different size make the graph model strictly better than the
-tabular baseline **[lab PC]**.
+sequence and tabular models **[lab PC]**.
 
 ### W.7 Cost
 

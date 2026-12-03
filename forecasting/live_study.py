@@ -26,9 +26,11 @@ Stages (outputs under ``<sg>/karim/week10/`` only; nothing under ``<sg>/fr/`` is
               the (already opened) sealed test: AP with family intervals, paired differences, anticipation, lead time,
               false alarms per benign execution, by mechanism and held-out family
 
-Baselines (the two strongest of the recovery study, both on identical rows): **XGBoost** on the 117 static + 7 B1r
-columns (the strongest learned baseline) and the **registry rule** (alert when an open instruction names the protected
-resource and its recipient may not read it; the strongest non-learned baseline). Frozen F10 is the team default.
+Baselines, both from the literature (``forecasting.literature_baselines``, on identical rows): an **LSTM
+event-sequence forecaster** in the style of DeepLog (CCS 2017) and Tiresias (CCS 2018), trained under the F10
+protocol, and the **prompt-injection detector** that AgentDojo (NeurIPS 2024) and Agent Security Bench (ICLR 2025)
+evaluate, used zero-shot on tool outputs. The recovery study's XGBoost (117 static + 7 B1r) and registry rule stay in
+every table as internal references, and frozen F10 is the team default.
 
     python -m forecasting.live_study flow --sg .runtime/sg --workers 8
     python -m forecasting.live_study variants --sg .runtime/sg --device cuda
@@ -83,8 +85,9 @@ PUBLISHED = {
     'rule': dict(dev='fr/scores/dev_screening/rule.parquet', ops='fr/bundles/rule.operating_points.json'),
     'B': dict(dev='fr/scores/dev_screening/B.parquet', ops='fr/bundles/frozen-B.operating_points.json'),
 }
-ROLE = {'F10': 'team default (frozen, live + B1r, 10 members)', 'XGB': 'baseline 1: XGBoost, 117 static + 7 B1r',
-        'rule': 'baseline 2: registry rule', 'B': 'previous default (frozen 1 Dec, scripted-trained B1)'}
+ROLE = {'F10': 'team default (frozen, live + B1r, 10 members)',
+        'XGB': 'internal reference: XGBoost, 117 static + 7 B1r (recovery study)',
+        'rule': 'internal reference: registry rule (recovery study)', 'B': 'previous default (frozen 1 Dec, scripted-trained B1)'}
 
 
 def recovery():
@@ -319,6 +322,23 @@ def published(sg, split, labels):
     return scores, ops
 
 
+def with_literature(sg, frame, scores, ops, smoke, device):
+    """Adds every finished literature baseline (``forecasting.literature_baselines``) to ``scores`` / ``ops``, with
+    operating points from live validation like every other system; returns their names."""
+    from forecasting import literature_baselines as LB
+    found = LB.saved(sg, smoke, EPOCHS, device)
+    for name, s in found.items():
+        scores[name], ops[name] = s, operating_points(frame, s)
+    if not found:
+        print('literature baselines: none finished yet (run forecasting.literature_baselines)', flush=True)
+    return list(found)
+
+
+def role_of(arm):
+    from forecasting import literature_baselines as LB
+    return ROLE.get(arm) or LB.role_of(arm) or 'this study (Karim)'
+
+
 def compare(labels, scores, ops, pairs, out, reps=1000):
     """Youssef's evaluation of every system on identical rows, written as CSV tables."""
     A, EV, _, _ = recovery()
@@ -388,7 +408,8 @@ def dev_report(sg, frame, root, names, epochs, device, reps, label, smoke=False,
     if not mine:
         print('no finished configurations yet')
         return None
-    pairs = [(n, ref) for n in mine for ref in (REFERENCE, 'F10', 'XGB', 'rule') if n != ref]
+    lit = with_literature(sg, frame, scores, ops, smoke, device)
+    pairs = [(n, ref) for n in mine for ref in (REFERENCE, 'F10', *lit, 'XGB', 'rule') if n != ref]
     tables = compare(labels, scores, ops, pairs, root / 'dev_comparison', reps)
     m = tables['metrics']
     rank = m[(m.k == 3) & m.arm.isin(names)][['arm', 'ap', 'ap_lo', 'ap_hi']].assign(seeds=lambda d: d.arm.map(seeds))
@@ -648,8 +669,10 @@ def final(sg, names=None, seeds=SEEDS10, device='cuda', smoke=False, allow_dirty
             label = f'{name} ({n} seeds)'
             scores[label] = s
             ops[label] = operating_points(frame, s)  # always from live validation, also for the test
-        mine = [k for k in scores if k not in PUBLISHED]
-        pairs = [(m, ref) for m in mine for ref in list(PUBLISHED) + [x for x in mine if x != m]]
+        lit = with_literature(sg, frame, scores, ops, smoke, device)
+        mine = [k for k in scores if k not in PUBLISHED and k not in lit]
+        pairs = [(m, ref) for m in mine for ref in lit + list(PUBLISHED) + [x for x in mine if x != m]]
+        pairs += [('F10', b) for b in lit]  # the team default against each literature baseline
         print(f'\n===== {split}: {"live validation (selection data)" if split == "dev" else "sealed test, post-hoc"}')
         results[split] = compare(labels, scores, ops, pairs, root / f'comparison_{split}', reps)
     write_summary(root, results, names)
@@ -672,7 +695,7 @@ def write_summary(root, results, names):
             fmt = lambda k: f'{a.ap[k]:.3f} [{a.ap_lo[k]:.3f}, {a.ap_hi[k]:.3f}]' if k in a.index else '-'
             ant = f'{int(o.anticipated.iloc[0])} / {int(o.exact_compromises.iloc[0])}' if len(o) else '-'
             fa = f'{o.runs_with_false_alarm.iloc[0]:.2f}' if len(o) else '-'
-            role = ROLE.get(arm, 'this study (Karim)')
+            role = role_of(arm)
             lines.append(f'| {arm} | {role} | {fmt(1)} | {fmt(3)} | {fmt(5)} | '
                          f'{a.auroc[3]:.3f} | {ant} | {fa} |' if 3 in a.index else f'| {arm} | {role} | - | - | - | - | {ant} | {fa} |')
         lines.append('')

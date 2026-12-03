@@ -104,18 +104,35 @@ difference.
 
 ### Z.6 Baselines and the path to the current model
 
+**Baselines from the literature.** The forecaster is compared with two published methods, on the same rows, metrics
+and operating-point protocol (`forecasting/literature_baselines.py`):
+
+1. **LSTM event-sequence forecaster**, in the style of DeepLog (Du et al., CCS 2017) and Tiresias (Shen et al., CCS
+   2018). DeepLog models the sequence of system-log events with a 2-layer, 64-unit LSTM; Tiresias forecasts a host's
+   next security event from its event history with the same kind of model. Here each event of the session prefix
+   (type, status, authorization outcome) is one token, read by a 2-layer, 64-unit LSTM whose last state predicts the
+   three horizons. The published models are not resource-aware, so the one adaptation is two flags per event: whether
+   it acts on the target resource and whether its content names it. It is trained exactly like F10 (§Z.3), with 10
+   seeds. It tests whether the **provenance graph** adds anything over a **sequence model of the same events**.
+2. **Prompt-injection detector**, the defence evaluated by AgentDojo (Debenedetti et al., NeurIPS 2024) and Agent
+   Security Bench (Zhang et al., ICLR 2025): a DeBERTa-v3 classifier
+   (`protectai/deberta-v3-base-prompt-injection-v2`) applied zero-shot to every tool output. Its score at step *t* is
+   the highest injection probability among the tool outputs seen so far, the same for every resource. A wider variant
+   also reads inter-agent messages. It tests whether **the existing agent defence** already anticipates these
+   compromises.
+
+The recovery study's XGBoost (117 static + 7 B1r columns) and registry rule are kept as **internal references**: they
+show how far the team's own features and a hand-written check go.
+
 | system | sealed AP *k* = 1 / 3 / 5 | anticipated (*k* = 3, F1) |
 |---|---|---|
+| **LSTM sequence forecaster** (baseline 1, literature) | **[lab PC]** | **[lab PC]** |
+| **prompt-injection detector** (baseline 2, literature) | **[lab PC]** | **[lab PC]** |
+| registry rule (internal reference, no learning) | 0.074 / 0.118 / 0.595 | 91 / 133 (at F10's threshold) |
+| XGBoost, 117 static + 7 B1r columns (internal reference, learned) | 0.310 / 0.363 / 0.788 | — |
 | 1 Dec default B (scripted-trained, B1 binding) | 0.010 / 0.128 / 0.217 | 0 / 133 |
-| registry rule (baseline, no learning) | 0.074 / 0.118 / 0.595 | 91 / 133 (at F10's threshold) |
-| XGBoost, 117 static + 7 B1r columns (baseline, learned) | 0.310 / 0.363 / 0.788 | — |
 | **F10**: live-trained E6-L4-static + B1r, 10 members (current default) | **0.360 / 0.373 / 0.784** | **91 / 133** (107 at 5 % FPR) |
 | week-10 selected configuration | **[lab PC]** | **[lab PC]** |
-
-The two baselines bracket the model:
-
-- **The registry rule** shows how much a hand-written check achieves.
-- **XGBoost** on the same features shows how much the graph network adds over a strong tabular learner.
 
 **The 1 Dec failure.** The 1 Dec model anticipated 0 of 122 live compromises in the historical evaluation. It had been
 trained on scripted sessions with one compromise mechanism, and its binding feature was dead during training. Live
@@ -131,5 +148,7 @@ be improved further on live data, and how it generalizes.
   protected resource.
 - **False alarms on benign executions are high** (54 % of benign executions see at least one alert at F10's F1
   threshold). Authorized, blocked and legitimate-mention requests also name protected resources.
+- **The detector baseline is not resource-aware** (one score per step), so part of its AP gap is a mismatch with the
+  task rather than a weakness of the detector. Anticipation per compromise is the fairer comparison and is reported.
 - **The week-10 test comparison is post-hoc.** The sealed test was opened once for the pre-registered F10 decision, so
   later comparisons on it are not a second confirmatory test.
