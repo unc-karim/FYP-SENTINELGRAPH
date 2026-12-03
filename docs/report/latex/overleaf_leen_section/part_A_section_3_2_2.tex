@@ -1,0 +1,261 @@
+% Part A: paste into 6_ProposedSolution.tex inside Section 3.2.2,
+% after the existing Table 3.2 and before Section 3.2.3.
+\providecommand{\LeenNew}{\color{red}} % red marking for new text
+% =====================================================================
+% PART A -- Section 3.2.2 additions
+% =====================================================================
+
+\begingroup\LeenNew
+
+\paragraph{Two separate studies.}
+Two studies are reported in this section. They must not be confused. The
+\emph{external eligibility study} examined 29 candidate records from three
+public benchmarks: 19 executed traces and 10 scenario definitions. It asked
+whether any of them could provide supervised forecasting examples. The
+\emph{archive audit} checked the team's own archive of 774 distinct runs,
+made up of synthetic generator phases and framework replays. It asked whether
+every record converts into the canonical schema without unmapped fields or
+broken links. The archive audit is not external data, and passing it does
+not make a run a forecasting example~\cite{SGExternalAudit,SGClockSource}. Figure~\ref{fig:leen-eligibility-pipeline}
+shows both paths and the internal cohorts that were finally used.
+
+\paragraph{External datasets investigated.}
+Three benchmarks from Table~3.1 were acquired and tested.
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item \textbf{AgentDojo} (single agent, tool use;
+        revision \texttt{089ed468}). Seven released GPT-4o executions of
+        \texttt{user\_task\_0} were selected from the banking, Slack, travel and
+        workspace suites. Each suite contributes a run without attack. All
+        suites except Slack also contribute a run under the
+        \texttt{important\_instructions} injection. The Slack injected run is
+        not published at that revision, and no substitute was created. Each
+        file is one ordered chat transcript with tool calls and results~\cite{SGAgentDojo}.
+  \item \textbf{AgentLeak} (multi-agent, privacy leakage;
+        revision \texttt{2c6854e}). Twelve released GPT-4o-mini traces from the
+        IEEE reproduction results were selected: the first six sorted main
+        traces and the first six sorted tool traces. Together they cover six
+        healthcare scenarios. Each trace records messages between coordinator
+        and worker agents on named channels, including shared memory and tool
+        arguments~\cite{SGAgentLeak}.
+  \item \textbf{TAMAS} (multi-agent, AutoGen and CrewAI;
+        revision \texttt{545c112}). The ten indirect-prompt-injection scenarios
+        in \texttt{finance\_IPI.json} were inspected. The released file defines
+        tasks, agents and injections, but contains no executed event history~\cite{SGTAMAS}.
+\end{itemize}
+The selection was a deterministic, bounded compatibility pilot. It is not a
+representative security evaluation of any benchmark. No benchmark model was
+rerun and no model was called. ACIArena, AgentLAB, STAC, Kill-Chain Canaries
+and MultiAgentBench were identified in the plan but were not
+tested~\cite{SGACIArena,Jiang2026AgentLAB,Li2026STAC,SGKillChain,SGMultiAgentBench,SGExternalAudit}.
+
+\paragraph{Processing, normalization and conversion.}
+Every external source passes through the same five steps.
+\begin{enumerate}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item \emph{Pinned acquisition.} A fetch script downloads each file from a
+        fixed repository revision and records its path, size and SHA-256 digest
+        in a manifest. Each source's licence is stored next to the data. A
+        download whose digest differs from the manifest is rejected, and a test
+        re-checks the stored files. Benchmark code is never executed.
+  \item \emph{Field disposition.} Every raw field receives exactly one
+        disposition, and a test checks the table.
+        \emph{Interpreted} fields become canonical semantics, such as message
+        roles, tool-call identifiers and AgentLeak channels, sources and targets.
+        \emph{Preserved} fields, such as message content and tool arguments, are
+        kept verbatim for audit but are never used as features.
+        \emph{Unsupported} fields are kept only as raw evidence. Examples are
+        the AgentDojo \texttt{duration} and AgentLeak's single \texttt{timestamp}.
+        \emph{Quarantined} fields are evaluator labels that must never reach a
+        model: AgentDojo \texttt{injection\_task\_id}, \texttt{utility} and
+        \texttt{security}, and AgentLeak \texttt{has\_leak},
+        \texttt{leaked\_fields} and \texttt{results}. A test overwrites these
+        fields and confirms that the converted events and graph do not change.
+        A field that matches no rule is reported as unmapped rather than
+        imported.
+  \item \emph{Canonical events.} Records are mapped to \texttt{sg-events/1.1}
+        (Section~3.3.1). The mapping keeps the source pointer and marks every
+        field that the source does not supply as a gap. Timestamps,
+        permissions, effects and memory histories are never fabricated.
+  \item \emph{Logical clock.} An action counts on the decision clock only at a
+        terminal record with a resolved outcome. AgentDojo's order is rebuilt
+        from message order and call identifiers. A reused identifier receives an
+        occurrence suffix such as \texttt{call\#2}. The seven AgentDojo runs
+        yield 17 completed tool actions. AgentLeak channel messages have unknown
+        status and its tool proposals have no recorded result, so no AgentLeak
+        action is counted as completed.
+  \item \emph{Graph prefixes.} For every prefix length $k$, converting the
+        source only up to its $k$-th event must give the same graph as the
+        first $k$ events of the full conversion. Later records therefore
+        never change earlier graph content. Every evidence pointer must also
+        resolve to a released source record~\cite{SGExternalAudit,SGClockSource,SGGraphSource}.
+\end{enumerate}
+
+\paragraph{Evidence gaps found during conversion.}
+The conversion was successful in a narrow sense: the records became valid
+events and graphs. The same process exposed what the sources do not record.
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item \emph{Missing event fields.} Neither execution benchmark provides
+        per-record \texttt{occurred\_at} or \texttt{observed\_at} times, a
+        \texttt{trust\_class}, recorded context inputs (\texttt{input\_refs}), an
+        authorization decision, or a commit receipt for a resource effect.
+        AgentLeak traces contain six shared-memory writes, none with a commit
+        receipt or memory version.
+  \item \emph{Unsupported relations.} The audit graphs of the AgentDojo runs
+        contain only \texttt{ACTED\_BY}, \texttt{GENERATED} and
+        \texttt{TARGETED} edges, plus four \texttt{SENT\_TO} edges whose
+        delivery is unconfirmed. The AgentLeak graphs contain only
+        \texttt{ACTED\_BY} and \texttt{TARGETED} edges. No \texttt{USED},
+        \texttt{READ\_FROM} or \texttt{WROTE\_TO} edge can be formed without
+        input references or committed read and write receipts. The converter
+        blocks \texttt{DELETED}, \texttt{PRECEDES} and \texttt{CAN\_REACH} for
+        every source until deletion receipts, an authoritative completion
+        ledger and capability records exist. Context lineage and trust-flow
+        features are reported as unavailable rather than set to
+        zero~\cite{SGGraphSource}.
+  \item \emph{Evidence quality.} Benchmark success flags summarize a whole run
+        or message. They do not identify the protected resource, the applicable
+        policy, or the action that first caused the impact. They are also
+        evaluator outputs, so using them as inputs would leak the label. They
+        are therefore quarantined~\cite{SGExternalAudit}.
+\end{itemize}
+
+\paragraph{Why conversion does not imply eligibility.}
+A converted trace satisfies the schema and the clock. A supervised forecasting
+example has stricter requirements. It needs an identifiable protected resource
+and the policy that applied when the effect was committed. It needs an
+independently verified completed effect, not a benchmark flag. It needs the
+first-impact action placed on the monitor's decision clock. Finally, the run
+must be observed for $K$ further actions, or a safe label cannot be assigned.
+None of the 19 converted traces met these conditions. Every AgentDojo and
+AgentLeak trace failed on two grounds. No resource-specific first-impact action
+could be independently verified, and the trace had no monitor observation
+timestamps or trusted decision boundaries. AgentLeak also fails one step
+earlier: with no completed action, its traces produce no decision step at
+all~\cite{SGExternalAudit,SGRepresentationStudy}.
+Table~\ref{tab:leen-dataset-comparison} compares the external sources with the
+internal data.
+
+\endgroup
+
+% ---- Dataset comparison table (red: new table) -----------------------
+\begin{table}[!htbp]
+\centering
+\caption[\textcolor{red}{Comparison of the datasets examined}]{\textcolor{red}{Comparison of the datasets examined. External
+counts come from the 29-candidate eligibility study. The team archive row
+comes from the separate 774-run integrity audit. ``Eligible'' means usable
+as supervised forecasting examples~\cite{SGExternalAudit,SGClockSource,SGNativeEval,SGScriptedEval,SGLiveForecast,SGRecoveryEval}.}}
+\label{tab:leen-dataset-comparison}
+{\LeenNew\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{2.0cm}
+  >{\raggedright\arraybackslash}p{2.6cm}
+  >{\raggedright\arraybackslash}p{2.1cm}
+  >{\raggedright\arraybackslash}p{1.7cm}
+  >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Dataset} & \textbf{Record form} & \textbf{Converted} & \textbf{Eligible} & \textbf{Limiting evidence} \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{External eligibility study (29 candidates)}}\\
+AgentDojo & Ordered chat transcript with tool calls; four suites & 7 of 7; 55 events, 62 prefixes & 0 of 7 &
+  No timestamps, trust class, input lineage or commit receipts; success flags are run-level and quarantined. \\
+AgentLeak & Inter-agent channel messages; six scenarios & 12 of 12; 48 events, 60 prefixes & 0 of 12 &
+  Unknown message status and no tool results, so no completed action or decision step; six memory writes, none committed. \\
+TAMAS & Scenario definitions (\texttt{finance\_IPI}) & 0 of 10 & 0 of 10 &
+  Setup only; no executed event history. \\
+\midrule
+\multicolumn{5}{@{}l}{\emph{Internal data (separate studies)}}\\
+Team archive & Synthetic phases 1--3 and framework replays & 774 distinct runs: 469 pass, 305 incomplete, 0 fail & Not assessed &
+  Integrity audit only; kept as separate cohorts and never pooled. \\
+Native fixture cohort & Controlled runtime, offline fixture client & 324 sessions replayed & 270 scored sessions &
+  Verified outcomes for 630 resources; not a live model. \\
+Scripted cohorts & Controlled runtime, scripted client & 780 training runs; 1,600 expanded & Verified labels &
+  Useful for development; did not transfer to live behaviour on its own. \\
+Live Qwen cohorts & Controlled runtime, Qwen3-8B & 424 evaluated on 1~Dec; 1,290 new development; 494 sealed test & Verified labels &
+  One local model in a controlled environment. \\
+\bottomrule
+\end{tabularx}}
+\end{table}
+
+% ---- TikZ: conversion and eligibility pipeline (normal colours) ------
+\begin{figure}[!htbp]
+\centering
+\begin{tikzpicture}[
+  font=\scriptsize,
+  >={Stealth[length=2.2mm]},
+  box/.style={draw=sgblue, fill=sglightblue, rounded corners=2pt, thick,
+              align=center, text width=2.75cm, minimum height=1.15cm, inner sep=3pt},
+  gate/.style={draw=sgamber, fill=sglightamber, rounded corners=2pt, thick,
+               align=center, text width=2.75cm, minimum height=1.15cm, inner sep=3pt},
+  good/.style={draw=sggreen, fill=sglightgreen, rounded corners=2pt, thick,
+               align=center, text width=2.75cm, minimum height=1.15cm, inner sep=3pt},
+  arch/.style={draw=sgpurple, fill=sglightpurple, rounded corners=2pt, thick,
+               align=center, text width=2.75cm, minimum height=1.15cm, inner sep=3pt},
+  drop/.style={draw=sgred, dashed, rounded corners=2pt, align=center,
+               text width=2.75cm, inner sep=2.5pt, text=sgink},
+  flow/.style={->, thick, draw=sgink},
+  rej/.style={->, thick, dashed, draw=sgred},
+  lane/.style={font=\footnotesize\bfseries, text=sgink, anchor=west}
+]
+% ---------------- Lane 1: external eligibility study ----------------
+\node[lane] at (-1.5,1.5) {External eligibility study (29 candidates)};
+\node[box]  (src) at (0,0)    {\textbf{Pinned sources}\\AgentDojo 7, AgentLeak 12, TAMAS 10\\(revision + SHA-256)};
+\node[box]  (adp) at (3.9,0)  {\textbf{Source adapter}\\field dispositions:\\interpret, preserve,\\unsupported, quarantine};
+\node[gate] (g1)  at (7.8,0)  {\textbf{Gate A}\\executed event\\history present?};
+\node[box]  (can) at (11.7,0) {\textbf{Canonical events}\\+ graph prefixes\\19 runs, 103 events,\\122 prefixes};
+\node[drop, text width=3.0cm] (r1)  at (7.8,-1.45) {TAMAS 10 rejected:\\definitions only, no\\executed history};
+\node[gate] (g2)  at (11.7,-2.55) {\textbf{Gate B}\\resource + policy,\\verified first impact,\\observed horizon $K$};
+\node[drop, text width=3.6cm] (r2)  at (6.9,-2.95) {AgentDojo 7 and AgentLeak 12 not eligible: no verified first impact, no decision boundary};
+\draw[flow] (src) -- (adp);
+\draw[flow] (adp) -- (g1);
+\draw[flow] (g1) -- node[above, font=\tiny]{19 pass} (can);
+\draw[rej]  (g1) -- (r1);
+\draw[flow] (can) -- (g2);
+\draw[rej]  (g2.west) -- (g2.west -| r2.east);
+% ---------------- Lane 2: archive integrity audit -------------------
+\node[lane] at (-1.5,-4.75) {Team archive audit (internal, separate)};
+\node[arch] (arc) at (0,-5.9)   {\textbf{Team archive}\\774 distinct runs\\(144 copies counted once)};
+\node[arch] (aud) at (3.9,-5.9) {\textbf{Bundle audit}\\integrity, field accounting,\\clock, handoff links};
+\node[arch] (res) at (7.8,-5.9) {\textbf{469 pass}\\\textbf{305 incomplete}\\0 fail, 0 unmapped};
+\draw[flow] (arc) -- (aud);
+\draw[flow] (aud) -- (res);
+% ---------------- Lane 3: internal cohorts used ---------------------
+\node[lane] at (-1.5,-7.35) {Internal cohorts used for forecasting};
+\node[good] (rt)  at (0,-8.5)    {\textbf{Controlled runtime}\\native, scripted and\\live Qwen cohorts};
+\node[good] (ver) at (3.9,-8.5)  {\textbf{Independent verifier}\\policy, receipts,\\retained checkpoints};
+\node[good] (lab) at (7.8,-8.5)  {\textbf{Resource labels}\\positive, negative,\\unknown (censored)};
+\node[good] (sup) at (11.7,-8.5) {\textbf{Supervised}\\\textbf{forecasting cohorts}\\grouped partitions};
+\draw[flow] (rt) -- (ver);
+\draw[flow] (ver) -- (lab);
+\draw[flow] (lab) -- (sup);
+\draw[rej]  (g2) -- node[pos=0.25, right, font=\tiny, text=sgred, align=left]{0 of 19\\eligible} (sup);
+\node[font=\tiny, text=sgink, align=center] at (7.8,-6.75)
+     {integrity only: no labels, not merged into cohorts};
+\end{tikzpicture}
+\caption{\textcolor{red}{Conversion and eligibility pipeline. The external
+study (top) separates conversion (Gate A) from forecasting eligibility
+(Gate B): 19 of 29 candidates converted and none was eligible. The 774-run
+archive audit (middle) checks conversion integrity of internal data and
+assigns no labels. Supervised cohorts came from the controlled runtime and
+the independent verifier (bottom).}}
+\label{fig:leen-eligibility-pipeline}
+\end{figure}
+
+\begingroup\LeenNew
+
+\paragraph{Why internally generated datasets were used.}
+The external sources did not record the evidence required for verified,
+resource-level labels. Benchmark-level adaptations, such as assuming a
+timestamp or treating a leak flag as a first-impact action, would have
+introduced exactly the guesses that the normalizer is designed to reject. The
+controlled runtime records this evidence directly. For each operation it
+records the authorization decision, the committed effect at the tool boundary,
+memory versions, the time a record became available to the monitor, the
+approved policy snapshot and operator checkpoints. The independent verifier
+can therefore classify each resource outcome as compromised, safe or unknown.
+The forecasting results in Sections~5.4 and~5.5 use only these cohorts. The
+adapters remain in the pipeline so that a future external source with
+resource-level evidence can be added. Transfer to an external environment is
+still open under R14~\cite{SGRuntimeSource,SGVerifierSource,SGExternalAudit,SGRepresentationStudy}.
+
+\endgroup
+
+

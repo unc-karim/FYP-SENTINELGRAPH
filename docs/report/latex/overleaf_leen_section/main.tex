@@ -1,0 +1,64 @@
+% Standalone Overleaf project for Leen's additions to the SentinelGraph report:
+% Section 3.2.2 (Benchmark Traces and Offline Replay) and new Section 5.7.
+% Counters are set so section, table and figure numbers match the full report.
+% To merge into the full report instead, see README.txt.
+\documentclass[12pt, twoside, a4paper]{report}
+\usepackage[a4paper,textheight=23cm,textwidth=16cm]{geometry}
+\usepackage[utf8]{inputenc}
+\usepackage{graphicx}
+\usepackage{amsmath,amssymb}
+\usepackage{enumitem}
+\usepackage{xcolor}
+\usepackage{tikz}
+\usetikzlibrary{arrows.meta,positioning,fit,backgrounds,shapes.geometric}
+\usepackage{array,tabularx,booktabs}
+\usepackage{parskip}
+\usepackage{cite}
+\usepackage[hidelinks,hypertexnames=false]{hyperref}
+\hyphenpenalty=1000
+\exhyphenpenalty=1000
+\emergencystretch=1em
+
+% Sentinel Graph diagram colours (same values as the report preamble)
+\definecolor{sgink}{HTML}{243347}
+\definecolor{sgblue}{HTML}{416D9A}
+\definecolor{sglightblue}{HTML}{EFF4F9}
+\definecolor{sggreen}{HTML}{4D836C}
+\definecolor{sglightgreen}{HTML}{EDF7F1}
+\definecolor{sgteal}{HTML}{3C877C}
+\definecolor{sglightteal}{HTML}{E9F5F3}
+\definecolor{sgpurple}{HTML}{7A63A0}
+\definecolor{sglightpurple}{HTML}{F3EFF9}
+\definecolor{sgamber}{HTML}{B0813C}
+\definecolor{sglightamber}{HTML}{FAF3E7}
+\definecolor{sgred}{HTML}{B45153}
+
+% New text is red, matching the report's redline convention.
+\providecommand{\LeenNew}{\color{red}}
+\newcommand{\existing}[1]{\par\noindent{\color{gray}\itshape [#1]}\par}
+
+\begin{document}
+
+% ---------------- Chapter 3: Section 3.2.2 ----------------
+\setcounter{chapter}{2}
+\chapter{Proposed Solution Methodology}
+\setcounter{section}{1}
+\section{Experimental Environment}
+\setcounter{subsection}{1}
+\subsection{Benchmark Traces and Offline Replay}
+\existing{Existing Section 3.2.2 text, Table 3.1 and Table 3.2 appear here in the full report.}
+\setcounter{table}{2}   % new comparison table becomes Table 3.3
+\setcounter{figure}{2}  % new pipeline figure becomes Figure 3.3
+\input{part_A_section_3_2_2}
+
+% ---------------- Chapter 5: new Section 5.7 ----------------
+\setcounter{chapter}{4}
+\chapter{Progress Description}
+\existing{Existing Sections 5.1 to 5.6.1 appear here in the full report.}
+\setcounter{section}{6}  % new section becomes 5.7
+\setcounter{table}{8}    % new tables become 5.9 and 5.10
+\input{part_B_chapter_5}
+
+\bibliographystyle{ieeetr}
+\bibliography{references}
+\end{document}

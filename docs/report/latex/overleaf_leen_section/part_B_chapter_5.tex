@@ -1,0 +1,166 @@
+% Part B: paste at the end of 8_ProgressDescription.tex (after Section 5.6.1).
+\providecommand{\LeenNew}{\color{red}} % red marking for new text
+% =====================================================================
+% PART B -- Chapter 5 section (append after Section 5.6.1)
+% =====================================================================
+
+\begingroup\LeenNew
+\section{External Datasets and Archive Audit Results}
+\label{sec:leen-external-results}
+
+This section reports the measured outcome of the two studies described in
+Section~3.2.2. The numbers come from a committed validation report, which
+records the commands, code digests and environment, and from the final
+normalization audit~\cite{SGExternalAudit,SGClockSource}.
+
+\subsection{External eligibility study}
+
+Table~\ref{tab:leen-external-results} gives the per-source results. All 19
+executed traces converted, producing 103 canonical events and 122 checked
+prefixes. None of the 29 candidates was eligible for supervised forecasting.
+The 35 component and integration tests of the adapter and graph path passed
+with no failures or errors. The study used only the CPU and made no model
+calls~\cite{SGExternalAudit}.
+
+\endgroup
+
+\begin{table}[!htbp]
+\centering
+\caption{\textcolor{red}{External eligibility study: per-source results.
+Each prefix was checked for prefix invariance. Events are canonical
+events; groups are the source tasks or scenarios covered.}}
+\label{tab:leen-external-results}
+{\LeenNew\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabular}{@{}lrrrrrr@{}}
+\toprule
+\textbf{Source} & \textbf{Inspected} & \textbf{Converted} & \textbf{Events} & \textbf{Prefixes} & \textbf{Eligible} & \textbf{Groups} \\
+\midrule
+AgentDojo & 7  & 7  & 55  & 62  & 0 & 4 suites \\
+AgentLeak & 12 & 12 & 48  & 60  & 0 & 6 scenarios \\
+TAMAS     & 10 & 0  & --- & --- & 0 & 1 file \\
+\midrule
+\textbf{Total} & \textbf{29} & \textbf{19} & \textbf{103} & \textbf{122} & \textbf{0} & \\
+\bottomrule
+\end{tabular}}
+\end{table}
+
+\begingroup\LeenNew
+
+On an arm64 Mac with Python~3.14, normalization took between 0.015 and
+0.074\,ms per trace (warm median). The complete projection from events to
+graph took between 0.12 and 0.61\,ms. These timings exclude model inference,
+logging and live ingestion. A
+separate synthetic size check built a graph from 1,000 events (2,002 nodes,
+4,998 edges) in a median of 43.9\,ms. A 5,000-event graph (10,002 nodes,
+24,998 edges) took 265.7\,ms. These measurements show that conversion cost
+is small. They do not establish the deployed latency targets in
+Section~4.1~\cite{SGExternalAudit}.
+
+An earlier graph-representation comparison used the same committed AgentDojo
+and AgentLeak executions. It found that all 12 AgentLeak traces produced no
+decision step, because their message actions have unknown status, and the
+comparison rejected each one with an explicit diagnostic. For matched AgentDojo
+travel and workspace pairs, no representation distinguished the five matched
+rows. The AgentDojo attack signal appears as a new destination resource,
+such as the attacker's account or e-mail recipient, rather than as a change to
+a shared protected resource. The result is consistent with the eligibility
+decision. The traces can be converted, but they do not show a verified effect
+on a registered resource~\cite{SGRepresentationStudy}.
+
+\subsection{Team archive audit}
+
+The bundle audit was run once on the team archive. It counted 774 distinct
+runs after 144 byte-identical copies were detected by content hash. The first
+audit found 467 passing runs and 307 failures. Of the failures, 303 synthetic
+runs carried legacy producer fields that had no disposition, and four
+framework replays reused a completed call identifier. The fix classified each
+of those fields, quarantining simulator-asserted lineage. It also introduced
+call-occurrence suffixes. After the fix, the audit reported \textbf{469 PASS,
+305 INCOMPLETE, 0 FAIL and 0 unmapped fields}
+(Table~\ref{tab:leen-archive-audit}). An incomplete result marks a gap in the
+source evidence. It never counts as a pass~\cite{SGClockSource}.
+
+\endgroup
+
+\begin{table}[!htbp]
+\centering
+\caption{\textcolor{red}{Team archive audit (774 distinct runs) before and
+after the field-disposition and call-occurrence changes, with the remaining
+incomplete checks.}}
+\label{tab:leen-archive-audit}
+{\LeenNew\footnotesize
+\renewcommand{\arraystretch}{1.15}
+\begin{tabularx}{\textwidth}{@{}>{\raggedright\arraybackslash}p{3.4cm}r
+  >{\raggedright\arraybackslash}X@{}}
+\toprule
+\textbf{Result or check} & \textbf{Runs} & \textbf{Reason} \\
+\midrule
+Pass, before & 467 & All checks passed. \\
+Fail, before & 307 & 303 synthetic runs with unclassified legacy fields; 4 framework replay logs with a reused call identifier. \\
+\midrule
+Pass, after & 469 & All checks passed. \\
+Incomplete, after: synthetic handoffs & 303 & Phase 1: 2, phase 2: 105, phase 3: 196. Sender, recipient and link verify, but the sender receipt omits the delivered content. \\
+Incomplete, after: framework replays & 2 & Older read-only format records a handoff with no receiver record. \\
+Fail, after & 0 & --- \\
+\midrule
+Ledger clock not checkable & 446 & The synthetic ledger format has no reader. Reported as unsupported; does not block a pass. \\
+\bottomrule
+\end{tabularx}}
+\end{table}
+
+\begingroup\LeenNew
+
+All 520 observed receiver links named an earlier record, so no record linked
+forward in time. A comparison against the earlier code version used the 27
+committed sources: 24 were byte-identical, and the other 3 differed only in
+snapshot identifiers. Their edges, relations, decision boundaries and feature
+rows were unchanged. The archive cohorts were kept separate and never pooled
+with the verified runtime cohorts. Passing the audit establishes that the
+archive converts faithfully. It does not supply verified
+labels~\cite{SGClockSource}.
+
+\subsection{Limitations}
+
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item The external pilot was small and deterministic: one user task per
+        AgentDojo suite, six AgentLeak scenarios and one TAMAS file. A zero
+        eligibility count describes these released artifacts. It does not
+        cover reruns of the benchmarks with added instrumentation, which were
+        not attempted.
+  \item ACIArena, AgentLAB, STAC, Kill-Chain Canaries and MultiAgentBench
+        were not tested.
+  \item The midterm plan required an eligible external multi-agent source by
+        milestone M2. That milestone was not met, so R14 remains open.
+        Rerunning a benchmark with added instrumentation would create a new
+        execution. Its first-impact step could not be assigned to the
+        published trace.
+  \item The archive audit tests conversion integrity only. Its 305 incomplete
+        runs depend on changes to the generator, and the synthetic ledger
+        format still needs a reader.
+  \item The timing figures exclude model inference, logging, live ingestion
+        and cold-cache effects.
+  \item Because every supervised cohort is internal, transfer to external
+        environments remains unevaluated (R14).
+\end{itemize}
+
+\subsection{Lessons learned}
+
+\begin{itemize}[leftmargin=*,itemsep=2pt,topsep=2pt]
+  \item \emph{Convertible and labelable are different properties.} Public
+        agent-security benchmarks are designed to score whole runs. Forecasting
+        needs the resource, policy and decision step of the first impact, which
+        these benchmarks do not log.
+  \item \emph{Quarantine evaluator fields early.} Success and leak flags are the
+        easiest fields to misuse. Classifying them explicitly prevented label
+        leakage into features.
+  \item \emph{Report incompleteness as a separate outcome.} Separating
+        incomplete from pass and fail kept 305 evidence gaps visible instead of
+        hiding them behind a pass rate.
+  \item \emph{Instrument at the source.} Commit receipts, availability times
+        and memory versions could not be recovered after the fact. They had to
+        be recorded by the runtime. This motivated the controlled cohorts used
+        in Sections~5.4 and~5.5~\cite{SGRuntimeSource,SGVerifierSource}.
+\end{itemize}
+
+\endgroup
