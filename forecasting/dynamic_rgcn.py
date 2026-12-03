@@ -185,15 +185,33 @@ def load_cache(cohort):
 MODEL_KEYS = ('layers', 'flow', 'flow_pool', 'hidden', 'residual', 'dropout')  # build_model_class arguments
 
 
-def prepare(frame, cohort, config, samples=None):
+def given_context(frame, blocks, columns):
+    """Context columns supplied by the caller (aligned to every row of ``frame``), restricted to the rows ``train``
+    iterates and standardized on train rows, exactly like ``context_inputs.context_matrix`` does for stored tables."""
+    x = np.concatenate([np.asarray(columns[b], np.float32) for b in blocks], 1)
+    if len(x) != len(frame):
+        raise ValueError(f'context has {len(x)} rows, the frame {len(frame)}')
+    eligible = frame.eligible.to_numpy(bool)
+    x = x[eligible]
+    train = (frame.partition[eligible] == 'train').to_numpy()
+    mean, std = x[train].mean(0), x[train].std(0)
+    return np.nan_to_num((x - mean) / np.where(std > 0, std, 1)).astype(np.float32)
+
+
+def prepare(frame, cohort, config, samples=None, context_columns=None):
     """The inputs one variant needs on these rows: model arguments, the readout block (static B-full, standardized on
     the frame's train rows, then any context columns) and the context provenance. ``config`` is a VARIANTS entry,
-    optionally with extra model keys (``hidden``, ``dropout``)."""
+    optionally with extra model keys (``hidden``, ``dropout``). ``context_columns`` ({block: matrix aligned to every
+    frame row}) supplies the context directly (live cohorts: B1r from the featurizer cache) instead of stored tables."""
     config = dict(config)
     static = static_matrix(frame) if config.pop('static', False) else None
     blocks = config.pop('context', ())
     context = None
-    if blocks:  # appended after the static block (or alone), through the same readout input
+    if blocks and context_columns is not None:
+        ctx = given_context(frame, blocks, context_columns)
+        static = ctx if static is None else np.concatenate([static, ctx], 1)
+        context = dict(blocks=list(blocks), source='given by the caller', columns=int(ctx.shape[1]))
+    elif blocks:  # appended after the static block (or alone), through the same readout input
         from forecasting import context_inputs
         ctx = context_inputs.context_matrix(frame, cohort, blocks, samples or SAMPLES[cohort])
         static = ctx if static is None else np.concatenate([static, ctx], 1)

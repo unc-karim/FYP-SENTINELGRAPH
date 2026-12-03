@@ -112,7 +112,7 @@ def write_seed(out, seed, frame, scored, info, seconds, *, name, config, cohort,
 
 
 def train_seeds(frame, cache, cohort, name, config, out, seeds, epochs, device, code, *, smoke=False, samples=None,
-                meta=None, **train_extra):
+                meta=None, context_columns=None, **train_extra):
     """Train ``config`` (a VARIANTS entry, optionally with GRID changes) on ``frame`` once per seed; finished seeds
     are skipped, so a rerun resumes."""
     model_config, options = split_config(config)
@@ -121,7 +121,7 @@ def train_seeds(frame, cache, cohort, name, config, out, seeds, epochs, device, 
         if seed_done(out, seed) and not smoke:
             print(f'{name} seed {seed}: already done', flush=True)
             continue
-        prepared = prepared or dr.prepare(frame, cohort, model_config, samples)
+        prepared = prepared or dr.prepare(frame, cohort, model_config, samples, context_columns)
         scored, info, seconds = dr.fit_seed(frame, cache, prepared, seed, epochs, device, **options, **train_extra)
         write_seed(out, seed, frame, scored, info, seconds, name=name, config=config, cohort=cohort, epochs=epochs,
                    device=device, code=code, parts=parts, meta=dict(meta or {}, context=prepared['context']))

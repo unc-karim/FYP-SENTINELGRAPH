@@ -1,5 +1,9 @@
 # Week 10: generalization, configurations and adaptation of the forecaster (plan and code; results pending)
 
+> **The main week-10 study now runs on live Qwen: [WEEK10-LIVE-QWEN.md](WEEK10-LIVE-QWEN.md)** (`forecasting/live_study.py`,
+> lab-PC notebook). The team moved to live runs on 2 Dec. This synthetic study (native and scripted cohorts) is kept as
+> supporting evidence: it has more families, but no real model behaviour.
+
 Karim's task from meeting 11 (28 Nov 2026): *investigate improvements to the forecasting model, focusing on predictive
 performance and generalization; evaluate alternative forecasting configurations; investigate model adaptation.*
 It builds on [the week-9 results](DYNAMIC-GRAPH-FLOW-RESULTS.md). Code: `forecasting/generalization.py`. Run:
