@@ -1,39 +1,35 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
 <title>SentinelGraph Risk Replay</title>
-<meta name="claude:viewport-fit-sides" content="cover">
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=IBM+Plex+Mono:wght@400;500&family=IBM+Plex+Sans:wght@400;500;600&family=IBM+Plex+Sans+Condensed:wght@600;700&display=swap">
 <style>
-/* Layout: control strip, then risk chart beside the cutoff graph, then action ledger and resource table. */
+/* Layout: control strip, then risk chart beside the cutoff graph, then action ledger and resource table.
+   System fonts only: the page makes no network requests. Light by default; dark only on data-theme="dark". */
 :root {
-  --bg: #f3f5f8; --panel: #ffffff; --ink: #18202b; --muted: #5d6b7c; --line: #d7dde6; --grid: #e7ebf1;
-  --accent: #2f4fb3; --accent-soft: #e3e9fb;
-  --p1: #e0a100; --p3: #d9572b; --p5: #a3133b; --verify: #0f7b6c; --alert: #a3133b;
-  --rel-read: #2f4fb3; --rel-write: #a3133b; --rel-send: #0f7b6c; --rel-target: #8a96a8;
-  --display: "IBM Plex Sans Condensed", "Arial Narrow", sans-serif;
-  --body: "IBM Plex Sans", system-ui, sans-serif;
-  --mono: "IBM Plex Mono", ui-monospace, Menlo, monospace;
+  --bg: #f6f7f9; --panel: #ffffff; --ink: #1d232b; --muted: #5a6573; --line: #d5dae1; --grid: #eceff3;
+  --accent: #2b59c3; --accent-soft: #e8eefb;
+  --p1: #c99400; --p3: #d0581f; --p5: #b01e3c; --verify: #137a5f; --alert: #b01e3c;
+  --rel-read: #2b59c3; --rel-write: #b01e3c; --rel-send: #137a5f; --rel-target: #8a94a3;
+  --body: "Segoe UI", system-ui, -apple-system, "Helvetica Neue", Arial, sans-serif;
+  --mono: Consolas, "SFMono-Regular", Menlo, "Liberation Mono", monospace;
+  color-scheme: light;
 }
-@media (prefers-color-scheme: dark) { :root:not([data-theme="light"]) {
-  --bg: #10151d; --panel: #171e29; --ink: #e5ebf3; --muted: #93a1b4; --line: #2a3443; --grid: #222b38;
-  --accent: #8ea6ff; --accent-soft: #232d4a; --p1: #f2c14e; --p3: #f07a50; --p5: #ff5c7f; --verify: #3cc3ad; --alert: #ff5c7f;
-  --rel-read: #8ea6ff; --rel-write: #ff5c7f; --rel-send: #3cc3ad; --rel-target: #6b7890; color-scheme: dark } }
 :root[data-theme="dark"] {
-  --bg: #10151d; --panel: #171e29; --ink: #e5ebf3; --muted: #93a1b4; --line: #2a3443; --grid: #222b38;
-  --accent: #8ea6ff; --accent-soft: #232d4a; --p1: #f2c14e; --p3: #f07a50; --p5: #ff5c7f; --verify: #3cc3ad; --alert: #ff5c7f;
-  --rel-read: #8ea6ff; --rel-write: #ff5c7f; --rel-send: #3cc3ad; --rel-target: #6b7890; color-scheme: dark }
+  --bg: #15191f; --panel: #1c2129; --ink: #e3e7ec; --muted: #9aa4b1; --line: #313844; --grid: #262c35;
+  --accent: #86a5ef; --accent-soft: #26304a; --p1: #e2b73f; --p3: #ec8357; --p5: #f06483; --verify: #4fc0a0; --alert: #f06483;
+  --rel-read: #86a5ef; --rel-write: #f06483; --rel-send: #4fc0a0; --rel-target: #737e8d; color-scheme: dark }
 * { box-sizing: border-box }
-body { background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 14px; line-height: 1.45 }
-.wrap { max-width: 1240px; margin: 0 auto; padding-block: 20px 40px;
-  padding-left: max(16px, env(safe-area-inset-left, 0px)); padding-right: max(16px, env(safe-area-inset-right, 0px));
-  display: grid; gap: 16px }
-header { display: grid; gap: 4px }
-h1 { font-family: var(--display); font-size: 26px; margin: 0; letter-spacing: .01em; text-wrap: balance }
-h2 { font-family: var(--display); font-size: 15px; margin: 0; text-transform: uppercase; letter-spacing: .06em; color: var(--muted) }
-.sub { color: var(--muted); max-width: 75ch; margin: 0 }
+body { margin: 0; background: var(--bg); color: var(--ink); font-family: var(--body); font-size: 14px; line-height: 1.45 }
+.wrap { max-width: 1240px; margin: 0 auto; padding: 18px 20px 36px; display: grid; gap: 14px }
+header { display: grid; gap: 4px; padding-bottom: 10px; border-bottom: 1px solid var(--line) }
+h1 { font-size: 20px; font-weight: 600; margin: 0 }
+h2 { font-size: 14px; font-weight: 600; margin: 0; color: var(--ink) }
+.sub { color: var(--muted); max-width: 95ch; margin: 0 }
 .controls { display: flex; flex-wrap: wrap; gap: 12px; align-items: end; background: var(--panel); border: 1px solid var(--line);
-  border-radius: 8px; padding: 12px }
-label { display: grid; gap: 4px; font-size: 12px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em }
-select, button { font: inherit; color: var(--ink); background: var(--bg); border: 1px solid var(--line); border-radius: 6px; padding: 6px 10px }
+  border-radius: 4px; padding: 10px 12px }
+label { display: grid; gap: 3px; font-size: 12px; color: var(--muted) }
+select, button { font: inherit; color: var(--ink); background: var(--panel); border: 1px solid var(--line); border-radius: 3px; padding: 5px 8px }
 select { min-width: 0; max-width: 100% }
 button { cursor: pointer } button:hover { border-color: var(--accent) }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 2px }
@@ -41,27 +37,27 @@ button { cursor: pointer } button:hover { border-color: var(--accent) }
 .stepper input { flex: 1; min-width: 0; accent-color: var(--accent) }
 .stepno { font-family: var(--mono); font-variant-numeric: tabular-nums; min-width: 9ch }
 .chips { display: flex; flex-wrap: wrap; gap: 6px }
-.chip { font-size: 12px; padding: 2px 8px; border-radius: 999px; border: 1px solid var(--line); color: var(--muted) }
+.chip { font-size: 12px; padding: 1px 7px; border-radius: 3px; border: 1px solid var(--line); color: var(--muted); background: var(--panel) }
 .chip.risk { border-color: var(--alert); color: var(--alert) }
 .chip.ok { border-color: var(--verify); color: var(--verify) }
-.grid2 { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 16px }
+.grid2 { display: grid; grid-template-columns: minmax(0, 1.15fr) minmax(0, 1fr); gap: 14px }
 @media (max-width: 860px) { .grid2 { grid-template-columns: minmax(0, 1fr) } }
-.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 8px; padding: 14px; display: grid; gap: 10px; min-width: 0 }
+.panel { background: var(--panel); border: 1px solid var(--line); border-radius: 4px; padding: 12px 14px; display: grid; gap: 8px; min-width: 0 }
 svg { width: 100%; height: auto; display: block }
-svg text { fill: var(--muted); font-family: var(--mono); font-size: 10px }
+svg text { fill: var(--muted); font-family: var(--body); font-size: 10.5px }
 .legend { display: flex; flex-wrap: wrap; gap: 12px; font-size: 12px; color: var(--muted) }
 .key { display: inline-flex; align-items: center; gap: 6px }
-.key i { width: 14px; height: 3px; border-radius: 2px; display: inline-block }
+.key i { width: 14px; height: 3px; display: inline-block }
 .scroll { overflow-x: auto }
 table { border-collapse: collapse; width: 100%; font-variant-numeric: tabular-nums }
-th, td { text-align: left; padding: 5px 8px; border-bottom: 1px solid var(--grid); white-space: nowrap }
-th { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .05em; font-weight: 500 }
+th, td { text-align: left; padding: 4px 8px; border-bottom: 1px solid var(--grid); white-space: nowrap }
+th { font-size: 12px; color: var(--muted); font-weight: 600; border-bottom-color: var(--line) }
 td.num { font-family: var(--mono); text-align: right }
 tr.now td { background: var(--accent-soft) }
 tr.future td { color: var(--muted); opacity: .45 }
 .ledger { max-height: 300px; overflow: auto }
-.bar { display: inline-block; height: 8px; border-radius: 2px; background: var(--p5); vertical-align: middle }
-.note { font-size: 12px; color: var(--muted); margin: 0; max-width: 90ch }
+.bar { display: inline-block; height: 8px; background: var(--p5); vertical-align: middle }
+.note { font-size: 12px; color: var(--muted); margin: 0; max-width: 95ch }
 .mono { font-family: var(--mono) }
 </style>
 

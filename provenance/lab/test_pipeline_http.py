@@ -82,7 +82,7 @@ class PipelineHTTPTests(unittest.TestCase):
             self.assertEqual(self.request('/api/normalize', body)[0], 400)
 
     def test_page_and_script_are_served(self):
-        self.assertIn(b'07 &nbsp; Pipeline', self.request('/')[1])
+        self.assertIn(b'data-view="pipeline">Runtime pipeline', self.request('/')[1])
         code, script = self.request('/pipeline.js')
         self.assertEqual(code, 200); self.assertIn(b'buildPipeline', script)
         code, script = self.request('/history_graph.js')

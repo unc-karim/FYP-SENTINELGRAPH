@@ -43,3 +43,48 @@ svg.gs-svg text{font-size:10px;fill:#244239}.map .edge{fill:none;stroke-width:1.
 #pipelineFullGraph [data-history-node]:hover rect,#pipelineFullGraph [data-history-node]:focus rect,#pipelineFullGraph .history-selected rect{stroke:#116b66;stroke-width:3}
 #pipelineFullGraph [data-history-node]:focus{outline:none}
 #pipelineFullGraph [data-history-edge]:hover{stroke:#172e34;stroke-width:3}
+
+/* ---- Plain engineering style (overrides above): system fonts, neutral palette, small radii, no display type ---- */
+:root{font-family:"Segoe UI",system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;color:#1d232b;background:#f6f7f9;font-size:14px;--teal:#2b59c3;--line:#d5dae1;--muted:#5a6573}
+aside{width:212px;padding:20px 14px;background:#1f2630;color:#d9dee5}
+.brand{font-size:17px;font-weight:600}
+.subtitle{font-size:12px;letter-spacing:0;margin-top:2px;color:#9aa4b1}
+nav{gap:2px;margin-top:22px}
+nav button{padding:8px 10px;border-radius:3px;color:#c3cad3;font-size:13px}
+nav button:hover{background:#2c3542}
+nav button.active{background:#2f3a49;color:#fff;box-shadow:inset 3px 0 #6f95e8}
+.sidebar-note{bottom:18px;font-size:11px;color:#8d97a4;line-height:1.6}
+main{margin-left:212px;padding:0 28px}
+header{height:46px;font-size:12px;letter-spacing:0;color:var(--muted)}
+.view{padding-top:18px}
+.eyebrow{color:var(--muted);font-size:12px;font-weight:600;letter-spacing:0}
+h1{font-size:22px;font-weight:600;letter-spacing:0;margin:4px 0 6px}
+h2{font-size:14px;font-weight:600}
+.lead{color:var(--muted);font-size:13.5px;line-height:1.55;max-width:980px;margin:0 0 16px}
+.muted{color:var(--muted)}
+button{border-radius:3px;color:#1d232b;padding:6px 11px;border-color:var(--line)}
+button:hover{background:#eef1f5}
+button:focus-visible,a:focus-visible,input:focus-visible,textarea:focus-visible{outline:2px solid #2b59c3;outline-offset:2px}
+.case{padding:12px}
+.case strong{font-size:12px;color:var(--muted)}
+.case.selected{border-color:#2b59c3;box-shadow:inset 0 2px #2b59c3;background:#f3f6fd}
+.panel{border-radius:4px;padding:14px 16px;margin-bottom:14px}
+.metric{border-left:2px solid #c4ccd6;padding:3px 12px}
+.metric b{font-size:22px}
+.event{background:#f6f7f9;border-radius:3px}
+.event.selected{background:#e8eefb;border-color:#b9c9ef}
+.event .seq{border-radius:3px;color:var(--muted);border-color:var(--line)}
+#graphArea,pre,textarea,.card,.facts div{border-radius:3px}
+#graphArea{background:#fafbfc}
+.card{border-radius:4px}
+.legend{font-size:11.5px;color:var(--muted);padding:8px 0}
+footer{padding:18px 0;font-size:11.5px}
+.report-list .selected{background:#e8eefb;border-color:#9fb6ea}
+.tab.active{color:#2b59c3}
+
+/* ---- Risk forecast view ---- */
+.fc-controls{display:flex;flex-wrap:wrap;gap:12px 18px;align-items:end}
+.fc-controls label{margin:0;display:grid;gap:4px;font-weight:600;font-size:12px}
+.fc-controls select{font:inherit;padding:5px 8px;border:1px solid var(--line);border-radius:3px;background:#fff;max-width:440px}
+.fc-controls .muted{flex-basis:100%;margin:0}
+.fc-frame{display:block;width:100%;height:860px;border:1px solid var(--line);border-radius:4px;background:#fff}
