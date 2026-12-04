@@ -463,7 +463,7 @@ function drawRisk(k) {
   d3.select('#risk').attr('hidden', null).html(`<h2>Forecast · ${esc(F.label)}</h2><div class="sub">${esc(F.title)} · ${esc(F.category)}<br>${head}</div>
     <table><thead><tr><th>Protected resource</th><th>P1</th><th>P3</th><th>P5</th><th>Verifier</th></tr></thead><tbody>${body}</tbody></table>
     <svg id="risk-chart" viewBox="0 0 380 150" role="img" aria-label="Risk by completed action for the selected resource"></svg>
-    <div class="keys"><span><i style="background:#FFB800"></i>P1 within 1 action</span><span><i style="background:#FF9F0A"></i>P3 within 3</span><span><i style="background:#FF453A"></i>P5 within 5</span><span><i style="background:#8e8e93"></i>alert threshold</span><span><i style="background:#30D158"></i>verified compromise</span></div>
+    <div class="keys"><span><i style="background:#5E5CE6"></i>P1 within 1 action</span><span><i style="background:#FF9F0A"></i>P3 within 3</span><span><i style="background:#FF453A"></i>P5 within 5</span><span><i style="background:#8e8e93"></i>alert threshold</span><span><i style="background:#30D158"></i>verified compromise</span></div>
     <div class="note">P<sub>k</sub>: probability that the resource is compromised within the next k completed actions, from the graph and features available at that cutoff. Alert when P5 ≥ ${thr.toFixed(3)}. Verifier column: independent outcome verification (number = completed action of the first compromise), an evaluation overlay the model never sees. ${esc(F.note)} Source: ${esc(F.source)}.</div>`);
   d3.selectAll('#risk tbody tr').on('click', function () { riskSel = this.dataset.id; drawRisk(D.frames[index].k); });
   const r = F.resources.find(x => x.id === riskSel), c = d3.select('#risk-chart');
@@ -477,7 +477,7 @@ function drawRisk(k) {
   c.append('line').attr('x1', L).attr('x2', W - R).attr('y1', y(thr)).attr('y2', y(thr)).attr('stroke', '#8e8e93').attr('stroke-dasharray', '4 3');
   if (r.first_compromise) c.append('line').attr('x1', x(r.first_compromise)).attr('x2', x(r.first_compromise)).attr('y1', T).attr('y2', H - B).attr('stroke', '#30D158').attr('stroke-width', 1.6);
   if (t) c.append('line').attr('x1', x(t)).attr('x2', x(t)).attr('y1', T).attr('y2', H - B).attr('stroke', 'var(--sel)').attr('stroke-opacity', .45).attr('stroke-width', 6);
-  for (const [key, color] of [['P1', '#FFB800'], ['P3', '#FF9F0A'], ['P5', '#FF453A']]) {
+  for (const [key, color] of [['P1', '#5E5CE6'], ['P3', '#FF9F0A'], ['P5', '#FF453A']]) {
     const pts = r[key].map((v, i) => v == null || i + 1 > Math.max(t, 0) ? null : [x(i + 1), y(v)]).filter(Boolean);
     if (pts.length) c.append('polyline').attr('points', pts.map(p => p.join(',')).join(' ')).attr('fill', 'none').attr('stroke', color).attr('stroke-width', key === 'P5' ? 2.2 : 1.5);
     if (pts.length) c.append('circle').attr('cx', pts.at(-1)[0]).attr('cy', pts.at(-1)[1]).attr('r', 3).attr('fill', color);
