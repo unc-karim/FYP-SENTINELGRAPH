@@ -1,4 +1,4 @@
-// Risk forecast view: the provenance graph explorer (provenance/viewer) for a sealed live run, with the forecaster's
+// Forecast replay: the provenance graph explorer (provenance/viewer) for a sealed live run, with the forecaster's
 // saved scores in its side panel. Replay of recorded evidence; the verifier outcome is an evaluation overlay only.
 (() => {
   const $ = id => document.getElementById(id);
@@ -27,6 +27,5 @@
     show();
   }
 
-  const nav = document.querySelector('nav button[data-view="forecast"]');
-  if (nav) nav.addEventListener('click', () => load().catch(e => { $('fcSource').textContent = e.message; }));
+  load().catch(e => { $('fcSource').textContent = e.message; });
 })();

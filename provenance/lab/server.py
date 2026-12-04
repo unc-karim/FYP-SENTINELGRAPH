@@ -23,7 +23,7 @@ SCENARIOS = {
     'CTL-1': ('Authorized control', CANONICAL / 'inputs/CTL-1/trace.jsonl'),
 }
 REPORTS = {p.stem: p for p in RESEARCH.glob('*.md')}
-ASSETS = {'/': ('index.html', 'text/html'), '/app.js': ('app.js', 'text/javascript'), '/style.css': ('style.css', 'text/css'), '/graph_spec.js': ('graph_spec.js', 'text/javascript'), '/pipeline.js': ('pipeline.js', 'text/javascript'), '/history_graph.js': ('history_graph.js', 'text/javascript'), '/forecast.js': ('forecast.js', 'text/javascript')}
+ASSETS = {'/': ('index.html', 'text/html'), '/style.css': ('style.css', 'text/css'), '/forecast.js': ('forecast.js', 'text/javascript')}
 
 def make_graph(trace, cutoff, locator):
     if not isinstance(trace, list) or len(trace) > 500:
