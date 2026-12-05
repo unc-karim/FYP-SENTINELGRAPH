@@ -12,7 +12,7 @@
     <div class="identity">
       <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
       <strong>SentinelGraph</strong>
-      <h1>Risk Forecast</h1>
+      <h1 class="sr-only">Risk Forecast</h1>
     </div>
     <div class="top-actions">
       <details id="utility">
@@ -33,12 +33,11 @@
       <button id="fcRun" type="button" aria-labelledby="run-label run-name" aria-haspopup="dialog" disabled>
         <span id="run-name">Loading recorded executions</span><i class="chevron" aria-hidden="true"></i>
       </button>
-      <p id="run-meta"></p>
     </div>
     <div class="control model">
       <label for="fcModel" class="label">Forecasting model</label>
       <select id="fcModel" disabled></select>
-      <p id="model-meta"></p>
+      <p id="model-meta" hidden></p>
     </div>
     <div class="control horizon">
       <span id="horizon-label" class="label">Prediction horizon</span>
@@ -47,7 +46,6 @@
         <button type="button" data-horizon="3" aria-pressed="true" disabled>Next 3 actions</button>
         <button type="button" data-horizon="5" aria-pressed="false" disabled>Next 5 actions</button>
       </div>
-      <p id="op-meta"></p>
     </div>
   </section>
 
@@ -97,7 +95,7 @@
       <section><h3>What SentinelGraph does</h3><p>Replay recorded multi-agent executions and inspect forecasts of confidentiality compromise for registered resources.</p></section>
       <section><h3>Getting started</h3><p>Choose an execution, model and horizon. Step through the timeline, then select a resource to inspect its forecast history. Open Verified outcomes to evaluate it.</p></section>
       <section><h3>Read the graph</h3><p>Blue nodes are agents and amber nodes are resources. Detailed views can also show teal activities and violet information or memory versions. Arrows follow the recorded relation. An amber outline marks a new node, and blue edges highlight your selection. Click a connection to see its evidence.</p></section>
-      <section><h3>Read a forecast</h3><p>Scores rank risk over the next one, three or five completed actions. A score at or above its model’s threshold triggers a warning. A low score still leaves the outcome open. History shows the current prefix by default.</p></section>
+      <section><h3>Read a forecast</h3><p>Scores rank risk over the next one, three or five completed actions. A score at or above the selected threshold triggers a warning. Replay settings shows the exact threshold. A low score still leaves the outcome open.</p></section>
       <section><h3>Review verified outcomes</h3><p>Use Verified outcomes to add the verifier’s result beside each forecast. Selecting a resource shows its evaluation below the timeline. Advance warnings fall within the selected window before compromise. False alarms and correct absences require known negative windows. Uncertain outcomes stay unknown.</p></section>
       <section><h3>Use the workspace</h3><p>Drag a node to move it. Pan on the canvas, zoom with the wheel or toolbar, and use Fit graph or Reset layout. Click a node to open Node Details. Help &amp; options opens replay settings and presentation mode.</p></section>
       <section><h3>Current limits</h3><p>Some recordings have a saved overview only. Unsaved models and historical memory comparisons are unavailable. Warnings are advisory, and lead time before a completed effect does not establish that an earlier request could have been stopped. Generalization remains under study.</p></section>

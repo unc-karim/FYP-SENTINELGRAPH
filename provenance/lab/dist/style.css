@@ -29,7 +29,6 @@ h1, h2, h3, p { margin: 0; }
 .identity, .top-actions { display: flex; align-items: center; gap: 11px; }
 .identity { min-width: 0; }
 .identity strong { font-size: 17px; letter-spacing: -.035em; }
-.identity h1 { font-size: 15px; border-left: 1px solid var(--line); padding-left: 12px; font-weight: 600; color: var(--muted); }
 .mark { width: 27px; height: 27px; flex: none; border-radius: 7px; background: #163967; position: relative; }
 .mark i { width: 6px; height: 6px; display: block; position: absolute; border-radius: 50%; background: #dcecff; z-index: 1; }
 .mark i:nth-child(1) { left: 5px; top: 10px; }
@@ -83,7 +82,8 @@ dialog::backdrop { background: #132b4b68; }
 .run-filters { display: flex; padding: 12px 18px 8px; align-items: center; gap: 9px; }
 .search { flex: 1; min-width: 0; }
 .search input { width: 100%; }
-.run-filters select { max-width: 45%; }
+.run-filters > label:not(.search) { flex: 0 0 clamp(143px, 35%, 205px); min-width: 0; }
+.run-filters select { width: 100%; }
 .example-toggle { display: flex; align-items: center; gap: 5px; font-size: 13px; margin: 2px 18px 10px; }
 .dialog-note { font-size: 12px; line-height: 1.5; color: var(--muted); }
 #example-note { margin: 0 18px 8px; }
@@ -107,7 +107,6 @@ dialog::backdrop { background: #132b4b68; }
 .sr-only { position: absolute; width: 1px; height: 1px; padding: 0; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 @media (max-width: 790px) {
   .controls { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px 12px; }
-  .identity h1 { display: none; }
   .horizon { grid-column: 1 / -1; }
   .segmented { display: inline-flex; }
 }

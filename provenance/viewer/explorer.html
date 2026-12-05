@@ -108,7 +108,7 @@ svg.focus .elabel.near { opacity:1; fill:var(--ink); }
 <div id="stage">
   <section id="graph" aria-label="Provenance graph">
     <div id="graph-head" hidden>
-      <div class="graph-heading"><h2>Execution graph</h2><p id="graph-meta"></p></div>
+      <div class="graph-heading"><h2 id="graph-title">Execution graph</h2></div>
       <div id="graph-tools" class="row" aria-label="Graph controls"></div>
     </div>
     <div id="canvas">
@@ -132,10 +132,10 @@ svg.focus .elabel.near { opacity:1; fill:var(--ink); }
         <div><h2 id="forecast-horizon"></h2><p id="forecast-summary" role="status"></p></div>
         <button type="button" id="verified" aria-pressed="false">Verified outcomes</button>
       </div>
-      <p id="forecast-threshold"></p>
+      <p id="forecast-threshold" class="sr-only"></p>
       <div id="resource-scroll" tabindex="0" role="region" aria-label="Resource scores">
         <table id="resource-table">
-          <thead><tr><th scope="col">Protected resource</th><th scope="col">Score</th><th scope="col">Warning status</th>
+          <thead><tr><th scope="col">Protected resource</th><th scope="col">Score</th><th scope="col" id="warning-heading" aria-describedby="forecast-threshold">Warning status</th>
             <th scope="col" id="outcome-column" hidden>Verified outcome</th></tr></thead>
           <tbody></tbody>
         </table>
@@ -148,7 +148,7 @@ svg.focus .elabel.near { opacity:1; fill:var(--ink); }
 <section id="timeline" aria-label="Execution timeline">
   <div class="timeline-head">
     <div class="action-info">
-      <p id="action-position"></p>
+      <p id="action-position" class="sr-only"></p>
       <h2 id="action-title"></h2>
       <p id="action-description"></p>
     </div>
@@ -160,7 +160,7 @@ svg.focus .elabel.near { opacity:1; fill:var(--ink); }
     </div>
   </div>
   <div class="timeline-slider">
-    <span id="timeline-min"></span><input type="range" id="scrubber" min="0" step="1" value="0" aria-label="Completed action"><span id="timeline-max"></span>
+    <input type="range" id="scrubber" min="0" step="1" value="0" aria-label="Completed action"><span id="timeline-count" aria-hidden="true"></span>
   </div>
   <section id="review" aria-label="Retrospective verification" hidden></section>
 </section>

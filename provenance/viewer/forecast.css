@@ -1,5 +1,5 @@
 body.has-forecast {
-  --ink: #172638; --muted: #526579; --line: #dce4ee; --sel: #205bb7;
+  --ink: #172638; --muted: #40566d; --line: #dce4ee; --sel: #205bb7;
   --halo: #f2f7fc; --glass: #fff; --edge: #6c8299; --accent: #ae6511;
   background: #f3f6fa; color-scheme: light; display: grid;
   grid-template-rows: minmax(0, 1fr) auto; gap: 10px; padding: 10px clamp(12px, 1.55vw, 28px) 12px;
@@ -32,7 +32,6 @@ body.has-forecast {
   flex-wrap: wrap; gap: 6px 10px; justify-content: space-between;
 }
 .graph-heading h2 { font-size: 16px; font-weight: 670; }
-#graph-meta { color: var(--muted); margin-top: 2px; font-size: 12px; }
 #graph-tools { gap: 5px; font-size: 12px; }
 #view-modes { gap: 0; }
 .has-forecast #view-modes button { padding-inline: 7px; }
@@ -76,6 +75,7 @@ body.has-forecast {
   position: relative; inset: auto; width: auto; height: auto; overflow: auto; padding: 11px 13px;
   min-width: 0; min-height: 0; scrollbar-gutter: stable; border: none; border-radius: 0; box-shadow: none; background: #fff;
 }
+.has-forecast #risk { display: grid; grid-template-rows: auto minmax(0, 1fr); gap: 11px; overflow: hidden; }
 .has-forecast #panel[role="tabpanel"] { padding: 13px 14px; backdrop-filter: none; }
 .has-forecast #panel h2 { margin-right: 53px; font-size: 17px; overflow-wrap: anywhere; }
 .has-forecast #panel .sub { margin-bottom: 10px; }
@@ -87,13 +87,12 @@ body.has-forecast {
 .has-forecast #panel > ul { margin: 5px 0 0; padding-left: 17px; line-height: 1.65; }
 .forecast-head, .history-head { display: flex; align-items: center; justify-content: space-between; gap: 5px 8px; }
 .forecast-head h2 { font-size: 15px; line-height: 1.25; }
-#forecast-summary, #forecast-threshold, #history-scope, #history-detail { font-size: 12px; line-height: 1.45; color: var(--muted); }
+#forecast-summary, #history-scope, #history-detail { font-size: 12px; line-height: 1.45; color: var(--ink); }
 #forecast-summary { margin-top: 2px; }
-#forecast-threshold { margin: 4px 0 7px; }
-#resource-scroll { min-width: 0; }
+#resource-scroll { min-width: 0; min-height: 0; overflow: auto; scrollbar-width: thin; }
 #resource-scroll:focus-visible { outline: 2px solid var(--sel); outline-offset: 2px; }
 #resource-table { width: 100%; border-collapse: collapse; table-layout: auto; font-variant-numeric: tabular-nums; }
-#resource-table th { position: sticky; top: 0; background: #fff; z-index: 1; font-size: 12px; color: var(--muted); font-weight: 650; text-align: left; }
+#resource-table th { position: sticky; top: 0; background: #fff; z-index: 1; font-size: 12px; color: var(--ink); font-weight: 650; text-align: left; }
 #resource-table th, #resource-table td { border-bottom: 1px solid #e6ebf2; padding: 5px 5px; }
 #resource-table th:nth-child(2), #resource-table td:nth-child(2) { text-align: right; }
 #resource-table th:nth-child(3), #resource-table td:nth-child(3) { text-align: right; }
@@ -103,7 +102,8 @@ body.has-forecast {
 #resource-table.with-verification th:nth-child(2) { width: 14%; }
 #resource-table.with-verification th:nth-child(3) { width: 24%; }
 #resource-table.with-verification th:nth-child(4) { width: 28%; padding-left: 10px; }
-#resource-table .outcome { padding-left: 10px; color: #3d5870; overflow-wrap: anywhere; }
+#resource-table .outcome { padding-left: 10px; color: #263d50; overflow-wrap: anywhere; }
+#resource-table .verified_safe { color: #254f43; }
 #resource-table .verified_compromise { color: #713b72; font-weight: 650; }
 #resource-table tr.selected { background: #edf4ff; }
 .has-forecast #resource-table .resource-button {
@@ -111,7 +111,7 @@ body.has-forecast {
   text-align: left; border-radius: 2px; line-height: 1.22; font-weight: 600; overflow-wrap: anywhere;
 }
 #resource-table .resource-button[aria-pressed="true"] { color: #184da5; }
-.forecast-state { color: var(--muted); font-size: 12px; }
+.forecast-state { color: var(--ink); font-size: 12px; }
 .forecast-state.above { color: #96462b; font-weight: 650; }
 .forecast-state.ambiguous { color: #835600; }
 #playback-dock { display: grid; grid-template-columns: minmax(0, 1.3fr) minmax(0, 1fr); gap: 12px; }
@@ -124,7 +124,7 @@ body.has-forecast {
 #risk-chart text { fill: var(--muted); font-size: 11px; }
 #risk-chart .chart-link { cursor: pointer; }
 #risk-chart .chart-link:focus-visible { outline: none; stroke: #15345b; stroke-width: 2px; }
-#history-controls { display: flex; gap: 1px 10px; align-items: center; color: var(--muted); font-size: 12px; }
+#history-controls { display: flex; gap: 1px 10px; align-items: center; color: var(--ink); font-size: 12px; }
 #history-controls label { display: flex; align-items: center; gap: 3px; }
 #history-controls input { margin: 0; }
 #history-detail { position: absolute; top: 47px; right: 12px; padding: 4px 7px; background: #fff; border: 1px solid var(--line); border-radius: 6px; pointer-events: none; }
@@ -132,16 +132,15 @@ body.has-forecast {
 #review h4 { display: inline; margin: 0 6px 0 0; color: #35567c; font-size: 12px; font-weight: 600; }
 #review p:first-of-type { display: inline; }
 #review p + p { margin-top: 2px; }
-#review .review-note { font-size: 11px; color: var(--muted); }
 #timeline { min-width: 0; padding: 9px 13px 7px; }
 .timeline-head { display: flex; align-items: center; justify-content: space-between; gap: 6px 14px; }
 .action-info { min-width: 0; }
-#action-position { color: #3c5d81; font-size: 12px; font-weight: 600; }
 #action-title { margin: 1px 0; font-size: 15px; }
 #action-description { color: #344b63; font-size: 13px; line-height: 1.4; }
 .timeline-actions { display: flex; gap: 5px; align-items: center; }
 .timeline-actions button { white-space: nowrap; min-height: 30px; padding-inline: 10px; }
-.timeline-slider { display: flex; align-items: center; gap: 9px; color: var(--muted); font-size: 10px; margin-top: 2px; }
+.timeline-slider { display: flex; align-items: center; gap: 10px; color: var(--ink); font-size: 13px; margin-top: 6px; }
+#timeline-count { flex: none; font-variant-numeric: tabular-nums; font-weight: 650; }
 #scrubber { flex: 1; min-width: 0; margin: 4px 0; cursor: pointer; }
 .has-forecast:not(.advanced) .technical, .has-forecast.presentation .technical { display: none; }
 .has-forecast.presentation #graph-tools button.secondary { display: none; }

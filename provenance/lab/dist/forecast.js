@@ -24,7 +24,8 @@
     $('fcModel').value = settings.model;
     const model = data.models[settings.model];
     $('fcModel').title = model.description || model.label;
-    $('model-meta').textContent = available.length ? model.release : 'No saved predictions for this recording';
+    $('model-meta').hidden = Boolean(available.length);
+    $('model-meta').textContent = available.length ? '' : 'No saved predictions for this recording';
     for (const button of horizons) {
       const k = Number(button.dataset.horizon);
       button.disabled = !available.includes(k);
@@ -35,8 +36,6 @@
     $('operating').replaceChildren(...Object.keys(points).filter(key => key in operating).map(key => new Option(points[key], key)));
     $('operating').value = settings.point;
     $('operating').disabled = !Object.keys(operating).length;
-    $('op-meta').textContent = settings.point in operating ? points[settings.point] : 'Threshold unavailable';
-    $('op-meta').hidden = settings.point === 'f1' && settings.point in operating;
     const unavailable = Object.entries(data.models).filter(([key]) => !run.available[key]?.length).map(([, entry]) => entry.label);
     $('model-availability').textContent = unavailable.length
       ? 'This recording has no saved scores for ' + new Intl.ListFormat('en').format(unavailable) + '.'
@@ -47,7 +46,9 @@
       ['Execution ID', run.run_id],
       ['Study family', run.title],
       ['Session in recording', run.session],
+      ['Completed actions', run.steps],
       ['Configuration', settings.model],
+      ['Model status', model.release],
       ['Saved predictions', model.source],
       ['Exact threshold', operating[settings.point]],
     ]) {
@@ -72,7 +73,6 @@
     if (example) Object.assign(settings, {model: 'F10', horizon: 3, point: 'f1'});
     $('run-name').textContent = run.label;
     $('fcRun').title = run.description;
-    $('run-meta').textContent = runMeta(run);
     if (changed) {
       ready = false;
       $('fcSource').hidden = false;

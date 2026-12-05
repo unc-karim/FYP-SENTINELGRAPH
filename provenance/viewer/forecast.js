@@ -62,10 +62,7 @@ function evaluateResource(resource, {model, horizon, point, threshold, precision
     result = 'No recorded forecast window before onset.';
   }
 
-  let current = '';
-  if (step >= onset) current = 'Current cutoff is at or after the completed effect.';
-  else if (step && step + horizon < onset) current = 'Current window ends before the verified onset.';
-  return {verdict, result, current};
+  return {verdict, result};
 }
 
 if (typeof module !== 'undefined') module.exports = {warningState, forecastAt, cutoffPosition, evaluateResource};
@@ -178,8 +175,7 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
     scrubber.value = at;
     scrubber.setAttribute('aria-label', events ? 'Recorded event' : 'Completed action');
     scrubber.setAttribute('aria-valuetext', events ? 'Recorded event ' + frame.k : 'Completed action ' + previous);
-    $('timeline-min').textContent = '0';
-    $('timeline-max').textContent = events ? run.frames.at(-1).k : F.cutoffs.length;
+    $('timeline-count').textContent = events ? frame.k + ' / ' + run.frames.at(-1).k : previous + ' / ' + F.cutoffs.length;
     $('step-prev').disabled = !at;
     $('step-next').disabled = at >= end;
     if (at >= end && playing !== null) stop();
@@ -202,9 +198,10 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
     const last = retrospective ? F.cutoffs.length : previous;
     const x = d3.scaleLinear([1, Math.max(2, last)], [30, 401]);
     const y = d3.scaleLinear([0, 1], [89, 10]);
-    $('history-scope').textContent = last
-      ? retrospective ? 'Full saved history · retrospective' : 'Forecast history through action ' + previous
-      : 'The first forecast appears after action 1.';
+    const scope = retrospective ? ['Full saved history · retrospective'] : [];
+    if (series.length > 1) scope.push('1 violet · 3 blue · 5 teal');
+    $('history-scope').hidden = !scope.length;
+    $('history-scope').textContent = scope.join(' · ');
     const grid = chart.append('g');
     for (const value of [0, .5, 1]) {
       grid.append('line').attr('x1', 30).attr('x2', 401).attr('y1', y(value)).attr('y2', y(value)).attr('stroke', '#dee7f1');
@@ -247,9 +244,6 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
         });
       dots.append('title').text(pointLabel);
     }
-    if (series.length > 1) {
-      $('history-scope').textContent += ' · 1 violet · 3 blue · 5 teal';
-    }
   }
 
   function drawForecast() {
@@ -272,7 +266,7 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
     $('forecast-summary').hidden = !message;
     $('forecast-summary').textContent = message;
     $('forecast-threshold').textContent = 'Warning threshold ' + shortThreshold(threshold);
-    $('forecast-threshold').title = Number.isFinite(threshold)
+    $('warning-heading').title = Number.isFinite(threshold)
       ? 'Exact threshold ' + threshold + '. The archive stores scores to ' + F.precision + ' decimal places.'
       : 'No warning threshold was saved for this selection.';
     $('outcome-column').hidden = !showOutcomes;
@@ -300,7 +294,7 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
     const {previous, exact} = position(), k = settings.horizon, model = settings.model;
     const threshold = thresholdFor(k);
     const resource = F.resources.find(r => r.id === selectedResource);
-    $('history-name').textContent = resource?.name || 'Risk history';
+    $('history-name').textContent = resource ? 'Forecast history · ' + resource.name : 'Forecast history';
     $('history-detail').hidden = true;
     drawChart(resource, previous, exact);
     const show = resource && reviewing();
@@ -309,7 +303,7 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
       const review = evaluateResource(resource, {model, horizon: k, point: settings.point, threshold, precision: F.precision,
         step: exact, steps: F.cutoffs.length});
       $('review').innerHTML = '<h4>Retrospective evaluation</h4><p><strong>' + esc(review.verdict) + '</strong></p><p>' +
-        esc(review.result) + '</p>' + (review.current ? '<p class="review-note">' + esc(review.current) + '</p>' : '');
+        esc(review.result) + '</p>';
     } else $('review').replaceChildren();
   }
 
@@ -335,8 +329,8 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
   for (const id of ['graph-head', 'graph-legend', 'inspector-tabs', 'playback-dock', 'risk']) $(id).hidden = false;
   node.setAttribute('role', 'tabpanel');
   node.setAttribute('aria-labelledby', 'tab-node');
-  $('graph-meta').textContent = F.canonical ? 'Recorded provenance' : 'Saved overview';
-  $('graph-meta').title = F.graph_limit || '';
+  $('graph-title').textContent = F.canonical ? 'Execution graph' : 'Recorded graph overview';
+  $('graph-title').title = F.graph_limit || '';
   for (const item of document.querySelectorAll('[data-detailed]')) item.hidden = !F.canonical;
   $('fit').textContent = 'Fit graph';
   const tools = $('graph-tools');
