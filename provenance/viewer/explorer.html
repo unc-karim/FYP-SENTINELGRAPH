@@ -152,24 +152,23 @@ svg.focus .elabel.near { opacity:1; fill:var(--ink); }
       </div>
       <button id="close-inspector" type="button" aria-label="Close inspector" title="Close inspector">×</button>
       <div id="inspector-options" class="forecast-options">
-        <span id="horizon-label">Actions ahead</span>
-        <div id="horizons" role="group" aria-labelledby="horizon-label">
-          <button type="button" data-horizon="1" aria-pressed="false">1 action</button>
-          <button type="button" data-horizon="3" aria-pressed="true">3 actions</button>
-          <button type="button" data-horizon="5" aria-pressed="false">5 actions</button>
+        <div id="horizons" role="group" aria-label="Forecast horizon">
+          <button type="button" data-horizon="1" aria-pressed="false">Next action</button>
+          <button type="button" data-horizon="3" aria-pressed="true">Next 3 actions</button>
+          <button type="button" data-horizon="5" aria-pressed="false">Next 5 actions</button>
         </div>
       </div>
     </div>
     <section id="risk" role="tabpanel" aria-labelledby="tab-forecast" hidden>
       <div class="forecast-head">
         <div><h2 id="forecast-horizon"></h2><p id="forecast-summary" role="status"></p></div>
-        <button type="button" id="verified" aria-pressed="false">Verified outcomes</button>
+        <label class="view-switch"><input type="checkbox" id="verified"> Verified outcomes</label>
       </div>
       <p id="forecast-threshold" class="sr-only"></p>
       <div id="resource-scroll" tabindex="0" role="region" aria-label="Resource scores">
         <table id="resource-table">
           <thead><tr><th scope="col">Protected resource</th><th scope="col" id="warning-heading" aria-describedby="forecast-threshold">Score</th>
-            <th scope="col" id="outcome-column" hidden>Verified outcome</th></tr></thead>
+            <th scope="col" id="outcome-column" hidden>Outcome</th></tr></thead>
           <tbody></tbody>
         </table>
       </div>
@@ -178,15 +177,18 @@ svg.focus .elabel.near { opacity:1; fill:var(--ink); }
     <section id="history-panel" role="tabpanel" aria-labelledby="tab-history" hidden>
       <section id="risk-history" aria-label="Forecast history">
         <div class="history-head">
-          <div><h3 id="history-name">Forecast history</h3><p id="history-scope"></p></div>
-          <div id="history-controls"><label><input type="checkbox" id="full-history"> Show full history</label></div>
+          <h3 id="history-name">Forecast history</h3>
+          <label class="view-switch"><input type="checkbox" id="full-history" aria-label="Show full history"> Full history</label>
         </div>
-        <div id="history-reading" class="history-reading" hidden><strong id="history-score"></strong><span id="history-status"></span></div>
-        <svg id="risk-chart" viewBox="0 0 410 220" role="group" aria-label="Forecast score by completed action"></svg>
+        <div id="history-reading" hidden>
+          <div class="history-value"><span>Forecast score</span><strong id="history-score"></strong></div>
+          <div class="history-position"><span id="history-action"></span><span id="history-status"></span></div>
+        </div>
+        <svg id="risk-chart" viewBox="0 0 410 250" role="group" aria-label="Forecast score by completed action"></svg>
         <div id="chart-key" class="chart-key" aria-label="Chart legend"></div>
         <p id="history-detail" hidden></p>
       </section>
-      <section id="review" aria-label="Retrospective verification" hidden></section>
+      <section id="review" aria-label="Verified outcome" hidden></section>
     </section>
   </aside>
 </div>

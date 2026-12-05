@@ -74,10 +74,10 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
     above: 'Above threshold', below: 'Below threshold', ambiguous: 'Near threshold',
     unavailable: 'Unavailable', 'no-threshold': 'Threshold unavailable',
   };
-  const horizons = [1, 3, 5], colors = {1: '#5942a6', 3: '#215dae', 5: '#127468'};
+  const horizons = [1, 3, 5], colors = {1: '#586a7f', 3: 'var(--sel)', 5: '#147666'};
   const actionFrames = [0, ...F.cutoffs.map(k => run.frames.findIndex(frame => frame.k === k))];
   const position = () => cutoffPosition(F.cutoffs, run.frames[frameIndex()].k);
-  const reviewing = () => $('verified').getAttribute('aria-pressed') === 'true';
+  const reviewing = () => $('verified').checked;
   const fmt = value => Number.isFinite(value) ? String(value) : '—';
   const thresholdFor = h => F.models[settings.model]?.operating?.[h]?.[settings.point];
   const statusFor = (score, h) => warningState(score, thresholdFor(h), F.precision);
@@ -254,11 +254,9 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
     const series = settings.compare ? horizons : [settings.horizon];
     const retrospective = $('full-history').checked;
     const last = retrospective ? F.cutoffs.length : previous;
-    const plot = {left: 36, right: 396, top: 24, bottom: 176};
-    const x = d3.scaleLinear([1, Math.max(2, last)], [plot.left, plot.right]);
+    const plot = {left: 33, right: 394, top: 16, bottom: 198};
+    const x = d3.scaleLinear(last <= 1 ? [0.5, 1.5] : [1, last], [plot.left, plot.right]);
     const y = d3.scaleLinear([0, 1], [plot.bottom, plot.top]);
-    $('history-scope').hidden = !retrospective;
-    $('history-scope').textContent = retrospective ? 'Includes later actions' : '';
     const addKey = (text, color, className = '') => {
       const item = document.createElement('span'), swatch = document.createElement('i');
       swatch.className = className;
@@ -268,28 +266,28 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
       key.append(item);
     };
     const grid = chart.append('g');
-    grid.append('text').attr('x', plot.left).attr('y', 13).text('Forecast score');
-    for (const value of [0, .25, .5, .75, 1]) {
-      grid.append('line').attr('x1', plot.left).attr('x2', plot.right).attr('y1', y(value)).attr('y2', y(value)).attr('stroke', '#e5e8ee');
+    for (const value of [0, .5, 1]) {
+      grid.append('line').attr('x1', plot.left).attr('x2', plot.right).attr('y1', y(value)).attr('y2', y(value)).attr('stroke', 'var(--chart-grid)');
       grid.append('text').attr('x', plot.left - 8).attr('y', y(value) + 4).attr('text-anchor', 'end').text(value);
     }
-    for (const tick of d3.ticks(1, Math.max(1, last), 7).filter(step => Number.isInteger(step) && step <= last)) {
-      chart.append('text').attr('x', x(tick)).attr('y', 193).attr('text-anchor', 'middle').text(tick);
+    for (const tick of d3.ticks(1, Math.max(1, last), 6).filter(step => Number.isInteger(step) && step <= last)) {
+      chart.append('text').attr('x', x(tick)).attr('y', 218).attr('text-anchor', 'middle')
+        .classed('current-tick', tick === exact).text(tick);
     }
-    chart.append('text').attr('x', (plot.left + plot.right) / 2).attr('y', 211).attr('text-anchor', 'middle').text('Completed action');
+    chart.append('text').attr('x', (plot.left + plot.right) / 2).attr('y', 242).attr('text-anchor', 'middle').text('Completed action');
     if (exact) chart.append('line').attr('data-marker', 'current').attr('x1', x(exact)).attr('x2', x(exact))
-      .attr('y1', plot.top).attr('y2', plot.bottom).attr('stroke', '#768397').attr('stroke-dasharray', '2 3');
-    const onset = resource.first_compromise, onsetColor = '#854a79';
+      .attr('y1', plot.top).attr('y2', plot.bottom).attr('stroke', 'var(--chart-grid)');
+    const onset = resource.first_compromise, onsetColor = 'var(--verified-compromise)';
     const showOnset = reviewing() && onset && onset <= last;
     if (showOnset) {
       chart.append('line').attr('data-marker', 'onset').attr('x1', x(onset)).attr('x2', x(onset))
-        .attr('y1', plot.top).attr('y2', plot.bottom).attr('stroke', onsetColor).attr('stroke-width', 1.5)
-        .append('title').text('Verified compromise onset · action ' + onset);
+        .attr('y1', plot.top).attr('y2', plot.bottom).attr('stroke', onsetColor).attr('stroke-width', 1.5).attr('stroke-dasharray', '3 4')
+        .append('title').text('Verified compromise at action ' + onset);
     }
-    const thresholdColor = '#725626';
+    const thresholdColor = 'var(--chart-threshold)';
     let showsThreshold = false;
     for (const k of series) {
-      const color = colors[k], threshold = thresholdFor(k);
+      const color = series.length === 1 ? 'var(--sel)' : colors[k], threshold = thresholdFor(k);
       addKey(series.length === 1 ? 'Forecast' : names[k], color);
       const points = d3.range(1, last + 1).map(step => ({step, value: forecastAt(resource, settings.model, k, step)}));
       if (Number.isFinite(threshold) && threshold >= 0 && threshold <= 1) {
@@ -300,14 +298,14 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
       }
       const line = d3.line().defined(d => Number.isFinite(d.value)).x(d => x(d.step)).y(d => y(d.value));
       chart.append('path').attr('d', line(points)).attr('fill', 'none').attr('stroke', color).attr('stroke-width', 2.5);
-      const pointLabel = d => 'Action ' + d.step + ' · ' + names[k] + ' · ' + fmt(d.value) + ' · ' + states[statusFor(d.value, k)];
+      const pointLabel = d => 'Action ' + d.step + ', ' + names[k].toLowerCase() + ', score ' + fmt(d.value) + '. ' + states[statusFor(d.value, k)];
       const showPoint = d => { $('history-detail').hidden = false; $('history-detail').textContent = pointLabel(d); };
       const dots = chart.append('g').selectAll('circle').data(points.filter(d => Number.isFinite(d.value))).join('circle')
         .attr('class', 'chart-link').attr('tabindex', 0).attr('role', 'button')
         .attr('data-action', d => d.step).attr('data-horizon', k).attr('aria-label', pointLabel)
         .attr('cx', d => x(d.step)).attr('cy', d => y(d.value))
         .attr('r', d => d.step === exact ? 5.5 : 4)
-        .attr('fill', color).attr('stroke', d => statusFor(d.value, k) === 'above' ? '#a33f22' : '#fff')
+        .attr('fill', color).attr('stroke', d => statusFor(d.value, k) === 'above' ? 'var(--warning)' : '#fff').attr('stroke-width', 1.4)
         .on('click', (_event, d) => goAction(d.step))
         .on('pointerenter focus', (_event, d) => showPoint(d))
         .on('pointerleave blur', () => { $('history-detail').hidden = true; })
@@ -324,7 +322,7 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
       const caption = series.length === 1 ? 'Threshold ' + shortThreshold(thresholdFor(series[0])) : 'Warning thresholds';
       addKey(caption, thresholdColor, 'key-threshold');
     }
-    if (showOnset) addKey('Verified onset at action ' + onset, onsetColor, 'key-onset');
+    if (showOnset) addKey('Compromise at action ' + onset, onsetColor, 'key-onset');
   }
 
   function refreshInspector() {
@@ -389,7 +387,8 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
     const status = statusFor(score, k);
     $('history-reading').hidden = !resource || !exact;
     $('history-score').textContent = fmt(score);
-    $('history-status').textContent = states[status] + ' · Action ' + exact;
+    $('history-action').textContent = 'Action ' + exact;
+    $('history-status').textContent = states[status];
     $('history-status').dataset.status = status;
     $('history-detail').hidden = true;
     drawChart(resource, previous, exact);
@@ -398,7 +397,8 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
     if (show) {
       const review = evaluateResource(resource, {model, horizon: k, point: settings.point, threshold, precision: F.precision,
         step: exact, steps: F.cutoffs.length});
-      $('review').innerHTML = '<h4>Retrospective evaluation</h4><p><strong>' + esc(review.verdict) + '</strong></p><p>' +
+      $('review').dataset.outcome = resource.outcome;
+      $('review').innerHTML = '<h4>Verified outcome</h4><p class="review-verdict">' + esc(review.verdict) + '</p><p>' +
         esc(review.result) + '</p>';
     } else $('review').replaceChildren();
   }
@@ -509,10 +509,7 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
   }
   $('play').addEventListener('click', togglePlayback);
   $('full-history').addEventListener('change', drawHistory);
-  $('verified').addEventListener('click', () => {
-    $('verified').setAttribute('aria-pressed', !reviewing());
-    refreshInspector();
-  });
+  $('verified').addEventListener('change', refreshInspector);
   resourceBody.addEventListener('click', event => {
     const button = event.target.closest('[data-resource]');
     if (button) {
@@ -549,7 +546,7 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
         const example = event.data.example;
         if (!F.resources.some(r => r.id === example?.resource) || !(actionFrames[example.step] >= 0)) return;
         selectedResource = example.resource;
-        $('verified').setAttribute('aria-pressed', 'true');
+        $('verified').checked = true;
         setInspector(true);
         activateTab('forecast');
         goAction(example.step);
