@@ -99,7 +99,7 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
     send_email: 'completed an email send',
   };
   const settings = {
-    model: F.model, horizon: 3, point: 'f1', order: 'score', advanced: false, compare: false, nodeStyle: 'glass',
+    model: F.model, horizon: 3, point: 'f1', order: 'score', advanced: false, compare: false, nodeStyle: 'solid',
   };
   let selectedResource = null, tab = F.trace_only ? 'node' : 'forecast';
   let inspectorOpen = !F.embedded && !F.trace_only, events = false, playing = null;

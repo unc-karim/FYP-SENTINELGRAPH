@@ -83,7 +83,13 @@ body.has-forecast.embedded { display: block; padding: 0; }
   gap: 10px 16px;
   padding: 18px 20px 8px;
 }
-.graph-heading h2 { font-size: 17px; font-weight: 650; letter-spacing: -.015em; }
+.graph-heading h2 {
+  position: relative;
+  inset-block-start: -1px;
+  font-size: 17px;
+  font-weight: 650;
+  letter-spacing: -.015em;
+}
 #graph-tools { gap: 6px; font-size: 13px; }
 #graph-tools button {
   display: inline-flex;

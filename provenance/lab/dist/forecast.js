@@ -5,7 +5,7 @@
   const frame = $('fcFrame');
   const points = {f1: 'F1 operating point', fpr1: '1% FPR target', fpr5: '5% FPR target', fpr10: '10% FPR target'};
   const settings = {model: 'F10', horizon: 3, point: 'f1', order: 'score', advanced: false,
-    compare: false, nodeStyle: 'glass'};
+    compare: false, nodeStyle: 'solid'};
   const scrubber = $('scrubber'), opener = $('open-forecasts'), indicator = $('forecast-indicator');
   let data, run, preset, ready = false, requestedPosition = null;
 
