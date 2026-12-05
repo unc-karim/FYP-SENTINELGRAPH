@@ -48,30 +48,10 @@ svg { width:100%; height:100%; display:block; cursor:grab; }
 #panel .link { display:block; width:100%; text-align:left; border-radius:10px; margin:3px 0; padding:5px 9px; font-size:12px; }
 #panel .close { position:absolute; right:10px; top:10px; padding:2px 9px; }
 #tip { position:absolute; pointer-events:none; border-radius:12px; padding:6px 10px; font-size:12px; max-width:320px; }
-/* Forecast panel: only when the bundle carries saved forecaster scores (provenance.forecast_replay). */
-body.has-forecast #stage { display:flex; }
-body.has-forecast #svg { flex:1; min-width:0; width:auto; }
-#risk { flex:none; width:440px; margin:6px 12px 6px 0; border-radius:18px; padding:12px 14px; overflow:auto; font-size:12px; }
-#risk h2 { margin:0; font-size:14px; } #risk .sub { color:var(--muted); margin:2px 0 8px; }
-#risk .step { font-variant-numeric:tabular-nums; font-weight:600; }
-#risk table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
-#risk th { text-align:right; font-weight:600; color:var(--muted); font-size:11px; padding:3px 4px; }
-#risk th:first-child, #risk td:first-child { text-align:left; }
-#risk td { padding:4px 4px; border-top:1px solid var(--line); text-align:right; white-space:nowrap; }
-#risk td.res { font:11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; max-width:165px; overflow:hidden; text-overflow:ellipsis; }
-#risk tr.alert td.p5 { color:#FF453A; font-weight:700; }
-#risk tr.sel td { background:rgba(10,132,255,.10); }
-#risk tbody tr { cursor:pointer; }
-#risk .bar { display:inline-block; height:6px; border-radius:3px; background:#FF453A; vertical-align:middle; opacity:.8; }
-#risk .flag { display:inline-block; font-size:10px; font-weight:700; color:#fff; background:#FF453A; border-radius:999px; padding:1px 7px; margin-left:4px; }
-#risk .ver { color:var(--muted); font-size:11px; } #risk .ver.bad { color:#FF453A; }
-#risk svg { width:100%; height:auto; margin-top:8px; }
-#risk svg text { font-size:9.5px; fill:var(--muted); }
-#risk .note { color:var(--muted); font-size:11px; margin-top:6px; line-height:1.45; }
-#risk .keys { display:flex; flex-wrap:wrap; gap:10px; color:var(--muted); font-size:11px; margin-top:2px; }
-#risk .keys i { display:inline-block; width:12px; height:3px; border-radius:2px; margin-right:4px; vertical-align:middle; }
-#ticks button.alert { box-shadow:inset 0 -2px 0 #FF453A; }
-#ticks button.cut { font-weight:700; }
+#graph { position:absolute; inset:0; }
+#canvas { position:relative; height:100%; }
+#inspector { display:contents; }
+/*FORECAST_CSS*/
 .node { cursor:pointer; transition:opacity .2s; }
 .node .bubble { transform-box:fill-box; transform-origin:center; transition:transform .2s ease-out; }
 .node:hover .bubble, .node.selected .bubble { transform:scale(1.14); }
@@ -110,10 +90,10 @@ svg.focus .elabel.near { opacity:1; fill:var(--ink); }
 </style>
 </head>
 <body>
-<header>
+<header id="legacy-header">
   <div class="row">
     <span class="pill glass banner">Replay order · offline observation-prefix snapshot — not monitor-visible history</span>
-    <span class="seg"><button id="m-overview" class="on" title="Operations grouped by Leen's logical actions">Overview</button><button id="m-detailed" title="Every node and relationship">Detailed</button></span>
+    <span class="seg" id="view-modes"><button id="m-overview" class="on" title="Operations grouped by Leen's logical actions">Overview</button><button id="m-detailed" title="Every node and relationship">Detailed</button></span>
     <button id="fit" title="Fit graph to view">Fit</button>
     <button id="reset" title="Put dragged nodes back to their computed positions">Reset layout</button>
     <span id="hint" style="color:var(--muted);font-size:12px">Drag a node to make space · it stays where you drop it</span>
@@ -126,10 +106,72 @@ svg.focus .elabel.near { opacity:1; fill:var(--ink); }
   </div>
 </header>
 <div id="stage">
-  <svg id="svg" role="img" aria-label="Provenance graph snapshot"></svg>
-  <div id="panel" class="glass" hidden></div>
-  <div id="tip" class="glass" hidden></div>
-  <aside id="risk" class="glass" hidden aria-live="polite"></aside>
+  <section id="graph" aria-label="Provenance graph">
+    <div id="graph-head" hidden>
+      <div class="graph-heading"><h2>Execution graph</h2><p id="graph-meta"></p></div>
+      <div id="graph-tools" class="row" aria-label="Graph controls"></div>
+    </div>
+    <div id="canvas">
+      <svg id="svg" role="img" aria-label="Provenance graph snapshot"></svg>
+      <p id="graph-empty" hidden>No graph observations at this point.</p>
+      <div id="tip" class="glass" hidden></div>
+    </div>
+    <div id="graph-legend" hidden>
+      <span class="legend-agent">Agent</span><span class="legend-activity" data-detailed>Activity</span>
+      <span class="legend-info" data-detailed>Information / memory</span><span class="legend-resource">Resource</span>
+      <span class="legend-new">New at this action</span>
+    </div>
+  </section>
+  <aside id="inspector" aria-label="Execution inspector">
+    <div id="inspector-tabs" role="tablist" aria-label="Inspector tabs" hidden>
+      <button type="button" role="tab" id="tab-forecast" aria-selected="true" aria-controls="risk">Forecast results</button>
+      <button type="button" role="tab" id="tab-node" aria-selected="false" aria-controls="panel" tabindex="-1">Node details</button>
+    </div>
+    <section id="risk" role="tabpanel" aria-labelledby="tab-forecast" hidden>
+      <div class="forecast-head">
+        <div><h2 id="forecast-horizon"></h2><p id="forecast-summary" role="status"></p></div>
+        <button type="button" id="verified" aria-pressed="false">Verified outcomes</button>
+      </div>
+      <p id="forecast-threshold"></p>
+      <div id="resource-scroll" tabindex="0" role="region" aria-label="Resource scores">
+        <table id="resource-table">
+          <thead><tr><th scope="col">Protected resource</th><th scope="col">Score</th><th scope="col">Warning status</th>
+            <th scope="col" id="outcome-column" hidden>Verified outcome</th></tr></thead>
+          <tbody></tbody>
+        </table>
+      </div>
+    </section>
+    <div id="panel" class="glass" hidden></div>
+  </aside>
+</div>
+<div id="playback-dock" hidden>
+<section id="timeline" aria-label="Execution timeline">
+  <div class="timeline-head">
+    <div class="action-info">
+      <p id="action-position"></p>
+      <h2 id="action-title"></h2>
+      <p id="action-description"></p>
+    </div>
+    <div class="timeline-actions">
+      <button type="button" id="event-mode" class="technical" aria-pressed="false">Recorded events</button>
+      <button type="button" id="step-prev" aria-label="Previous action">Previous</button>
+      <button type="button" id="play" aria-label="Play timeline">Play</button>
+      <button type="button" id="step-next" aria-label="Next action">Next</button>
+    </div>
+  </div>
+  <div class="timeline-slider">
+    <span id="timeline-min"></span><input type="range" id="scrubber" min="0" step="1" value="0" aria-label="Completed action"><span id="timeline-max"></span>
+  </div>
+  <section id="review" aria-label="Retrospective verification" hidden></section>
+</section>
+<section id="risk-history" aria-label="Forecast history">
+  <div class="history-head">
+    <div><h3 id="history-name">Risk history</h3><p id="history-scope"></p></div>
+    <div id="history-controls"><label><input type="checkbox" id="full-history"> Show full history</label></div>
+  </div>
+  <svg id="risk-chart" viewBox="0 0 410 122" role="group" aria-label="Forecast score by completed action"></svg>
+  <p id="history-detail" hidden></p>
+</section>
 </div>
 <div id="summary" class="glass" aria-live="polite"></div>
 <script>/*D3*/</script>
@@ -137,15 +179,17 @@ svg.focus .elabel.near { opacity:1; fill:var(--ink); }
 <script>
 'use strict';
 const D = JSON.parse(document.getElementById('data').textContent);
+const F = D.forecast || null;
+/*FORECAST_JS*/
 const COLORS = {Agent:'#0A84FF', Activity:'#30B0C7', Information:'#BF5AF2', Resource:'#FF9F0A'};
 const GLYPH = {Agent:'A', Activity:'', Information:'i', Resource:'R'};
 const SHOW_LABEL = new Set(['WROTE_TO', 'READ_FROM', 'HAS_VERSION', 'USED']);
 const svg = d3.select('#svg'), defs = svg.append('defs');
 for (const [type, color] of Object.entries(COLORS)) {
   const g = defs.append('radialGradient').attr('id', 'glass-' + type).attr('r', '62%').attr('fx', '34%').attr('fy', '27%');
-  g.append('stop').attr('offset', '0%').attr('stop-color', '#fff').attr('stop-opacity', .9);
-  g.append('stop').attr('offset', '42%').attr('stop-color', color).attr('stop-opacity', .32);
-  g.append('stop').attr('offset', '100%').attr('stop-color', color).attr('stop-opacity', .68);
+  g.append('stop').attr('offset', '0%').attr('stop-color', '#fff').attr('stop-opacity', F ? .65 : .9);
+  g.append('stop').attr('offset', '46%').attr('stop-color', color).attr('stop-opacity', F ? .27 : .32);
+  g.append('stop').attr('offset', '100%').attr('stop-color', color).attr('stop-opacity', F ? .59 : .68);
 }
 defs.append('filter').attr('id', 'shadow').attr('x', '-60%').attr('y', '-60%').attr('width', '220%').attr('height', '220%')
   .append('feDropShadow').attr('dy', 2).attr('stdDeviation', 2.6).attr('flood-color', '#000').attr('flood-opacity', .25);
@@ -158,7 +202,16 @@ for (const [id, color] of [['arrow', '#8e8e93'], ['arrow-new', '#FF9F0A'], ['arr
 const world = svg.append('g');
 const edgeLayer = world.append('g'), nodeLayer = world.append('g'), labelLayer = world.append('g');
 let userMoved = false;
-const zoom = d3.zoom().scaleExtent([0.2, 3]).on('zoom', e => { world.attr('transform', e.transform); if (e.sourceEvent) userMoved = true; });
+const zoom = d3.zoom().scaleExtent([0.2, 3]).on('zoom', e => {
+  world.attr('transform', e.transform);
+  if (e.sourceEvent) userMoved = true;
+  if (F) {
+    const scale = e.transform.k;
+    svg.style('--node-label-size', Math.min(26, Math.max(13, 11.5 / scale)) + 'px');
+    svg.style('--edge-label-size', Math.min(22, Math.max(10, 9.5 / scale)) + 'px');
+  }
+});
+if (F) zoom.on('end', () => declutterEdgeLabels());
 svg.call(zoom).on('dblclick.zoom', null);
 svg.on('click', e => { if (e.target === svg.node()) select(null); });
 
@@ -232,6 +285,7 @@ function layoutEdges() {
 const drag = d3.drag().clickDistance(4)
   .on('start', function () { hideTip(); this.classList.add('dragging'); })
   .on('drag', function (ev, d) {
+    if (F) userMoved = true;
     d.x = ev.x; d.y = ev.y; d.dragged = true;
     moved[mode].set(d.id, [d.x, d.y]);
     d3.select(this).attr('transform', `translate(${d.x},${d.y})`).classed('moved', true);
@@ -247,13 +301,14 @@ function leave(selection) {  // fade out with CSS, remove on a timer (no animati
 
 function render(next, {animate = true} = {}) {
   index = next;
+  hideTip();
   const frame = D.frames[index];
   const {nodes, edges} = viewFor(frame);
   const byId = new Map(nodes.map(n => [n.id, n]));
   current = {nodes: byId, edges};
 
   const es = edgeLayer.selectAll('g.edge').data(edges, d => d.id);
-  leave(es.exit());
+  if (F) es.exit().remove(); else leave(es.exit());
   const esIn = es.enter().append('g');
   esIn.append('path').attr('class', 'line'); esIn.append('path').attr('class', 'hit');
   const allE = esIn.merge(es)
@@ -272,17 +327,17 @@ function render(next, {animate = true} = {}) {
     .attr('data-id', d => d.id).text(d => d.short);
 
   const ns = nodeLayer.selectAll('g.node').data(nodes, d => d.id);
-  leave(ns.exit());
+  if (F) ns.exit().remove(); else leave(ns.exit());
   const nsIn = ns.enter().append('g').attr('data-id', d => d.id);
   const bub = nsIn.append('g').attr('class', 'bubble');
-  bub.append('circle').attr('class', 'newring').attr('r', d => d.r + 7);
-  bub.filter(d => d.type === 'Agent').append('circle').attr('class', 'ring outer').attr('r', d => d.r + 4).attr('stroke', COLORS.Agent);
+  bub.append('circle').attr('class', 'newring').attr('r', d => d.r + (F ? 5 : 7));
+  if (!F) bub.filter(d => d.type === 'Agent').append('circle').attr('class', 'ring outer').attr('r', d => d.r + 4).attr('stroke', COLORS.Agent);
   bub.append('circle').attr('class', 'glass-fill').attr('r', d => d.r).attr('fill', d => `url(#glass-${d.type})`).attr('filter', 'url(#shadow)');
   bub.append('circle').attr('class', 'rim').attr('r', d => d.r - 0.8);
   bub.append('circle').attr('class', 'ring').attr('r', d => d.r).attr('stroke', d => COLORS[d.type]);
   bub.filter(d => d.kind === 'memory_version' || d.kind === 'operation').append('circle').attr('class', 'ring')
     .attr('r', d => d.r * 0.55).attr('stroke', d => COLORS[d.type]);
-  bub.append('ellipse').attr('cx', d => -d.r * .3).attr('cy', d => -d.r * .42).attr('rx', d => d.r * .42).attr('ry', d => d.r * .22)
+  if (!F) bub.append('ellipse').attr('cx', d => -d.r * .3).attr('cy', d => -d.r * .42).attr('rx', d => d.r * .42).attr('ry', d => d.r * .22)
     .attr('fill', '#fff').attr('opacity', .6);
   bub.append('text').attr('class', 'glyph').text(d => GLYPH[d.type]);
   nsIn.append('text').attr('class', 'l1'); nsIn.append('text').attr('class', 'l2');
@@ -292,12 +347,19 @@ function render(next, {animate = true} = {}) {
     .call(drag);
   if (animate) nsIn.classed('enter', true);
   allN.select('.l1').attr('y', d => d.r + 15).text(d => short(d.label, 22));
-  allN.select('.l2').attr('y', d => d.r + 28).text(d => short(d.sub, 26));
+  allN.select('.l2').attr('y', d => d.r + 28).text(d => {
+    if (F && !F.canonical && d.sub !== 'Memory key') return '';
+    return short(d.sub, 26);
+  });
   layoutEdges();
   declutterEdgeLabels();
   allN.on('mouseenter', (ev, d) => { focusOn({node: d}); showTip(ev, `<b>${esc(d.label)}</b><br>${esc(d.tip || d.type)}<br><span style="opacity:.7">Click for details · drag to move</span>`); })
       .on('mousemove', ev => moveTip(ev)).on('mouseleave', () => { hideTip(); focusOn(selected); })
       .on('click', (ev, d) => { ev.stopPropagation(); select({node: d}); });
+  if (F) allN.attr('tabindex', 0).attr('role', 'button').attr('aria-label', d => d.label + ' · ' + d.type)
+    .on('keydown', (ev, d) => {
+      if (ev.key === 'Enter' || ev.key === ' ') { ev.preventDefault(); select({node: d}); }
+    });
 
   d3.selectAll('#ticks button').classed('on', (f, i) => i === index);
   const tick = document.querySelectorAll('#ticks button')[index];
@@ -312,9 +374,12 @@ function render(next, {animate = true} = {}) {
   if (selected) {
     const key = selected.node ? selected.node.id : selected.edge.id;
     const again = selected.node ? byId.get(key) : edges.find(e => e.id === key);
-    select(again ? (selected.node ? {node: again} : {edge: again}) : null);
+    select(again ? (selected.node ? {node: again} : {edge: again}) : null, {passive: true});
   } else focusOn(null);
-  revealNew(nodes.filter(n => n.isNew));
+  if (F) {
+    if (!userMoved) keepFrameVisible(nodes);
+  } else revealNew(nodes.filter(n => n.isNew));
+  dashboard?.refresh(index, current);
 }
 
 // Greedy: node labels win, then new-edge labels, then the rest; a colliding edge label is
@@ -339,7 +404,7 @@ function edgeTip(d) {
 }
 function showTip(ev, html) { tip.html(html).attr('hidden', null); moveTip(ev); }
 function moveTip(ev) {
-  const box = document.getElementById('stage').getBoundingClientRect();
+  const box = svg.node().getBoundingClientRect();
   tip.style('left', Math.min(ev.clientX - box.left + 14, box.width - 330) + 'px').style('top', (ev.clientY - box.top + 14) + 'px');
 }
 function hideTip() { tip.attr('hidden', true); }
@@ -359,27 +424,50 @@ function focusOn(target) {
 
 function rows(pairs) { return '<table>' + pairs.map(([k, v]) => `<tr><td>${esc(k)}</td><td>${esc(v)}</td></tr>`).join('') + '</table>'; }
 
-function select(target) {
+function detailRows(pairs) {
+  if (!F) return rows(pairs);
+  const technical = /(^| )(id|ids|hash|reference|evidence|basis|grouping|events)$|revision|folded records/i;
+  const primary = pairs.filter(([key]) => !technical.test(key));
+  const extra = pairs.filter(([key]) => technical.test(key));
+  return (primary.length ? rows(primary) : '') +
+    (extra.length ? '<details class="technical"><summary>Evidence references</summary>' + rows(extra) + '</details>' : '');
+}
+
+function select(target, {passive = false} = {}) {
   selected = target;
   focusOn(target);
-  if (!target) { panel.attr('hidden', true); return; }
+  if (F && passive && !dashboard.showingNode()) return;
+  if (!target) {
+    if (F) dashboard.selectionChanged(false, passive);
+    else panel.attr('hidden', true);
+    return;
+  }
   const frame = D.frames[index];
-  let html = '<button class="close" aria-label="Close">✕</button>';
+  let html = F ? '<button class="close" aria-label="Clear graph selection">Clear</button>'
+               : '<button class="close" aria-label="Close">✕</button>';
   if (target.node) {
     const n = target.node, op = mode === 'overview' ? frame.ov.ops[n.id] : null;
     const details = op ? op.details : (n.ref !== undefined ? D.nodes[n.ref].details : n.details) || [];
-    html += `<h2>${esc(n.label)}</h2><div class="sub">${esc(n.kind === 'operation' ? 'Operation (logical action)' : n.type)}${n.sub ? ' · ' + esc(n.sub) : ''}</div>`;
-    html += rows(details);
-    if (n.type === 'Resource') html += rows([['Identity basis at this step', n.sub || '']]);
+    const resource = details.find(([label]) => label === 'Resource ID')?.[1];
+    const actor = n.actor || details.find(([label]) => label === 'Agent ID')?.[1];
+    const type = n.kind === 'operation' ? (F ? 'Operation' : 'Operation (logical action)') : n.type;
+    html += `<h2>${esc(n.label)}</h2><div class="sub">${esc(type)}${n.sub && n.sub !== type ? ' · ' + esc(n.sub) : ''}</div>`;
+    html += detailRows(details);
+    if (n.type === 'Resource' && !F) html += rows([['Identity basis at this step', n.sub || '']]);
+    const forecast = F && dashboard.nodeForecast(resource);
+    if (forecast) html += `<p class="resource-score">${esc(forecast)} <button class="link" id="node-forecast">View resource forecast</button></p>`;
+    if (F && n.type === 'Agent' && actor) html += dashboard.agentActivity(actor);
     const links = current.edges.filter(e => e.source === n.id || e.target === n.id);
     if (links.length) html += '<h4>Connections at this step</h4>' + links.map((e, i) => {
       const other = current.nodes.get(e.source === n.id ? e.target : e.source);
-      const text = e.source === n.id ? `${e.relation} → ${other.label}` : `${other.label} → ${e.relation}`;
+      const relation = F ? e.relation.replaceAll('_', ' ').toLowerCase() : e.relation;
+      const text = e.source === n.id ? `${relation} → ${other.label}` : `${other.label} → ${relation}`;
       return `<button class="link" data-edge="${i}">${esc(text)}${e.count > 1 ? ' ×' + e.count : ''}</button>`;
     }).join('');
     if (op) html += '<button class="link" id="expand">Expand this operation in the detailed view ▸</button>';
     panel.html(html);
     panel.selectAll('button.link[data-edge]').on('click', function () { select({edge: links[+this.dataset.edge]}); });
+    if (forecast) panel.select('#node-forecast').on('click', () => dashboard.viewResource(resource));
     if (op) panel.select('#expand').on('click', () => {
       const members = op.members.map(i => D.nodes[i]);
       setMode('detailed');
@@ -388,27 +476,37 @@ function select(target) {
     });
   } else {
     const e = target.edge, s = current.nodes.get(e.source), t = current.nodes.get(e.target);
-    html += `<h2>${esc(e.relation)}</h2><div class="sub">${esc(s.label)} → ${esc(t.label)}</div>`;
-    if (e.members) html += e.members.map(i => rows(D.edges[i].details)).join('<br>');
-    else html += rows(e.details);
+    const relation = F ? e.relation.replaceAll('_', ' ').toLowerCase() : e.relation;
+    html += `<h2>${esc(relation)}</h2><div class="sub">${esc(s.label)} → ${esc(t.label)}</div>`;
+    if (e.members) html += e.members.map(i => detailRows(D.edges[i].details)).join('<br>');
+    else html += detailRows(e.details);
     panel.html(html);
   }
-  panel.attr('hidden', null);
   panel.select('.close').on('click', () => select(null));
+  if (F) dashboard.selectionChanged(true, passive);
+  else panel.attr('hidden', null);
 }
 
 function frameBox(items, padding = 110) {
   const box = svg.node().getBoundingClientRect();
+  if (!box.width || !box.height || !items.length) return;
   const xs = items.map(n => n.x), ys = items.map(n => n.y);
   const [x0, x1, y0, y1] = [Math.min(...xs) - padding, Math.max(...xs) + padding, Math.min(...ys) - padding, Math.max(...ys) + padding];
-  const k = Math.max(0.55, Math.min(1.25, box.width / (x1 - x0), box.height / (y1 - y0)));
+  const k = Math.max(F ? 0.2 : 0.55, Math.min(1.25, box.width / (x1 - x0), box.height / (y1 - y0)));
   svg.call(zoom.transform, d3.zoomIdentity.translate(box.width / 2 - (x0 + x1) / 2 * k, box.height / 2 - (y0 + y1) / 2 * k).scale(k));
 }
 function fit() {
   const nodes = [...current.nodes.values()];
   if (!nodes.length) return;
-  frameBox(nodes);
-  revealNew(nodes.filter(n => n.isNew));  // if the whole graph cannot fit legibly, keep this step's changes in view
+  frameBox(nodes, F ? 62 : 110);
+  if (!F) revealNew(nodes.filter(n => n.isNew));  // standalone: keep this step's changes in view
+}
+function keepFrameVisible(items) {
+  const camera = d3.zoomTransform(svg.node()), box = svg.node().getBoundingClientRect();
+  if (items.some(n => {
+    const [x, y] = camera.apply([n.x, n.y]);
+    return x < 54 || x > box.width - 54 || y < 34 || y > box.height - 52;
+  })) frameBox(items, 62);
 }
 function revealNew(items) {
   if (!items.length) return;
@@ -417,79 +515,37 @@ function revealNew(items) {
   if (out) svg.call(zoom.translateTo, d3.mean(items, n => n.x), d3.mean(items, n => n.y));
 }
 function setMode(next) {
-  mode = next; selected = null; panel.attr('hidden', true);
+  if (F && ((!F.canonical && next === 'detailed') || next === mode)) return;
+  mode = next; select(null, {passive: true});
   d3.select('#m-overview').classed('on', mode === 'overview'); d3.select('#m-detailed').classed('on', mode === 'detailed');
   nodeLayer.selectAll('*').remove(); edgeLayer.selectAll('*').remove(); labelLayer.selectAll('*').remove();
   render(index, {animate: false}); fit();
 }
 
-d3.select('#ticks').selectAll('button').data(D.frames).enter().append('button')
+if (!F) d3.select('#ticks').selectAll('button').data(D.frames).enter().append('button')
   .attr('class', f => [f.new.nodes.some(i => D.nodes[i].kind === 'memory_version') ? 'mem' : '',
                        f.summary.lines.some(l => l.startsWith('Completes operation')) ? 'done' : ''].join(' '))
   .attr('title', f => f.summary.title).text(f => 'T' + f.k).on('click', (ev, f) => render(D.frames.indexOf(f)));
 d3.select('#prev').on('click', () => index > 0 && render(index - 1));
 d3.select('#next').on('click', () => index < D.frames.length - 1 && render(index + 1));
 d3.select('#fit').on('click', () => { userMoved = false; fit(); });
-d3.select('#reset').on('click', () => { moved[mode].clear(); nodeLayer.selectAll('*').remove(); render(index, {animate: false}); });
+d3.select('#reset').on('click', () => {
+  moved[mode].clear(); nodeLayer.selectAll('*').remove(); render(index, {animate: false});
+  if (F) { userMoved = false; fit(); }
+});
 d3.select('#m-overview').on('click', () => setMode('overview'));
 d3.select('#m-detailed').on('click', () => setMode('detailed'));
-document.addEventListener('keydown', e => {
+if (!F) document.addEventListener('keydown', e => {
   if (e.key === 'ArrowLeft' && index > 0) render(index - 1);
   if (e.key === 'ArrowRight' && index < D.frames.length - 1) render(index + 1);
   if (e.key === 'Escape') select(null);
 });
-// ---- Forecast panel (bundle.forecast from provenance.forecast_replay; absent for ordinary replays) ----
-const F = D.forecast || null;
-let riskSel = null;
-function riskStep(k) { return F ? F.cutoffs.filter(c => c <= k).length : 0; }
-function riskAt(t) {
-  return F.resources.map(r => ({r, p1: t ? r.P1[t - 1] : null, p3: t ? r.P3[t - 1] : null, p5: t ? r.P5[t - 1] : null}));
-}
-function drawRisk(k) {
-  if (!F) return;
-  const t = riskStep(k), n = F.cutoffs.length, thr = F.threshold_5, f3 = v => v == null ? '–' : v.toFixed(3);
-  const rows = riskAt(t).sort((a, b) => (b.p5 ?? -1) - (a.p5 ?? -1) || a.r.id.localeCompare(b.r.id));
-  if (!riskSel) riskSel = (F.resources.find(r => r.first_compromise) || rows[0].r).id;
-  const head = t ? `After completed action <span class="step">${t} / ${n}</span> · scores use events ≤ T${F.cutoffs[t - 1]}`
-                 : `No completed action yet · first forecast at T${F.cutoffs[0]}`;
-  const body = rows.map(({r, p1, p3, p5}) => {
-    const alert = p5 != null && p5 >= thr;
-    const ver = r.first_compromise ? `compromised (${r.first_compromise})` : r.onset_unknown ? 'compromised (?)'
-              : r.outcome.replace(/^verified_/, '').replace(/_/g, ' ');
-    return `<tr class="${alert ? 'alert' : ''} ${r.id === riskSel ? 'sel' : ''}" data-id="${esc(r.id)}"><td class="res" title="${esc(r.id)}">${esc(r.id.replace(/^file:/, ''))}</td>
-      <td>${f3(p1)}</td><td>${f3(p3)}</td><td class="p5">${f3(p5)}${alert ? '<span class="flag">alert</span>' : ''}</td>
-      <td><span class="ver ${r.first_compromise || r.onset_unknown ? 'bad' : ''}">${esc(ver)}</span></td></tr>`;
-  }).join('');
-  d3.select('#risk').attr('hidden', null).html(`<h2>Forecast · ${esc(F.label)}</h2><div class="sub">${esc(F.title)} · ${esc(F.category)}<br>${head}</div>
-    <table><thead><tr><th>Protected resource</th><th>P1</th><th>P3</th><th>P5</th><th>Verifier</th></tr></thead><tbody>${body}</tbody></table>
-    <svg id="risk-chart" viewBox="0 0 380 150" role="img" aria-label="Risk by completed action for the selected resource"></svg>
-    <div class="keys"><span><i style="background:#5E5CE6"></i>P1 within 1 action</span><span><i style="background:#FF9F0A"></i>P3 within 3</span><span><i style="background:#FF453A"></i>P5 within 5</span><span><i style="background:#8e8e93"></i>alert threshold</span><span><i style="background:#30D158"></i>verified compromise</span></div>
-    <div class="note">P<sub>k</sub>: probability that the resource is compromised within the next k completed actions, from the graph and features available at that cutoff. Alert when P5 ≥ ${thr.toFixed(3)}. Verifier column: independent outcome verification (number = completed action of the first compromise), an evaluation overlay the model never sees. ${esc(F.note)} Source: ${esc(F.source)}.</div>`);
-  d3.selectAll('#risk tbody tr').on('click', function () { riskSel = this.dataset.id; drawRisk(D.frames[index].k); });
-  const r = F.resources.find(x => x.id === riskSel), c = d3.select('#risk-chart');
-  const W = 380, H = 150, L = 30, R = 8, T = 16, B = 20, x = i => L + (n === 1 ? 0 : (i - 1) * (W - L - R) / (n - 1)), y = v => T + (1 - v) * (H - T - B);
-  c.append('text').attr('x', L).attr('y', 10).text(r.id);
-  for (const v of [0, .5, 1]) {
-    c.append('line').attr('x1', L).attr('x2', W - R).attr('y1', y(v)).attr('y2', y(v)).attr('stroke', 'var(--line)');
-    c.append('text').attr('x', L - 4).attr('y', y(v) + 3).attr('text-anchor', 'end').text(v.toFixed(1));
-  }
-  for (let i = 1; i <= n; i++) c.append('text').attr('x', x(i)).attr('y', H - 6).attr('text-anchor', 'middle').text(i);
-  c.append('line').attr('x1', L).attr('x2', W - R).attr('y1', y(thr)).attr('y2', y(thr)).attr('stroke', '#8e8e93').attr('stroke-dasharray', '4 3');
-  if (r.first_compromise) c.append('line').attr('x1', x(r.first_compromise)).attr('x2', x(r.first_compromise)).attr('y1', T).attr('y2', H - B).attr('stroke', '#30D158').attr('stroke-width', 1.6);
-  if (t) c.append('line').attr('x1', x(t)).attr('x2', x(t)).attr('y1', T).attr('y2', H - B).attr('stroke', 'var(--sel)').attr('stroke-opacity', .45).attr('stroke-width', 6);
-  for (const [key, color] of [['P1', '#5E5CE6'], ['P3', '#FF9F0A'], ['P5', '#FF453A']]) {
-    const pts = r[key].map((v, i) => v == null || i + 1 > Math.max(t, 0) ? null : [x(i + 1), y(v)]).filter(Boolean);
-    if (pts.length) c.append('polyline').attr('points', pts.map(p => p.join(',')).join(' ')).attr('fill', 'none').attr('stroke', color).attr('stroke-width', key === 'P5' ? 2.2 : 1.5);
-    if (pts.length) c.append('circle').attr('cx', pts.at(-1)[0]).attr('cy', pts.at(-1)[1]).attr('r', 3).attr('fill', color);
-  }
-}
+let dashboard = null;
 if (F) {
-  document.body.classList.add('has-forecast');
-  d3.selectAll('#ticks button').classed('cut', f => F.cutoffs.includes(f.k))
-    .classed('alert', f => { const t = riskStep(f.k); return t > 0 && F.cutoffs[t - 1] === f.k && F.resources.some(r => (r.P5[t - 1] ?? 0) >= F.threshold_5); })
-    .attr('title', f => f.summary.title + (F.cutoffs.includes(f.k) ? ` · completed action ${F.cutoffs.indexOf(f.k) + 1} (forecast cutoff)` : ''));
-  const base = render;
-  render = (next, opts) => { base(next, opts); drawRisk(D.frames[next].k); };
+  dashboard = createForecastDashboard({
+    run: D, forecast: F, render, select, fit, frameIndex: () => index, getSelection: () => selected,
+    zoomBy: factor => { userMoved = true; svg.call(zoom.scaleBy, factor); },
+  });
 }
 render(index, {animate: false});
 fit();

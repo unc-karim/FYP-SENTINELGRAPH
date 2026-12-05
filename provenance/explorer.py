@@ -448,6 +448,9 @@ def render_html(bundle):
         raise ValueError('vendored D3 does not match its recorded SHA-256')
     data = json.dumps(bundle, sort_keys=True, ensure_ascii=False, separators=(',', ':'))
     template = (VIEWER / 'explorer.html').read_text(encoding='utf-8')
+    if bundle.get('forecast'):
+        template = template.replace('/*FORECAST_CSS*/', (VIEWER / 'forecast.css').read_text(encoding='utf-8'))
+        template = template.replace('/*FORECAST_JS*/', (VIEWER / 'forecast.js').read_text(encoding='utf-8'))
     head, tail = template.split('/*D3*/')
     return head + d3.decode('utf-8') + tail.replace('__DATA__', data.replace('<', '\\u003c'))
 

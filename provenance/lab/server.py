@@ -86,19 +86,17 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send(200, graph)
             if route.path == '/api/forecast':
                 from provenance import forecast_replay
-                data = forecast_replay.replay()
-                logs = dict(forecast_replay.runs_with_logs())
-                return self.send(200, {'models': data['models'], 'note': data['note'],
-                                       'runs': [{'run_id': r['run_id'], 'title': r['title'], 'category': r['category'],
-                                                 'log': r['run_id'] in logs} for r in data['runs']]})
+                return self.send(200, forecast_replay.catalog())
             if route.path == '/forecast/explorer':
                 from provenance import forecast_replay
                 from provenance.explorer import render_html
                 run, model = query.get('run', [''])[0], query.get('model', ['F10'])[0]
-                if run not in dict(forecast_replay.runs_with_logs()) or model not in forecast_replay.MODELS:
-                    return self.send(404, {'error': 'Unknown run or model, or the run log is not on this machine.'})
+                try:
+                    replay = forecast_replay.bundle(run, model, embedded=query.get('embedded') == ['1'])
+                except KeyError:
+                    return self.send(404, {'error': 'No saved forecast for this execution and model.'})
                 # The explorer is one self-contained page (inlined D3 and data), framed by this frontend only.
-                return self.send(200, render_html(forecast_replay.bundle(run, model)), 'text/html',
+                return self.send(200, render_html(replay), 'text/html',
                                  csp="default-src 'none'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; "
                                      "img-src data:; frame-ancestors 'self'; base-uri 'none'")
             if route.path == '/api/inventory':

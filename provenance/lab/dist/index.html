@@ -1,7 +1,107 @@
 <!doctype html>
-<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><title>SentinelGraph · Forecast replay</title><link rel="stylesheet" href="/style.css"><script src="/forecast.js" defer></script></head>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>SentinelGraph · Risk Forecast</title>
+  <link rel="stylesheet" href="/style.css">
+  <script src="/forecast.js" defer></script>
+</head>
 <body>
-<header class="bar"><span class="brand">SentinelGraph</span><label for="fcRun">Execution <select id="fcRun"></select></label><label for="fcModel">Forecaster <select id="fcModel"></select></label><span class="local">127.0.0.1 · read-only replay</span></header>
-<p id="fcSource" class="note" role="status" aria-live="polite">Loading the saved forecasts…</p>
-<iframe id="fcFrame" class="fc-frame" title="Provenance graph replay with forecast panel"></iframe>
-</body></html>
+  <header class="topbar">
+    <div class="identity">
+      <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
+      <strong>SentinelGraph</strong>
+      <h1>Risk Forecast</h1>
+    </div>
+    <div class="top-actions">
+      <details id="utility">
+        <summary>Help &amp; options</summary>
+        <div class="utility-menu">
+          <button id="guide" type="button">How to use</button>
+          <button id="advanced" type="button">Replay settings</button>
+          <button id="present-menu" type="button">Presentation mode</button>
+        </div>
+      </details>
+      <button id="presentation" type="button" hidden>Exit presentation</button>
+    </div>
+  </header>
+
+  <section class="controls" aria-label="Replay selection">
+    <div class="control execution">
+      <span id="run-label" class="label">Recorded execution</span>
+      <button id="fcRun" type="button" aria-labelledby="run-label run-name" aria-haspopup="dialog" disabled>
+        <span id="run-name">Loading recorded executions</span><i class="chevron" aria-hidden="true"></i>
+      </button>
+      <p id="run-meta"></p>
+    </div>
+    <div class="control model">
+      <label for="fcModel" class="label">Forecasting model</label>
+      <select id="fcModel" disabled></select>
+      <p id="model-meta"></p>
+    </div>
+    <div class="control horizon">
+      <span id="horizon-label" class="label">Prediction horizon</span>
+      <div id="horizons" class="segmented" role="group" aria-labelledby="horizon-label">
+        <button type="button" data-horizon="1" aria-pressed="false" disabled>Next action</button>
+        <button type="button" data-horizon="3" aria-pressed="true" disabled>Next 3 actions</button>
+        <button type="button" data-horizon="5" aria-pressed="false" disabled>Next 5 actions</button>
+      </div>
+      <p id="op-meta"></p>
+    </div>
+  </section>
+
+  <main class="workspace">
+    <p id="fcSource" class="status" role="status">Loading the saved forecasts…</p>
+    <iframe id="fcFrame" title="Provenance graph, forecast results and execution timeline" hidden></iframe>
+  </main>
+
+  <dialog id="run-dialog" aria-labelledby="run-dialog-title">
+    <div class="dialog-head">
+      <h2 id="run-dialog-title">Choose a recorded execution</h2>
+      <form method="dialog"><button aria-label="Close execution picker">Close</button></form>
+    </div>
+    <div class="run-filters">
+      <label class="search"><span class="sr-only">Search executions</span><input id="run-search" type="search" placeholder="Search executions" autofocus></label>
+      <label><span class="sr-only">Filter by scenario</span><select id="run-filter"><option value="">All scenarios</option></select></label>
+    </div>
+    <label class="example-toggle"><input id="run-examples" type="checkbox"> Show evaluation examples</label>
+    <p id="example-note" class="dialog-note" hidden>Examples reveal verified outcomes and open the saved live-trained model at the three-action F1 point.</p>
+    <div id="run-list" class="run-list"></div>
+  </dialog>
+
+  <dialog id="advanced-dialog" aria-labelledby="advanced-title">
+    <div class="dialog-head">
+      <h2 id="advanced-title">Replay settings</h2>
+      <form method="dialog"><button aria-label="Close replay settings">Close</button></form>
+    </div>
+    <div class="settings">
+      <label class="check"><input id="adv-enable" type="checkbox"> Show technical evidence in the workspace</label>
+      <label class="check"><input id="adv-compare" type="checkbox"> Compare all three horizons in the chart</label>
+      <label for="risk-sort" class="label">Resource order</label>
+      <select id="risk-sort"><option value="score">Highest score first</option><option value="registry">Registry order</option></select>
+      <label for="operating" class="label">Warning operating point</label>
+      <select id="operating"></select>
+      <p class="dialog-note">Each threshold was frozen for its model and horizon. FPR labels are validation targets.</p>
+      <dl id="source-meta"></dl>
+      <p id="model-availability" class="dialog-note"></p>
+    </div>
+  </dialog>
+
+  <dialog id="guide-dialog" aria-labelledby="guide-title">
+    <div class="dialog-head">
+      <h2 id="guide-title">User guide</h2>
+      <form method="dialog"><button aria-label="Close user guide">Close</button></form>
+    </div>
+    <div class="guide-grid">
+      <section><h3>What SentinelGraph does</h3><p>Replay recorded multi-agent executions and inspect forecasts of confidentiality compromise for registered resources.</p></section>
+      <section><h3>Getting started</h3><p>Choose an execution, model and horizon. Step through the timeline, then select a resource to inspect its forecast history. Open Verified outcomes to evaluate it.</p></section>
+      <section><h3>Read the graph</h3><p>Blue nodes are agents and amber nodes are resources. Detailed views can also show teal activities and violet information or memory versions. Arrows follow the recorded relation. An amber outline marks a new node, and blue edges highlight your selection. Click a connection to see its evidence.</p></section>
+      <section><h3>Read a forecast</h3><p>Scores rank risk over the next one, three or five completed actions. A score at or above its model’s threshold triggers a warning. A low score still leaves the outcome open. History shows the current prefix by default.</p></section>
+      <section><h3>Review verified outcomes</h3><p>Use Verified outcomes to add the verifier’s result beside each forecast. Selecting a resource shows its evaluation below the timeline. Advance warnings fall within the selected window before compromise. False alarms and correct absences require known negative windows. Uncertain outcomes stay unknown.</p></section>
+      <section><h3>Use the workspace</h3><p>Drag a node to move it. Pan on the canvas, zoom with the wheel or toolbar, and use Fit graph or Reset layout. Click a node to open Node Details. Help &amp; options opens replay settings and presentation mode.</p></section>
+      <section><h3>Current limits</h3><p>Some recordings have a saved overview only. Unsaved models and historical memory comparisons are unavailable. Warnings are advisory, and lead time before a completed effect does not establish that an earlier request could have been stopped. Generalization remains under study.</p></section>
+    </div>
+  </dialog>
+</body>
+</html>

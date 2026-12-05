@@ -86,6 +86,15 @@ class PipelineHTTPTests(unittest.TestCase):
         self.assertEqual(self.request('/pipeline.js')[0], 404)
         self.assertEqual(self.request('/history_graph.js')[0], 404)
 
+    def test_saved_forecast_catalog_and_unavailable_model(self):
+        status, payload = self.request('/api/forecast')
+        self.assertEqual(status, 200)
+        recordings = json.loads(payload)['runs']
+        self.assertEqual(len(recordings), 18)
+        self.assertEqual(recordings[0]['available']['F10'], [1, 3, 5])
+        query = urlencode({'run': recordings[0]['run_id'], 'model': 'does-not-exist', 'embedded': '1'})
+        self.assertEqual(self.request('/forecast/explorer?' + query)[0], 404)
+
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)
