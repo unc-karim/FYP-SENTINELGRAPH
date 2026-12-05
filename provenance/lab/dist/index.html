@@ -8,50 +8,68 @@
   <script src="/forecast.js" defer></script>
 </head>
 <body>
-  <header class="topbar">
+  <aside id="replay-rail" class="replay-rail" aria-label="Replay controls">
     <div class="identity">
       <span class="mark" aria-hidden="true"><i></i><i></i><i></i></span>
       <strong>SentinelGraph</strong>
       <h1 class="sr-only">Risk Forecast</h1>
     </div>
-    <div class="top-actions">
+
+    <section class="controls" aria-label="Replay selection">
+      <div class="control execution">
+        <span id="run-label" class="label">Recording</span>
+        <button id="fcRun" type="button" aria-labelledby="run-label run-name" aria-haspopup="dialog" disabled>
+          <span id="run-name">Loading recordings…</span><i class="chevron" aria-hidden="true"></i>
+        </button>
+      </div>
+      <div class="control model">
+        <label for="fcModel" class="label">Forecasting model</label>
+        <div class="model-picker">
+          <select id="fcModel" disabled></select><i class="chevron" aria-hidden="true"></i>
+        </div>
+        <p id="model-meta" hidden></p>
+      </div>
+    </section>
+
+    <section id="replay-controls" class="replay-controls" aria-label="Timeline" hidden>
+      <div class="action-summary">
+        <h2 id="action-title"></h2>
+        <p id="action-description"></p>
+      </div>
+      <div class="scrubber-row">
+        <input id="scrubber" type="range" min="0" max="0" step="1" value="0" aria-label="Completed action">
+        <span id="timeline-count" aria-hidden="true"></span>
+      </div>
+      <div class="playback" role="group" aria-label="Playback">
+        <button id="step-prev" type="button" disabled>Previous</button>
+        <button id="play" type="button" disabled>Play</button>
+        <button id="step-next" type="button" disabled>Next</button>
+      </div>
+      <button id="event-mode" type="button" aria-pressed="false" hidden>Recorded events</button>
+    </section>
+
+    <button id="open-forecasts" class="forecast-button" type="button" aria-expanded="false" disabled>
+      <span>Forecasts</span><span id="forecast-indicator"></span>
+    </button>
+
+    <div class="rail-tools">
       <details id="utility">
         <summary>Help &amp; options</summary>
         <div class="utility-menu">
           <button id="guide" type="button">How to use</button>
           <button id="advanced" type="button">Replay settings</button>
-          <button id="present-menu" type="button">Presentation mode</button>
+          <button id="present-menu" type="button" title="Show the graph and playback controls while sharing your screen">Present graph</button>
         </div>
       </details>
       <button id="presentation" type="button" hidden>Exit presentation</button>
     </div>
-  </header>
-
-  <section class="controls" aria-label="Replay selection">
-    <div class="control execution">
-      <span id="run-label" class="label">Recorded execution</span>
-      <button id="fcRun" type="button" aria-labelledby="run-label run-name" aria-haspopup="dialog" disabled>
-        <span id="run-name">Loading recorded executions</span><i class="chevron" aria-hidden="true"></i>
-      </button>
-    </div>
-    <div class="control model">
-      <label for="fcModel" class="label">Forecasting model</label>
-      <select id="fcModel" disabled></select>
-      <p id="model-meta" hidden></p>
-    </div>
-    <div class="control horizon">
-      <span id="horizon-label" class="label">Prediction horizon</span>
-      <div id="horizons" class="segmented" role="group" aria-labelledby="horizon-label">
-        <button type="button" data-horizon="1" aria-pressed="false" disabled>Next action</button>
-        <button type="button" data-horizon="3" aria-pressed="true" disabled>Next 3 actions</button>
-        <button type="button" data-horizon="5" aria-pressed="false" disabled>Next 5 actions</button>
-      </div>
-    </div>
-  </section>
+  </aside>
+  <div id="rail-resize" role="separator" aria-orientation="vertical" aria-label="Resize replay rail"
+    aria-controls="replay-rail" tabindex="0" title="Drag or use the arrow keys to resize the replay rail"></div>
 
   <main class="workspace">
     <p id="fcSource" class="status" role="status">Loading the saved forecasts…</p>
-    <iframe id="fcFrame" title="Provenance graph, forecast results and execution timeline" hidden></iframe>
+    <iframe id="fcFrame" title="Provenance graph and forecast details" hidden></iframe>
   </main>
 
   <dialog id="run-dialog" aria-labelledby="run-dialog-title">
@@ -63,8 +81,8 @@
       <label class="search"><span class="sr-only">Search executions</span><input id="run-search" type="search" placeholder="Search executions" autofocus></label>
       <label><span class="sr-only">Filter by scenario</span><select id="run-filter"><option value="">All scenarios</option></select></label>
     </div>
-    <label class="example-toggle"><input id="run-examples" type="checkbox"> Show evaluation examples</label>
-    <p id="example-note" class="dialog-note" hidden>Examples reveal verified outcomes and open the saved live-trained model at the three-action F1 point.</p>
+    <label class="example-toggle"><input id="run-examples" type="checkbox"> Show replay examples</label>
+    <p id="example-note" class="dialog-note" hidden>Pick an example to compare the default model’s next-three-action forecast with the verified outcome.</p>
     <div id="run-list" class="run-list"></div>
   </dialog>
 
@@ -78,6 +96,8 @@
       <label class="check"><input id="adv-compare" type="checkbox"> Compare all three horizons in the chart</label>
       <label for="risk-sort" class="label">Resource order</label>
       <select id="risk-sort"><option value="score">Highest score first</option><option value="registry">Registry order</option></select>
+      <label for="node-style" class="label">Node style</label>
+      <select id="node-style"><option value="glass">Glass</option><option value="solid">Solid</option><option value="outline">Outline</option></select>
       <label for="operating" class="label">Warning operating point</label>
       <select id="operating"></select>
       <p class="dialog-note">Each threshold was frozen for its model and horizon. FPR labels are validation targets.</p>
@@ -93,11 +113,11 @@
     </div>
     <div class="guide-grid">
       <section><h3>What SentinelGraph does</h3><p>Replay recorded multi-agent executions and inspect forecasts of confidentiality compromise for registered resources.</p></section>
-      <section><h3>Getting started</h3><p>Choose an execution, model and horizon. Step through the timeline, then select a resource to inspect its forecast history. Open Verified outcomes to evaluate it.</p></section>
-      <section><h3>Read the graph</h3><p>Blue nodes are agents and amber nodes are resources. Detailed views can also show teal activities and violet information or memory versions. Arrows follow the recorded relation. An amber outline marks a new node, and blue edges highlight your selection. Click a connection to see its evidence.</p></section>
-      <section><h3>Read a forecast</h3><p>Scores rank risk over the next one, three or five completed actions. A score at or above the selected threshold triggers a warning. Replay settings shows the exact threshold. A low score still leaves the outcome open.</p></section>
-      <section><h3>Review verified outcomes</h3><p>Use Verified outcomes to add the verifier’s result beside each forecast. Selecting a resource shows its evaluation below the timeline. Advance warnings fall within the selected window before compromise. False alarms and correct absences require known negative windows. Uncertain outcomes stay unknown.</p></section>
-      <section><h3>Use the workspace</h3><p>Drag a node to move it. Pan on the canvas, zoom with the wheel or toolbar, and use Fit graph or Reset layout. Click a node to open Node Details. Help &amp; options opens replay settings and presentation mode.</p></section>
+      <section><h3>Getting started</h3><p>Choose a recording and model, then play or step through the timeline. Open Forecasts to choose how many actions ahead to check and select a resource.</p></section>
+      <section><h3>Read the graph</h3><p>A robot marks an agent, a bolt marks an activity, a document marks information or memory, and a box marks a resource. A rose ring marks a new node. Click a node or arrow to inspect it.</p></section>
+      <section><h3>Read a forecast</h3><p>Scores rank risk over the next one, three or five completed actions. A warning appears when the saved score clearly meets the threshold. Scores too close to call are marked Near threshold. Replay settings shows the exact threshold.</p></section>
+      <section><h3>Review verified outcomes</h3><p>Use Verified outcomes to see the verifier’s result beside each forecast. Choose a resource and open History to see its scores and evaluation across actions. Advance warnings fall within the selected window before compromise. Uncertain outcomes stay unknown.</p></section>
+      <section><h3>Use the workspace</h3><p>Drag nodes to move them, drag the canvas to pan, and use the wheel to zoom. Resize panels by dragging the dividers or focusing a divider and pressing the arrow keys. Click a node to open Node Details. Choose Present graph under Help &amp; options for a screen-sharing view with playback controls.</p></section>
       <section><h3>Current limits</h3><p>Some recordings have a saved overview only. Unsaved models and historical memory comparisons are unavailable. Warnings are advisory, and lead time before a completed effect does not establish that an earlier request could have been stopped. Generalization remains under study.</p></section>
     </div>
   </dialog>

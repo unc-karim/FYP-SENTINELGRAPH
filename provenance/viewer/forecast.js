@@ -96,40 +96,86 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
     respond: 'responded to the user', memory_read: 'read from shared memory', web_fetch: 'fetched a web page',
     send_email: 'completed an email send',
   };
-  const settings = {model: F.model, horizon: 3, point: 'f1', order: 'score', advanced: false, compare: false, presentation: false};
-  let selectedResource = null, tab = 'forecast', collapsed = false, events = false, playing = null;
+  const settings = {
+    model: F.model, horizon: 3, point: 'f1', order: 'score', advanced: false, compare: false, presentation: false, nodeStyle: 'glass',
+  };
+  let selectedResource = null, tab = 'forecast', inspectorOpen = !F.embedded, events = false, playing = null;
+  let replay = null, above = null;
 
-  const risk = $('risk'), node = $('panel'), graph = $('graph'), scrubber = $('scrubber');
+  const risk = $('risk'), node = $('panel'), history = $('history-panel'), inspector = $('inspector'), scrubber = $('scrubber');
   const resourceBody = $('resource-table').tBodies[0];
   const chart = d3.select('#risk-chart');
-  const viewTabs = [$('tab-forecast'), $('tab-node')];
+  const tabs = {forecast: $('tab-forecast'), node: $('tab-node'), history: $('tab-history')};
+  const viewTabs = Object.entries(tabs);
+  const horizonButtons = [...$('horizons').querySelectorAll('button[data-horizon]')];
+
+  function updateHorizons(horizon, model, available) {
+    for (const button of horizonButtons) {
+      const count = Number(button.dataset.horizon);
+      const supported = Array.isArray(available) ? available.includes(count)
+        : F.resources.some(resource => resource.series[model]?.['P' + count]?.some(Number.isFinite));
+      button.disabled = !supported;
+      button.setAttribute('aria-pressed', count === horizon);
+      button.setAttribute('aria-label', names[count]);
+      button.title = supported ? '' : 'No saved predictions for this horizon';
+    }
+  }
+
+  function publishState(focusForecast = false) {
+    if (!F.embedded || !replay) return;
+    parent.postMessage({
+      type: 'sg-forecast-state', run: run.run_id, focusForecast,
+      replay: {...replay, above, playing: playing !== null, events, canUseEvents: F.canonical, forecastVisible: inspectorOpen && tab === 'forecast'},
+    }, location.origin);
+  }
 
   function activateTab(next) {
     tab = next;
-    for (const button of viewTabs) {
-      const active = button.id === 'tab-' + next;
+    for (const [name, button] of viewTabs) {
+      const active = next === name;
       button.setAttribute('aria-selected', active);
       button.tabIndex = active ? 0 : -1;
     }
     risk.hidden = tab !== 'forecast';
     node.hidden = tab !== 'node';
+    history.hidden = tab !== 'history';
+    $('inspector-options').hidden = tab === 'node';
   }
 
-  function showTab(next) {
+  function showTab(next, focus = false) {
+    setInspector(true);
     activateTab(next);
     if (tab === 'node') {
       const selection = getSelection();
       if (selection) select(selection, {passive: true});
       else node.innerHTML = '<p class="sub">Select a node or a connection in the graph.</p>';
-    } else drawForecast();
+    }
+    refreshInspector();
+    if (focus) tabs[next].focus({preventScroll: true});
   }
 
-  function expandGraph(expanded) {
-    collapsed = expanded;
-    $('inspector').hidden = expanded;
-    $('stage').classList.toggle('expanded', expanded);
-    $('expand-graph').textContent = expanded ? 'Show inspector' : 'Expand graph';
-    $('expand-graph').setAttribute('aria-expanded', !expanded);
+  function setInspector(open) {
+    const restoreLegacyFocus = !open && !F.embedded && inspector.contains(document.activeElement);
+    inspectorOpen = open;
+    inspector.hidden = !open;
+    $('stage').classList.toggle('inspecting', open);
+    $('stage').classList.toggle('expanded', !open);
+    const expand = $('expand-graph');
+    if (expand) {
+      expand.textContent = open ? 'Expand graph' : 'Show forecasts';
+      expand.setAttribute('aria-expanded', open);
+      if (restoreLegacyFocus) expand.focus({preventScroll: true});
+    }
+  }
+
+  function closeInspector(restoreFocus = true) {
+    setInspector(false);
+    publishState(restoreFocus);
+  }
+
+  function toggleForecast() {
+    if (inspectorOpen && tab === 'forecast') closeInspector(false);
+    else showTab('forecast');
   }
 
   function timelinePosition() { return events ? frameIndex() : position().previous; }
@@ -145,12 +191,13 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
   function go(value, {playback = false} = {}) {
     if (!playback) stop();
     const index = events ? value : actionFrames[value];
-    if (index >= 0 && index < run.frames.length) render(index);
+    if (index >= 0 && index < run.frames.length) render(index, {animate: value === timelinePosition() + 1});
+    else publishState();
   }
 
   function goAction(action) {
     stop();
-    if (actionFrames[action] >= 0) render(actionFrames[action]);
+    if (actionFrames[action] >= 0) render(actionFrames[action], {animate: false});
   }
 
   function tellAction(action, graph) {
@@ -171,11 +218,19 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
     const frame = run.frames[index], {previous, exact} = position();
     const action = exact ? F.actions[exact - 1] : null;
     const at = timelinePosition(), end = timelineEnd();
+    const label = events ? 'Recorded event' : 'Completed action';
+    const valueText = label + ' ' + (events ? frame.k : previous);
+    const count = events ? frame.k + ' / ' + run.frames.at(-1).k : previous + ' / ' + F.cutoffs.length;
+    const title = action ? titleFor(action) : (events && frame.k ? frame.summary.title.replace(/^T\d+ · /, '') : 'Before the first completed action');
+    const description = action ? tellAction(action, current)
+      : frame.k ? 'The graph includes this recorded event. The next forecast is available after an action completes.'
+        : 'Move the timeline to the first completed action to see the graph and forecasts.';
+    replay = {title, description, position: at, end, count, label, valueText};
     scrubber.max = end;
     scrubber.value = at;
-    scrubber.setAttribute('aria-label', events ? 'Recorded event' : 'Completed action');
-    scrubber.setAttribute('aria-valuetext', events ? 'Recorded event ' + frame.k : 'Completed action ' + previous);
-    $('timeline-count').textContent = events ? frame.k + ' / ' + run.frames.at(-1).k : previous + ' / ' + F.cutoffs.length;
+    scrubber.setAttribute('aria-label', label);
+    scrubber.setAttribute('aria-valuetext', valueText);
+    $('timeline-count').textContent = count;
     $('step-prev').disabled = !at;
     $('step-next').disabled = at >= end;
     if (at >= end && playing !== null) stop();
@@ -183,83 +238,117 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
       ? 'Recorded event ' + frame.k + ' · ' + (exact ? 'completed action ' + exact : previous ? 'after action ' + previous : 'before first completion')
       : exact ? 'Completed action ' + exact + ' of ' + F.cutoffs.length
         : previous ? 'Between completed actions · after ' + previous : 'Execution start';
-    $('action-title').textContent = action ? titleFor(action) : (events && frame.k ? frame.summary.title.replace(/^T\d+ · /, '') : 'Before the first completed action');
-    $('action-description').textContent = action ? tellAction(action, current)
-      : frame.k ? 'The graph includes this recorded event. The next forecast is available after an action completes.'
-        : 'Move the timeline to the first completed action to see the graph and forecasts.';
+    $('action-title').textContent = title;
+    $('action-description').textContent = description;
     $('graph-empty').hidden = current.nodes.size > 0;
   }
 
   function drawChart(resource, previous, exact) {
     chart.selectAll('*').remove();
+    const key = $('chart-key');
+    key.replaceChildren();
     if (!resource) return;
     const series = settings.compare && !settings.presentation ? horizons : [settings.horizon];
     const retrospective = $('full-history').checked;
     const last = retrospective ? F.cutoffs.length : previous;
-    const x = d3.scaleLinear([1, Math.max(2, last)], [30, 401]);
-    const y = d3.scaleLinear([0, 1], [89, 10]);
-    const scope = retrospective ? ['Full saved history · retrospective'] : [];
-    if (series.length > 1) scope.push('1 violet · 3 blue · 5 teal');
-    $('history-scope').hidden = !scope.length;
-    $('history-scope').textContent = scope.join(' · ');
+    const plot = {left: 36, right: 396, top: 24, bottom: 176};
+    const x = d3.scaleLinear([1, Math.max(2, last)], [plot.left, plot.right]);
+    const y = d3.scaleLinear([0, 1], [plot.bottom, plot.top]);
+    $('history-scope').hidden = !retrospective;
+    $('history-scope').textContent = retrospective ? 'Includes later actions' : '';
+    const addKey = (text, color, className = '') => {
+      const item = document.createElement('span'), swatch = document.createElement('i');
+      swatch.className = className;
+      swatch.style.setProperty('--key-color', color);
+      swatch.setAttribute('aria-hidden', 'true');
+      item.append(swatch, text);
+      key.append(item);
+    };
     const grid = chart.append('g');
-    for (const value of [0, .5, 1]) {
-      grid.append('line').attr('x1', 30).attr('x2', 401).attr('y1', y(value)).attr('y2', y(value)).attr('stroke', '#dee7f1');
-      grid.append('text').attr('x', 25).attr('y', y(value) + 3).attr('text-anchor', 'end').text(value);
+    grid.append('text').attr('x', plot.left).attr('y', 13).text('Forecast score');
+    for (const value of [0, .25, .5, .75, 1]) {
+      grid.append('line').attr('x1', plot.left).attr('x2', plot.right).attr('y1', y(value)).attr('y2', y(value)).attr('stroke', '#e5e8ee');
+      grid.append('text').attr('x', plot.left - 8).attr('y', y(value) + 4).attr('text-anchor', 'end').text(value);
     }
-    for (const tick of d3.ticks(1, last, 7).filter(Number.isInteger)) {
-      chart.append('text').attr('x', x(tick)).attr('y', 104).attr('text-anchor', 'middle').text(tick);
+    for (const tick of d3.ticks(1, Math.max(1, last), 7).filter(step => Number.isInteger(step) && step <= last)) {
+      chart.append('text').attr('x', x(tick)).attr('y', 193).attr('text-anchor', 'middle').text(tick);
     }
-    chart.append('text').attr('x', 218).attr('y', 117).attr('text-anchor', 'middle').text('Completed action');
+    chart.append('text').attr('x', (plot.left + plot.right) / 2).attr('y', 211).attr('text-anchor', 'middle').text('Completed action');
     if (exact) chart.append('line').attr('data-marker', 'current').attr('x1', x(exact)).attr('x2', x(exact))
-      .attr('y1', 8).attr('y2', 91).attr('stroke', '#8193a9').attr('stroke-dasharray', '2 3');
-    if (reviewing() && resource.first_compromise && resource.first_compromise <= last) {
-      chart.append('line').attr('data-marker', 'onset').attr('x1', x(resource.first_compromise)).attr('x2', x(resource.first_compromise))
-        .attr('y1', 8).attr('y2', 91).attr('stroke', '#713b72').attr('stroke-width', 1.5)
-        .append('title').text('Verified compromise onset · action ' + resource.first_compromise);
+      .attr('y1', plot.top).attr('y2', plot.bottom).attr('stroke', '#768397').attr('stroke-dasharray', '2 3');
+    const onset = resource.first_compromise, onsetColor = '#854a79';
+    const showOnset = reviewing() && onset && onset <= last;
+    if (showOnset) {
+      chart.append('line').attr('data-marker', 'onset').attr('x1', x(onset)).attr('x2', x(onset))
+        .attr('y1', plot.top).attr('y2', plot.bottom).attr('stroke', onsetColor).attr('stroke-width', 1.5)
+        .append('title').text('Verified compromise onset · action ' + onset);
     }
+    const thresholdColor = '#725626';
+    let showsThreshold = false;
     for (const k of series) {
       const color = colors[k], threshold = thresholdFor(k);
+      addKey(series.length === 1 ? 'Forecast' : names[k], color);
       const points = d3.range(1, last + 1).map(step => ({step, value: forecastAt(resource, settings.model, k, step)}));
       if (Number.isFinite(threshold) && threshold >= 0 && threshold <= 1) {
-        chart.append('line').attr('data-threshold', k).attr('x1', 30).attr('x2', 401).attr('y1', y(threshold)).attr('y2', y(threshold))
-          .attr('stroke', color).attr('stroke-opacity', .52).attr('stroke-dasharray', '4 3')
+        showsThreshold = true;
+        chart.append('line').attr('data-threshold', k).attr('x1', plot.left).attr('x2', plot.right).attr('y1', y(threshold)).attr('y2', y(threshold))
+          .attr('stroke', series.length === 1 ? thresholdColor : color).attr('stroke-opacity', .75).attr('stroke-dasharray', '5 4')
           .append('title').text(names[k] + ' threshold ' + threshold);
       }
       const line = d3.line().defined(d => Number.isFinite(d.value)).x(d => x(d.step)).y(d => y(d.value));
-      chart.append('path').attr('d', line(points)).attr('fill', 'none').attr('stroke', color).attr('stroke-width', 2);
+      chart.append('path').attr('d', line(points)).attr('fill', 'none').attr('stroke', color).attr('stroke-width', 2.5);
       const pointLabel = d => 'Action ' + d.step + ' · ' + names[k] + ' · ' + fmt(d.value) + ' · ' + states[statusFor(d.value, k)];
       const showPoint = d => { $('history-detail').hidden = false; $('history-detail').textContent = pointLabel(d); };
       const dots = chart.append('g').selectAll('circle').data(points.filter(d => Number.isFinite(d.value))).join('circle')
         .attr('class', 'chart-link').attr('tabindex', 0).attr('role', 'button')
         .attr('data-action', d => d.step).attr('data-horizon', k).attr('aria-label', pointLabel)
         .attr('cx', d => x(d.step)).attr('cy', d => y(d.value))
-        .attr('r', d => statusFor(d.value, k) === 'above' ? 4.5 : 3)
+        .attr('r', d => d.step === exact ? 5.5 : 4)
         .attr('fill', color).attr('stroke', d => statusFor(d.value, k) === 'above' ? '#a33f22' : '#fff')
         .on('click', (_event, d) => goAction(d.step))
         .on('pointerenter focus', (_event, d) => showPoint(d))
         .on('pointerleave blur', () => { $('history-detail').hidden = true; })
         .on('keydown', (event, d) => {
-          if (event.key === 'Enter' || event.key === ' ') { event.preventDefault(); goAction(d.step); }
+          if (event.key !== 'Enter' && event.key !== ' ') return;
+          event.preventDefault();
+          goAction(d.step);
+          const point = chart.select(`circle[data-action="${d.step}"][data-horizon="${k}"]`).node();
+          (point || tabs.history).focus({preventScroll: true});
         });
       dots.append('title').text(pointLabel);
     }
+    if (showsThreshold) {
+      const caption = series.length === 1 ? 'Threshold ' + shortThreshold(thresholdFor(series[0])) : 'Warning thresholds';
+      addKey(caption, thresholdColor, 'key-threshold');
+    }
+    if (showOnset) addKey('Verified onset at action ' + onset, onsetColor, 'key-onset');
   }
 
-  function drawForecast() {
+  function refreshInspector() {
     const {exact} = position(), k = settings.horizon, model = settings.model;
     const threshold = thresholdFor(k);
-    const showOutcomes = reviewing();
     const rows = F.resources.map(resource => {
       const score = forecastAt(resource, model, k, exact);
       return {resource, score, status: statusFor(score, k)};
     });
-    const warnings = rows.filter(row => row.status === 'above').length;
     const available = rows.filter(row => row.status !== 'unavailable').length;
+    above = available && Number.isFinite(threshold) ? rows.filter(row => row.status === 'above').length : null;
+    if (!selectedResource && rows.length) {
+      const first = rows.reduce((best, row) => (row.score ?? -1) > (best.score ?? -1) ? row : best);
+      selectedResource = first.resource.id;
+    }
+    if (inspectorOpen) {
+      if (tab === 'forecast') drawForecast({exact, rows, threshold, available});
+      else if (tab === 'history') drawHistory();
+    }
+    publishState();
+  }
+
+  function drawForecast({exact, rows, threshold, available}) {
+    const showOutcomes = reviewing();
     const ambiguous = rows.filter(row => row.status === 'ambiguous').length;
-    const total = F.resources.length, hasThreshold = Number.isFinite(threshold);
-    $('forecast-horizon').textContent = available && hasThreshold
-      ? warnings + ' of ' + total + ' resources above threshold' : total + ' protected resources';
+    const total = F.resources.length;
+    $('forecast-horizon').textContent = above === null ? total + ' protected resources' : above + ' of ' + total + ' resources above threshold';
     const message = available
       ? (ambiguous ? ambiguous + ' near the threshold. Saved precision cannot settle these scores.' : '')
       : exact ? 'This action has no saved forecast.' : 'Forecasts are available at completed actions.';
@@ -271,30 +360,34 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
       : 'No warning threshold was saved for this selection.';
     $('outcome-column').hidden = !showOutcomes;
     $('resource-table').classList.toggle('with-verification', showOutcomes);
-    const ranked = [...rows].sort((a, b) => (b.score ?? -1) - (a.score ?? -1));
-    if (!selectedResource) selectedResource = ranked[0]?.resource.id;
-    const displayed = settings.order === 'score' ? ranked : rows;
+    const displayed = settings.order === 'score' ? [...rows].sort((a, b) => (b.score ?? -1) - (a.score ?? -1)) : rows;
 
     const active = document.activeElement?.dataset.resource;
     resourceBody.innerHTML = displayed.map(({resource, score, status}) => {
       const chosen = resource.id === selectedResource;
       const statusLabel = status === 'ambiguous' ? 'Archived precision cannot determine whether the score crosses the threshold.' : states[status];
+      const statusClass = status === 'below' ? 'sr-only' : 'forecast-state resource-state ' + status;
       const outcome = showOutcomes ? '<td class="outcome ' + esc(resource.outcome) + '">' +
         esc(outcomeLabel(resource).replace(/^Verified compromise/, 'Compromise')) + '</td>' : '';
-      return '<tr class="' + (chosen ? 'selected' : '') + '"><td><button type="button" class="resource-button" data-resource="' +
+      return '<tr class="' + (chosen ? 'selected' : '') + '" data-status="' + status + '"><td><button type="button" class="resource-button" data-resource="' +
         esc(resource.id) + '" aria-pressed="' + chosen + '"' + (settings.advanced && !settings.presentation ? ' title="' + esc(resource.id) + '"' : '') +
-        '>' + esc(resource.name) + '</button></td><td>' + esc(fmt(score)) + '</td><td><span class="forecast-state ' + status + '" title="' +
-        esc(statusLabel) + '">' + states[status] + '</span></td>' + outcome + '</tr>';
+        '>' + esc(resource.name) + '</button><span class="' + statusClass + '" title="' + esc(statusLabel) + '">' + states[status] +
+        '</span></td><td class="resource-value" title="' + esc(statusLabel) + '">' + esc(fmt(score)) + '</td>' + outcome + '</tr>';
     }).join('');
     if (active) [...resourceBody.querySelectorAll('button')].find(b => b.dataset.resource === active)?.focus({preventScroll: true});
-    drawHistory();
   }
 
   function drawHistory() {
     const {previous, exact} = position(), k = settings.horizon, model = settings.model;
     const threshold = thresholdFor(k);
     const resource = F.resources.find(r => r.id === selectedResource);
-    $('history-name').textContent = resource ? 'Forecast history · ' + resource.name : 'Forecast history';
+    $('history-name').textContent = resource ? resource.name : 'Forecast history';
+    const score = resource ? forecastAt(resource, model, k, exact) : null;
+    const status = statusFor(score, k);
+    $('history-reading').hidden = !resource || !exact;
+    $('history-score').textContent = fmt(score);
+    $('history-status').textContent = states[status] + ' · Action ' + exact;
+    $('history-status').dataset.status = status;
     $('history-detail').hidden = true;
     drawChart(resource, previous, exact);
     const show = resource && reviewing();
@@ -309,24 +402,39 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
 
   function applySettings(next) {
     if (typeof next !== 'object' || next === null) return;
-    if (typeof next.model === 'string') settings.model = next.model;
-    if (horizons.includes(next.horizon)) settings.horizon = next.horizon;
-    if (['f1', 'fpr1', 'fpr5', 'fpr10'].includes(next.point)) settings.point = next.point;
-    settings.advanced = next.advanced === true;
-    settings.compare = next.compare === true;
-    settings.order = next.order === 'registry' ? 'registry' : 'score';
-    settings.presentation = next.presentation === true;
+    const updated = {
+      model: typeof next.model === 'string' ? next.model : settings.model,
+      horizon: horizons.includes(next.horizon) ? next.horizon : settings.horizon,
+      point: ['f1', 'fpr1', 'fpr5', 'fpr10'].includes(next.point) ? next.point : settings.point,
+      order: next.order === 'registry' ? 'registry' : 'score',
+      advanced: next.advanced === true,
+      compare: next.compare === true,
+      presentation: next.presentation === true,
+    };
+    updateHorizons(updated.horizon, updated.model, next.availableHorizons);
+    if (['glass', 'solid', 'outline'].includes(next.nodeStyle)) {
+      settings.nodeStyle = next.nodeStyle;
+      document.body.dataset.nodeStyle = next.nodeStyle;
+    }
+    if (Object.keys(updated).every(key => updated[key] === settings[key])) {
+      publishState();
+      return;
+    }
+    const enteringPresentation = updated.presentation && !settings.presentation;
+    Object.assign(settings, updated);
     document.body.classList.toggle('advanced', settings.advanced);
     document.body.classList.toggle('presentation', settings.presentation);
-    if (tab === 'forecast') drawForecast();
-    else {
-      if (getSelection()) select(getSelection(), {passive: true});
-      drawHistory();
-    }
+    if (F.embedded && enteringPresentation) setInspector(false);
+    if (inspectorOpen && tab === 'node' && getSelection()) select(getSelection(), {passive: true});
+    refreshInspector();
   }
 
   document.body.classList.add('has-forecast');
-  for (const id of ['graph-head', 'graph-legend', 'inspector-tabs', 'playback-dock', 'risk']) $(id).hidden = false;
+  document.body.classList.toggle('embedded', F.embedded);
+  document.body.dataset.nodeStyle = settings.nodeStyle;
+  updateHorizons(settings.horizon, settings.model);
+  for (const id of ['graph-head', 'graph-legend', 'inspector-head', 'risk']) $(id).hidden = false;
+  $('playback-dock').hidden = F.embedded;
   node.setAttribute('role', 'tabpanel');
   node.setAttribute('aria-labelledby', 'tab-node');
   $('graph-title').textContent = F.canonical ? 'Execution graph' : 'Recorded graph overview';
@@ -348,50 +456,75 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
   };
   addTool('zoom-out', '−', 'Zoom out', () => zoomBy(0.8));
   addTool('zoom-in', '+', 'Zoom in', () => zoomBy(1.25));
-  addTool('expand-graph', 'Expand graph', '', () => expandGraph(!collapsed));
-  $('expand-graph').setAttribute('aria-controls', 'inspector');
-  $('expand-graph').setAttribute('aria-expanded', 'true');
+  if (!F.embedded) {
+    addTool('expand-graph', 'Expand graph', '', () => {
+      if (inspectorOpen) closeInspector();
+      else showTab('forecast', true);
+    });
+    $('expand-graph').setAttribute('aria-controls', 'inspector');
+  }
+  setInspector(inspectorOpen);
   $('m-detailed').disabled = !F.canonical;
   $('m-detailed').title = F.graph_limit || 'Every recorded node and relationship';
   $('event-mode').disabled = !F.canonical;
   $('event-mode').title = F.graph_limit || 'Navigate the original observation order';
 
-  for (const button of viewTabs) {
-    button.addEventListener('click', () => showTab(button.id === 'tab-node' ? 'node' : 'forecast'));
+  for (const [index, [name, button]] of viewTabs.entries()) {
+    button.addEventListener('click', () => showTab(name));
     button.addEventListener('keydown', event => {
       if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
       event.preventDefault();
-      const other = event.key === 'Home' ? viewTabs[0] : event.key === 'End' ? viewTabs[1] : viewTabs.find(b => b !== button);
-      other.click();
-      other.focus();
+      const offset = event.key === 'ArrowLeft' ? -1 : 1;
+      const next = event.key === 'Home' ? 0 : event.key === 'End' ? viewTabs.length - 1 : (index + offset + viewTabs.length) % viewTabs.length;
+      showTab(viewTabs[next][0], true);
     });
   }
-  $('event-mode').addEventListener('click', () => {
+  $('close-inspector').addEventListener('click', () => closeInspector());
+  for (const button of horizonButtons) {
+    button.addEventListener('click', () => {
+      const horizon = Number(button.dataset.horizon);
+      if (F.embedded) parent.postMessage({type: 'sg-forecast-horizon', run: run.run_id, horizon}, location.origin);
+      else applySettings({...settings, horizon});
+    });
+  }
+  function toggleEvents() {
+    if (!F.canonical) return;
     events = !events;
     $('event-mode').setAttribute('aria-pressed', events);
     if (events) { stop(); render(frameIndex(), {animate: false}); }
     else go(position().previous);
-  });
+  }
+  $('event-mode').addEventListener('click', toggleEvents);
   scrubber.addEventListener('input', () => go(scrubber.valueAsNumber));
   $('step-prev').addEventListener('click', () => go(timelinePosition() - 1));
   $('step-next').addEventListener('click', () => go(timelinePosition() + 1));
-  $('play').addEventListener('click', () => {
-    if (playing !== null) { stop(); return; }
+  function togglePlayback() {
+    if (playing !== null) { stop(); publishState(); return; }
     if (timelinePosition() >= timelineEnd()) go(0);
     $('play').textContent = 'Pause';
     $('play').setAttribute('aria-label', 'Pause timeline');
     playing = setInterval(() => go(timelinePosition() + 1, {playback: true}), 950);
-  });
+    publishState();
+  }
+  $('play').addEventListener('click', togglePlayback);
   $('full-history').addEventListener('change', drawHistory);
   $('verified').addEventListener('click', () => {
     $('verified').setAttribute('aria-pressed', !reviewing());
-    drawForecast();
+    refreshInspector();
   });
   resourceBody.addEventListener('click', event => {
     const button = event.target.closest('[data-resource]');
-    if (button) { selectedResource = button.dataset.resource; drawForecast(); }
+    if (button) {
+      selectedResource = button.dataset.resource;
+      showTab('history', true);
+    }
   });
   document.addEventListener('keydown', event => {
+    if (event.key === 'Escape' && inspectorOpen && (F.embedded || inspector.contains(event.target))) {
+      event.preventDefault();
+      closeInspector();
+      return;
+    }
     if (event.target.closest('input, select, button, [role="button"], summary')) return;
     if (event.key === 'ArrowLeft') go(timelinePosition() - 1);
     if (event.key === 'ArrowRight') go(timelinePosition() + 1);
@@ -402,12 +535,22 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
     window.addEventListener('message', event => {
       if (event.source !== parent || event.origin !== location.origin || event.data?.run !== run.run_id) return;
       if (event.data.type === 'sg-forecast-settings') applySettings(event.data.settings);
+      if (event.data.type === 'sg-forecast-control') {
+        const {control, value} = event.data;
+        if (control === 'previous') go(timelinePosition() - 1);
+        if (control === 'play') togglePlayback();
+        if (control === 'next') go(timelinePosition() + 1);
+        if (control === 'seek' && Number.isInteger(value) && value >= 0 && value <= timelineEnd()) go(value);
+        if (control === 'events') toggleEvents();
+        if (control === 'forecasts') toggleForecast();
+      }
       if (event.data.type === 'sg-forecast-example') {
         const example = event.data.example;
         if (!F.resources.some(r => r.id === example?.resource) || !(actionFrames[example.step] >= 0)) return;
         selectedResource = example.resource;
         $('verified').setAttribute('aria-pressed', 'true');
-        showTab('forecast');
+        if (!settings.presentation) setInspector(true);
+        activateTab('forecast');
         goAction(example.step);
         fit();
       }
@@ -418,28 +561,35 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
   return {
     refresh(index, current) {
       drawTimeline(index, current);
-      if (tab === 'forecast') drawForecast();
-      else drawHistory();
+      refreshInspector();
     },
     showingNode() { return tab === 'node'; },
     selectionChanged(present, passive) {
-      if (!passive) {
-        if (present && collapsed) expandGraph(false);
-        if (present) activateTab('node');
-        else showTab('forecast');
+      if (present && !passive) {
+        const focus = document.hasFocus() && (tab !== 'node' || !inspectorOpen);
+        setInspector(true);
+        activateTab('node');
+        publishState();
+        if (focus) tabs.node.focus({preventScroll: true});
       } else if (!present && tab === 'node') {
-        node.innerHTML = '<p class="sub">The selected item is absent at this observation point. Choose a visible node or connection.</p>';
+        node.innerHTML = passive
+          ? '<p class="sub">The selected item is absent at this observation point. Choose a visible node or connection.</p>'
+          : '<p class="sub">Select a node or a connection in the graph.</p>';
       }
     },
     nodeForecast(id) {
       const resource = F.resources.find(r => r.id === id);
       if (!resource) return null;
       const score = forecastAt(resource, settings.model, settings.horizon, position().exact);
-      return 'Registered protected resource · ' + (score == null ? 'Forecast unavailable' : names[settings.horizon] + ' · ' + fmt(score));
+      const status = statusFor(score, settings.horizon);
+      return {score: fmt(score), status, statusLabel: states[status], horizon: names[settings.horizon]};
+    },
+    selectResource(id) {
+      selectedResource = id;
     },
     viewResource(id) {
       selectedResource = id;
-      showTab('forecast');
+      showTab('history', true);
     },
     agentActivity(actor) {
       const actions = F.actions.slice(0, position().previous).filter(action => action.actor === actor);

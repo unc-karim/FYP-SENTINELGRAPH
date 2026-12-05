@@ -1,14 +1,54 @@
-// The host changes the recording. The explorer owns the graph, timeline and inspector for that recording.
+// The host owns the replay controls. The explorer owns the action cursor, graph and forecast evidence.
 (() => {
   'use strict';
   const $ = id => document.getElementById(id);
-  const frame = $('fcFrame'), horizons = [...$('horizons').querySelectorAll('button')];
+  const frame = $('fcFrame');
   const points = {f1: 'F1 operating point', fpr1: '1% FPR target', fpr5: '5% FPR target', fpr10: '10% FPR target'};
-  const settings = {model: 'F10', horizon: 3, point: 'f1', order: 'score', advanced: false, compare: false, presentation: false};
-  let data, run, preset, ready = false;
+  const settings = {model: 'F10', horizon: 3, point: 'f1', order: 'score', advanced: false,
+    compare: false, presentation: false, nodeStyle: 'glass'};
+  const scrubber = $('scrubber'), opener = $('open-forecasts'), indicator = $('forecast-indicator');
+  let data, run, preset, ready = false, requestedPosition = null;
 
+  function send(type, payload) {
+    if (ready) frame.contentWindow.postMessage({type, run: run.run_id, ...payload}, location.origin);
+  }
   function sync() {
-    if (ready) frame.contentWindow.postMessage({type: 'sg-forecast-settings', run: run.run_id, settings}, location.origin);
+    send('sg-forecast-settings', {settings: {...settings, availableHorizons: run?.available[settings.model] ?? []}});
+  }
+
+  function control(name, value) {
+    requestedPosition = name === 'seek' ? value : null;
+    send('sg-forecast-control', {control: name, value});
+  }
+
+  function drawReplay(replay) {
+    $('replay-controls').hidden = false;
+    $('action-title').textContent = replay.title;
+    $('action-description').textContent = replay.description;
+    $('timeline-count').textContent = replay.count;
+    scrubber.max = replay.end;
+    // An acknowledgement from a previous slider input should not move the thumb backwards.
+    if (requestedPosition === null || requestedPosition === replay.position || requestedPosition > replay.end) {
+      scrubber.value = replay.position;
+      requestedPosition = null;
+    }
+    scrubber.setAttribute('aria-label', replay.label);
+    scrubber.setAttribute('aria-valuetext', replay.valueText);
+    $('step-prev').disabled = replay.position === 0;
+    $('step-next').disabled = replay.position >= replay.end;
+    $('play').disabled = !replay.end;
+    $('play').textContent = replay.playing ? 'Pause' : 'Play';
+    $('play').setAttribute('aria-label', replay.playing ? 'Pause timeline' : 'Play timeline');
+    $('event-mode').hidden = !settings.advanced || settings.presentation || !replay.canUseEvents;
+    $('event-mode').setAttribute('aria-pressed', replay.events);
+    opener.disabled = false;
+    opener.setAttribute('aria-expanded', replay.forecastVisible);
+    const warnings = replay.above > 0 ? replay.above + ' above threshold' : '';
+    indicator.textContent = warnings ? replay.above + (replay.above === 1 ? ' warning' : ' warnings') : '';
+    indicator.hidden = !warnings;
+    const windowLabel = settings.horizon === 1 ? 'Next action' : 'Next ' + settings.horizon + ' actions';
+    opener.title = warnings ? windowLabel + ', ' + warnings : windowLabel;
+    opener.setAttribute('aria-label', warnings ? 'Forecasts, ' + warnings : 'Forecasts');
   }
 
   function updateControls() {
@@ -26,12 +66,6 @@
     $('fcModel').title = model.description || model.label;
     $('model-meta').hidden = Boolean(available.length);
     $('model-meta').textContent = available.length ? '' : 'No saved predictions for this recording';
-    for (const button of horizons) {
-      const k = Number(button.dataset.horizon);
-      button.disabled = !available.includes(k);
-      button.setAttribute('aria-pressed', k === settings.horizon);
-      button.title = button.disabled ? 'No saved predictions for this horizon' : '';
-    }
     const operating = model.operating?.[settings.horizon] ?? {};
     $('operating').replaceChildren(...Object.keys(points).filter(key => key in operating).map(key => new Option(points[key], key)));
     $('operating').value = settings.point;
@@ -75,6 +109,13 @@
     $('fcRun').title = run.description;
     if (changed) {
       ready = false;
+      requestedPosition = null;
+      $('replay-controls').hidden = true;
+      opener.disabled = true;
+      opener.setAttribute('aria-expanded', 'false');
+      opener.setAttribute('aria-label', 'Forecasts');
+      opener.title = '';
+      indicator.hidden = true;
       $('fcSource').hidden = false;
       $('fcSource').textContent = 'Loading recording…';
       frame.hidden = true;
@@ -87,7 +128,7 @@
 
   function showPreset() {
     if (!ready || !preset) return;
-    frame.contentWindow.postMessage({type: 'sg-forecast-example', run: run.run_id, example: preset}, location.origin);
+    send('sg-forecast-example', {example: preset});
     preset = null;
   }
 
@@ -131,6 +172,13 @@
       frame.hidden = false;
       sync();
       showPreset();
+    } else if (ready && event.data.type === 'sg-forecast-state' && event.data.replay) {
+      drawReplay(event.data.replay);
+      if (event.data.focusForecast && !settings.presentation) opener.focus();
+    } else if (ready && event.data.type === 'sg-forecast-horizon' &&
+      (run.available[settings.model] ?? []).includes(event.data.horizon)) {
+      settings.horizon = event.data.horizon;
+      updateControls();
     }
   });
   frame.addEventListener('load', () => {
@@ -150,10 +198,72 @@
     settings.model = $('fcModel').value;
     updateControls();
   });
-  for (const button of horizons) button.addEventListener('click', () => {
-    settings.horizon = Number(button.dataset.horizon);
-    updateControls();
+  for (const [id, action] of Object.entries({
+    'step-prev': 'previous', play: 'play', 'step-next': 'next', 'event-mode': 'events',
+    'open-forecasts': 'forecasts',
+  })) $(id).addEventListener('click', () => control(action));
+  scrubber.addEventListener('input', () => control('seek', scrubber.valueAsNumber));
+
+  const rail = $('replay-rail'), separator = $('rail-resize');
+  let railDrag = null;
+
+  function railLimits() {
+    const style = getComputedStyle(document.body);
+    const size = name => parseFloat(style.getPropertyValue(name));
+    const min = size('--rail-min');
+    const max = Math.min(size('--rail-max'), document.body.clientWidth - size('--workspace-min') - size('--splitter-size'));
+    return {min, max};
+  }
+
+  function reportRailWidth(width, {min, max}) {
+    separator.setAttribute('aria-valuemin', min);
+    separator.setAttribute('aria-valuemax', max);
+    separator.setAttribute('aria-valuenow', width);
+    separator.setAttribute('aria-valuetext', width + ' pixels');
+  }
+
+  function updateRailWidth() {
+    if (separator.getClientRects().length) reportRailWidth(Math.round(rail.getBoundingClientRect().width), railLimits());
+  }
+
+  function setRailWidth(width) {
+    const limits = railLimits();
+    const next = Math.max(limits.min, Math.min(limits.max, Math.round(width)));
+    document.body.style.setProperty('--rail-width', next + 'px');
+    reportRailWidth(next, limits);
+  }
+
+  separator.addEventListener('pointerdown', event => {
+    if (!event.isPrimary || event.button !== 0) return;
+    event.preventDefault();
+    separator.focus();
+    separator.setPointerCapture(event.pointerId);
+    railDrag = {id: event.pointerId, x: event.clientX, width: rail.getBoundingClientRect().width};
+    document.body.classList.add('rail-resizing');
   });
+  separator.addEventListener('pointermove', event => {
+    if (railDrag?.id === event.pointerId && separator.getClientRects().length) {
+      setRailWidth(railDrag.width + event.clientX - railDrag.x);
+    }
+  });
+  function endRailDrag(event) {
+    if (railDrag?.id !== event.pointerId) return;
+    railDrag = null;
+    document.body.classList.remove('rail-resizing');
+  }
+  for (const event of ['pointerup', 'pointercancel', 'lostpointercapture']) separator.addEventListener(event, endRailDrag);
+  separator.addEventListener('keydown', event => {
+    if (!['ArrowLeft', 'ArrowRight', 'Home', 'End'].includes(event.key)) return;
+    event.preventDefault();
+    const {min, max} = railLimits();
+    const current = rail.getBoundingClientRect().width;
+    const step = event.shiftKey ? 40 : 16;
+    const widths = {ArrowLeft: current - step, ArrowRight: current + step, Home: min, End: max};
+    setRailWidth(widths[event.key]);
+  });
+  window.addEventListener('resize', updateRailWidth);
+  updateRailWidth();
+
   const utility = $('utility'), utilityToggle = utility.querySelector('summary');
   document.addEventListener('click', event => {
     if (utility.open && !utility.contains(event.target)) utility.open = false;
@@ -187,6 +297,10 @@
     settings.order = $('risk-sort').value;
     sync();
   });
+  $('node-style').addEventListener('change', () => {
+    settings.nodeStyle = $('node-style').value;
+    sync();
+  });
   $('operating').addEventListener('change', () => {
     settings.point = $('operating').value;
     updateControls();
@@ -197,6 +311,7 @@
     utility.hidden = enabled;
     $('presentation').hidden = !enabled;
     document.body.classList.toggle('presentation', enabled);
+    updateRailWidth();
     (enabled ? $('presentation') : utilityToggle).focus();
     sync();
   }
