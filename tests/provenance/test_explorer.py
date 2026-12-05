@@ -53,8 +53,11 @@ def test_html_is_self_contained_and_labelled_as_replay(bundle):
 def test_nodes_are_drawn_only_as_circles():
     template = (VIEWER / 'explorer.html').read_text(encoding='utf-8')
     node_code = template.split('const bub = ')[1].split('const allN')[0]
-    assert set(re.findall(r"append\('(\w+)'\)", node_code)) == {'g', 'circle', 'ellipse', 'text'}
-    assert "append('rect')" not in template and '<rect' not in template
+    assert set(re.findall(r"append\('(\w+)'\)", node_code)) == {'g', 'circle', 'ellipse', 'text', 'use'}
+    assert "append('circle').attr('class', 'glass-fill')" in node_code
+    assert "append('use').attr('class', 'node-icon')" in node_code
+    outside_icons = re.sub(r'<symbol id="node-icon-[^"]+"[^>]*>.*?</symbol>', '', template, flags=re.S)
+    assert "append('rect')" not in template and '<rect' not in outside_icons
 
 
 def test_every_frame_matches_its_independent_snapshot(bundle):

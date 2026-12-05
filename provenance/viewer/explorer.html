@@ -180,13 +180,12 @@ svg.focus .elabel.near { opacity:1; fill:var(--ink); }
           <h3 id="history-name">Forecast history</h3>
           <label class="view-switch"><input type="checkbox" id="full-history" aria-label="Show full history"> Full history</label>
         </div>
-        <div id="history-reading" hidden>
-          <div class="history-value"><span>Forecast score</span><strong id="history-score"></strong></div>
-          <div class="history-position"><span id="history-action"></span><span id="history-status"></span></div>
+        <div id="history-reading" class="score-reading" hidden>
+          <div class="score-reading-value"><span id="history-score-label">Forecast score</span><strong id="history-score" class="score-value"></strong></div>
+          <div class="score-reading-context"><span id="history-action"></span><span id="history-status"></span></div>
         </div>
         <svg id="risk-chart" viewBox="0 0 410 250" role="group" aria-label="Forecast score by completed action"></svg>
         <div id="chart-key" class="chart-key" aria-label="Chart legend"></div>
-        <p id="history-detail" hidden></p>
       </section>
       <section id="review" aria-label="Verified outcome" hidden></section>
     </section>
@@ -226,6 +225,7 @@ if (F?.embedded && window.parent === window) {
 /*FORECAST_JS*/
 const COLORS = {Agent:'#0A84FF', Activity:'#30B0C7', Information:'#BF5AF2', Resource:'#FF9F0A'};
 const newRingOffset = F ? 5 : 7;
+const captionSize = scale => Math.min(26, 14 / scale);
 const GLYPH = {Agent:'A', Activity:'', Information:'i', Resource:'R'};
 const SHOW_LABEL = new Set(['WROTE_TO', 'READ_FROM', 'HAS_VERSION', 'USED']);
 const svg = d3.select('#svg'), defs = svg.append('defs');
@@ -254,7 +254,7 @@ const zoom = d3.zoom().scaleExtent([0.2, 3]).on('zoom', e => {
   if (e.sourceEvent) userMoved = true;
   if (F) {
     const scale = e.transform.k;
-    svg.style('--node-label-size', Math.min(26, 14 / scale) + 'px');
+    svg.style('--node-label-size', captionSize(scale) + 'px');
     svg.style('--edge-label-size', Math.min(22, 11 / scale) + 'px');
   }
 });
@@ -266,7 +266,7 @@ if (F) {
     const sensitivity = event.deltaMode === 1 ? .03 : event.deltaMode === 2 ? .2 : .0015;
     const delta = -event.deltaY * sensitivity * (event.ctrlKey ? 3 : 1);
     return Math.max(-.2, Math.min(.2, delta));
-  }).on('end', () => declutterEdgeLabels());
+  }).on('end', () => { positionNodeCaptions(); declutterEdgeLabels(); });
 }
 svg.call(zoom).on('dblclick.zoom', null);
 svg.on('click', e => { if (e.target === svg.node()) select(null); });
@@ -337,6 +337,7 @@ function route(s, t, slot, others) {
 }
 
 function positionNodeCaptions() {
+  const scale = d3.zoomTransform(svg.node()).k, size = captionSize(scale), gap = 8 / scale;
   const blocked = new Map([...current.nodes.keys()].map(id => [id, new Set()]));
   for (const edge of current.edges) {
     if (!edge.d) continue;
@@ -353,10 +354,13 @@ function positionNodeCaptions() {
     const hasSubtitle = Boolean(subtitle.text());
     const horizontal = side === 'right' || side === 'left';
     const anchor = horizontal ? (side === 'right' ? 'start' : 'end') : 'middle';
-    const x = horizontal ? (d.r + 12) * (side === 'right' ? 1 : -1) : 0;
-    const y = side === 'below' ? d.r + 16 : side === 'above' ? -d.r - (hasSubtitle ? 24 : 10) : hasSubtitle ? 0 : 4;
+    const radius = d.r + (d.isNew ? newRingOffset : 0);
+    const lineHeight = size * 1.1;
+    const x = horizontal ? (radius + gap) * (side === 'right' ? 1 : -1) : 0;
+    const y = side === 'below' ? radius + gap + size
+      : side === 'above' ? -radius - gap - size * .25 - (hasSubtitle ? lineHeight : 0) : hasSubtitle ? 0 : size * .3;
     group.select('.l1').attr('x', x).attr('y', y).style('text-anchor', anchor);
-    subtitle.attr('x', x).attr('y', y + 13).style('text-anchor', anchor);
+    subtitle.attr('x', x).attr('y', y + lineHeight).style('text-anchor', anchor);
   });
 }
 
@@ -431,8 +435,8 @@ function render(next, {animate = true} = {}) {
   bub.append('circle').attr('class', 'newring').attr('r', d => d.r + newRingOffset);
   if (!F) bub.filter(d => d.type === 'Agent').append('circle').attr('class', 'ring outer').attr('r', d => d.r + 4).attr('stroke', COLORS.Agent);
   bub.append('circle').attr('class', 'glass-fill').attr('r', d => d.r).attr('fill', d => `url(#glass-${d.type})`).attr('filter', 'url(#shadow)');
-  bub.append('circle').attr('class', 'rim').attr('r', d => d.r - 0.8);
-  bub.append('circle').attr('class', 'ring').attr('r', d => d.r).attr('stroke', d => COLORS[d.type]);
+  if (!F) bub.append('circle').attr('class', 'rim').attr('r', d => d.r - 0.8);
+  bub.append('circle').attr('class', 'ring node-outline').attr('r', d => d.r).attr('stroke', d => COLORS[d.type]);
   bub.filter(d => d.kind === 'memory_version' || d.kind === 'operation').append('circle').attr('class', 'ring')
     .attr('r', d => d.r * 0.55).attr('stroke', d => COLORS[d.type]);
   if (!F) bub.append('ellipse').attr('cx', d => -d.r * .3).attr('cy', d => -d.r * .42).attr('rx', d => d.r * .42).attr('ry', d => d.r * .22)
@@ -606,9 +610,9 @@ function select(target, {passive = false} = {}) {
     const forecast = F && resource && dashboard.nodeForecast(resource);
     if (forecast) {
       if (!passive) dashboard.selectResource(resource);
-      html += `<div class="resource-score"><div class="resource-score-main"><div><span>Forecast score</span>
-        <strong class="resource-score-value">${esc(forecast.score)}</strong></div><div>${esc(forecast.horizon)}
-        <span class="resource-score-status forecast-state ${esc(forecast.status)}">${esc(forecast.statusLabel)}</span></div></div>
+      html += `<div class="resource-score"><div class="score-reading"><div class="score-reading-value"><span>Forecast score</span>
+        <strong class="score-value resource-score-value">${esc(forecast.score)}</strong></div><div class="score-reading-context">
+        <span>${esc(forecast.horizon)}</span><span class="forecast-state ${esc(forecast.status)}">${esc(forecast.statusLabel)}</span></div></div>
         <button type="button" class="link" id="node-forecast">View history</button></div>`;
     }
     html += detailRows(details);
@@ -678,6 +682,7 @@ function revealNew(items) {
 function setMode(next) {
   if (F && ((!F.canonical && next === 'detailed') || next === mode)) return;
   mode = next; select(null, {passive: true});
+  dashboard?.closeGraphDetails();
   d3.select('#m-overview').classed('on', mode === 'overview').attr('aria-pressed', mode === 'overview');
   d3.select('#m-detailed').classed('on', mode === 'detailed').attr('aria-pressed', mode === 'detailed');
   nodeLayer.selectAll('*').remove(); edgeLayer.selectAll('*').remove(); labelLayer.selectAll('*').remove();

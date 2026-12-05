@@ -8,6 +8,8 @@
   --line: #e4e6e9;
   --blue: #2257a7;
   --warning: #91462d;
+  --warning-size: 13px;
+  --warning-weight: 650;
   --ink: #18273b;
   --rail: #fafafa;
 }
@@ -117,7 +119,7 @@ h1, h2, h3, p { margin: 0; }
 }
 .forecast-button[aria-expanded="true"] { color: var(--blue); background: #edf3fd; border-color: #c7d6ec; }
 #forecast-indicator {
-  color: var(--warning); font-size: 12px; font-weight: 600; white-space: nowrap;
+  color: var(--warning); font-size: var(--warning-size); font-weight: var(--warning-weight); white-space: nowrap;
 }
 #forecast-indicator:empty { display: none; }
 .workspace {

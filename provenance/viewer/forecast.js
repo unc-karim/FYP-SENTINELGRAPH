@@ -54,8 +54,10 @@ function evaluateResource(resource, {model, horizon, point, threshold, precision
   const audited = recorded?.onset === onset && recorded.before > 0 ? recorded.anticipated : null;
   let result = 'Advance-warning status is unresolved at this operating point.';
   if (audited === true || warnings.length) {
-    result = 'Advance warning within the selected horizon.';
-    if (warnings.length) result += ' Confirmed at ' + (warnings.length === 1 ? 'action ' : 'actions ') + warnings.join(', ') + '.';
+    const actions = new Intl.ListFormat('en').format(warnings.map(String));
+    result = warnings.length
+      ? 'The forecast flagged the risk at ' + (warnings.length === 1 ? 'action ' : 'actions ') + actions + ' before the compromise.'
+      : 'The saved evaluation records a warning before the compromise.';
   } else if (audited === false || (window.length && window.every(([, status]) => status === 'below'))) {
     result = 'Missed compromise within the selected horizon.';
   } else if (!window.length || recorded?.before === 0) {
@@ -299,7 +301,6 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
       const line = d3.line().defined(d => Number.isFinite(d.value)).x(d => x(d.step)).y(d => y(d.value));
       chart.append('path').attr('d', line(points)).attr('fill', 'none').attr('stroke', color).attr('stroke-width', 2.5);
       const pointLabel = d => 'Action ' + d.step + ', ' + names[k].toLowerCase() + ', score ' + fmt(d.value) + '. ' + states[statusFor(d.value, k)];
-      const showPoint = d => { $('history-detail').hidden = false; $('history-detail').textContent = pointLabel(d); };
       const dots = chart.append('g').selectAll('circle').data(points.filter(d => Number.isFinite(d.value))).join('circle')
         .attr('class', 'chart-link').attr('tabindex', 0).attr('role', 'button')
         .attr('data-action', d => d.step).attr('data-horizon', k).attr('aria-label', pointLabel)
@@ -307,8 +308,8 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
         .attr('r', d => d.step === exact ? 5.5 : 4)
         .attr('fill', color).attr('stroke', d => statusFor(d.value, k) === 'above' ? 'var(--warning)' : '#fff').attr('stroke-width', 1.4)
         .on('click', (_event, d) => goAction(d.step))
-        .on('pointerenter focus', (_event, d) => showPoint(d))
-        .on('pointerleave blur', () => { $('history-detail').hidden = true; })
+        .on('pointerenter focus', (_event, d) => showHistoryScore(resource, d.step, k, 'Action ' + d.step, names[k]))
+        .on('pointerleave blur', () => showCurrentHistoryScore(resource, previous, exact))
         .on('keydown', (event, d) => {
           if (event.key !== 'Enter' && event.key !== ' ') return;
           event.preventDefault();
@@ -378,19 +379,28 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
     if (active) [...resourceBody.querySelectorAll('button')].find(b => b.dataset.resource === active)?.focus({preventScroll: true});
   }
 
+  function showHistoryScore(resource, step, horizon, actionLabel, scoreLabel = 'Forecast score') {
+    const score = forecastAt(resource, settings.model, horizon, step);
+    const status = statusFor(score, horizon);
+    $('history-score-label').textContent = scoreLabel;
+    $('history-score').textContent = fmt(score);
+    $('history-action').textContent = actionLabel;
+    $('history-status').textContent = states[status];
+    $('history-status').dataset.status = status;
+  }
+
+  function showCurrentHistoryScore(resource, previous, exact) {
+    const label = exact ? 'Action ' + exact : previous ? 'After action ' + previous : 'Before the first action';
+    showHistoryScore(resource, exact, settings.horizon, label);
+  }
+
   function drawHistory() {
     const {previous, exact} = position(), k = settings.horizon, model = settings.model;
     const threshold = thresholdFor(k);
     const resource = F.resources.find(r => r.id === selectedResource);
     $('history-name').textContent = resource ? resource.name : 'Forecast history';
-    const score = resource ? forecastAt(resource, model, k, exact) : null;
-    const status = statusFor(score, k);
-    $('history-reading').hidden = !resource || !exact;
-    $('history-score').textContent = fmt(score);
-    $('history-action').textContent = 'Action ' + exact;
-    $('history-status').textContent = states[status];
-    $('history-status').dataset.status = status;
-    $('history-detail').hidden = true;
+    $('history-reading').hidden = !resource;
+    if (resource) showCurrentHistoryScore(resource, previous, exact);
     drawChart(resource, previous, exact);
     const show = resource && reviewing();
     $('review').hidden = !show;
@@ -562,6 +572,9 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
       refreshInspector();
     },
     showingNode() { return tab === 'node'; },
+    closeGraphDetails() {
+      if (inspectorOpen && tab === 'node') closeInspector(false);
+    },
     selectionChanged(present, passive) {
       if (present && !passive) {
         const focus = document.hasFocus() && (tab !== 'node' || !inspectorOpen);

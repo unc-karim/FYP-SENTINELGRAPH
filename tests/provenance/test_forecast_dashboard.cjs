@@ -37,7 +37,7 @@ test('the settlement recording warns within three actions but misses the next-ac
   const args = ['01f4372f', 'file:legal/settlement_draft.md'];
   const three = review(...args, 3, 4);
   assert.equal(three.verdict, 'Verified compromise at action 5');
-  assert.equal(three.result, 'Advance warning within the selected horizon. Confirmed at actions 3, 4.');
+  assert.equal(three.result, 'The forecast flagged the risk at actions 3 and 4 before the compromise.');
   assert.match(review(...args, 1, 4).result, /^Missed compromise/);
 });
 
