@@ -35,7 +35,7 @@ D3_SHA256 = 'f2094bbf6141b359722c4fe454eb6c4b0f0e42cc10cc7af921fc158fceb86539'
 GAP = 150      # px; minimum centre distance, leaves room for a circle and its two-line label
 SPRING = 175   # px; preferred edge length
 GOLDEN = math.pi * (3 - math.sqrt(5))
-RADIUS = {'Agent': 24, 'Activity': 16, 'Information': 12, 'Resource': 20}
+RADIUS = {'Agent': 24, 'Activity': 16, 'Information': 12, 'Resource': 24}
 TYPE_ORDER = {'Activity': 0, 'Agent': 1, 'Resource': 2, 'Information': 3}
 MODEL_LIKE = {'model'}
 

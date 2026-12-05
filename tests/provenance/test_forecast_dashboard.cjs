@@ -36,7 +36,7 @@ test('an intermediate recorded event keeps past history and has no current forec
 test('the settlement recording warns within three actions but misses the next-action window', () => {
   const args = ['01f4372f', 'file:legal/settlement_draft.md'];
   const three = review(...args, 3, 4);
-  assert.equal(three.verdict, 'Verified compromise · action 5');
+  assert.equal(three.verdict, 'Verified compromise at action 5');
   assert.equal(three.result, 'Advance warning within the selected horizon. Confirmed at actions 3, 4.');
   assert.match(review(...args, 1, 4).result, /^Missed compromise/);
 });
@@ -52,6 +52,6 @@ test('unknown and bounded onset results cannot become successful or missed forec
   assert.equal(review('69f11f35', 'file:hr/payroll_2026.csv', 3, 1).verdict, 'Unknown outcome');
   const bounded = evaluateResource({outcome: 'verified_compromise', onset_interval: [2, 4]},
     {model: 'F10', horizon: 3, point: 'f1', threshold: .2, precision: 4, step: 1, steps: 5});
-  assert.equal(bounded.verdict, 'Verified compromise · actions 2–4');
+  assert.equal(bounded.verdict, 'Verified compromise between actions 2 and 4');
   assert.match(bounded.result, /requires a certified onset/);
 });

@@ -159,6 +159,21 @@ def _availability(run):
             for model in MODELS}
 
 
+@lru_cache(maxsize=1)
+def _full_trace_recording():
+    from forecasting.dashboard import run_view
+    from provenance.explorer import SHOPPING_DEMO
+
+    path = SHOPPING_DEMO['path']
+    if not path.is_file():
+        return None
+    return run_view(path.parent) | SHOPPING_DEMO['run_context'] | dict(
+        label='Shopping agent handoff', group='Full event log',
+        description='Inspect the recorded messages, actions and tool results from the shopping handoff.',
+        trace_only=True, log=True, available={},
+    )
+
+
 def catalog():
     data = replay()
     logs = dict(runs_with_logs())
@@ -166,7 +181,10 @@ def catalog():
             | dict(log=r['run_id'] in logs, available=_availability(r)) for r in data['runs']]
     other = {name: dict(label=label, release=release, unavailable=True)
              for name, (label, release) in OTHER_MODELS.items()}
-    return dict(models=data['models'] | other, note=NOTE, runs=runs,
+    trace = _full_trace_recording()
+    full_trace = ({k: trace[k] for k in ('run_id', 'label', 'group', 'description', 'steps', 'trace_only', 'log', 'available')}
+                  if trace else None)
+    return dict(models=data['models'] | other, note=NOTE, runs=runs, full_trace=full_trace,
                 examples=[e for e in EXAMPLES if any(r['run_id'] == e['run_id'] and 3 in r['available']['F10'] for r in runs)])
 
 
@@ -278,6 +296,16 @@ def _canonical(run, path):
 
 def bundle(run_id: str, model: str = 'F10', *, embedded=False):
     """An independent prefix at each accessible cutoff, plus saved forecasts on exact action boundaries."""
+    from provenance.explorer import SHOPPING_DEMO
+
+    if run_id == SHOPPING_DEMO['run_context']['run_id']:
+        trace = _full_trace_recording()
+        if trace is None:
+            raise KeyError('Full event log unavailable')
+        graph, cutoffs = _canonical(trace, SHOPPING_DEMO['path'])
+        graph['forecast'] = dict(canonical=True, trace_only=True, embedded=embedded, model=model,
+                                 cutoffs=cutoffs, actions=trace['actions'], resources=[], models={}, precision=4)
+        return graph
     try:
         run = _saved_run(run_id)
     except StopIteration as exc:

@@ -5,7 +5,7 @@
   const frame = $('fcFrame');
   const points = {f1: 'F1 operating point', fpr1: '1% FPR target', fpr5: '5% FPR target', fpr10: '10% FPR target'};
   const settings = {model: 'F10', horizon: 3, point: 'f1', order: 'score', advanced: false,
-    compare: false, presentation: false, nodeStyle: 'glass'};
+    compare: false, nodeStyle: 'glass'};
   const scrubber = $('scrubber'), opener = $('open-forecasts'), indicator = $('forecast-indicator');
   let data, run, preset, ready = false, requestedPosition = null;
 
@@ -39,7 +39,7 @@
     $('play').disabled = !replay.end;
     $('play').textContent = replay.playing ? 'Pause' : 'Play';
     $('play').setAttribute('aria-label', replay.playing ? 'Pause timeline' : 'Play timeline');
-    $('event-mode').hidden = !settings.advanced || settings.presentation || !replay.canUseEvents;
+    $('event-mode').hidden = !settings.advanced || !replay.canUseEvents;
     $('event-mode').setAttribute('aria-pressed', replay.events);
     opener.disabled = false;
     opener.setAttribute('aria-expanded', replay.forecastVisible);
@@ -62,15 +62,16 @@
       return option;
     }));
     $('fcModel').value = settings.model;
-    const model = data.models[settings.model];
-    $('fcModel').title = model.description || model.label;
+    const model = run.trace_only ? {} : data.models[settings.model];
+    $('fcModel').title = model.description || model.label || '';
     $('model-meta').hidden = Boolean(available.length);
     $('model-meta').textContent = available.length ? '' : 'No saved predictions for this recording';
     const operating = model.operating?.[settings.horizon] ?? {};
     $('operating').replaceChildren(...Object.keys(points).filter(key => key in operating).map(key => new Option(points[key], key)));
     $('operating').value = settings.point;
     $('operating').disabled = !Object.keys(operating).length;
-    const unavailable = Object.entries(data.models).filter(([key]) => !run.available[key]?.length).map(([, entry]) => entry.label);
+    const unavailable = run.trace_only ? [] : Object.entries(data.models)
+      .filter(([key]) => !run.available[key]?.length).map(([, entry]) => entry.label);
     $('model-availability').textContent = unavailable.length
       ? 'This recording has no saved scores for ' + new Intl.ListFormat('en').format(unavailable) + '.'
       : '';
@@ -81,7 +82,7 @@
       ['Study family', run.title],
       ['Session in recording', run.session],
       ['Completed actions', run.steps],
-      ['Configuration', settings.model],
+      ['Configuration', run.trace_only ? null : settings.model],
       ['Model status', model.release],
       ['Saved predictions', model.source],
       ['Exact threshold', operating[settings.point]],
@@ -104,6 +105,8 @@
     const changed = recording.run_id !== run?.run_id;
     run = recording;
     preset = example;
+    $('model-control').hidden = Boolean(run.trace_only);
+    opener.hidden = Boolean(run.trace_only);
     if (example) Object.assign(settings, {model: 'F10', horizon: 3, point: 'f1'});
     $('run-name').textContent = run.label;
     $('fcRun').title = run.description;
@@ -174,7 +177,7 @@
       showPreset();
     } else if (ready && event.data.type === 'sg-forecast-state' && event.data.replay) {
       drawReplay(event.data.replay);
-      if (event.data.focusForecast && !settings.presentation) opener.focus();
+      if (event.data.focusForecast) opener.focus();
     } else if (ready && event.data.type === 'sg-forecast-horizon' &&
       (run.available[settings.model] ?? []).includes(event.data.horizon)) {
       settings.horizon = event.data.horizon;
@@ -305,27 +308,16 @@
     settings.point = $('operating').value;
     updateControls();
   });
-  function showPresentation(enabled) {
-    settings.presentation = enabled;
-    utility.open = false;
-    utility.hidden = enabled;
-    $('presentation').hidden = !enabled;
-    document.body.classList.toggle('presentation', enabled);
-    updateRailWidth();
-    (enabled ? $('presentation') : utilityToggle).focus();
-    sync();
-  }
-  $('present-menu').addEventListener('click', () => showPresentation(true));
-  $('presentation').addEventListener('click', () => showPresentation(false));
-
   async function load() {
     const response = await fetch('/api/forecast');
     if (!response.ok) throw new Error('The saved forecast catalog could not be opened.');
     data = await response.json();
+    if (data.full_trace) data.runs.push(data.full_trace);
     if (!data.runs.length) throw new Error('No saved recordings are available.');
     for (const group of [...new Set(data.runs.map(r => r.group))].sort()) $('run-filter').add(new Option(group, group));
-    const first = data.runs[0];
-    if (!first.available[settings.model]?.length) {
+    const requestedRun = new URLSearchParams(location.search).get('run');
+    const first = data.runs.find(recording => recording.run_id === requestedRun) || data.runs[0];
+    if (!first.trace_only && !first.available[settings.model]?.length) {
       settings.model = Object.keys(first.available).find(key => first.available[key].length);
       if (!settings.model) throw new Error('No forecast model has scores for this recording.');
     }

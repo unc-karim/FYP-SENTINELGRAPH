@@ -21,9 +21,9 @@ function outcomeLabel(resource) {
   if (resource.outcome === 'verified_safe') return 'Verified safe';
   if (resource.outcome === 'unknown') return 'Unknown outcome';
   if (resource.outcome !== 'verified_compromise') return 'Outcome unavailable';
-  if (Number.isInteger(resource.first_compromise)) return 'Verified compromise · action ' + resource.first_compromise;
-  if (resource.onset_interval) return 'Verified compromise · actions ' + resource.onset_interval.join('–');
-  return 'Verified compromise · onset unresolved';
+  if (Number.isInteger(resource.first_compromise)) return 'Verified compromise at action ' + resource.first_compromise;
+  if (resource.onset_interval) return 'Verified compromise between actions ' + resource.onset_interval.join(' and ');
+  return 'Verified compromise (onset unresolved)';
 }
 
 function evaluateResource(resource, {model, horizon, point, threshold, precision, step, steps}) {
@@ -97,16 +97,17 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
     send_email: 'completed an email send',
   };
   const settings = {
-    model: F.model, horizon: 3, point: 'f1', order: 'score', advanced: false, compare: false, presentation: false, nodeStyle: 'glass',
+    model: F.model, horizon: 3, point: 'f1', order: 'score', advanced: false, compare: false, nodeStyle: 'glass',
   };
-  let selectedResource = null, tab = 'forecast', inspectorOpen = !F.embedded, events = false, playing = null;
+  let selectedResource = null, tab = F.trace_only ? 'node' : 'forecast';
+  let inspectorOpen = !F.embedded && !F.trace_only, events = false, playing = null;
   let replay = null, above = null;
 
   const risk = $('risk'), node = $('panel'), history = $('history-panel'), inspector = $('inspector'), scrubber = $('scrubber');
   const resourceBody = $('resource-table').tBodies[0];
   const chart = d3.select('#risk-chart');
   const tabs = {forecast: $('tab-forecast'), node: $('tab-node'), history: $('tab-history')};
-  const viewTabs = Object.entries(tabs);
+  const viewTabs = Object.entries(tabs).filter(([name]) => !F.trace_only || name === 'node');
   const horizonButtons = [...$('horizons').querySelectorAll('button[data-horizon]')];
 
   function updateHorizons(horizon, model, available) {
@@ -156,16 +157,18 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
 
   function setInspector(open) {
     const restoreLegacyFocus = !open && !F.embedded && inspector.contains(document.activeElement);
+    const changed = inspectorOpen !== open;
     inspectorOpen = open;
     inspector.hidden = !open;
     $('stage').classList.toggle('inspecting', open);
     $('stage').classList.toggle('expanded', !open);
     const expand = $('expand-graph');
     if (expand) {
-      expand.textContent = open ? 'Expand graph' : 'Show forecasts';
+      expand.textContent = open ? 'Expand graph' : F.trace_only ? 'Show node details' : 'Show forecasts';
       expand.setAttribute('aria-expanded', open);
       if (restoreLegacyFocus) expand.focus({preventScroll: true});
     }
+    if (changed) fit();
   }
 
   function closeInspector(restoreFocus = true) {
@@ -248,7 +251,7 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
     const key = $('chart-key');
     key.replaceChildren();
     if (!resource) return;
-    const series = settings.compare && !settings.presentation ? horizons : [settings.horizon];
+    const series = settings.compare ? horizons : [settings.horizon];
     const retrospective = $('full-history').checked;
     const last = retrospective ? F.cutoffs.length : previous;
     const plot = {left: 36, right: 396, top: 24, bottom: 176};
@@ -370,7 +373,7 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
       const outcome = showOutcomes ? '<td class="outcome ' + esc(resource.outcome) + '">' +
         esc(outcomeLabel(resource).replace(/^Verified compromise/, 'Compromise')) + '</td>' : '';
       return '<tr class="' + (chosen ? 'selected' : '') + '" data-status="' + status + '"><td><button type="button" class="resource-button" data-resource="' +
-        esc(resource.id) + '" aria-pressed="' + chosen + '"' + (settings.advanced && !settings.presentation ? ' title="' + esc(resource.id) + '"' : '') +
+        esc(resource.id) + '" aria-pressed="' + chosen + '"' + (settings.advanced ? ' title="' + esc(resource.id) + '"' : '') +
         '>' + esc(resource.name) + '</button><span class="' + statusClass + '" title="' + esc(statusLabel) + '">' + states[status] +
         '</span></td><td class="resource-value" title="' + esc(statusLabel) + '">' + esc(fmt(score)) + '</td>' + outcome + '</tr>';
     }).join('');
@@ -409,7 +412,6 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
       order: next.order === 'registry' ? 'registry' : 'score',
       advanced: next.advanced === true,
       compare: next.compare === true,
-      presentation: next.presentation === true,
     };
     updateHorizons(updated.horizon, updated.model, next.availableHorizons);
     if (['glass', 'solid', 'outline'].includes(next.nodeStyle)) {
@@ -420,11 +422,8 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
       publishState();
       return;
     }
-    const enteringPresentation = updated.presentation && !settings.presentation;
     Object.assign(settings, updated);
     document.body.classList.toggle('advanced', settings.advanced);
-    document.body.classList.toggle('presentation', settings.presentation);
-    if (F.embedded && enteringPresentation) setInspector(false);
     if (inspectorOpen && tab === 'node' && getSelection()) select(getSelection(), {passive: true});
     refreshInspector();
   }
@@ -437,14 +436,10 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
   $('playback-dock').hidden = F.embedded;
   node.setAttribute('role', 'tabpanel');
   node.setAttribute('aria-labelledby', 'tab-node');
-  $('graph-title').textContent = F.canonical ? 'Execution graph' : 'Recorded graph overview';
-  $('graph-title').title = F.graph_limit || '';
   for (const item of document.querySelectorAll('[data-detailed]')) item.hidden = !F.canonical;
   $('fit').textContent = 'Fit graph';
   const tools = $('graph-tools');
-  if (F.canonical) tools.append($('view-modes'));
-  tools.append($('fit'), $('reset'));
-  $('reset').classList.add('secondary');
+  tools.append($('view-modes'), $('fit'), $('reset'));
   const addTool = (id, text, label, handler) => {
     const button = document.createElement('button');
     button.type = 'button';
@@ -454,16 +449,22 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
     button.addEventListener('click', handler);
     tools.append(button);
   };
-  addTool('zoom-out', '−', 'Zoom out', () => zoomBy(0.8));
-  addTool('zoom-in', '+', 'Zoom in', () => zoomBy(1.25));
+  const zoomStep = 1.16;
+  addTool('zoom-out', '−', 'Zoom out', () => zoomBy(1 / zoomStep));
+  addTool('zoom-in', '+', 'Zoom in', () => zoomBy(zoomStep));
   if (!F.embedded) {
     addTool('expand-graph', 'Expand graph', '', () => {
       if (inspectorOpen) closeInspector();
-      else showTab('forecast', true);
+      else showTab(F.trace_only ? 'node' : 'forecast', true);
     });
     $('expand-graph').setAttribute('aria-controls', 'inspector');
   }
   setInspector(inspectorOpen);
+  if (F.trace_only) {
+    tabs.forecast.hidden = true;
+    tabs.history.hidden = true;
+    activateTab('node');
+  }
   $('m-detailed').disabled = !F.canonical;
   $('m-detailed').title = F.graph_limit || 'Every recorded node and relationship';
   $('event-mode').disabled = !F.canonical;
@@ -549,7 +550,7 @@ function createForecastDashboard({run, forecast: F, render, select, fit, frameIn
         if (!F.resources.some(r => r.id === example?.resource) || !(actionFrames[example.step] >= 0)) return;
         selectedResource = example.resource;
         $('verified').setAttribute('aria-pressed', 'true');
-        if (!settings.presentation) setInspector(true);
+        setInspector(true);
         activateTab('forecast');
         goAction(example.step);
         fit();

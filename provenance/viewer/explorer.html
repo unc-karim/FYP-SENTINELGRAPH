@@ -93,7 +93,7 @@ svg.focus .elabel.near { opacity:1; fill:var(--ink); }
 <header id="legacy-header">
   <div class="row">
     <span class="pill glass banner">Replay order · offline observation-prefix snapshot — not monitor-visible history</span>
-    <span class="seg" id="view-modes"><button id="m-overview" class="on" title="Operations grouped by Leen's logical actions">Overview</button><button id="m-detailed" title="Every node and relationship">Detailed</button></span>
+    <span class="seg" id="view-modes" role="group" aria-label="Graph view"><button id="m-overview" type="button" class="on" aria-pressed="true" title="Grouped actions and relationships">Overview</button><button id="m-detailed" type="button" aria-pressed="false" title="Every recorded node and relationship">Detailed</button></span>
     <button id="fit" title="Fit graph to view">Fit</button>
     <button id="reset" title="Put dragged nodes back to their computed positions">Reset layout</button>
     <span id="hint" style="color:var(--muted);font-size:12px">Drag a node to make space · it stays where you drop it</span>
@@ -154,9 +154,9 @@ svg.focus .elabel.near { opacity:1; fill:var(--ink); }
       <div id="inspector-options" class="forecast-options">
         <span id="horizon-label">Actions ahead</span>
         <div id="horizons" role="group" aria-labelledby="horizon-label">
-          <button type="button" data-horizon="1" aria-pressed="false">1</button>
-          <button type="button" data-horizon="3" aria-pressed="true">3</button>
-          <button type="button" data-horizon="5" aria-pressed="false">5</button>
+          <button type="button" data-horizon="1" aria-pressed="false">1 action</button>
+          <button type="button" data-horizon="3" aria-pressed="true">3 actions</button>
+          <button type="button" data-horizon="5" aria-pressed="false">5 actions</button>
         </div>
       </div>
     </div>
@@ -217,8 +217,13 @@ svg.focus .elabel.near { opacity:1; fill:var(--ink); }
 'use strict';
 const D = JSON.parse(document.getElementById('data').textContent);
 const F = D.forecast || null;
+if (F?.embedded && window.parent === window) {
+  if (location.protocol === 'file:') F.embedded = false;
+  else location.replace('/?run=' + encodeURIComponent(D.run_id));
+}
 /*FORECAST_JS*/
 const COLORS = {Agent:'#0A84FF', Activity:'#30B0C7', Information:'#BF5AF2', Resource:'#FF9F0A'};
+const newRingOffset = F ? 5 : 7;
 const GLYPH = {Agent:'A', Activity:'', Information:'i', Resource:'R'};
 const SHOW_LABEL = new Set(['WROTE_TO', 'READ_FROM', 'HAS_VERSION', 'USED']);
 const svg = d3.select('#svg'), defs = svg.append('defs');
@@ -233,8 +238,11 @@ defs.append('filter').attr('id', 'shadow').attr('x', '-60%').attr('y', '-60%').a
 defs.append('filter').attr('id', 'glow').attr('x', '-90%').attr('y', '-90%').attr('width', '280%').attr('height', '280%')
   .append('feDropShadow').attr('dy', 2).attr('stdDeviation', 7).attr('flood-color', '#0A84FF').attr('flood-opacity', .55);
 for (const [id, color] of [['arrow', '#8e8e93'], ['arrow-new', '#FF9F0A'], ['arrow-sel', '#0A84FF']])
-  defs.append('marker').attr('id', id).attr('viewBox', '0 -5 10 10').attr('refX', 9).attr('markerWidth', 7).attr('markerHeight', 7)
-    .attr('orient', 'auto').append('path').attr('d', 'M0,-4L9,0L0,4Z').attr('fill', color);
+  defs.append('marker').attr('id', id).attr('viewBox', '0 -5 10 10').attr('refX', F ? 8 : 9)
+    .attr('markerUnits', F ? 'userSpaceOnUse' : 'strokeWidth').attr('markerWidth', F ? 9 : 7).attr('markerHeight', F ? 9 : 7)
+    .attr('orient', 'auto').append('path').attr('d', F ? 'M2,-3L8,0L2,3' : 'M0,-4L9,0L0,4Z')
+    .attr('fill', F ? 'none' : color).attr('stroke', F ? 'context-stroke' : null)
+    .attr('stroke-linecap', 'round').attr('stroke-linejoin', 'round').attr('vector-effect', F ? 'non-scaling-stroke' : null);
 
 const world = svg.append('g');
 const edgeLayer = world.append('g'), nodeLayer = world.append('g'), labelLayer = world.append('g');
@@ -244,11 +252,20 @@ const zoom = d3.zoom().scaleExtent([0.2, 3]).on('zoom', e => {
   if (e.sourceEvent) userMoved = true;
   if (F) {
     const scale = e.transform.k;
-    svg.style('--node-label-size', Math.min(26, Math.max(13, 11.5 / scale)) + 'px');
-    svg.style('--edge-label-size', Math.min(22, Math.max(10, 9.5 / scale)) + 'px');
+    svg.style('--node-label-size', Math.min(26, 14 / scale) + 'px');
+    svg.style('--edge-label-size', Math.min(22, 11 / scale) + 'px');
   }
 });
-if (F) zoom.on('end', () => declutterEdgeLabels());
+if (F) {
+  zoom.extent(() => {
+    const {width, height} = svg.node().getBoundingClientRect();
+    return [[0, 0], [width, height]];
+  }).wheelDelta(event => {
+    const sensitivity = event.deltaMode === 1 ? .03 : event.deltaMode === 2 ? .2 : .0015;
+    const delta = -event.deltaY * sensitivity * (event.ctrlKey ? 3 : 1);
+    return Math.max(-.2, Math.min(.2, delta));
+  }).on('end', () => declutterEdgeLabels());
+}
 svg.call(zoom).on('dblclick.zoom', null);
 svg.on('click', e => { if (e.target === svg.node()) select(null); });
 
@@ -280,10 +297,22 @@ function viewFor(frame) {
   return {nodes, edges};
 }
 
-// Straight where clear; otherwise the smallest bend that avoids unrelated circles.
 function route(s, t, slot, others) {
   const dx = t.x - s.x, dy = t.y - s.y, len = Math.hypot(dx, dy) || 1, nx = -dy / len, ny = dx / len;
-  const sign = s.id < t.id ? 1 : -1, base = slot * 30 * sign;
+  const sign = s.id < t.id ? 1 : -1;
+  if (F) {
+    // Use parallel straight segments for multiple links between the same nodes.
+    const lane = sign * Math.min(s.r, t.r) * .65 * Math.tanh(slot / 2);
+    const sourceRadius = s.r + (s.isNew ? newRingOffset + 2 : 0);
+    const targetRadius = t.r + (t.isNew ? newRingOffset + 4 : 3);
+    const start = Math.sqrt(sourceRadius ** 2 - lane ** 2), end = Math.sqrt(targetRadius ** 2 - lane ** 2);
+    const from = [s.x + dx / len * start + nx * lane, s.y + dy / len * start + ny * lane];
+    const to = [t.x - dx / len * end + nx * lane, t.y - dy / len * end + ny * lane];
+    const mid = [(from[0] + to[0]) / 2, (from[1] + to[1]) / 2];
+    const side = dx > 0 || (dx === 0 && dy < 0) ? -1 : 1;
+    return {d: len > start + end ? `M${from}L${to}` : '', mid, from, to, labelNormal: [side * nx, side * ny]};
+  }
+  const base = slot * 30 * sign;
   const curve = bend => {
     const cx = (s.x + t.x) / 2 + nx * bend, cy = (s.y + t.y) / 2 + ny * bend;
     const a = Math.atan2(cy - s.y, cx - s.x), z = Math.atan2(t.y - cy, t.x - cx);
@@ -305,6 +334,30 @@ function route(s, t, slot, others) {
   return {d: `M${c.sx},${c.sy}Q${c.cx},${c.cy} ${c.ex},${c.ey}`, mid};
 }
 
+function positionNodeCaptions() {
+  const blocked = new Map([...current.nodes.keys()].map(id => [id, new Set()]));
+  for (const edge of current.edges) {
+    if (!edge.d) continue;
+    for (const [id, point] of [[edge.source, edge.from], [edge.target, edge.to]]) {
+      const node = current.nodes.get(id);
+      const dx = point[0] - node.x, dy = point[1] - node.y;
+      if (Math.abs(dy) >= Math.abs(dx) * .7) blocked.get(id).add(dy > 0 ? 'below' : 'above');
+      if (Math.abs(dx) >= Math.abs(dy) * .7) blocked.get(id).add(dx > 0 ? 'right' : 'left');
+    }
+  }
+  nodeLayer.selectAll('g.node').each(function (d) {
+    const side = ['below', 'above', 'right', 'left'].find(s => !blocked.get(d.id).has(s)) || 'below';
+    const group = d3.select(this), subtitle = group.select('.l2');
+    const hasSubtitle = Boolean(subtitle.text());
+    const horizontal = side === 'right' || side === 'left';
+    const anchor = horizontal ? (side === 'right' ? 'start' : 'end') : 'middle';
+    const x = horizontal ? (d.r + 12) * (side === 'right' ? 1 : -1) : 0;
+    const y = side === 'below' ? d.r + 16 : side === 'above' ? -d.r - (hasSubtitle ? 24 : 10) : hasSubtitle ? 0 : 4;
+    group.select('.l1').attr('x', x).attr('y', y).style('text-anchor', anchor);
+    subtitle.attr('x', x).attr('y', y + 13).style('text-anchor', anchor);
+  });
+}
+
 function layoutEdges() {
   const nodes = [...current.nodes.values()];
   const near = (s, t) => nodes.filter(o => o.x > Math.min(s.x, t.x) - 400 && o.x < Math.max(s.x, t.x) + 400 &&
@@ -313,14 +366,15 @@ function layoutEdges() {
   for (const g of pairs.values()) g.forEach((e, i) => { e.slot = i - (g.length - 1) / 2; });
   current.edges.forEach(e => {
     const s = current.nodes.get(e.source), t = current.nodes.get(e.target);
-    Object.assign(e, route(s, t, e.slot, near(s, t)));
+    Object.assign(e, route(s, t, e.slot, F ? [] : near(s, t)));
   });
   edgeLayer.selectAll('g.edge').each(function (d) { d3.select(this).selectAll('path').attr('d', d.d); });
   labelLayer.selectAll('text.elabel').attr('x', d => d.mid[0]).attr('y', d => d.mid[1] - 3);
+  if (F) positionNodeCaptions();
 }
 
 const drag = d3.drag().clickDistance(4)
-  .on('start', function () { hideTip(); this.classList.add('dragging'); })
+  .on('start', function () { hideTip(); this.classList.add('dragging'); if (F) svg.interrupt().classed('moving-node', true); })
   .on('drag', function (ev, d) {
     if (F) userMoved = true;
     d.x = ev.x; d.y = ev.y; d.dragged = true;
@@ -328,7 +382,7 @@ const drag = d3.drag().clickDistance(4)
     d3.select(this).attr('transform', `translate(${d.x},${d.y})`).classed('moved', true);
     layoutEdges();
   })
-  .on('end', function () { this.classList.remove('dragging'); declutterEdgeLabels(); });
+  .on('end', function () { this.classList.remove('dragging'); if (F) svg.classed('moving-node', false); declutterEdgeLabels(); });
 
 function leave(selection) {  // fade out with CSS, remove on a timer (no animation-frame dependency)
   selection.classed('leaving', true).each(function () {
@@ -338,6 +392,7 @@ function leave(selection) {  // fade out with CSS, remove on a timer (no animati
 
 function render(next, {animate = true} = {}) {
   const animateEntries = animate && (!F || next > index);
+  if (F) svg.interrupt();
   index = next;
   hideTip();
   const frame = D.frames[index];
@@ -371,7 +426,7 @@ function render(next, {animate = true} = {}) {
   if (F) ns.exit().remove(); else leave(ns.exit());
   const nsIn = ns.enter().append('g').attr('data-id', d => d.id);
   const bub = nsIn.append('g').attr('class', 'bubble');
-  bub.append('circle').attr('class', 'newring').attr('r', d => d.r + (F ? 5 : 7));
+  bub.append('circle').attr('class', 'newring').attr('r', d => d.r + newRingOffset);
   if (!F) bub.filter(d => d.type === 'Agent').append('circle').attr('class', 'ring outer').attr('r', d => d.r + 4).attr('stroke', COLORS.Agent);
   bub.append('circle').attr('class', 'glass-fill').attr('r', d => d.r).attr('fill', d => `url(#glass-${d.type})`).attr('filter', 'url(#shadow)');
   bub.append('circle').attr('class', 'rim').attr('r', d => d.r - 0.8);
@@ -432,7 +487,10 @@ function render(next, {animate = true} = {}) {
     select(again ? (selected.node ? {node: again} : {edge: again}) : null, {passive: true});
   } else focusOn(null);
   if (F) {
-    if (!userMoved) keepFrameVisible(nodes);
+    if (animateEntries) {
+      userMoved = false;
+      frameBox(nodes, {animate: true});
+    } else if (!userMoved) keepFrameVisible(nodes);
   } else revealNew(nodes.filter(n => n.isNew));
   dashboard?.refresh(index, current);
 }
@@ -441,14 +499,29 @@ function render(next, {animate = true} = {}) {
 // hidden (it still appears when its edge or an endpoint is focused).
 function declutterEdgeLabels() {
   const overlaps = (a, b) => a[0] < b[2] && b[0] < a[2] && a[1] < b[3] && b[1] < a[3];
-  labelLayer.selectAll('text.elabel').classed('show', d => (mode === 'overview' && d.relation !== 'ACTED_BY') || d.isNew || SHOW_LABEL.has(d.relation));
+  labelLayer.selectAll('text.elabel').classed('show', d => Boolean(d.d) &&
+    ((mode === 'overview' && d.relation !== 'ACTED_BY') || d.isNew || SHOW_LABEL.has(d.relation)));
   const placed = nodeLayer.selectAll('text.l1, text.l2').nodes().filter(t => t.textContent).map(t => {
     const b = t.getBBox(), d = t.parentNode.__data__;
     return [d.x + b.x, d.y + b.y, d.x + b.x + b.width, d.y + b.y + b.height];
   });
   current.nodes.forEach(n => placed.push([n.x - n.r, n.y - n.r, n.x + n.r, n.y + n.r]));
-  labelLayer.selectAll('text.elabel.show').sort((a, b) => b.isNew - a.isNew).each(function () {
-    const b = this.getBBox(), box = [b.x - 2, b.y - 1, b.x + b.width + 2, b.y + b.height + 1];
+  const gap = F ? 6 / d3.zoomTransform(svg.node()).k : 0;
+  labelLayer.selectAll('text.elabel').sort((a, b) => b.isNew - a.isNew).each(function (d) {
+    const show = this.classList.contains('show');
+    if (!d.d || (!F && !show)) return;
+    const b = this.getBBox();
+    let {x, y} = b;
+    if (F) {
+      const [nx, ny] = d.labelNormal;
+      const offset = (Math.abs(nx) * b.width + Math.abs(ny) * b.height) / 2 + gap;
+      x = d.mid[0] + nx * offset - b.width / 2;
+      y = d.mid[1] + ny * offset - b.height / 2;
+      this.setAttribute('x', Number(this.getAttribute('x')) + x - b.x);
+      this.setAttribute('y', Number(this.getAttribute('y')) + y - b.y);
+    }
+    if (!show) return;
+    const box = [x - 2, y - 1, x + b.width + 2, y + b.height + 1];
     if (placed.some(p => overlaps(p, box))) this.classList.remove('show'); else placed.push(box);
   });
 }
@@ -554,7 +627,7 @@ function select(target, {passive = false} = {}) {
       const members = op.members.map(i => D.nodes[i]);
       setMode('detailed');
       select({node: current.nodes.get(members[members.length - 1].id)});
-      frameBox(members.map(m => current.nodes.get(m.id)), 220);
+      frameBox(members.map(m => current.nodes.get(m.id)), {padding: 220});
     });
   } else {
     const e = target.edge, s = current.nodes.get(e.source), t = current.nodes.get(e.target);
@@ -569,18 +642,22 @@ function select(target, {passive = false} = {}) {
   else panel.attr('hidden', null);
 }
 
-function frameBox(items, padding = 110) {
+function frameBox(items, {padding = F ? 90 : 110, animate = false} = {}) {
   const box = svg.node().getBoundingClientRect();
   if (!box.width || !box.height || !items.length) return;
   const xs = items.map(n => n.x), ys = items.map(n => n.y);
   const [x0, x1, y0, y1] = [Math.min(...xs) - padding, Math.max(...xs) + padding, Math.min(...ys) - padding, Math.max(...ys) + padding];
-  const k = Math.max(F ? 0.2 : 0.55, Math.min(1.25, box.width / (x1 - x0), box.height / (y1 - y0)));
-  svg.call(zoom.transform, d3.zoomIdentity.translate(box.width / 2 - (x0 + x1) / 2 * k, box.height / 2 - (y0 + y1) / 2 * k).scale(k));
+  const k = Math.max(F ? 0.2 : 0.55, Math.min(F ? 1 : 1.25, box.width / (x1 - x0), box.height / (y1 - y0)));
+  const camera = d3.zoomIdentity.translate(box.width / 2 - (x0 + x1) / 2 * k, box.height / 2 - (y0 + y1) / 2 * k).scale(k);
+  svg.interrupt();
+  if (animate && !matchMedia('(prefers-reduced-motion: reduce)').matches) {
+    svg.transition().duration(220).ease(d3.easeCubicOut).call(zoom.transform, camera);
+  } else svg.call(zoom.transform, camera);
 }
 function fit() {
   const nodes = [...current.nodes.values()];
   if (!nodes.length) return;
-  frameBox(nodes, F ? 62 : 110);
+  frameBox(nodes);
   if (!F) revealNew(nodes.filter(n => n.isNew));  // standalone: keep this step's changes in view
 }
 function keepFrameVisible(items) {
@@ -588,7 +665,7 @@ function keepFrameVisible(items) {
   if (items.some(n => {
     const [x, y] = camera.apply([n.x, n.y]);
     return x < 54 || x > box.width - 54 || y < 34 || y > box.height - 52;
-  })) frameBox(items, 62);
+  })) frameBox(items);
 }
 function revealNew(items) {
   if (!items.length) return;
@@ -599,7 +676,8 @@ function revealNew(items) {
 function setMode(next) {
   if (F && ((!F.canonical && next === 'detailed') || next === mode)) return;
   mode = next; select(null, {passive: true});
-  d3.select('#m-overview').classed('on', mode === 'overview'); d3.select('#m-detailed').classed('on', mode === 'detailed');
+  d3.select('#m-overview').classed('on', mode === 'overview').attr('aria-pressed', mode === 'overview');
+  d3.select('#m-detailed').classed('on', mode === 'detailed').attr('aria-pressed', mode === 'detailed');
   nodeLayer.selectAll('*').remove(); edgeLayer.selectAll('*').remove(); labelLayer.selectAll('*').remove();
   render(index, {animate: false}); fit();
 }
@@ -627,7 +705,7 @@ function setupInspectorResize() {
   const stage = document.getElementById('stage');
   const inspector = document.getElementById('inspector');
   const divider = document.getElementById('inspector-resize');
-  const docked = matchMedia('(min-width: 700px)');
+  const docked = matchMedia('(min-width: 640px)');
   const minimum = 322;
   const maximum = () => stage.clientWidth - 316;
   const clamp = width => Math.min(maximum(), Math.max(minimum, Math.round(width)));

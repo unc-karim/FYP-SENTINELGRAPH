@@ -107,8 +107,13 @@ def test_canonical_join_checks_actions_and_keeps_intermediate_frames():
 
     path = SHOPPING_DEMO['path']
     run = run_view(path.parent) | SHOPPING_DEMO['run_context']
-    graph, cutoffs = fr._canonical(run, path)
+    trace = fr.catalog()['full_trace']
+    assert trace['trace_only'] and trace['available'] == {} and trace['run_id'] == run['run_id']
+    graph = fr.bundle(trace['run_id'], embedded=True)
+    forecast = graph['forecast']
+    assert forecast['canonical'] and forecast['trace_only'] and forecast['resources'] == []
     frames = {frame['k'] for frame in graph['frames']}
+    cutoffs = forecast['cutoffs']
     assert len(cutoffs) == run['steps'] and set(cutoffs) < frames
     wrong_action = dict(run['actions'][0], actor='different_actor')
     with pytest.raises(ValueError, match='differs from the archived actions'):

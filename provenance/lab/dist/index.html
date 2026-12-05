@@ -22,7 +22,7 @@
           <span id="run-name">Loading recordings…</span><i class="chevron" aria-hidden="true"></i>
         </button>
       </div>
-      <div class="control model">
+      <div class="control model" id="model-control">
         <label for="fcModel" class="label">Forecasting model</label>
         <div class="model-picker">
           <select id="fcModel" disabled></select><i class="chevron" aria-hidden="true"></i>
@@ -58,10 +58,8 @@
         <div class="utility-menu">
           <button id="guide" type="button">How to use</button>
           <button id="advanced" type="button">Replay settings</button>
-          <button id="present-menu" type="button" title="Show the graph and playback controls while sharing your screen">Present graph</button>
         </div>
       </details>
-      <button id="presentation" type="button" hidden>Exit presentation</button>
     </div>
   </aside>
   <div id="rail-resize" role="separator" aria-orientation="vertical" aria-label="Resize replay rail"
@@ -114,10 +112,10 @@
     <div class="guide-grid">
       <section><h3>What SentinelGraph does</h3><p>Replay recorded multi-agent executions and inspect forecasts of confidentiality compromise for registered resources.</p></section>
       <section><h3>Getting started</h3><p>Choose a recording and model, then play or step through the timeline. Open Forecasts to choose how many actions ahead to check and select a resource.</p></section>
-      <section><h3>Read the graph</h3><p>A robot marks an agent, a bolt marks an activity, a document marks information or memory, and a box marks a resource. A rose ring marks a new node. Click a node or arrow to inspect it.</p></section>
+      <section><h3>Read the graph</h3><p>Overview groups actions and relationships. Detailed shows individual nodes and links when the matching event log is available. A dashed outer ring marks a new node. Click a node or arrow to inspect it.</p></section>
       <section><h3>Read a forecast</h3><p>Scores rank risk over the next one, three or five completed actions. A warning appears when the saved score clearly meets the threshold. Scores too close to call are marked Near threshold. Replay settings shows the exact threshold.</p></section>
       <section><h3>Review verified outcomes</h3><p>Use Verified outcomes to see the verifier’s result beside each forecast. Choose a resource and open History to see its scores and evaluation across actions. Advance warnings fall within the selected window before compromise. Uncertain outcomes stay unknown.</p></section>
-      <section><h3>Use the workspace</h3><p>Drag nodes to move them, drag the canvas to pan, and use the wheel to zoom. Resize panels by dragging the dividers or focusing a divider and pressing the arrow keys. Click a node to open Node Details. Choose Present graph under Help &amp; options for a screen-sharing view with playback controls.</p></section>
+      <section><h3>Use the workspace</h3><p>Drag nodes to move them, drag the canvas to pan, and use the wheel to zoom. Resize panels by dragging the dividers or focusing a divider and pressing the arrow keys.</p></section>
       <section><h3>Current limits</h3><p>Some recordings have a saved overview only. Unsaved models and historical memory comparisons are unavailable. Warnings are advisory, and lead time before a completed effect does not establish that an earlier request could have been stopped. Generalization remains under study.</p></section>
     </div>
   </dialog>
