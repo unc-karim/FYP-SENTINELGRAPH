@@ -81,13 +81,10 @@ class PipelineHTTPTests(unittest.TestCase):
         for body in ({'trace': [None]*501}, {'trace': {}}, [], {'trace': [], 'cutoff': True}):
             self.assertEqual(self.request('/api/normalize', body)[0], 400)
 
-    def test_page_and_script_are_served(self):
-        self.assertIn(b'07 &nbsp; Pipeline', self.request('/')[1])
-        code, script = self.request('/pipeline.js')
-        self.assertEqual(code, 200); self.assertIn(b'buildPipeline', script)
-        code, script = self.request('/history_graph.js')
-        self.assertEqual(code, 200); self.assertIn(b'historyGraphSVG', script)
-        self.assertIn(b'Download graph (SVG)', self.request('/')[1])
+    def test_page_is_the_forecast_replay_only(self):
+        self.assertIn(b'id="fcFrame"', self.request('/')[1])
+        self.assertEqual(self.request('/pipeline.js')[0], 404)
+        self.assertEqual(self.request('/history_graph.js')[0], 404)
 
 
 if __name__ == '__main__':

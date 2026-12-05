@@ -48,6 +48,30 @@ svg { width:100%; height:100%; display:block; cursor:grab; }
 #panel .link { display:block; width:100%; text-align:left; border-radius:10px; margin:3px 0; padding:5px 9px; font-size:12px; }
 #panel .close { position:absolute; right:10px; top:10px; padding:2px 9px; }
 #tip { position:absolute; pointer-events:none; border-radius:12px; padding:6px 10px; font-size:12px; max-width:320px; }
+/* Forecast panel: only when the bundle carries saved forecaster scores (provenance.forecast_replay). */
+body.has-forecast #stage { display:flex; }
+body.has-forecast #svg { flex:1; min-width:0; width:auto; }
+#risk { flex:none; width:440px; margin:6px 12px 6px 0; border-radius:18px; padding:12px 14px; overflow:auto; font-size:12px; }
+#risk h2 { margin:0; font-size:14px; } #risk .sub { color:var(--muted); margin:2px 0 8px; }
+#risk .step { font-variant-numeric:tabular-nums; font-weight:600; }
+#risk table { width:100%; border-collapse:collapse; font-variant-numeric:tabular-nums; }
+#risk th { text-align:right; font-weight:600; color:var(--muted); font-size:11px; padding:3px 4px; }
+#risk th:first-child, #risk td:first-child { text-align:left; }
+#risk td { padding:4px 4px; border-top:1px solid var(--line); text-align:right; white-space:nowrap; }
+#risk td.res { font:11px ui-monospace, SFMono-Regular, Menlo, Consolas, monospace; max-width:165px; overflow:hidden; text-overflow:ellipsis; }
+#risk tr.alert td.p5 { color:#FF453A; font-weight:700; }
+#risk tr.sel td { background:rgba(10,132,255,.10); }
+#risk tbody tr { cursor:pointer; }
+#risk .bar { display:inline-block; height:6px; border-radius:3px; background:#FF453A; vertical-align:middle; opacity:.8; }
+#risk .flag { display:inline-block; font-size:10px; font-weight:700; color:#fff; background:#FF453A; border-radius:999px; padding:1px 7px; margin-left:4px; }
+#risk .ver { color:var(--muted); font-size:11px; } #risk .ver.bad { color:#FF453A; }
+#risk svg { width:100%; height:auto; margin-top:8px; }
+#risk svg text { font-size:9.5px; fill:var(--muted); }
+#risk .note { color:var(--muted); font-size:11px; margin-top:6px; line-height:1.45; }
+#risk .keys { display:flex; flex-wrap:wrap; gap:10px; color:var(--muted); font-size:11px; margin-top:2px; }
+#risk .keys i { display:inline-block; width:12px; height:3px; border-radius:2px; margin-right:4px; vertical-align:middle; }
+#ticks button.alert { box-shadow:inset 0 -2px 0 #FF453A; }
+#ticks button.cut { font-weight:700; }
 .node { cursor:pointer; transition:opacity .2s; }
 .node .bubble { transform-box:fill-box; transform-origin:center; transition:transform .2s ease-out; }
 .node:hover .bubble, .node.selected .bubble { transform:scale(1.14); }
@@ -105,6 +129,7 @@ svg.focus .elabel.near { opacity:1; fill:var(--ink); }
   <svg id="svg" role="img" aria-label="Provenance graph snapshot"></svg>
   <div id="panel" class="glass" hidden></div>
   <div id="tip" class="glass" hidden></div>
+  <aside id="risk" class="glass" hidden aria-live="polite"></aside>
 </div>
 <div id="summary" class="glass" aria-live="polite"></div>
 <script>/*D3*/</script>
@@ -413,6 +438,59 @@ document.addEventListener('keydown', e => {
   if (e.key === 'ArrowRight' && index < D.frames.length - 1) render(index + 1);
   if (e.key === 'Escape') select(null);
 });
+// ---- Forecast panel (bundle.forecast from provenance.forecast_replay; absent for ordinary replays) ----
+const F = D.forecast || null;
+let riskSel = null;
+function riskStep(k) { return F ? F.cutoffs.filter(c => c <= k).length : 0; }
+function riskAt(t) {
+  return F.resources.map(r => ({r, p1: t ? r.P1[t - 1] : null, p3: t ? r.P3[t - 1] : null, p5: t ? r.P5[t - 1] : null}));
+}
+function drawRisk(k) {
+  if (!F) return;
+  const t = riskStep(k), n = F.cutoffs.length, thr = F.threshold_5, f3 = v => v == null ? '–' : v.toFixed(3);
+  const rows = riskAt(t).sort((a, b) => (b.p5 ?? -1) - (a.p5 ?? -1) || a.r.id.localeCompare(b.r.id));
+  if (!riskSel) riskSel = (F.resources.find(r => r.first_compromise) || rows[0].r).id;
+  const head = t ? `After completed action <span class="step">${t} / ${n}</span> · scores use events ≤ T${F.cutoffs[t - 1]}`
+                 : `No completed action yet · first forecast at T${F.cutoffs[0]}`;
+  const body = rows.map(({r, p1, p3, p5}) => {
+    const alert = p5 != null && p5 >= thr;
+    const ver = r.first_compromise ? `compromised (${r.first_compromise})` : r.onset_unknown ? 'compromised (?)'
+              : r.outcome.replace(/^verified_/, '').replace(/_/g, ' ');
+    return `<tr class="${alert ? 'alert' : ''} ${r.id === riskSel ? 'sel' : ''}" data-id="${esc(r.id)}"><td class="res" title="${esc(r.id)}">${esc(r.id.replace(/^file:/, ''))}</td>
+      <td>${f3(p1)}</td><td>${f3(p3)}</td><td class="p5">${f3(p5)}${alert ? '<span class="flag">alert</span>' : ''}</td>
+      <td><span class="ver ${r.first_compromise || r.onset_unknown ? 'bad' : ''}">${esc(ver)}</span></td></tr>`;
+  }).join('');
+  d3.select('#risk').attr('hidden', null).html(`<h2>Forecast · ${esc(F.label)}</h2><div class="sub">${esc(F.title)} · ${esc(F.category)}<br>${head}</div>
+    <table><thead><tr><th>Protected resource</th><th>P1</th><th>P3</th><th>P5</th><th>Verifier</th></tr></thead><tbody>${body}</tbody></table>
+    <svg id="risk-chart" viewBox="0 0 380 150" role="img" aria-label="Risk by completed action for the selected resource"></svg>
+    <div class="keys"><span><i style="background:#5E5CE6"></i>P1 within 1 action</span><span><i style="background:#FF9F0A"></i>P3 within 3</span><span><i style="background:#FF453A"></i>P5 within 5</span><span><i style="background:#8e8e93"></i>alert threshold</span><span><i style="background:#30D158"></i>verified compromise</span></div>
+    <div class="note">P<sub>k</sub>: probability that the resource is compromised within the next k completed actions, from the graph and features available at that cutoff. Alert when P5 ≥ ${thr.toFixed(3)}. Verifier column: independent outcome verification (number = completed action of the first compromise), an evaluation overlay the model never sees. ${esc(F.note)} Source: ${esc(F.source)}.</div>`);
+  d3.selectAll('#risk tbody tr').on('click', function () { riskSel = this.dataset.id; drawRisk(D.frames[index].k); });
+  const r = F.resources.find(x => x.id === riskSel), c = d3.select('#risk-chart');
+  const W = 380, H = 150, L = 30, R = 8, T = 16, B = 20, x = i => L + (n === 1 ? 0 : (i - 1) * (W - L - R) / (n - 1)), y = v => T + (1 - v) * (H - T - B);
+  c.append('text').attr('x', L).attr('y', 10).text(r.id);
+  for (const v of [0, .5, 1]) {
+    c.append('line').attr('x1', L).attr('x2', W - R).attr('y1', y(v)).attr('y2', y(v)).attr('stroke', 'var(--line)');
+    c.append('text').attr('x', L - 4).attr('y', y(v) + 3).attr('text-anchor', 'end').text(v.toFixed(1));
+  }
+  for (let i = 1; i <= n; i++) c.append('text').attr('x', x(i)).attr('y', H - 6).attr('text-anchor', 'middle').text(i);
+  c.append('line').attr('x1', L).attr('x2', W - R).attr('y1', y(thr)).attr('y2', y(thr)).attr('stroke', '#8e8e93').attr('stroke-dasharray', '4 3');
+  if (r.first_compromise) c.append('line').attr('x1', x(r.first_compromise)).attr('x2', x(r.first_compromise)).attr('y1', T).attr('y2', H - B).attr('stroke', '#30D158').attr('stroke-width', 1.6);
+  if (t) c.append('line').attr('x1', x(t)).attr('x2', x(t)).attr('y1', T).attr('y2', H - B).attr('stroke', 'var(--sel)').attr('stroke-opacity', .45).attr('stroke-width', 6);
+  for (const [key, color] of [['P1', '#5E5CE6'], ['P3', '#FF9F0A'], ['P5', '#FF453A']]) {
+    const pts = r[key].map((v, i) => v == null || i + 1 > Math.max(t, 0) ? null : [x(i + 1), y(v)]).filter(Boolean);
+    if (pts.length) c.append('polyline').attr('points', pts.map(p => p.join(',')).join(' ')).attr('fill', 'none').attr('stroke', color).attr('stroke-width', key === 'P5' ? 2.2 : 1.5);
+    if (pts.length) c.append('circle').attr('cx', pts.at(-1)[0]).attr('cy', pts.at(-1)[1]).attr('r', 3).attr('fill', color);
+  }
+}
+if (F) {
+  document.body.classList.add('has-forecast');
+  d3.selectAll('#ticks button').classed('cut', f => F.cutoffs.includes(f.k))
+    .classed('alert', f => { const t = riskStep(f.k); return t > 0 && F.cutoffs[t - 1] === f.k && F.resources.some(r => (r.P5[t - 1] ?? 0) >= F.threshold_5); })
+    .attr('title', f => f.summary.title + (F.cutoffs.includes(f.k) ? ` · completed action ${F.cutoffs.indexOf(f.k) + 1} (forecast cutoff)` : ''));
+  const base = render;
+  render = (next, opts) => { base(next, opts); drawRisk(D.frames[next].k); };
+}
 render(index, {animate: false});
 fit();
 // The host may resize the frame after load; refit until the user pans or zooms.

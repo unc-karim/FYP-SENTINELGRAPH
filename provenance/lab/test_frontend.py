@@ -23,7 +23,7 @@ def request(path,data=None,headers=None):
 
 class FrontendTests(unittest.TestCase):
     def test_assets_and_security_headers(self):
-        for path,kind in [('/','text/html'),('/app.js','text/javascript'),('/graph_spec.js','text/javascript'),('/style.css','text/css')]:
+        for path,kind in [('/','text/html'),('/forecast.js','text/javascript'),('/style.css','text/css')]:
             code,body,headers=request(path);self.assertEqual(code,200);self.assertIn(kind,headers['Content-Type']);self.assertTrue(body);self.assertIn("script-src 'self'",headers['Content-Security-Policy'])
     def test_catalog_and_report_availability(self):
         code,body,_=request('/api/catalog');self.assertEqual(code,200);c=json.loads(body);self.assertEqual(len(c['scenarios']),4)
@@ -75,8 +75,9 @@ class FrontendTests(unittest.TestCase):
         return c
     def test_page_is_wired_and_self_contained(self):
         html=request('/')[1].decode()
-        self.assertIn('data-view="graphspec"',html);self.assertIn('id="graphspec"',html);self.assertIn('/graph_spec.js',html)
-        js=request('/graph_spec.js')[1].decode();self.assertNotIn('http://',js);self.assertNotIn('eval(',js);self.assertNotIn('style="',js)
+        self.assertIn('id="fcFrame"',html);self.assertIn('/forecast.js',html)
+        for removed in ['/app.js','/graph_spec.js','/pipeline.js','/history_graph.js']:self.assertEqual(request(removed)[0],404)
+        js=request('/forecast.js')[1].decode();self.assertNotIn('http://',js);self.assertNotIn('eval(',js);self.assertNotIn('style="',js)
         for needle in ['src="http','href="http']:self.assertNotIn(needle,html)
     def test_inventory_matches_frozen_contract(self):
         d=self.inventory();c=self.contract();core=[e for e in d['edges'] if e['tier']=='core']
