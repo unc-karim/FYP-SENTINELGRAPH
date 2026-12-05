@@ -223,7 +223,7 @@ if (F?.embedded && window.parent === window) {
   else location.replace('/?run=' + encodeURIComponent(D.run_id));
 }
 /*FORECAST_JS*/
-const COLORS = {Agent:'#0A84FF', Activity:'#30B0C7', Information:'#BF5AF2', Resource:'#FF9F0A'};
+const COLORS = {Agent:'#0A84FF', Activity:F ? '#229C83' : '#30B0C7', Information:F ? '#C27AE9' : '#BF5AF2', Resource:'#FF9F0A'};
 const newRingOffset = F ? 5 : 7;
 const captionSize = scale => Math.min(26, 14 / scale);
 const GLYPH = {Agent:'A', Activity:'', Information:'i', Resource:'R'};
@@ -231,9 +231,9 @@ const SHOW_LABEL = new Set(['WROTE_TO', 'READ_FROM', 'HAS_VERSION', 'USED']);
 const svg = d3.select('#svg'), defs = svg.append('defs');
 for (const [type, color] of Object.entries(COLORS)) {
   const g = defs.append('radialGradient').attr('id', 'glass-' + type).attr('r', '62%').attr('fx', '34%').attr('fy', '27%');
-  g.append('stop').attr('offset', '0%').attr('stop-color', '#fff').attr('stop-opacity', F ? .65 : .9);
-  g.append('stop').attr('offset', '46%').attr('stop-color', color).attr('stop-opacity', F ? .27 : .32);
-  g.append('stop').attr('offset', '100%').attr('stop-color', color).attr('stop-opacity', F ? .59 : .68);
+  g.append('stop').attr('offset', '0%').attr('stop-color', '#fff').attr('stop-opacity', F ? .8 : .9);
+  g.append('stop').attr('offset', '46%').attr('stop-color', color).attr('stop-opacity', F ? .23 : .32);
+  g.append('stop').attr('offset', '100%').attr('stop-color', color).attr('stop-opacity', F ? .56 : .68);
 }
 defs.append('filter').attr('id', 'shadow').attr('x', '-60%').attr('y', '-60%').attr('width', '220%').attr('height', '220%')
   .append('feDropShadow').attr('dy', 2).attr('stdDeviation', 2.6).attr('flood-color', '#000').attr('flood-opacity', .25);
@@ -280,7 +280,11 @@ const short = (s, n = 24) => !s ? '' : s.length > n ? s.slice(0, n - 1) + '…' 
 const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({'&':'&amp;', '<':'&lt;', '>':'&gt;', '"':'&quot;', "'":'&#39;'}[c]));
 
 function viewFor(frame) {
-  const place = n => { const p = moved[mode].get(n.id); return p ? {...n, x: p[0], y: p[1], dragged: true} : n; };
+  const place = n => {
+    if (F) n.r = 24;
+    const p = moved[mode].get(n.id);
+    return p ? {...n, x: p[0], y: p[1], dragged: true} : n;
+  };
   if (mode === 'detailed') {
     const isNew = new Set(frame.new.nodes), isNewE = new Set(frame.new.edges);
     const nodes = frame.nodes.map(i => place({...D.nodes[i], idx: i, isNew: isNew.has(i), ...(frame.resources[i] || {})}));
@@ -437,10 +441,12 @@ function render(next, {animate = true} = {}) {
   bub.append('circle').attr('class', 'glass-fill').attr('r', d => d.r).attr('fill', d => `url(#glass-${d.type})`).attr('filter', 'url(#shadow)');
   if (!F) bub.append('circle').attr('class', 'rim').attr('r', d => d.r - 0.8);
   bub.append('circle').attr('class', 'ring node-outline').attr('r', d => d.r).attr('stroke', d => COLORS[d.type]);
-  bub.filter(d => d.kind === 'memory_version' || d.kind === 'operation').append('circle').attr('class', 'ring')
-    .attr('r', d => d.r * 0.55).attr('stroke', d => COLORS[d.type]);
-  if (!F) bub.append('ellipse').attr('cx', d => -d.r * .3).attr('cy', d => -d.r * .42).attr('rx', d => d.r * .42).attr('ry', d => d.r * .22)
-    .attr('fill', '#fff').attr('opacity', .6);
+  if (!F) {
+    bub.filter(d => d.kind === 'memory_version' || d.kind === 'operation').append('circle').attr('class', 'ring')
+      .attr('r', d => d.r * 0.55).attr('stroke', d => COLORS[d.type]);
+    bub.append('ellipse').attr('cx', d => -d.r * .3).attr('cy', d => -d.r * .42).attr('rx', d => d.r * .42).attr('ry', d => d.r * .22)
+      .attr('fill', '#fff').attr('opacity', .6);
+  }
   if (F) {
     bub.append('use').attr('class', 'node-icon').attr('href', d => '#node-icon-' + d.type.toLowerCase())
       .attr('x', d => -d.r * .55).attr('y', d => -d.r * .55)

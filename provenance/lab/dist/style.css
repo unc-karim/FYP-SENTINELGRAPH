@@ -11,6 +11,8 @@
   --warning-size: 13px;
   --warning-weight: 650;
   --ink: #18273b;
+  --brand-ink: #0f243d;
+  --brand-accent: #1e5ac9;
   --rail: #fafafa;
 }
 * { box-sizing: border-box; }
@@ -58,16 +60,12 @@ h1, h2, h3, p { margin: 0; }
 #rail-resize:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
 .rail-resizing { cursor: col-resize; user-select: none; }
 .rail-resizing #fcFrame { pointer-events: none; }
-.identity { display: flex; align-items: center; min-width: 0; gap: 11px; margin-bottom: 4px; }
+.identity { display: flex; align-items: center; min-width: 0; gap: 10px; margin-bottom: 4px; color: var(--brand-ink); }
 .identity strong { font-size: 20px; font-weight: 690; letter-spacing: -.04em; }
-.mark { width: 27px; height: 27px; flex: none; border-radius: 7px; background: var(--ink); position: relative; }
-.mark i { width: 6px; height: 6px; display: block; position: absolute; border-radius: 50%; background: #fff; z-index: 1; }
-.mark i:nth-child(1) { left: 5px; top: 10px; }
-.mark i:nth-child(2) { left: 15px; top: 5px; }
-.mark i:nth-child(3) { left: 15px; top: 16px; }
-.mark::before, .mark::after { content: ""; position: absolute; left: 9px; top: 13px; width: 11px; height: 1px; background: #c5cad0; transform-origin: left; }
-.mark::before { transform: rotate(-29deg); }
-.mark::after { transform: rotate(29deg); }
+.identity strong span { color: var(--brand-accent); }
+.mark { display: block; width: 27px; height: 32px; flex: none; }
+.mark-forecast { stroke: var(--brand-accent); }
+.mark-recorded { fill: #3f5064; }
 .rail-tools { align-self: start; }
 #utility { position: relative; }
 #utility summary {

@@ -171,15 +171,15 @@ body.has-forecast.embedded { display: block; padding: 0; }
   fill: none;
 }
 .legend-agent { --dot: #173f75; }
-.legend-activity { --dot: #115565; }
-.legend-info { --dot: #66378c; }
+.legend-activity { --dot: #0e5a49; }
+.legend-info { --dot: #69318d; }
 .legend-resource { --dot: #75410a; }
 .legend-new { --dot: #fff; --stroke: var(--new-node); }
 #graph-legend .legend-new::before { width: 11px; height: 11px; border: 1.3px dashed var(--new-node); }
 
 .has-forecast #svg .node[data-type="Agent"] { --node-solid: #2869bb; --node-text: #173f75; }
-.has-forecast #svg .node[data-type="Activity"] { --node-solid: #16778a; --node-text: #115565; }
-.has-forecast #svg .node[data-type="Information"] { --node-solid: #8847b2; --node-text: #66378c; }
+.has-forecast #svg .node[data-type="Activity"] { --node-solid: #198472; --node-text: #0e5a49; }
+.has-forecast #svg .node[data-type="Information"] { --node-solid: #9b50bb; --node-text: #69318d; }
 .has-forecast #svg .node[data-type="Resource"] { --node-solid: #a75c0c; --node-text: #75410a; }
 .has-forecast #svg .l1 { font-size: var(--node-label-size, 13px); }
 .has-forecast #svg .l2 { font-size: calc(var(--node-label-size, 13px) * .8); }
