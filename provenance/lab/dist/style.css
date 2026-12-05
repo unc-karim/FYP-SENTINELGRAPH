@@ -60,7 +60,7 @@ h1, h2, h3, p { margin: 0; }
 #rail-resize:focus-visible { outline: 2px solid var(--blue); outline-offset: -2px; }
 .rail-resizing { cursor: col-resize; user-select: none; }
 .rail-resizing #fcFrame { pointer-events: none; }
-.identity { display: flex; align-items: center; min-width: 0; gap: 10px; margin-bottom: 4px; color: var(--brand-ink); }
+.identity { display: flex; align-items: center; min-width: 0; gap: 6px; margin-bottom: 4px; color: var(--brand-ink); }
 .identity strong { font-size: 20px; font-weight: 690; letter-spacing: -.04em; }
 .identity strong span { color: var(--brand-accent); }
 .mark { display: block; width: 27px; height: 32px; flex: none; }
