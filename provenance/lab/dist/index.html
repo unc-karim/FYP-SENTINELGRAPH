@@ -32,10 +32,6 @@
     </section>
 
     <section id="replay-controls" class="replay-controls" aria-label="Timeline" hidden>
-      <div class="action-summary">
-        <h2 id="action-title"></h2>
-        <p id="action-description"></p>
-      </div>
       <div class="scrubber-row">
         <input id="scrubber" type="range" min="0" max="0" step="1" value="0" aria-label="Completed action">
         <span id="timeline-count" aria-hidden="true"></span>
@@ -44,6 +40,10 @@
         <button id="step-prev" type="button" disabled>Previous</button>
         <button id="play" type="button" disabled>Play</button>
         <button id="step-next" type="button" disabled>Next</button>
+      </div>
+      <div class="action-summary">
+        <h2 id="action-title"></h2>
+        <p id="action-description"></p>
       </div>
       <button id="event-mode" type="button" aria-pressed="false" hidden>Recorded events</button>
     </section>
